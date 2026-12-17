@@ -243,7 +243,9 @@ void main() {
             )
             .first,
       );
-      expect(region.value, SystemUiOverlayStyle.light);
+      expect(region.value.statusBarIconBrightness, Brightness.light);
+      // Transparente: un color opaco heredado taparía la banda.
+      expect(region.value.statusBarColor, Colors.transparent);
     }
   });
 }

@@ -2,7 +2,13 @@
 // lógica pura (`paraCarga`, `paraAviso`, `paraSolicitud`): sin widgets ni
 // temporizadores.
 
+import 'dart:async';
+
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/datos/presentation/editar_datos_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
@@ -220,5 +226,85 @@ void main() {
         );
       },
     );
+  });
+
+  group('solicitud de cambio de datos resuelta', () {
+    test('la carga y el aviso de la bandeja llevan a «Mis datos»', () {
+      expect(
+        EnrutadorOperador.paraCarga(
+          DestinoAviso.deCarga('solicitud_cambio_datos:12')!,
+        ),
+        PantallaDestino.datosPersonales,
+      );
+      expect(
+        EnrutadorOperador.paraAviso(
+          _aviso('cambio_de_datos_aprobado', recurso: 'solicitud_cambio_datos'),
+        ),
+        PantallaDestino.datosPersonales,
+      );
+    });
+
+    testWidgets('tocarla abre «Mis datos» con lo que dice el servidor', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(412, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = DatosPersonalesDemo(
+        const DatosPersonales(
+          nombres: 'Rosa',
+          apellidos: 'Condori',
+          nombreCompleto: 'Rosa Condori',
+          documento: DocumentoIdentidad(
+            tipo: TipoDocumentoIdentidad.ci,
+            numero: '7654321',
+          ),
+          correo: 'rosa@correo.test',
+          correoVerificado: true,
+          telefono: '+59170012345',
+          telefonoVerificado: true,
+        ),
+        puedeEditar: false,
+        solicitud: SolicitudCambio(
+          id: '12',
+          estado: EstadoSolicitudCambio.aprobada,
+          motivo: 'Mi apellido está mal escrito.',
+          datosAnteriores: const DatosEditables(apellidos: 'Condori'),
+          datosPropuestos: const DatosEditables(apellidos: 'Condori Vargas'),
+          creada: DateTime(2026, 12, 17),
+        ),
+        latencia: Duration.zero,
+      );
+      late EnrutadorOperador enrutador;
+      await tester.pumpWidget(
+        RepositoryProvider<DatosPersonalesRepositorio>.value(
+          value: repo,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('es'),
+            home: Scaffold(
+              body: Builder(
+                builder: (context) {
+                  enrutador = EnrutadorOperador(
+                    contexto: () => context,
+                    irAPestana: (_) {},
+                  );
+                  return const SizedBox();
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+
+      unawaited(
+        enrutador.abrirAviso(
+          _aviso('cambio_de_datos_aprobado', recurso: 'solicitud_cambio_datos'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(EditarDatosPantalla), findsOneWidget);
+    });
   });
 }

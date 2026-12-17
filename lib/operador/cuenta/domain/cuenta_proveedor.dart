@@ -138,6 +138,7 @@ class EstadoCuentaProveedor {
     required this.disponibilidadEmpresa,
     this.motivo,
     this.siguientePaso,
+    this.documentosPorSubir,
   });
 
   final int proveedorId;
@@ -146,6 +147,16 @@ class EstadoCuentaProveedor {
   /// Motivo del último rechazo o suspensión.
   final String? motivo;
   final List<TipoDocumentoProveedor> documentosFaltantes;
+
+  /// Lo que la persona todavía tiene que subir (`documentos_por_subir`): una
+  /// foto enviada sale de acá aunque la oficina aún no la apruebe. `null` si
+  /// el servidor no lo informó.
+  final List<TipoDocumentoProveedor>? documentosPorSubir;
+
+  /// Los pendientes de la persona: lo que el servidor dice que falta subir
+  /// o, si no lo informó, los faltantes.
+  List<TipoDocumentoProveedor> get pendientes =>
+      documentosPorSubir ?? documentosFaltantes;
 
   /// Aprobado y con al menos un equipo apto.
   final bool aptoParaOfertas;
@@ -163,7 +174,7 @@ class EstadoCuentaProveedor {
   /// Faltan documentos por subir (registro a medias).
   bool get debeSubirDocumentos =>
       siguientePaso == SiguientePasoProveedor.subirDocumentos ||
-      (siguientePaso == null && documentosFaltantes.isNotEmpty);
+      (siguientePaso == null && pendientes.isNotEmpty);
 
   /// Solo un proveedor aprobado ve el mapa de solicitudes (CLAUDE.md,
   /// «Alta de proveedores»): mientras no, la app queda en solo lectura. El

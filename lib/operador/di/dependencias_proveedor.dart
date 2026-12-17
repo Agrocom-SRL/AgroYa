@@ -13,9 +13,12 @@ import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/moderacion/data/moderacion_demo.dart';
@@ -35,9 +38,6 @@ import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
-import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
-import 'package:agroya/nucleo/cuenta/data/contrasena_red.dart';
-import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
@@ -80,9 +80,9 @@ class DependenciasProveedor {
     SelectorArchivos? selectorArchivos,
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
+    VerificacionCodigoRepositorio? verificacionCodigo,
     LegalRepositorio? legal,
     FuenteTokenPush? fuentePush,
-    this.contrasena,
     this.datosPersonales,
     this.misDatos,
     this.estadoCuenta,
@@ -95,6 +95,7 @@ class DependenciasProveedor {
        selectorArchivos = selectorArchivos ?? SelectorArchivosSistema(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
+       verificacionCodigo = verificacionCodigo ?? VerificacionCodigoDemo(),
        legal = legal ?? LegalDemo(),
        registroPush = RegistroPush(
          fuente: fuentePush ?? const FuenteTokenPushNula(),
@@ -114,7 +115,6 @@ class DependenciasProveedor {
     drones: DronesDemo(almacen),
     perfil: PerfilDemo(almacen),
     fotoPerfil: FotoPerfilDemo(),
-    contrasena: ContrasenaDemo(),
     soporte: SoporteDemo(app: 'operador'),
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
     moderacion: ModeracionDemo(),
@@ -122,10 +122,17 @@ class DependenciasProveedor {
     estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(
-        nombre: 'Mamani Agroservicios',
+        nombres: 'Rubén',
+        apellidos: 'Mamani Quispe',
+        nombreCompleto: 'Rubén Mamani Quispe',
+        documento: DocumentoIdentidad(
+          tipo: TipoDocumentoIdentidad.ci,
+          numero: '4587123',
+        ),
         correo: 'contacto@mamani.example',
+        correoVerificado: true,
         telefono: '+591 7654 3210',
-        documento: '4587123 SC',
+        telefonoVerificado: true,
       ),
     ),
     preparadorFoto:
@@ -143,6 +150,7 @@ class DependenciasProveedor {
     MarketplaceHttp http, {
     required DependenciasNegociacion negociacion,
     required LegalRepositorio legal,
+    required ApiClient api,
     CuentaSeguridadRepositorio? seguridad,
     UbicacionesRed? ubicaciones,
     PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket,
@@ -154,8 +162,7 @@ class DependenciasProveedor {
     fotoPerfil: FotoPerfilRed(http),
     misDatos: MisDatosProveedorRed(http),
     estadoCuenta: EstadoCuentaRed(() => http.obtener('/api/cuenta/mis-datos')),
-    datosPersonales: const DatosPersonalesRed(),
-    contrasena: ContrasenaRed(http),
+    datosPersonales: DatosPersonalesRed(http),
     soporte: SoporteRed(http),
     reclamos: ReclamosRed(http),
     moderacion: ModeracionRed(http),
@@ -171,6 +178,7 @@ class DependenciasProveedor {
     versiones: VersionesDocumentosRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
+    verificacionCodigo: VerificacionCodigoRed(api: api),
     legal: legal,
     crearPuenteSocket: crearPuenteSocket,
   );
@@ -183,9 +191,6 @@ class DependenciasProveedor {
 
   /// Foto de perfil de la cuenta del proveedor.
   final FotoPerfilRepositorio fotoPerfil;
-
-  /// Cambio de contraseña con código; sin él Ajustes no ofrece la fila.
-  final ContrasenaRepositorio? contrasena;
 
   /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
   /// ofrece el grupo «Ayuda».
@@ -230,9 +235,13 @@ class DependenciasProveedor {
   /// Permisos del sistema con su explicación previa (ADR 0026).
   final GestorPermisos permisos;
 
-  /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
-  /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
+  /// Seguridad de la cuenta: verificar el teléfono, renovar la sesión y
+  /// eliminar la cuenta (códigos por SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
+
+  /// Verificación del celular por código del acceso y el
+  /// registro (`/api/verificacion-celular/*`, ADR 0047).
+  final VerificacionCodigoRepositorio verificacionCodigo;
 
   /// Versiones legales vigentes que el registro muestra y acepta
   /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
@@ -252,9 +261,10 @@ class DependenciasProveedor {
     RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
     RepositoryProvider<GestorPermisos>.value(value: permisos),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
+    RepositoryProvider<VerificacionCodigoRepositorio>.value(
+      value: verificacionCodigo,
+    ),
     RepositoryProvider<LegalRepositorio>.value(value: legal),
-    if (contrasena != null)
-      RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
     if (soporte != null)
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
     if (reclamos != null)
@@ -282,7 +292,6 @@ class DependenciasAccesoProveedor {
     required this.registroDrones,
     this.sesionExpirada,
     this.nota,
-    this.bloqueo,
     this.renovarSesion,
   });
 
@@ -295,11 +304,7 @@ class DependenciasAccesoProveedor {
   /// Host y versión al pie del ingreso.
   final String? nota;
 
-  /// Desbloqueo con huella o rostro (ADR 0026); sin él, la app entra directo
-  /// con la sesión guardada.
-  final BloqueoBiometrico? bloqueo;
-
-  /// Renueva el token al desbloquear con la biometría si le quedan pocos
-  /// días (`POST /api/auth/renovar`).
+  /// Renueva el token al abrir con sesión guardada si le quedan pocos días
+  /// (`POST /api/auth/renovar`, ADR 0052).
   final RenovadorSesion? renovarSesion;
 }

@@ -24,7 +24,6 @@ OfertaRecibida _oferta({bool conDron = true}) => OfertaRecibida(
     tasaCancelacion: 0.02,
     marcaDron: conDron ? 'DJI' : null,
     modeloDron: conDron ? 'Agras T50' : null,
-    anioDron: conDron ? 2023 : null,
     capacidadLitros: conDron ? Decimal.parse('40') : null,
   ),
 );
@@ -74,7 +73,8 @@ void main() {
     expect(find.text('64'), findsOneWidget);
     expect(find.text('2 %'), findsOneWidget);
     expect(find.text('DJI Agras T50 · 40 L'), findsOneWidget);
-    expect(find.text('Año 2023'), findsOneWidget);
+    // El dron se nombra «marca modelo», sin año (ADR 0054).
+    expect(find.textContaining('Año'), findsNothing);
     // Lo que el contrato no ofrece no se inventa.
     expect(find.text('Licencia verificada'), findsNothing);
     expect(find.textContaining('RESEÑAS'), findsNothing);

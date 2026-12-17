@@ -1,5 +1,5 @@
-// «Eliminar mi cuenta» (ADR 0047): impedimentos, confirmación con contraseña,
-// motivos nuevos tras un 409 y «Conservar mi cuenta» en la gracia.
+// «Eliminar mi cuenta» (ADR 0047): impedimentos, confirmación con el código
+// y «Conservar mi cuenta» en la gracia.
 
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
@@ -34,44 +34,6 @@ void main() {
     await c.close();
   });
 
-  test('con la contraseña correcta queda solicitada con 7 días', () async {
-    final c = EliminarCuentaCubit(
-      CuentaSeguridadDemo(ahora: () => ahora)..contrasena = 'abcd',
-    );
-    await c.cargar();
-    await c.eliminarConContrasena('abcd');
-    expect(c.state.etapa, EtapaEliminar.solicitada);
-    expect(c.state.eliminacion!.diasRestantes(ahora), 7);
-    await c.close();
-  });
-
-  test('contraseña incorrecta vuelve a listo con la falla', () async {
-    final c = EliminarCuentaCubit(CuentaSeguridadDemo(ahora: () => ahora));
-    await c.cargar();
-    await c.eliminarConContrasena('otra');
-    expect(c.state.etapa, EtapaEliminar.listo);
-    expect(c.state.falla, isA<CuentaContrasenaIncorrecta>());
-    c.limpiarFalla();
-    expect(c.state.falla, isNull);
-    await c.close();
-  });
-
-  test(
-    'un 409 al confirmar reemplaza los impedimentos por los nuevos',
-    () async {
-      final repo = _Bloqueado();
-      final c = EliminarCuentaCubit(repo);
-      await c.cargar();
-      expect(c.state.consulta!.bloqueada, isFalse);
-      await c.eliminarConContrasena('x');
-      expect(c.state.falla, isA<CuentaEliminacionBloqueada>());
-      expect(c.state.consulta!.impedimentos, [
-        ImpedimentoEliminacion.reclamoAbierto,
-      ]);
-      await c.close();
-    },
-  );
-
   test('la confirmación por código registra la solicitud', () async {
     final c = EliminarCuentaCubit(CuentaSeguridadDemo(ahora: () => ahora));
     await c.cargar();
@@ -83,12 +45,13 @@ void main() {
       ),
     );
     expect(c.state.etapa, EtapaEliminar.solicitada);
+    expect(c.state.eliminacion!.diasRestantes(ahora), 7);
     await c.close();
   });
 
   test('conservar la cuenta cancela la eliminación en gracia', () async {
-    final repo = CuentaSeguridadDemo(ahora: () => ahora)..contrasena = 'abcd';
-    await repo.eliminarCuenta(contrasena: 'abcd');
+    final repo = CuentaSeguridadDemo(ahora: () => ahora);
+    await repo.eliminarCuenta(codigo: CuentaSeguridadDemo.codigoValido);
     final c = EliminarCuentaCubit(repo);
     await c.cargar();
     expect(c.state.consulta!.enGracia, isTrue);
@@ -106,20 +69,18 @@ void main() {
     await c.close();
   });
 
-  test('ajustes de seguridad: lee si el teléfono está verificado', () async {
+  test('ajustes de seguridad: lee si el correo está verificado', () async {
     final repo = CuentaSeguridadDemo();
     final c = AjustesSeguridadCubit(repo);
     await c.cargar();
-    expect(
-      (c.state as AjustesSeguridadListo).perfil.telefonoVerificado,
-      isFalse,
+    expect((c.state as AjustesSeguridadListo).perfil.correoVerificado, isFalse);
+    await repo.pedirCodigoCorreo('luz@correo.com');
+    await repo.confirmarCorreo(
+      correo: 'luz@correo.com',
+      codigo: CuentaSeguridadDemo.codigoValido,
     );
-    await repo.confirmarTelefono(CuentaSeguridadDemo.codigoValido);
     await c.cargar();
-    expect(
-      (c.state as AjustesSeguridadListo).perfil.telefonoVerificado,
-      isTrue,
-    );
+    expect((c.state as AjustesSeguridadListo).perfil.correoVerificado, isTrue);
     await c.close();
   });
 
@@ -129,16 +90,6 @@ void main() {
     expect(c.state, isA<AjustesSeguridadError>());
     await c.close();
   });
-}
-
-class _Bloqueado extends CuentaSeguridadDemo {
-  @override
-  Future<EliminacionCuenta> eliminarCuenta({
-    String? contrasena,
-    String? codigo,
-  }) async => throw const CuentaEliminacionBloqueada([
-    ImpedimentoEliminacion.reclamoAbierto,
-  ]);
 }
 
 class _SinRed extends CuentaSeguridadDemo {

@@ -1,0 +1,271 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/documentos/presentation/documentos_campo.dart';
+import 'package:agroya/nucleo/permisos/domain/permiso.dart';
+import 'package:agroya/nucleo/permisos/presentation/hoja_permiso.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
+import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
+import 'package:agroya/operador/cuenta/presentation/textos_cuenta.dart';
+
+/// Abre la pantalla de un documento con su propio [DocumentosCubit] (desde
+/// «Estado de tu cuenta», sin pasar por la lista). [alVolver] corre al
+/// cerrarla (para releer el estado de la cuenta).
+Future<void> abrirDocumento(
+  BuildContext context,
+  TipoDocumentoProveedor tipo, {
+  VoidCallback? alVolver,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => BlocProvider(
+        create: (context) => DocumentosCubit(
+          context.read<CuentaProveedorRepositorio>(),
+          context.read<PreparadorFoto>(),
+          l10n,
+          versiones: context.read<VersionesDocumentosRepositorio?>(),
+        )..cargar(),
+        child: DocumentoDetallePantalla(tipo: tipo, cerrarAlTerminar: true),
+      ),
+    ),
+  );
+  alVolver?.call();
+}
+
+/// La pantalla dedicada de un documento (selfie, cédula anverso o reverso),
+/// como página del perfil ([PaginaPerfilCampo]) con el nombre del documento
+/// de título:
+///
+/// - arriba, lo enviado en grande (se toca para verlo a pantalla completa) o,
+///   si aún no hay nada, la ilustración de la selfie o de la cédula;
+/// - una tarjeta con el nombre, el estado arriba a la derecha, la vigencia y
+///   las instrucciones para tomar la foto;
+/// - el motivo si fue rechazado;
+/// - abajo, una sola acción: tomar la foto si falta, cambiarla si ya hay algo.
+///   Las reglas de `puede_subir` son las de [ItemDocumento.puedeCapturar]: en
+///   revisión siempre se reemplaza; aprobado, solo si el servidor lo permite
+///   y con el aviso de que el actual sigue valiendo.
+///
+/// Lee el [DocumentosCubit] del contexto: el de «Mis documentos» (así, al
+/// volver, la lista ya refleja el cambio) o uno propio ([abrirDocumento]).
+class DocumentoDetallePantalla extends StatelessWidget {
+  const DocumentoDetallePantalla({
+    required this.tipo,
+    this.cerrarAlTerminar = false,
+    super.key,
+  });
+
+  final TipoDocumentoProveedor tipo;
+
+  /// Cierra la pantalla cuando no queda nada por subir (ADR 0066). Desde la
+  /// lista lo hace la lista, que cierra las dos.
+  final bool cerrarAlTerminar;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<DocumentosCubit, DocumentosEstado>(
+      listenWhen: (antes, ahora) =>
+          cerrarAlTerminar && ahora.terminado && !antes.terminado,
+      listener: (context, _) => Navigator.of(context).maybePop(),
+      builder: (context, estado) => _pagina(context, estado),
+    );
+  }
+
+  Widget _pagina(BuildContext context, DocumentosEstado estado) {
+    final l10n = AppLocalizations.of(context);
+    ItemDocumento? item;
+    for (final i in estado.items) {
+      if (i.tipo == tipo) item = i;
+    }
+    final etapaVista = item?.etapa ?? EtapaDocumento.faltante;
+    Widget? alterno;
+    if (estado.cargando && item == null) {
+      alterno = ListView(
+        padding: PaginaPerfilCampo.relleno,
+        physics: const NeverScrollableScrollPhysics(),
+        children: const [EsqueletoTarjetaDocumento()],
+      );
+    } else if (estado.error) {
+      alterno = EstadoErrorMarketplace(
+        titulo: l10n.documentosErrorCarga,
+        detalle: estado.sinRed ? l10n.cuentaSinRed : l10n.cuentaErrorDetalle,
+        sinConexion: estado.sinRed,
+        onReintentar: context.read<DocumentosCubit>().cargar,
+      );
+    } else if (item == null) {
+      alterno = ListView(
+        padding: PaginaPerfilCampo.relleno,
+        children: [
+          EstadoVacioMarketplace(
+            icono: Icons.task_alt_rounded,
+            ilustracion: IlustracionCampo.vacioDocumentos,
+            titulo: l10n.documentosVacio,
+            detalle: l10n.documentosVacioDetalle,
+          ),
+        ],
+      );
+    }
+    final vence = item?.venceEn;
+    final vigencia = vence == null
+        ? null
+        : etapaVista == EtapaDocumento.vencido
+        ? l10n.documentosVencio(FormatoMarketplace.fechaLarga(vence))
+        : l10n.documentosVence(FormatoMarketplace.fechaLarga(vence));
+    final mensaje = item?.mensaje;
+    final motivo = switch (etapaVista) {
+      EtapaDocumento.rechazado when mensaje != null => l10n.cuentaMotivo(
+        mensaje,
+      ),
+      EtapaDocumento.errorEnvio => mensaje,
+      _ => null,
+    };
+    final version = item?.version;
+    final conVista =
+        version != null &&
+        version.urlMiniatura != null &&
+        etapaVista != EtapaDocumento.subiendo;
+    return PaginaDocumentoCampo(
+      titulo: tipo.etiqueta(l10n),
+      codigo: tipo.codigo,
+      icono: tipo.icono,
+      ilustracion: tipo.ilustracion,
+      etiquetaEstado: etapaVista.etiqueta(l10n),
+      iconoEstado: etapaVista.icono,
+      tonoEstado: etapaVista.tono,
+      instrucciones: tipo.descripcion(l10n),
+      enCurso: etapaVista == EtapaDocumento.subiendo,
+      vistaPrevia: conVista
+          ? VistaPreviaDocumentoCampo(
+              codigo: tipo.codigo,
+              nombre: tipo.etiqueta(l10n),
+              version: version,
+              descargar: context.read<DocumentosCubit>().vistaPrevia,
+            )
+          : null,
+      motivo: motivo,
+      nota: item?.reemplazoEnEspera ?? false
+          ? l10n.versionesVigenteSigue
+          : null,
+      vigencia: vigencia,
+      aviso: estado.aviso,
+      alterno: alterno,
+      accion: item == null || !item.puedeCapturar ? null : _Accion(item: item),
+    );
+  }
+}
+
+/// La acción única de la pantalla: tomar o cambiar la foto; tras un envío
+/// fallido, reintentar (y, como texto, volver a tomarla).
+class _Accion extends StatelessWidget {
+  const _Accion({required this.item});
+
+  final ItemDocumento item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<DocumentosCubit>();
+    final clave = Key('documento-${item.tipo.codigo}-accion');
+    if (item.etapa == EtapaDocumento.errorEnvio) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BotonPrimarioCampo(
+            key: clave,
+            anchoCompleto: true,
+            onPressed: () => cubit.reintentar(item.tipo),
+            icono: Icons.refresh_rounded,
+            texto: l10n.documentosReintentar,
+          ),
+          TextButton(
+            key: Key('documento-${item.tipo.codigo}-retomar'),
+            style: TextButton.styleFrom(
+              foregroundColor: context.paleta.acentoTexto,
+              minimumSize: Size.fromHeight(ladoTactilDocumentos(context)),
+            ),
+            onPressed: () {
+              cubit.descartar(item.tipo);
+              capturarDocumento(context, item);
+            },
+            child: Text(l10n.documentosVolverATomar),
+          ),
+        ],
+      );
+    }
+    final selfie = item.tipo.esSelfie;
+    final faltante = item.etapa == EtapaDocumento.faltante;
+    final texto = switch ((selfie, faltante)) {
+      (true, true) => l10n.documentosAccionSelfie,
+      (true, false) => l10n.documentosAccionSelfieRepetir,
+      (false, true) => l10n.documentosAccionCedula,
+      (false, false) => l10n.documentosAccionCedulaCambiar,
+    };
+    return BotonPrimarioCampo(
+      key: clave,
+      anchoCompleto: true,
+      onPressed: () => capturarDocumento(context, item),
+      icono: selfie
+          ? Icons.photo_camera_front_outlined
+          : Icons.add_a_photo_outlined,
+      texto: texto,
+    );
+  }
+}
+
+/// Pide el permiso de cámara con el aviso del sistema (ninguna foto cae a la
+/// galería), toma la foto y la envía directo con la capa de progreso (sin
+/// hoja de confirmación). La foto vive solo en memoria (la maneja [DocumentosCubit]).
+Future<void> capturarDocumento(BuildContext context, ItemDocumento item) async {
+  final cubit = context.read<DocumentosCubit>();
+  final gestor = context.read<GestorPermisos>();
+  final tipo = item.tipo;
+
+  // Directo al aviso del sistema (ADR 0055); bloqueado, ofrece los ajustes.
+  final permiso = await pedirPermisoConExplicacion(
+    context,
+    gestor,
+    PermisoApp.camara,
+    soloCamara: tipo.esSelfie,
+  );
+  if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
+
+  var denegada = false;
+  final foto = await cubit.tomar(
+    tipo,
+    alDenegar: () {
+      gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
+      denegada = true;
+    },
+  );
+  if (!context.mounted) return;
+  if (denegada) {
+    await pedirPermisoConExplicacion(
+      context,
+      gestor,
+      PermisoApp.camara,
+      soloCamara: tipo.esSelfie,
+    );
+    return;
+  }
+  if (foto == null) return;
+
+  final l10n = AppLocalizations.of(context);
+  await enviarConCarga(
+    context,
+    () => cubit.enviar(foto),
+    mensaje: l10n.documentosSubiendo,
+  );
+  final subido = cubit.state.items.where((i) => i.tipo == tipo);
+  if (subido.isNotEmpty && subido.first.etapa == EtapaDocumento.enRevision) {
+    HapticaCampo.confirmacion();
+  }
+}

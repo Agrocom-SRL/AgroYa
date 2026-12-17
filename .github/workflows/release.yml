@@ -1,6 +1,6 @@
 name: Release
 
-# Compila, firma y sube las dos apps (cliente y operador) a las pistas de prueba
+# Compila, firma y sube las dos apps (cliente y operador) a las pistas internas
 # de las tiendas: la pista `internal` de Google Play y TestFlight (ADR 0034).
 # La promoción a producción es otro workflow (promover-produccion.yml), con otra
 # aprobación; este nunca publica en producción.
@@ -33,10 +33,10 @@ on:
         options: [ambos, cliente, operador]
         default: ambos
       destino:
-        description: "prueba: sube a internal de Play y a TestFlight. compilar: firma y atesta sin subir"
+        description: "interna: sube a la pista internal de Play y a TestFlight interno en iOS. compilar: firma y atesta sin subir"
         type: choice
-        options: [prueba, compilar]
-        default: prueba
+        options: [interna, compilar]
+        default: interna
 
 permissions:
   contents: read
@@ -329,7 +329,7 @@ jobs:
           subject-path: ${{ steps.build.outputs.aab }}
 
       - name: Subir a la pista internal de Google Play
-        if: inputs.destino == 'prueba'
+        if: inputs.destino == 'interna'
         env:
           FLAVOR: ${{ matrix.flavor }}
           AAB: ${{ steps.build.outputs.aab }}
@@ -580,7 +580,7 @@ jobs:
           subject-path: ${{ steps.build.outputs.ipa }}
 
       - name: Subir a TestFlight
-        if: inputs.destino == 'prueba'
+        if: inputs.destino == 'interna'
         env:
           FLAVOR: ${{ matrix.flavor }}
           IPA: ${{ steps.build.outputs.ipa }}
@@ -664,7 +664,7 @@ jobs:
           REPO: ${{ github.repository }}
           TAG: ${{ needs.preparar.outputs.tag }}
           CODIGO: ${{ needs.preparar.outputs.codigo }}
-          COMPLETO: ${{ inputs.plataforma == 'ambas' && inputs.flavor == 'ambos' && inputs.destino == 'prueba' }}
+          COMPLETO: ${{ inputs.plataforma == 'ambas' && inputs.flavor == 'ambos' && inputs.destino == 'interna' }}
         run: |
           set -euo pipefail
           DIR="$RUNNER_TEMP/publicar"

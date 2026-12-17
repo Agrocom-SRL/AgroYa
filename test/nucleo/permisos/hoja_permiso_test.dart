@@ -47,12 +47,19 @@ void main() {
     tester,
   ) async {
     final gestor = GestorPermisosEnMemoria();
-    await abrir(tester, gestor, PermisoApp.camara);
-    expect(find.text('Usar la cámara'), findsOneWidget);
+    await abrir(tester, gestor, PermisoApp.ubicacion);
+    expect(find.byKey(const Key('permiso-continuar')), findsOneWidget);
     expect(gestor.pedidos, isEmpty, reason: 'aún no se pregunta al sistema');
 
     await tester.tap(find.byKey(const Key('permiso-continuar')));
     await tester.pumpAndSettle();
+    expect(gestor.pedidos, [PermisoApp.ubicacion]);
+  });
+
+  testWidgets('la cámara no muestra hoja previa', (tester) async {
+    final gestor = GestorPermisosEnMemoria();
+    await abrir(tester, gestor, PermisoApp.camara);
+    expect(find.text('Usar la cámara'), findsNothing);
     expect(gestor.pedidos, [PermisoApp.camara]);
   });
 

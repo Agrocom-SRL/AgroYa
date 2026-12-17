@@ -1,6 +1,6 @@
 # ADR 0039 — Verificación del celular por WhatsApp «a la inversa» al registrarse
 
-**Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-10 · **Decide:** el dueño · **Contraparte:** ADR 0071 de `agroya-web` (contrato en `docs/api/openapi.yaml`, sección `Seguridad`) · **Completa:** ADR 0024 (registro y acceso) y el punto de «código por SMS o WhatsApp» del ADR 0046 de `agroya-web`.
+**Estado:** Reemplazada por el ADR 0045 y, en lo que toca a WhatsApp, por el ADR 0048 (el servidor envía el código a la persona por WhatsApp con una plantilla de autenticación; ya no hay verificación «a la inversa», sondeo ni «Enviar por WhatsApp»); lo que sigue describe la decisión original · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-10 · **Decide:** el dueño · **Contraparte:** ADR 0071 de `agroya-web` (contrato en `docs/api/openapi.yaml`, sección `Seguridad`) · **Completa:** ADR 0024 (registro y acceso) y el punto de «código por SMS o WhatsApp» del ADR 0046 de `agroya-web`.
 
 ## Contexto
 

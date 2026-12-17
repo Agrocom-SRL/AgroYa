@@ -5,6 +5,7 @@ import '../colores_campo.dart';
 import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
+import 'barras_sistema_campo.dart';
 import 'fondo_pasto_campo.dart';
 
 /// Molécula «cabecera verde»: banda en el color de cabecera de la paleta
@@ -304,7 +305,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
     );
     if (!bajoBarraEstado) return banda;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: BarrasSistemaCampo.sobreBanda(paleta.brillo),
       child: banda,
     );
   }

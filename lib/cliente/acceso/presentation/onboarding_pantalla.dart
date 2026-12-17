@@ -17,6 +17,7 @@ import '../../../nucleo/ui/sobre_foto_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
 import 'onboarding_cubit.dart';
+import '../../../nucleo/ui/componentes/barras_sistema_campo.dart';
 
 /// Tiempo que se queda cada portada antes de avanzar sola.
 const Duration _intervaloAutoavance = Duration(milliseconds: 3500);
@@ -231,7 +232,7 @@ class _VistaState extends State<_Vista> {
     });
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Íconos claros de la barra de estado: la foto es oscura arriba.
-      value: SystemUiOverlayStyle.light,
+      value: BarrasSistemaCampo.estilo(Brightness.dark),
       child: Scaffold(
         backgroundColor: ColoresCampo.fondoProfundo,
         body: LayoutBuilder(

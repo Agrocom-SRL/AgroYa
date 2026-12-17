@@ -2,8 +2,8 @@ import '../domain/mis_datos.dart';
 
 /// `datos` de `GET /api/cuenta/mis-datos` a los grupos de «Mis datos». Sirve
 /// a las dos apps: el servidor ya trae el bloque propio (`cliente` o
-/// `proveedor`). Solo muestra lo que llega; el teléfono nunca se llama
-/// «verificado» aunque venga `telefono_verificado`.
+/// `proveedor`). Sin sección de cuenta ni rol (ADR 0056): el estado se ve en
+/// el perfil. Empresa y documento fiscal solo para una empresa.
 MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
   String? texto(Object? v) {
     final t = v == null ? null : '$v'.trim();
@@ -14,49 +14,27 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
 
   final nombres = texto(datos['nombres']);
   final apellidos = texto(datos['apellidos']);
+  final unido = [nombres, apellidos].nonNulls.join(' ');
   final documento = mapa(datos['documento_identidad']);
-  final aprobacion = mapa(datos['aprobacion']);
-  final verificacion = mapa(datos['verificacion']);
   final cliente = mapa(datos['cliente']);
   final proveedor = mapa(datos['proveedor']);
-  final motivo = texto(aprobacion?['motivo']);
-  final faltantes = [
-    for (final f in (verificacion?['documentos_faltantes'] as List? ?? []))
-      TextosMisDatos.documentoFaltante(f),
-  ];
-  final registrado = fechaLarga(datos['registrado_en']);
-  final aprobada = fechaLarga(aprobacion?['aprobado_en']);
+  // Solo una empresa con operadores tiene razón social y documento fiscal.
+  final proveedorEmpresa = proveedor?['tipo'] == 'tercero';
 
   return MisDatos(
     grupos: [
       GrupoDatosCuenta(
         titulo: TextosMisDatos.grupoIdentidad,
         datos: [
-          if (nombres != null || apellidos != null) ...[
-            DatoCuenta(
-              etiqueta: TextosMisDatos.nombres,
-              valor: nombres,
-              bloqueado: true,
-              nota: TextosMisDatos.notaAdministrador,
-            ),
-            DatoCuenta(
-              etiqueta: TextosMisDatos.apellidos,
-              valor: apellidos,
-              bloqueado: true,
-              nota: TextosMisDatos.notaAdministrador,
-            ),
-          ] else
-            DatoCuenta(
-              etiqueta: TextosMisDatos.nombre,
-              valor: texto(datos['nombre_completo']),
-              bloqueado: true,
-              nota: TextosMisDatos.notaAdministrador,
-            ),
+          DatoCuenta(
+            etiqueta: TextosMisDatos.nombreCompleto,
+            clase: ClaseDato.nombre,
+            valor: unido.isEmpty ? texto(datos['nombre_completo']) : unido,
+          ),
           DatoCuenta(
             etiqueta: TextosMisDatos.tipoDocumento(documento?['tipo']),
+            clase: ClaseDato.documento,
             valor: texto(documento?['numero']),
-            bloqueado: true,
-            nota: TextosMisDatos.notaAdministrador,
           ),
         ],
       ),
@@ -64,41 +42,15 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
         titulo: TextosMisDatos.grupoContacto,
         datos: [
           DatoCuenta(
-            etiqueta: TextosMisDatos.telefono,
+            etiqueta: TextosMisDatos.celular,
+            clase: ClaseDato.celular,
             valor: texto(datos['telefono']),
-            bloqueado: true,
-            nota: TextosMisDatos.notaTelefono,
           ),
           DatoCuenta(
-            etiqueta: TextosMisDatos.correoRespaldo,
-            valor: texto(datos['correo_respaldo']),
+            etiqueta: TextosMisDatos.correo,
+            clase: ClaseDato.correo,
+            valor: texto(datos['correo_respaldo']) ?? texto(datos['correo']),
           ),
-        ],
-      ),
-      GrupoDatosCuenta(
-        titulo: TextosMisDatos.grupoCuenta,
-        datos: [
-          DatoCuenta(
-            etiqueta: TextosMisDatos.usuario,
-            valor: texto(datos['username']),
-          ),
-          DatoCuenta(
-            etiqueta: TextosMisDatos.estado,
-            valor: TextosMisDatos.estadoCuenta(aprobacion?['estado']),
-            nota: motivo == null ? null : '${TextosMisDatos.motivo}: $motivo',
-          ),
-          if (verificacion?['verificada_por_oficina'] == true)
-            const DatoCuenta(
-              etiqueta: TextosMisDatos.verificada,
-              valor: TextosMisDatos.verificadaPorLaOficina,
-            ),
-          if (faltantes.isNotEmpty)
-            DatoCuenta(
-              etiqueta: TextosMisDatos.teFalta,
-              valor: faltantes.join(', '),
-            ),
-          DatoCuenta(etiqueta: TextosMisDatos.registradaEl, valor: registrado),
-          DatoCuenta(etiqueta: TextosMisDatos.aprobadaEl, valor: aprobada),
         ],
       ),
       if (cliente != null)
@@ -107,21 +59,23 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
           datos: [
             DatoCuenta(
               etiqueta: TextosMisDatos.tipo,
+              clase: ClaseDato.tipo,
               valor: cliente['tipo'] == 'empresa'
                   ? TextosMisDatos.empresaTipo
                   : TextosMisDatos.personaTipo,
             ),
-            if (cliente['tipo'] == 'empresa')
+            if (cliente['tipo'] == 'empresa') ...[
               DatoCuenta(
                 etiqueta: TextosMisDatos.empresa,
+                clase: ClaseDato.empresa,
                 valor: texto(cliente['razon_social']),
               ),
-            DatoCuenta(
-              etiqueta: TextosMisDatos.documentoFiscal,
-              valor: texto(cliente['documento_fiscal']),
-              bloqueado: true,
-              nota: TextosMisDatos.notaAdministrador,
-            ),
+              DatoCuenta(
+                etiqueta: TextosMisDatos.documentoFiscal,
+                clase: ClaseDato.documentoFiscal,
+                valor: texto(cliente['documento_fiscal']),
+              ),
+            ],
           ],
         ),
       if (proveedor != null)
@@ -129,15 +83,8 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
           titulo: TextosMisDatos.grupoOperador,
           datos: [
             DatoCuenta(
-              etiqueta: TextosMisDatos.rol,
-              valor: switch (proveedor['rol']) {
-                'titular' => TextosMisDatos.rolTitular,
-                'operador' => TextosMisDatos.rolOperador,
-                _ => null,
-              },
-            ),
-            DatoCuenta(
               etiqueta: TextosMisDatos.tipoProveedor,
+              clase: ClaseDato.tipo,
               valor: switch (proveedor['tipo']) {
                 'propio' => TextosMisDatos.proveedorPropio,
                 'independiente' => TextosMisDatos.proveedorIndependiente,
@@ -145,39 +92,20 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
                 _ => null,
               },
             ),
-            DatoCuenta(
-              etiqueta: TextosMisDatos.empresa,
-              valor: texto(proveedor['razon_social']),
-            ),
-            DatoCuenta(
-              etiqueta: TextosMisDatos.documentoFiscal,
-              valor: texto(proveedor['documento_fiscal']),
-              bloqueado: true,
-              nota: TextosMisDatos.notaAdministrador,
-            ),
+            if (proveedorEmpresa) ...[
+              DatoCuenta(
+                etiqueta: TextosMisDatos.empresa,
+                clase: ClaseDato.empresa,
+                valor: texto(proveedor['razon_social']),
+              ),
+              DatoCuenta(
+                etiqueta: TextosMisDatos.documentoFiscal,
+                clase: ClaseDato.documentoFiscal,
+                valor: texto(proveedor['documento_fiscal']),
+              ),
+            ],
           ],
         ),
     ],
   );
-}
-
-/// «8 de diciembre de 2026», o `null` si no hay fecha válida.
-String? fechaLarga(Object? iso) {
-  final f = iso == null ? null : DateTime.tryParse('$iso')?.toLocal();
-  if (f == null) return null;
-  const meses = [
-    'enero',
-    'febrero',
-    'marzo',
-    'abril',
-    'mayo',
-    'junio',
-    'julio',
-    'agosto',
-    'septiembre',
-    'octubre',
-    'noviembre',
-    'diciembre',
-  ];
-  return '${f.day} de ${meses[f.month - 1]} de ${f.year}';
 }

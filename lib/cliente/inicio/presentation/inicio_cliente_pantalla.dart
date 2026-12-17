@@ -7,7 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+
 import 'package:agroya/cliente/inicio/presentation/abrir_bandeja_avisos.dart';
+
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -161,11 +163,11 @@ class _FranjaBarraEstado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final estilo = paleta.brillo == Brightness.dark
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark;
+    // La franja ya pinta el fondo: la barra queda transparente. Un color
+    // opaco aquí lo heredaban las páginas siguientes en Android < 15 y
+    // tapaba su cabecera verde.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: estilo.copyWith(statusBarColor: paleta.fondo),
+      value: BarrasSistemaCampo.estilo(paleta.brillo),
       child: ColoredBox(
         color: paleta.fondo,
         child: SizedBox(

@@ -8,8 +8,10 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart'
     show FallaMarketplace, Lote;
 import '../../../nucleo/marketplace/foto_preparador.dart';
+
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_cubit.dart';
+
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart'
     show ControlMapaCampo;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
@@ -582,7 +584,7 @@ class _Encabezado extends StatelessWidget {
       ),
     );
     final banda = AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: BarrasSistemaCampo.sobreBanda(paleta.brillo),
       child: Container(
         decoration: BoxDecoration(color: paleta.cabecera, borderRadius: forma),
         child: ClipRRect(

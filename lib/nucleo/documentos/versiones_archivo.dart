@@ -45,6 +45,7 @@ class VersionDocumento {
     this.subidoEn,
     this.motivoRechazo,
     this.urlMiniatura,
+    this.urlMedia,
     this.venceEn,
   });
 
@@ -64,6 +65,9 @@ class VersionDocumento {
 
   /// URL relativa y firmada de corta vida; `null` si no hay vista previa.
   final String? urlMiniatura;
+
+  /// Vista previa de tamaño medio, para verla en grande; también firmada.
+  final String? urlMedia;
 }
 
 /// Un archivo elegido, en memoria hasta subirlo.

@@ -11,7 +11,6 @@ import 'package:agroya/cliente/verificacion/domain/verificacion.dart';
 import 'package:agroya/cliente/verificacion/domain/verificacion_repositorio.dart';
 import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/documentos/versiones_archivo.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
@@ -122,6 +121,7 @@ Future<void> _montar(
   VerificacionRepositorio repo, {
   required Size tamano,
   required double escala,
+  ModoVisualCampo modo = ModoVisualCampo.claro,
 }) async {
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
@@ -133,7 +133,6 @@ Future<void> _montar(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<VerificacionRepositorio>.value(value: repo),
-        RepositoryProvider<SelectorArchivos>.value(value: _SinArchivos()),
         RepositoryProvider<PreparadorFoto>.value(value: preparadorDePrueba()),
         RepositoryProvider<GestorPermisos>.value(
           value: GestorPermisosEnMemoria(),
@@ -144,10 +143,7 @@ Future<void> _montar(
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
         debugShowCheckedModeBanner: false,
-        theme: AgrocomThemeCampo.construir(
-          modo: ModoVisualCampo.claro,
-          flavor: Flavor.cliente,
-        ),
+        theme: AgrocomThemeCampo.construir(modo: modo, flavor: Flavor.cliente),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(escala),
@@ -162,12 +158,6 @@ Future<void> _montar(
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
-}
-
-class _SinArchivos implements SelectorArchivos {
-  @override
-  Future<List<ArchivoPorSubir>> elegirVarios({bool varios = true}) async =>
-      const [];
 }
 
 void main() {
@@ -191,6 +181,51 @@ void main() {
           );
         }
       });
+    }
+  }
+
+  // La pantalla de la selfie: falta, en revisión y rechazada con su motivo.
+  for (final (nombre, estado) in [
+    ('falta', 'por_subir'),
+    ('en_revision', 'en_revision'),
+    ('rechazado', 'rechazada'),
+  ]) {
+    for (final modo in ModoVisualCampo.values) {
+      for (final (tamano, escala) in _variantes) {
+        final id =
+            'verificacion_foto_${nombre}_${modo.name}_${_sufijo(tamano, escala)}';
+        testWidgets(id, (tester) async {
+          await _montar(
+            tester,
+            VerificacionDemo(inicial: _estados[estado]!),
+            tamano: tamano,
+            escala: escala,
+            modo: modo,
+          );
+          final fila = find.byKey(const Key('documento-selfie'));
+          if (fila.evaluate().isEmpty) {
+            await tester.scrollUntilVisible(
+              fila,
+              200,
+              scrollable: find.byType(Scrollable).first,
+            );
+          }
+          await tester.ensureVisible(fila);
+          await tester.pump(const Duration(milliseconds: 300));
+          await tester.tap(fila);
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(find.byType(VerificacionFotoPantalla), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          if (conGoldens) {
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile('goldens/$id.png'),
+            );
+          }
+        });
+      }
     }
   }
 }

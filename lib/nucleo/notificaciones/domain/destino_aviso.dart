@@ -1,7 +1,8 @@
 /// A dónde lleva una notificación al tocarla: la carga que arma
 /// [PresentadorAvisos] a partir de `recurso_tipo` y `recurso_id` del aviso del
-/// servidor. Tipos conocidos: `solicitud`, `oferta` y `ticket`; `solicitudes`
-/// (id 0) lleva a la lista cuando llegaron varias a la vez.
+/// servidor. Tipos conocidos: `solicitud`, `oferta`, `ticket` y
+/// `solicitud_cambio_datos` (lleva a «Mis datos»); `solicitudes` (id 0) lleva
+/// a la lista cuando llegaron varias a la vez.
 ///
 /// Opcionalmente lleva el tipo del aviso ([tipoDeAviso], p. ej.
 /// `mensaje_nuevo`) y el estado de la solicitud si se conoce ([estado]), para

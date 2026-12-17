@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/operador/cuenta/domain/mis_datos_repositorio.dart';
 import 'package:agroya/operador/cuenta/presentation/mis_datos_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
@@ -45,7 +44,6 @@ class PerfilPantalla extends StatelessWidget {
     this.onVerDrones,
     this.conAvisos = true,
     this.alSalir,
-    this.bloqueo,
     this.conCuenta = false,
     super.key,
   });
@@ -62,9 +60,6 @@ class PerfilPantalla extends StatelessWidget {
   /// Cierra la sesión. Sin él no se ofrecen ni salir ni eliminar la cuenta.
   final VoidCallback? alSalir;
 
-  /// Si está, ofrece activar el desbloqueo con huella o rostro (ADR 0026).
-  final BloqueoBiometrico? bloqueo;
-
   /// Con cuenta real, «Verificación y documentos» abre la página que sube
   /// lo que falta; sin ella, la de solo lectura con su vigencia.
   final bool conCuenta;
@@ -79,7 +74,6 @@ class PerfilPantalla extends StatelessWidget {
         onVerDrones: onVerDrones,
         conAvisos: conAvisos,
         alSalir: alSalir,
-        bloqueo: bloqueo,
         conCuenta: conCuenta,
       ),
     );
@@ -93,7 +87,6 @@ class PerfilVista extends StatelessWidget {
     this.onVerDrones,
     this.conAvisos = true,
     this.alSalir,
-    this.bloqueo,
     this.conCuenta = false,
     super.key,
   });
@@ -102,7 +95,6 @@ class PerfilVista extends StatelessWidget {
   final VoidCallback? onVerDrones;
   final bool conAvisos;
   final VoidCallback? alSalir;
-  final BloqueoBiometrico? bloqueo;
   final bool conCuenta;
 
   @override
@@ -128,7 +120,6 @@ class PerfilVista extends StatelessWidget {
               onVerDrones: onVerDrones,
               conAvisos: conAvisos,
               alSalir: alSalir,
-              bloqueo: bloqueo,
               conCuenta: conCuenta,
             ),
           },
@@ -158,7 +149,6 @@ class _Contenido extends StatelessWidget {
     required this.onVerDrones,
     required this.conAvisos,
     required this.alSalir,
-    required this.bloqueo,
     required this.conCuenta,
     super.key,
   });
@@ -168,7 +158,6 @@ class _Contenido extends StatelessWidget {
   final VoidCallback? onVerDrones;
   final bool conAvisos;
   final VoidCallback? alSalir;
-  final BloqueoBiometrico? bloqueo;
   final bool conCuenta;
 
   void _abrir(BuildContext context, Widget pantalla) {
@@ -196,7 +185,9 @@ class _Contenido extends StatelessWidget {
         FilaMisDatosPerfil(
           alToque: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => const MisDatosProveedorPantalla(),
+              builder: (_) => MisDatosProveedorPantalla(
+                alCerrarSesion: () => _salir(context),
+              ),
             ),
           ),
         ),
@@ -216,7 +207,7 @@ class _Contenido extends StatelessWidget {
           SliverCabeceraPerfilCampo(
             imagen: ImagenesCampo.perfilOperador,
             alineacionImagen: const Alignment(-0.2, -0.3),
-            accion: MenuConfiguracionCampo(bloqueo: bloqueo),
+            accion: const MenuConfiguracionCampo(),
             insignia: _InsigniaAprobacion(proveedor: p),
             avatar: AvatarFotoPerfil(
               iniciales: p.iniciales,
@@ -323,9 +314,7 @@ class _Contenido extends StatelessWidget {
                       const GrupoAyudaPerfil(),
                     ],
                     const SizedBox(height: EspaciadoCampo.xl),
-                    GrupoPrivacidadPerfil(
-                      alCerrarSesion: () => _salir(context),
-                    ),
+                    const GrupoPrivacidadPerfil(),
                     const SizedBox(height: EspaciadoCampo.xl),
                     BotonCerrarSesionPerfil(alSalir: () => _salir(context)),
                   ],

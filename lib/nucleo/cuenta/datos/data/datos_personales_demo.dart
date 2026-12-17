@@ -2,27 +2,32 @@ import '../../../marketplace/dominio/falla.dart';
 import '../domain/datos_personales.dart';
 import '../domain/datos_personales_repositorio.dart';
 
-/// En memoria, para el modo demo y las pruebas. Reproduce la regla del
-/// servidor: una edición libre y, después, solo solicitudes de cambio (una
-/// abierta a la vez).
+/// En memoria, para el modo demo y las pruebas. Imita las respuestas del
+/// servidor: edición libre sin aprobar y, aprobada, solicitudes de cambio
+/// (una pendiente a la vez); el celular siempre directo.
 class DatosPersonalesDemo implements DatosPersonalesRepositorio {
   DatosPersonalesDemo(
     this._datos, {
     bool puedeEditar = true,
+    SolicitudCambio? solicitud,
     this.latencia = const Duration(milliseconds: 500),
     DateTime Function() reloj = DateTime.now,
   }) : _puedeEditar = puedeEditar,
+       _solicitud = solicitud,
        _reloj = reloj;
 
   DatosPersonales _datos;
-  bool _puedeEditar;
+  final bool _puedeEditar;
   SolicitudCambio? _solicitud;
   final Duration latencia;
   final DateTime Function() _reloj;
 
+  bool get _pendiente => _solicitud?.estado == EstadoSolicitudCambio.pendiente;
+
   EstadoDatosPersonales get _estado => EstadoDatosPersonales(
     datos: _datos,
     puedeEditar: _puedeEditar,
+    puedeSolicitar: !_puedeEditar && !_pendiente,
     solicitud: _solicitud,
   );
 
@@ -38,22 +43,28 @@ class DatosPersonalesDemo implements DatosPersonalesRepositorio {
   }
 
   @override
-  Future<EstadoDatosPersonales> editarUnaVez(DatosPersonales datos) async {
+  Future<EstadoDatosPersonales> guardar(DatosEditables datos) async {
     await _esperar();
-    if (!_puedeEditar) {
+    final identidad =
+        datos.nombres != null ||
+        datos.apellidos != null ||
+        datos.documento != null;
+    if (!_puedeEditar && identidad) {
       throw const OperacionRechazada(
-        'Ya usaste tu edición.',
+        'Tu cuenta ya está aprobada: pide el cambio a la oficina.',
         codigo: 409,
-        motivo: 'edicion_agotada',
+        motivo: 'requiere_solicitud',
       );
     }
-    _datos = datos;
-    _puedeEditar = false;
+    _datos = _datos.aplicar(datos);
     return _estado;
   }
 
   @override
-  Future<SolicitudCambio> solicitarCambio(String motivo) async {
+  Future<SolicitudCambio> solicitarCambio({
+    required String motivo,
+    required DatosEditables datos,
+  }) async {
     await _esperar();
     if (_puedeEditar) {
       throw const OperacionRechazada(
@@ -62,16 +73,31 @@ class DatosPersonalesDemo implements DatosPersonalesRepositorio {
         motivo: 'edicion_disponible',
       );
     }
-    if (_solicitud?.abierta ?? false) {
+    if (_pendiente) {
       throw const OperacionRechazada(
-        'Ya tienes una solicitud en revisión.',
+        'Ya tienes una solicitud pendiente.',
         codigo: 409,
         motivo: 'solicitud_abierta',
       );
     }
+    if (datos.vacio) {
+      throw const OperacionRechazada(
+        'No hay cambios.',
+        codigo: 422,
+        motivo: 'sin_cambios',
+      );
+    }
+    final antes = _datos.editables;
     return _solicitud = SolicitudCambio(
-      motivo: motivo,
+      id: '${_reloj().millisecondsSinceEpoch}',
       estado: EstadoSolicitudCambio.pendiente,
+      motivo: motivo,
+      datosAnteriores: DatosEditables(
+        nombres: datos.nombres == null ? null : antes.nombres,
+        apellidos: datos.apellidos == null ? null : antes.apellidos,
+        documento: datos.documento == null ? null : antes.documento,
+      ),
+      datosPropuestos: datos,
       creada: _reloj(),
     );
   }

@@ -10,14 +10,18 @@
 
 import 'dart:io' show Platform;
 
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../cliente/dobles_cliente.dart';
 
@@ -98,7 +102,23 @@ Future<void> _tocar(WidgetTester tester, Finder objetivo) async {
 }
 
 Future<void> _irAlRegistro(WidgetTester tester) =>
-    _tocar(tester, find.byKey(const Key('login-crear-cuenta')));
+    _tocar(tester, find.byKey(const Key('entrada-crear-cuenta')));
+
+/// Sin sesión, la app abre en la portada compartida (ADR 0047): «Ingresar»
+/// lleva a la entrada por celular.
+Future<void> _ingresar(WidgetTester tester) =>
+    _tocar(tester, find.byKey(const Key('portada-cliente-entrar')));
+
+/// Acceso demo cuyo registro falla por falta de red.
+class _RegistroSinRed extends AccesoDemo {
+  _RegistroSinRed(super.almacen)
+    : super(latencia: Duration.zero, onboardingVisto: true);
+
+  @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) async => throw const RegistroSinConexion();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -108,6 +128,8 @@ void main() {
     await _cargarFuente('JetBrains Mono', 'assets/fonts/JetBrainsMono.ttf');
     await _cargarFuente('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
   });
+
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   final saltar = !Platform.isMacOS;
 
@@ -144,67 +166,70 @@ void main() {
         if (!oscuro) await _comparar(tester, 'onboarding_3_$modo');
       });
 
-      testWidgets('ingreso: vacío, validación y error', skip: saltar, (
-        tester,
-      ) async {
+      testWidgets('entrada solo con el correo', skip: saltar, (tester) async {
         await _abrir(tester, sinSesion(), oscuro: oscuro);
-        await _comparar(tester, 'login_$modo');
-
-        await _tocar(tester, find.byKey(const Key('login-ingresar')));
-        await _comparar(tester, 'login_validacion_$modo');
-
-        await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
-        await tester.enterText(
-          find.bySemanticsLabel('Contraseña'),
-          AccesoDemo.contrasenaIncorrecta,
-        );
-        await _tocar(tester, find.byKey(const Key('login-ingresar')));
-        await _comparar(tester, 'login_error_$modo');
-
-        await tester.enterText(
-          find.bySemanticsLabel('Usuario'),
-          AccesoDemo.usuarioSinConexion,
-        );
-        await tester.enterText(
-          find.bySemanticsLabel('Contraseña'),
-          'segura123',
-        );
-        await _tocar(tester, find.byKey(const Key('login-ingresar')));
-        await _comparar(tester, 'login_sin_conexion_$modo');
+        await _comparar(tester, 'portada_$modo');
+        await _ingresar(tester);
+        await _comparar(tester, 'entrada_$modo');
       });
 
-      testWidgets('registro: vacío y error por campo', skip: saltar, (
+      testWidgets('registro a medias: continuar', skip: saltar, (tester) async {
+        SharedPreferences.setMockInitialValues({
+          PrerregistroStore.claveNombre: 'Ana',
+          PrerregistroStore.claveApellido: 'Roca',
+          PrerregistroStore.claveTelefono: '+59171234567',
+        });
+        await _abrir(tester, sinSesion(), oscuro: oscuro);
+        await _comparar(tester, 'retomar_registro_$modo');
+      });
+
+      testWidgets('registro: nombre y falla del servidor', skip: saltar, (
         tester,
       ) async {
-        await _abrir(tester, sinSesion(), oscuro: oscuro);
+        await _abrir(
+          tester,
+          dependenciasDePrueba(acceso: _RegistroSinRed(almacenFijo())),
+          oscuro: oscuro,
+        );
+        await _ingresar(tester);
         await _irAlRegistro(tester);
         await _comparar(tester, 'registro_$modo');
 
+        // Nombre, casillas legales, celular y código: el servidor responde
+        // sin conexión y la pantalla ofrece «Reintentar».
         await tester.enterText(
-          find.bySemanticsLabel('Nombre completo'),
-          'Ana Roca Vaca',
-        );
-        await tester.enterText(find.bySemanticsLabel('Teléfono'), '77123456');
-        await tester.enterText(
-          find.bySemanticsLabel('Usuario'),
-          AccesoDemo.usuarioOcupado,
+          find.byKey(const Key('paso-nombre-nombre')),
+          'Ana',
         );
         await tester.enterText(
-          find.bySemanticsLabel('Contraseña'),
-          'segura123',
+          find.byKey(const Key('paso-nombre-apellido')),
+          'Roca Vaca',
         );
-        await tester.enterText(
-          find.bySemanticsLabel('Correo de respaldo'),
-          'ana.roca@correo.bo',
-        );
-        // El registro es un asistente: primero los datos y al final el
-        // bloque legal con «Crear cuenta». El error del servidor regresa al
-        // paso del campo.
-        await _tocar(tester, find.byKey(const Key('registro-continuar')));
+        await tester.pump();
+        await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
         await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-        await _tocar(tester, find.byKey(const Key('registro-crear')));
-        await _comparar(tester, 'registro_error_campo_$modo');
+        await tester.enterText(
+          find.byKey(const Key('paso-celular-correo')),
+          'ana@example.com',
+        );
+        await tester.enterText(
+          find.byKey(const Key('registro-otro-celular')),
+          '77123456',
+        );
+        await tester.enterText(
+          find.byKey(const Key('registro-cedula')),
+          '1234567 LP',
+        );
+        await tester.pump();
+        await _tocar(tester, find.byKey(const Key('paso-celular-enviar')));
+        await tester.enterText(
+          find.byKey(const Key('campo-codigo-celular')),
+          VerificacionCodigoDemo.codigoValido,
+        );
+        await tester.pump();
+        await _asentar(tester);
+        await _comparar(tester, 'registro_falla_$modo');
       });
 
       testWidgets('inicio: con servicios', skip: saltar, (tester) async {
@@ -259,9 +284,11 @@ void main() {
       await _comparar(tester, 'onboarding_1_texto200');
     });
 
-    testWidgets('ingreso y registro', skip: saltar, (tester) async {
+    testWidgets('entrada y registro', skip: saltar, (tester) async {
       await _abrir(tester, sinSesion(), tamano: _telefonoChico, escala: 2);
-      await _comparar(tester, 'login_texto200');
+      await _comparar(tester, 'portada_texto200');
+      await _ingresar(tester);
+      await _comparar(tester, 'entrada_texto200');
       await _irAlRegistro(tester);
       await _comparar(tester, 'registro_texto200');
     });
@@ -278,16 +305,25 @@ void main() {
   });
 
   group('iPad', () {
-    testWidgets('horizontal: presentación, ingreso e inicio', skip: saltar, (
+    testWidgets('horizontal: presentación, entrada e inicio', skip: saltar, (
       tester,
     ) async {
       await _abrir(tester, primerUso(), tamano: _ipadHorizontal);
       await _comparar(tester, 'ipad_h_onboarding_1');
       await _tocar(tester, find.byKey(const Key('onboarding-saltar')));
-      await _comparar(tester, 'ipad_h_login');
-      await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
-      await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
-      await _tocar(tester, find.byKey(const Key('login-ingresar')));
+      await _comparar(tester, 'ipad_h_entrada');
+      await tester.enterText(
+        find.byKey(const Key('paso-celular-correo')),
+        'ana@example.com',
+      );
+      await tester.pump();
+      await _tocar(tester, find.byKey(const Key('paso-celular-enviar')));
+      await tester.enterText(
+        find.byKey(const Key('campo-codigo-celular')),
+        VerificacionCodigoDemo.codigoValido,
+      );
+      await tester.pump();
+      await _asentar(tester);
       await _comparar(tester, 'ipad_h_inicio');
     });
 

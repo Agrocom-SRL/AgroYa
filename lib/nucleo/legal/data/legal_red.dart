@@ -33,7 +33,6 @@ abstract final class MapeoLegal {
     return ContactoSoporte(
       correo: canal('correo'),
       telefono: canal('telefono'),
-      whatsapp: canal('whatsapp'),
     );
   }
 

@@ -173,7 +173,6 @@ void main() {
       'NSCameraUsageDescription',
       'NSPhotoLibraryUsageDescription',
       'NSLocationWhenInUseUsageDescription',
-      'NSFaceIDUsageDescription',
     ]) {
       test('$clave tiene texto de propósito en español', () {
         final texto = valor(clave);
@@ -183,6 +182,10 @@ void main() {
         expect(texto, startsWith('AgroYa'));
       });
     }
+
+    test('no pide Face ID: la app no tiene bloqueo biométrico (ADR 0052)', () {
+      expect(plist, isNot(contains('NSFaceIDUsageDescription')));
+    });
 
     test('los avisos urgentes (time-sensitive) están en los entitlements', () {
       final derechos = leer('ios/Runner/Runner.entitlements');

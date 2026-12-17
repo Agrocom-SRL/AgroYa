@@ -42,7 +42,7 @@ La clave de **desarrollo** (otra clave de Maps, nunca la de producción) admite 
 Para comprobar las huellas de un keystore (pide la contraseña por la terminal; nunca la pongas en la línea de comandos):
 
 ```bash
-keytool -list -v -keystore /Users/miguel/Documents/agrocom-upload.jks -alias upload
+keytool -list -v -keystore "/Users/miguel/Documents/Play Store/agrocom-upload.jks" -alias upload
 keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey
 ```
 

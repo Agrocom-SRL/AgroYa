@@ -78,17 +78,19 @@ void main() {
   });
 
   group('fecha deseada', () {
-    test('se ofrece de mañana a la anticipación máxima de 365 días', () {
+    test('se ofrece de hoy a la anticipación máxima de 365 días', () {
       final fechas = ReglasSolicitud.fechasDisponibles(ahoraDePrueba);
-      expect(fechas, hasLength(365));
-      expect(fechas.first, DateTime(2026, 11, 24));
+      expect(fechas, hasLength(366));
+      expect(fechas.first, DateTime(2026, 11, 23));
       expect(fechas.last, DateTime(2027, 11, 23));
     });
 
-    test('hoy, ayer y más allá de 365 días son inválidas', () {
+    test('hoy es válida; ayer y más allá de 365 días son inválidas', () {
       String? error(DateTime f) =>
           ReglasSolicitud.errorDeFecha(f, ahoraDePrueba);
-      expect(error(DateTime(2026, 11, 23, 23, 59)), isNotNull);
+      expect(error(DateTime(2026, 11, 23, 23, 59)), isNull);
+      expect(error(DateTime(2026, 11, 23)), isNull);
+      expect(error(DateTime(2026, 11, 22, 23, 59)), isNotNull);
       expect(error(DateTime(2026, 11, 22)), isNotNull);
       expect(error(DateTime(2027, 11, 24)), isNotNull);
       expect(error(DateTime(2026, 11, 24)), isNull);
@@ -143,5 +145,39 @@ void main() {
         );
       },
     );
+  });
+
+  group('ventana del periodo', () {
+    test('termina tres días después de la fecha deseada', () {
+      final v = ReglasSolicitud.ventanaPara(DateTime(2026, 12, 29, 15));
+      expect(v.desde, DateTime(2026, 12, 29));
+      expect(v.hasta, DateTime(2027, 1, 1));
+    });
+
+    test('una urgente no pasa de su fecha límite', () {
+      final v = ReglasSolicitud.ventanaPara(
+        DateTime(2026, 12, 10),
+        fechaLimite: DateTime(2026, 12, 11),
+      );
+      expect(v.hasta, DateTime(2026, 12, 11));
+    });
+
+    test('una fecha límite lejana o anterior a la fecha se ignora', () {
+      final f = DateTime(2026, 12, 10);
+      expect(
+        ReglasSolicitud.ventanaPara(
+          f,
+          fechaLimite: DateTime(2026, 12, 20),
+        ).hasta,
+        DateTime(2026, 12, 13),
+      );
+      expect(
+        ReglasSolicitud.ventanaPara(
+          f,
+          fechaLimite: DateTime(2026, 12, 9),
+        ).hasta,
+        DateTime(2026, 12, 13),
+      );
+    });
   });
 }

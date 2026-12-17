@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,15 +9,19 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart';
+import 'package:agroya/operador/cuenta/presentation/documento_detalle_pantalla.dart';
 import 'package:agroya/operador/cuenta/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/textos_cuenta.dart';
+import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
+import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 
 /// Deja pasar al contenido (el mapa de solicitudes) solo a un proveedor
 /// aprobado. Mientras no, muestra [EstadoCuentaPantalla]: la app queda en solo
 /// lectura (CLAUDE.md, «Alta de proveedores»). Relee el estado al volver de
-/// segundo plano; el servidor decide.
+/// segundo plano y cuando el servidor avisa que la cuenta cambió
+/// (`cuenta.actualizada` en el [BusDeCambios]); el servidor decide.
 class PuertaAprobacion extends StatelessWidget {
   const PuertaAprobacion({required this.child, super.key});
 
@@ -42,14 +48,23 @@ class _Observador extends StatefulWidget {
 }
 
 class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
+  StreamSubscription<void>? _cambiosCuenta;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Aprobación, rechazo o documentos revisados: el servidor avisa por el
+    // canal en vivo y la pantalla se relee sola, sin botón «Actualizar».
+    final cubit = context.read<EstadoCuentaCubit>();
+    _cambiosCuenta = context.read<BusDeCambios?>()?.cuentaActualizada.listen(
+      (_) => cubit.actualizar(),
+    );
   }
 
   @override
   void dispose() {
+    unawaited(_cambiosCuenta?.cancel());
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -115,12 +130,14 @@ class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
 ///   y qué significa y, mientras la cuenta está pendiente, el paso a paso
 ///   (registro, documentos, revisión) con el paso en curso; el motivo, si lo
 ///   hay, en un aviso de alerta.
-/// - «Qué falta»: un grupo de filas con la casilla de cada documento
-///   pendiente.
-/// - «Actualizar» (secundario verde) relee el estado; también al tirar
-///   hacia abajo.
-/// - Al pie, una acción principal verde: subir lo que falta o, tras un
-///   rechazo, reenviar. Acciones de 56 (72 en el oscuro de campo).
+/// - «Qué falta»: una fila tocable por cada cosa que la persona todavía
+///   tiene que hacer (cada documento sin enviar, el dron o sus fotos) que
+///   lleva directo a donde se completa; un documento enviado (en revisión)
+///   ya no aparece. Al volver se relee el estado; también al tirar hacia
+///   abajo y cuando el servidor avisa un cambio de la cuenta. No hay botón «Actualizar» ni «Subir
+///   documentos».
+/// - Al pie, solo tras un rechazo, la acción principal «Volver a enviar a
+///   revisión». Acciones de 56 (72 en el oscuro de campo).
 class EstadoCuentaPantalla extends StatelessWidget {
   const EstadoCuentaPantalla({super.key});
 
@@ -188,16 +205,20 @@ class EstadoCuentaPantalla extends StatelessWidget {
             textoEnviando: l10n.envioReenviando,
             onPressed: () => cubit.reenviar(mensajeSinRed: l10n.cuentaSinRed),
           )
-        : cuenta.debeSubirDocumentos
-        ? BotonPrimarioCampo(
-            key: const Key('cuenta-subir-documentos'),
-            texto: l10n.cuentaSubirDocumentos,
-            icono: Icons.photo_camera_outlined,
-            anchoCompleto: true,
-            onPressed: () =>
-                abrirDocumentos(context, alVolver: cubit.actualizar),
-          )
         : null;
+    final faltaDron =
+        cuenta.siguientePaso == SiguientePasoProveedor.registrarDron;
+    final faltanFotosDron =
+        cuenta.siguientePaso == SiguientePasoProveedor.subirFotosDron;
+    // Sin dron, directo al formulario; con el dron sin fotos, a «Mis
+    // drones», donde se abre el dron para agregarlas. Al volver se relee.
+    Future<void> abrir(Widget pantalla) async {
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
+      await cubit.actualizar();
+    }
+
     final pie = boton == null
         ? null
         : ConstrainedBox(
@@ -283,36 +304,40 @@ class EstadoCuentaPantalla extends StatelessWidget {
               key: const Key('cuenta-que-falta'),
               titulo: l10n.cuentaQueFalta,
               filas: [
-                if (cuenta.documentosFaltantes.isEmpty)
+                if (cuenta.pendientes.isEmpty && !faltaDron && !faltanFotosDron)
                   FilaAjusteCampo(
                     icono: Icons.task_alt_rounded,
                     titulo: l10n.cuentaNadaFalta,
-                  )
-                else
-                  for (final tipo in cuenta.documentosFaltantes)
-                    FilaAjusteCampo(
-                      icono: tipo.icono,
-                      titulo: tipo.etiqueta(l10n),
-                      detalle: l10n.documentosEtapaFaltante,
+                  ),
+                for (final tipo in cuenta.pendientes)
+                  FilaAjusteCampo(
+                    clave: Key('cuenta-falta-${tipo.codigo}'),
+                    icono: tipo.icono,
+                    titulo: tipo.etiqueta(l10n),
+                    detalle: l10n.cuentaFaltaDocumentoDetalle,
+                    alToque: () => abrirDocumento(
+                      context,
+                      tipo,
+                      alVolver: cubit.actualizar,
                     ),
+                  ),
+                if (faltaDron)
+                  FilaAjusteCampo(
+                    clave: const Key('cuenta-falta-dron'),
+                    icono: Icons.flight_rounded,
+                    titulo: l10n.cuentaFaltaDron,
+                    detalle: l10n.cuentaFaltaDronDetalle,
+                    alToque: () => abrir(const DronFormularioPantalla()),
+                  ),
+                if (faltanFotosDron)
+                  FilaAjusteCampo(
+                    clave: const Key('cuenta-falta-fotos-dron'),
+                    icono: Icons.add_a_photo_outlined,
+                    titulo: l10n.cuentaFaltanFotosDron,
+                    detalle: l10n.cuentaFaltanFotosDronDetalle,
+                    alToque: () => abrir(const DronesPantalla()),
+                  ),
               ],
-            ),
-            const SizedBox(height: PaginaPerfilCampo.separacion),
-            Semantics(
-              label: estado.actualizando
-                  ? l10n.cuentaActualizandoSemantica
-                  : null,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: lado),
-                child: BotonSecundarioCampo(
-                  key: const Key('cuenta-actualizar'),
-                  texto: l10n.cuentaActualizar,
-                  icono: Icons.refresh_rounded,
-                  anchoCompleto: true,
-                  enAcento: true,
-                  onPressed: estado.actualizando ? null : cubit.actualizar,
-                ),
-              ),
             ),
           ],
         ),

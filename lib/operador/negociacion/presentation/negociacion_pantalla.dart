@@ -480,6 +480,14 @@ bool _conPrecioDelCliente(NegociacionEstado estado) {
   return aceptable != null && estado.precio == aceptable.toBigInt().toInt();
 }
 
+/// Lo escrito con el teclado: bolivianos enteros, leídos como `Decimal`
+/// (nunca `double`). Vacío o ilegible no cambia nada; el servidor valida.
+void _escrito(NegociacionCubit cubit, String texto) {
+  final valor = Decimal.tryParse(texto.trim().replaceAll(',', '.'));
+  if (valor == null) return;
+  cubit.cambiarPrecio(valor.truncate().toBigInt().toInt());
+}
+
 /// Tu precio: el selector −/+ del precio por hectárea en su caja con borde
 /// del acento (solo la cifra en mono 36/700 y «Bs por hectárea» debajo),
 /// el total estimado en su tarjeta clara y la justificación opcional. El
@@ -517,8 +525,10 @@ class _Precio extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(EspaciadoCampo.m),
+            // Si el cliente cambia su precio, el campo se reconstruye con el
+            // precio vigente del estado (el texto escrito no queda viejo).
             child: SelectorCantidadCampo(
-              key: const ValueKey('negociacion-precio'),
+              key: ValueKey(estado.precioDelCliente),
               valor: precio,
               etiqueta: l10n.proveedorNegociacionPrecioPorHectarea2,
               etiquetaMenos: l10n.operadorOfertarBajar,
@@ -530,6 +540,11 @@ class _Precio extends StatelessWidget {
               estiloValor: TipografiaCampo.cifraHeroe,
               expandido: true,
               formato: FormatoMarketplace.bsNumero,
+              editable: true,
+              textoInicial: estado.precio.toString(),
+              claveCampo: const ValueKey('negociacion-precio'),
+              formatoEdicion: (v) => v.toBigInt().toString(),
+              onTexto: estado.enviando ? null : (t) => _escrito(cubit, t),
               onCambio: estado.enviando
                   ? null
                   : (v) => cubit.cambiarPrecio(v.toBigInt().toInt()),

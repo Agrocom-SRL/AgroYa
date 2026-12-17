@@ -6,9 +6,14 @@ import '../domain/mis_datos_repositorio.dart';
 
 /// «Mis datos» del cliente: abre siempre, aunque la cuenta no esté aprobada.
 class MisDatosClientePantalla extends StatelessWidget {
-  const MisDatosClientePantalla({super.key});
+  const MisDatosClientePantalla({this.alCerrarSesion, super.key});
+
+  /// Limpia la sesión si la persona elimina su cuenta desde «Mis datos».
+  final VoidCallback? alCerrarSesion;
 
   @override
-  Widget build(BuildContext context) =>
-      MisDatosPagina(leer: context.read<MisDatosClienteRepositorio>().cargar);
+  Widget build(BuildContext context) => MisDatosPagina(
+    leer: context.read<MisDatosClienteRepositorio>().cargar,
+    alCerrarSesion: alCerrarSesion,
+  );
 }

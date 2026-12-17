@@ -1,5 +1,5 @@
 // Documentos con versiones en la verificación del cliente (ADR 0043):
-// `requisitos` del servidor, PDF aceptado, tamaño y formato, subida
+// `requisitos` del servidor, subida
 // independiente de la selfie y del documento (el fallo de una no toca a la
 // otra), anular y reemplazo pendiente con la vigente a la vista.
 
@@ -24,23 +24,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../nucleo/marketplace/dobles_foto.dart';
-
-class _Selector implements SelectorArchivos {
-  _Selector(this.archivos);
-  final List<ArchivoPorSubir> archivos;
-  bool? ultimoVarios;
-
-  @override
-  Future<List<ArchivoPorSubir>> elegirVarios({bool varios = true}) async {
-    ultimoVarios = varios;
-    return archivos;
-  }
-}
-
-ArchivoPorSubir _archivo(String nombre, [int bytes = 10]) => ArchivoPorSubir(
-  nombre: nombre,
-  bytes: Uint8List(bytes)..fillRange(0, bytes, 1),
-);
 
 Map<String, dynamic> _version(
   int id, {
@@ -145,13 +128,11 @@ class _Repo extends VerificacionDemo {
   }
 }
 
-VerificacionCubit _cubit(VerificacionRepositorio repo, SelectorArchivos sel) =>
-    VerificacionCubit(
-      repo,
-      preparadorDePrueba(),
-      selectorArchivos: sel,
-      reloj: () => DateTime.utc(2026, 12, 10, 12),
-    );
+VerificacionCubit _cubit(VerificacionRepositorio repo) => VerificacionCubit(
+  repo,
+  preparadorDePrueba(),
+  reloj: () => DateTime.utc(2026, 12, 10, 12),
+);
 
 CapturaVerificacion _captura(TipoFotoVerificacion tipo) => CapturaVerificacion(
   tipo: tipo,
@@ -185,58 +166,12 @@ void main() {
     });
   });
 
-  group('elegir el archivo del documento', () {
-    test('acepta un PDF y lo manda con su nombre, uno solo', () async {
-      final sel = _Selector([_archivo('cedula.pdf')]);
-      final repo = _Repo();
-      final cubit = _cubit(repo, sel);
-      final c = await cubit.elegirArchivoDocumento();
-      expect(sel.ultimoVarios, isFalse);
-      expect(c, isNotNull);
-      expect(c!.tipo, TipoFotoVerificacion.documentoIdentidad);
-      expect(c.nombreArchivo, 'cedula.pdf');
-      await cubit.enviar(c);
-      expect(repo.documentoRecibido!.nombreArchivo, 'cedula.pdf');
-      expect(cubit.state.aviso, isNull);
-      expect(cubit.state.fallo, isNull);
-    });
-
-    test(
-      'más de 50 MB o un formato que no es del contrato no se envían',
-      () async {
-        final repo = _Repo();
-        var cubit = _cubit(
-          repo,
-          _Selector([_archivo('grande.pdf', 51200 * 1024 + 1)]),
-        );
-        expect(await cubit.elegirArchivoDocumento(), isNull);
-        expect(cubit.state.aviso, AvisoCaptura.archivoMuyPesado);
-        expect(cubit.pesoMaximoMb, 50);
-
-        cubit = _cubit(repo, _Selector([_archivo('virus.exe')]));
-        expect(await cubit.elegirArchivoDocumento(), isNull);
-        expect(cubit.state.aviso, AvisoCaptura.archivoNoAdmitido);
-
-        cubit = _cubit(repo, _Selector([_archivo('vacio.png', 0)]));
-        expect(await cubit.elegirArchivoDocumento(), isNull);
-        expect(cubit.state.aviso, AvisoCaptura.archivoVacio);
-        expect(repo.documentoRecibido, isNull);
-      },
-    );
-
-    test('si la persona cancela no pasa nada', () async {
-      final cubit = _cubit(_Repo(), _Selector(const []));
-      expect(await cubit.elegirArchivoDocumento(), isNull);
-      expect(cubit.state.aviso, isNull);
-    });
-  });
-
   group('subida independiente', () {
     test(
       'si falla la selfie, el documento sube y el fallo de la selfie sigue',
       () async {
         final repo = _Repo(fallaSelfie: const SinConexion());
-        final cubit = _cubit(repo, _Selector(const []));
+        final cubit = _cubit(repo);
         await cubit.cargar();
         await cubit.enviar(_captura(TipoFotoVerificacion.selfie));
         expect(cubit.state.fallo!.tipo, TipoFotoVerificacion.selfie);
@@ -257,7 +192,7 @@ void main() {
   group('anular', () {
     test('anula y deja la verificación que devuelve el servidor', () async {
       final repo = _Repo(inicial: _conReemplazo());
-      final cubit = _cubit(repo, _Selector(const []));
+      final cubit = _cubit(repo);
       await cubit.cargar();
       await cubit.anular(11, TipoFotoVerificacion.documentoIdentidad);
       expect(repo.anuladas, [11]);
@@ -273,7 +208,7 @@ void main() {
         ..fallaAnular = const OperacionRechazada(
           'La foto ya no se puede anular.',
         );
-      final cubit = _cubit(repo, _Selector(const []));
+      final cubit = _cubit(repo);
       await cubit.cargar();
       await cubit.anular(11, TipoFotoVerificacion.documentoIdentidad);
       expect(
@@ -290,7 +225,7 @@ void main() {
   });
 
   group('pantalla', () {
-    Future<void> montar(WidgetTester tester, _Repo repo, _Selector sel) async {
+    Future<void> montar(WidgetTester tester, _Repo repo) async {
       tester.view.physicalSize = const Size(824, 2400);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
@@ -298,7 +233,6 @@ void main() {
         MultiRepositoryProvider(
           providers: [
             RepositoryProvider<VerificacionRepositorio>.value(value: repo),
-            RepositoryProvider<SelectorArchivos>.value(value: sel),
             RepositoryProvider<PreparadorFoto>.value(
               value: preparadorDePrueba(),
             ),
@@ -327,7 +261,12 @@ void main() {
       'con un reemplazo pendiente se ven la vigente y la pendiente, y se anula',
       (tester) async {
         final repo = _Repo(inicial: _conReemplazo());
-        await montar(tester, repo, _Selector(const []));
+        await montar(tester, repo);
+        // Las versiones viven en la pantalla de la foto.
+        await tester.tap(
+          find.byKey(const Key('documento-documento_identidad')),
+        );
+        await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('vigente-documento_identidad')), findsOne);
         expect(
@@ -336,10 +275,15 @@ void main() {
         );
         expect(find.text('Pendiente de verificación'), findsOne);
         expect(find.textContaining('sigue siendo válido'), findsOne);
-        // Aprobado con `puede_subir`: se puede subir un reemplazo.
+        // Aprobado con `puede_subir`: se puede tomar un reemplazo, solo con
+        // la cámara (no hay botón para elegir un archivo).
+        expect(
+          find.byKey(const Key('verificacion-documento_identidad-accion')),
+          findsOne,
+        );
         expect(
           find.byKey(const Key('verificacion-documento_identidad-archivo')),
-          findsOne,
+          findsNothing,
         );
         // Solo el reemplazo se anula; la vigente no.
         expect(find.byKey(const Key('anular-11')), findsOne);
@@ -355,36 +299,5 @@ void main() {
         );
       },
     );
-
-    testWidgets('elegir un PDF lo sube como documento', (tester) async {
-      final repo = _Repo(inicial: _conReemplazo());
-      await montar(tester, repo, _Selector([_archivo('cedula.pdf')]));
-      final boton = find.byKey(
-        const Key('verificacion-documento_identidad-archivo'),
-      );
-      await tester.ensureVisible(boton);
-      await tester.tap(boton);
-      await tester.pumpAndSettle();
-      expect(repo.documentoRecibido!.nombreArchivo, 'cedula.pdf');
-    });
-
-    testWidgets('un archivo muy pesado muestra el aviso y no sube', (
-      tester,
-    ) async {
-      final repo = _Repo(inicial: _conReemplazo());
-      await montar(
-        tester,
-        repo,
-        _Selector([_archivo('grande.pdf', 51200 * 1024 + 1)]),
-      );
-      final boton = find.byKey(
-        const Key('verificacion-documento_identidad-archivo'),
-      );
-      await tester.ensureVisible(boton);
-      await tester.tap(boton);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('más de 50 MB'), findsOne);
-      expect(repo.documentoRecibido, isNull);
-    });
   });
 }

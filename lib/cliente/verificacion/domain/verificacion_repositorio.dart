@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'verificacion.dart';
 
 /// Verificación de identidad del cliente (selfie y documento). Todo es en
@@ -18,4 +20,8 @@ abstract interface class VerificacionRepositorio {
   /// `DELETE /api/verificacion/documentos/{id}`: anula una foto que nadie
   /// revisó. Devuelve la verificación actualizada.
   Future<VerificacionIdentidad> anular(int versionId);
+
+  /// Descarga a memoria la vista previa de una versión (`url_miniatura` o
+  /// `url_media`, firmadas y de corta vida). Nada se guarda en disco.
+  Future<Uint8List?> vistaPrevia(String url);
 }

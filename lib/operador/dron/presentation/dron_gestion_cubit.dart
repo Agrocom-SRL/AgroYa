@@ -20,7 +20,7 @@ class DronGestionEstado {
     this.existentes = const [],
     this.nuevas = const {},
     this.enviando = false,
-    this.fotoCargando,
+    this.fotoCargando = false,
     this.mensaje,
     this.avisoFoto,
     this.erroresPorCampo = const {},
@@ -33,10 +33,11 @@ class DronGestionEstado {
   /// Las fotos que el servidor ya tiene (sin las marcadas para quitar).
   final List<FotoDelDron> existentes;
 
-  /// Fotos recién elegidas, ya comprimidas a menos de 300 KB, por tipo.
-  final Map<TipoFotoDron, Uint8List> nuevas;
+  /// Fotos recién elegidas, ya comprimidas a menos de 300 KB, por una clave
+  /// local en el orden en que se agregaron. Son libres: sin tipo (ADR 0054).
+  final Map<int, Uint8List> nuevas;
   final bool enviando;
-  final TipoFotoDron? fotoCargando;
+  final bool fotoCargando;
 
   /// Error general del envío (sin red, `409`, `403`...).
   final String? mensaje;
@@ -44,31 +45,24 @@ class DronGestionEstado {
   /// Aviso de la última captura (foto muy pesada).
   final String? avisoFoto;
 
-  /// Mensajes por campo de un `422` (`numero_serie`, `capacidad_tanque_l`...).
+  /// Mensajes por campo de un `422` (`marca`, `capacidad_tanque_l`...).
   final Map<String, String> erroresPorCampo;
   final ResultadoGestionDron? resultado;
 
   bool get terminado => resultado != null;
 
-  /// La foto que el servidor ya tiene de [tipo], si hay.
-  FotoDelDron? existente(TipoFotoDron tipo) {
-    for (final f in existentes) {
-      if (f.tipo == tipo.codigo) return f;
-    }
-    return null;
-  }
-
-  /// Hay una foto (nueva o ya subida) por cada tipo que se pide para aprobar.
-  bool get fotosObligatoriasListas => TipoFotoDron.values
-      .where((t) => t.obligatoria)
-      .every((t) => nuevas.containsKey(t) || existente(t) != null);
+  /// Hay al menos una foto del dron, nueva o ya subida en revisión o
+  /// aprobada: una rechazada no cuenta (ADR 0091 de la API).
+  bool get fotosListas =>
+      nuevas.isNotEmpty ||
+      existentes.any((f) => f.estado != EstadoFotoDron.rechazada);
 
   DronGestionEstado copiarCon({
     bool? cargando,
     List<FotoDelDron>? existentes,
-    Map<TipoFotoDron, Uint8List>? nuevas,
+    Map<int, Uint8List>? nuevas,
     bool? enviando,
-    TipoFotoDron? Function()? fotoCargando,
+    bool? fotoCargando,
     String? Function()? mensaje,
     String? Function()? avisoFoto,
     Map<String, String>? erroresPorCampo,
@@ -78,7 +72,7 @@ class DronGestionEstado {
     existentes: existentes ?? this.existentes,
     nuevas: nuevas ?? this.nuevas,
     enviando: enviando ?? this.enviando,
-    fotoCargando: fotoCargando != null ? fotoCargando() : this.fotoCargando,
+    fotoCargando: fotoCargando ?? this.fotoCargando,
     mensaje: mensaje != null ? mensaje() : this.mensaje,
     avisoFoto: avisoFoto != null ? avisoFoto() : this.avisoFoto,
     erroresPorCampo: erroresPorCampo ?? this.erroresPorCampo,
@@ -107,7 +101,8 @@ class DronGestionCubit extends Cubit<DronGestionEstado> {
   String? _dronId;
   var _datosGuardados = false;
   final _quitadas = <int>{};
-  final _subidas = <TipoFotoDron>{};
+  final _subidas = <int>{};
+  var _siguienteFoto = 0;
   var _reenviado = false;
 
   bool get esEdicion => dron != null;
@@ -131,34 +126,33 @@ class DronGestionCubit extends Cubit<DronGestionEstado> {
     }
   }
 
-  /// Toma o elige una foto para [tipo], la comprime y la deja lista.
+  /// Toma o elige una foto, la comprime y la agrega a las nuevas.
   /// [alDenegar] se llama si el sistema negó la cámara.
-  Future<void> elegirFoto(
-    TipoFotoDron tipo, {
+  Future<void> elegirFoto({
     required OrigenFoto origen,
     void Function()? alDenegar,
   }) async {
-    if (state.fotoCargando != null || state.enviando) return;
-    emit(state.copiarCon(fotoCargando: () => tipo, avisoFoto: () => null));
+    if (state.fotoCargando || state.enviando) return;
+    emit(state.copiarCon(fotoCargando: true, avisoFoto: () => null));
     try {
       final bytes = await _preparador.preparar(origen);
       if (bytes == null) {
-        emit(state.copiarCon(fotoCargando: () => null));
+        emit(state.copiarCon(fotoCargando: false));
         return;
       }
       emit(
         state.copiarCon(
-          nuevas: {...state.nuevas, tipo: bytes},
-          fotoCargando: () => null,
+          nuevas: {...state.nuevas, _siguienteFoto++: bytes},
+          fotoCargando: false,
         ),
       );
     } on PermisoCamaraDenegado {
-      emit(state.copiarCon(fotoCargando: () => null));
+      emit(state.copiarCon(fotoCargando: false));
       alDenegar?.call();
     } on FotoMuyPesada {
       emit(
         state.copiarCon(
-          fotoCargando: () => null,
+          fotoCargando: false,
           avisoFoto: () => _l10n.fotoMuyPesada,
         ),
       );
@@ -170,21 +164,26 @@ class DronGestionCubit extends Cubit<DronGestionEstado> {
       );
       emit(
         state.copiarCon(
-          fotoCargando: () => null,
+          fotoCargando: false,
           avisoFoto: () => _l10n.proveedorAccesoPudimosAchicarEsaFoto,
         ),
       );
     }
   }
 
-  /// Quita la foto nueva de [tipo]; si no hay, marca la del servidor para
-  /// borrarla al guardar (una aprobada no se quita).
-  void quitarFoto(TipoFotoDron tipo) {
-    if (state.nuevas.containsKey(tipo)) {
-      emit(state.copiarCon(nuevas: {...state.nuevas}..remove(tipo)));
-      return;
+  /// Quita la foto nueva de clave [clave].
+  void quitarNueva(int clave) {
+    if (!state.nuevas.containsKey(clave)) return;
+    emit(state.copiarCon(nuevas: {...state.nuevas}..remove(clave)));
+  }
+
+  /// Marca la foto del servidor [fotoId] para borrarla al guardar (una
+  /// aprobada no se quita).
+  void quitarExistente(int fotoId) {
+    FotoDelDron? f;
+    for (final x in state.existentes) {
+      if (x.id == fotoId) f = x;
     }
-    final f = state.existente(tipo);
     if (f == null || f.estado == EstadoFotoDron.aprobada) return;
     _quitadas.add(f.id);
     emit(
@@ -229,15 +228,6 @@ class DronGestionCubit extends Cubit<DronGestionEstado> {
         _datosGuardados = true;
       }
       avanzar();
-      // Una foto nueva de un tipo reemplaza a la que ya había.
-      for (final f in [...state.existentes]) {
-        final tipo = _tipo(f.tipo);
-        if (tipo != null &&
-            state.nuevas.containsKey(tipo) &&
-            f.estado != EstadoFotoDron.aprobada) {
-          _quitadas.add(f.id);
-        }
-      }
       for (final id in [..._quitadas]) {
         await _repositorio.borrarFoto(_dronId!, id);
         _quitadas.remove(id);
@@ -253,7 +243,7 @@ class DronGestionCubit extends Cubit<DronGestionEstado> {
       }
       for (final e in state.nuevas.entries.toList()) {
         if (_subidas.contains(e.key)) continue;
-        await _repositorio.subirFoto(_dronId!, FotoDronLista(e.key, e.value));
+        await _repositorio.subirFoto(_dronId!, FotoDronLista(e.value));
         _subidas.add(e.key);
         avanzar();
       }
@@ -294,13 +284,6 @@ class DronGestionCubit extends Cubit<DronGestionEstado> {
     } finally {
       if (!isClosed) progreso.value = null;
     }
-  }
-
-  static TipoFotoDron? _tipo(String codigo) {
-    for (final t in TipoFotoDron.values) {
-      if (t.codigo == codigo) return t;
-    }
-    return null;
   }
 
   @override

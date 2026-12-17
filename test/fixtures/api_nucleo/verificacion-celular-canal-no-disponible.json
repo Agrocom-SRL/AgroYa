@@ -1,0 +1,18 @@
+{
+    "operationId": "iniciarVerificacionDeCelular",
+    "descripcion": "El envío por SMS no está disponible.",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/verificacion-celular/iniciar",
+        "autenticada": false,
+        "cuerpo": { "telefono": "+591 70012345", "app": "cliente" }
+    },
+    "respuesta": {
+        "estado": 503,
+        "cuerpo": {
+            "message": "No pudimos enviar el código por SMS.",
+            "codigo": "canal_no_disponible",
+            "canal": "sms"
+        }
+    }
+}

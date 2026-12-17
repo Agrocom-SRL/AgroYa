@@ -4,21 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../l10n/app_localizations_es.dart';
-import '../../../nucleo/auth/bloqueo_biometrico.dart';
-import '../../../nucleo/auth/cuenta/presentation/recordatorio_verificar_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
-import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
+import '../../../nucleo/auth/presentation/portada_acceso_pantalla.dart';
+import '../../../nucleo/auth/prerregistro_store.dart';
 import '../../../nucleo/legal/presentation/compuerta_legal.dart';
 import '../../../nucleo/marketplace/ui/estado_vacio_marketplace.dart';
 import '../../../nucleo/ui/componentes/ilustracion_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
 import 'arranque_cubit.dart';
-import 'login_cliente_pantalla.dart';
 import 'onboarding_pantalla.dart';
-import 'registro_cliente_pantalla.dart';
+import 'portada_cliente.dart';
+import 'registro_celular_pantalla.dart';
+import 'retomar_registro_pantalla.dart';
 import 'splash_pantalla.dart';
 
 /// Raíz del flavor cliente: decide entre splash, presentación, acceso y la
@@ -32,12 +31,14 @@ class PuertaAccesoCliente extends StatefulWidget {
     required this.dentro,
     this.notaAcceso,
     this.sesionExpirada,
-    this.bloqueo,
+    this.prerregistro = const PrerregistroStore(),
     super.key,
   });
 
-  /// Desbloqueo con huella o rostro al abrir con sesión guardada (opcional).
-  final BloqueoBiometrico? bloqueo;
+  /// Registro a medias guardado en el teléfono: si hay uno, el acceso
+  /// pregunta si se continúa antes de mostrar la entrada (ADR 0045, nota
+  /// 2026-12-15).
+  final PrerregistroStore prerregistro;
 
   final WidgetBuilder dentro;
   final String? notaAcceso;
@@ -53,11 +54,7 @@ class PuertaAccesoCliente extends StatefulWidget {
 class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
   late final ArranqueCubit _arranque = ArranqueCubit(
     context.read<AccesoRepositorio>(),
-    bloqueo: widget.bloqueo,
     renovarSesion: _renovador(context),
-    // Este estado vive antes de que haya localizaciones en el árbol; la app
-    // va fija en español.
-    l10n: AppLocalizationsEs(),
   );
 
   /// La renovación de la sesión existe solo si la app provee la seguridad de
@@ -72,6 +69,19 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
 
   bool _splashLista = false;
   bool _registro = false;
+
+  /// La portada («Ingresar» y el alta) se ve una vez por arranque, mientras
+  /// no hay sesión, igual que en el operador (ADR 0047).
+  bool _verPortada = true;
+
+  /// Ya se leyó el registro a medias (o falló la lectura).
+  bool _prerregistroLeido = false;
+
+  /// Registro a medias por retomar; nulo si no hay o ya se eligió qué hacer.
+  Prerregistro? _pendiente;
+
+  /// «Editar»: el registro empieza por el nombre guardado.
+  bool _editarNombre = false;
   bool _vencida = false;
   StreamSubscription<void>? _expiracion;
 
@@ -79,11 +89,13 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
   void initState() {
     super.initState();
     _arranque.resolver();
+    _leerPrerregistro();
     _expiracion = widget.sesionExpirada?.listen((_) {
       if (!mounted) return;
       setState(() {
         _vencida = true;
         _registro = false;
+        _verPortada = false;
       });
       _arranque.sesionVencida();
     });
@@ -96,8 +108,39 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
     super.dispose();
   }
 
+  Future<void> _leerPrerregistro() async {
+    Prerregistro? guardado;
+    try {
+      guardado = await widget.prerregistro.leer();
+    } on Object {
+      guardado = null; // se trata como «sin registro a medias»
+    }
+    if (!mounted) return;
+    setState(() {
+      _prerregistroLeido = true;
+      _pendiente = guardado != null && guardado.hayNombre ? guardado : null;
+    });
+  }
+
+  void _retomar({required bool editar}) => setState(() {
+    _pendiente = null;
+    _verPortada = false;
+    _editarNombre = editar;
+    _registro = true;
+  });
+
+  Future<void> _noSoyYo() async {
+    try {
+      await widget.prerregistro.borrar();
+    } on Object {
+      // Igual se muestra la entrada; el registro nuevo lo sobrescribe.
+    }
+    if (mounted) setState(() => _pendiente = null);
+  }
+
   void _entrar(SesionCliente sesion) {
     setState(() {
+      _pendiente = null;
       _registro = false;
       _vencida = false;
     });
@@ -110,7 +153,15 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
       value: _arranque,
       child: BlocBuilder<ArranqueCubit, ArranqueEstado>(
         builder: (context, estado) {
-          final etapa = _splashLista ? estado.etapa : EtapaArranque.resolviendo;
+          // Solo la entrada espera la lectura del registro a medias; con
+          // sesión (u onboarding) la app sigue sin esperarla.
+          final esperaPrerregistro =
+              estado.etapa == EtapaArranque.acceso && !_prerregistroLeido;
+          final etapa = _splashLista && !esperaPrerregistro
+              ? estado.etapa
+              : EtapaArranque.resolviendo;
+          // Tras una sesión, cerrarla vuelve a la entrada, no a la portada.
+          if (etapa == EtapaArranque.dentro) _verPortada = false;
           final (clave, pantalla) = switch (etapa) {
             EtapaArranque.resolviendo => (
               'splash',
@@ -125,37 +176,70 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
             EtapaArranque.onboarding => (
               'onboarding',
               OnboardingPantalla(
-                alTerminar: _arranque.onboardingTerminado,
-                // «Comenzar» abre el registro; «Ya tengo cuenta», el ingreso.
+                // «Ya tengo cuenta» va directo a la entrada por celular.
+                alTerminar: () {
+                  setState(() => _verPortada = false);
+                  _arranque.onboardingTerminado();
+                },
+                // «Comenzar» abre el registro; «Ya tengo cuenta», la entrada por
+                // celular.
                 alComenzar: () {
-                  setState(() => _registro = true);
+                  setState(() {
+                    _registro = true;
+                    _verPortada = false;
+                  });
                   _arranque.onboardingTerminado();
                 },
               ),
             ),
             EtapaArranque.acceso when _registro => (
               'registro',
-              RegistroClientePantalla(
+              RegistroCelularPantalla(
                 alEntrar: _entrar,
-                alVolver: () => setState(() => _registro = false),
+                editarNombre: _editarNombre,
+                // Como en el operador, el alta se cierra sobre la entrada.
+                alVolver: () => setState(() {
+                  _registro = false;
+                  _editarNombre = false;
+                }),
               ),
             ),
+            // Registro a medias: se pregunta antes de la entrada.
+            EtapaArranque.acceso when _pendiente != null => (
+              'retomar',
+              RetomarRegistroPantalla(
+                nombre: _pendiente!.nombreCompleto,
+                alContinuar: () => _retomar(editar: false),
+                alEditar: () => _retomar(editar: true),
+                alNoSoyYo: _noSoyYo,
+              ),
+            ),
+            // Portada compartida con el operador (ADR 0047).
+            EtapaArranque.acceso when _verPortada => (
+              'portada',
+              PortadaAccesoPantalla(
+                contenido: contenidoPortadaCliente,
+                alEntrar: () => setState(() => _verPortada = false),
+                alRegistrarse: () => setState(() {
+                  _verPortada = false;
+                  _registro = true;
+                }),
+              ),
+            ),
+            // Entrada solo con el celular (ADR 0045, etapa 3).
             EtapaArranque.acceso => (
-              'login',
-              LoginClientePantalla(
+              'entrada',
+              RegistroCelularPantalla.entrada(
                 alEntrar: _entrar,
                 alCrearCuenta: () => setState(() => _registro = true),
+                // Como en el operador, la entrada vuelve a la portada.
+                alVolver: () => setState(() {
+                  _verPortada = true;
+                  _vencida = false;
+                }),
                 nota: _vencida
                     ? AppLocalizations.of(context).accesoSesionVencioEntraNuevo
                     : widget.notaAcceso,
-              ),
-            ),
-            EtapaArranque.bloqueada => (
-              'bloqueada',
-              PantallaBloqueoBiometrico(
-                desbloqueando: estado.desbloqueando,
-                alDesbloquear: _arranque.desbloquear,
-                alUsarContrasena: _arranque.usarContrasena,
               ),
             ),
             EtapaArranque.enEliminacion => (
@@ -169,9 +253,7 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
               'dentro',
               CompuertaLegal(
                 alCerrarSesion: _arranque.cerrarSesion,
-                child: RecordatorioVerificarCelular(
-                  child: widget.dentro(context),
-                ),
+                child: widget.dentro(context),
               ),
             ),
           };

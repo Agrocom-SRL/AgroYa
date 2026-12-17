@@ -14,11 +14,11 @@ double ladoTactilDocumentos(BuildContext context) => context.paleta.esCampo
 /// Molécula «tarjeta de documento» de las páginas del perfil del operador
 /// (Mis documentos, Documentos): una [TarjetaPaginaCampo] con la casilla
 /// green-100 del tipo de documento ([icono], nunca una foto del documento),
-/// el [nombre], la pastilla del estado ([ChipEstadoMarketplace]: ícono y
-/// texto, no solo color) y debajo la vigencia ([vigencia]) y el [motivo] de
-/// un rechazo o de un envío fallido, en el tono de error con su ícono.
-/// [accion] (normalmente un [BotonSecundarioCampo] verde) va a lo ancho al
-/// pie. Con [enCurso] la casilla muestra el avance del envío.
+/// el [nombre] con la pastilla del estado arriba a la derecha
+/// ([ChipEstadoMarketplace]: ícono y texto, no solo color), la descripción y
+/// debajo la vigencia ([vigencia]) y el [motivo] de un rechazo o de un envío
+/// fallido, en el tono de error con su ícono. [accion] (el
+/// [BotonPrimarioCampo] ámbar que toma la foto) va a lo ancho al pie. Con [enCurso] la casilla muestra el avance del envío.
 ///
 /// Sin estado de negocio: todo llega armado. Se anuncia «nombre, estado»
 /// como un bloque; la vigencia y el motivo se leen después.
@@ -33,6 +33,8 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
     this.descripcion,
     this.vigencia,
     this.motivo,
+    this.vistaPrevia,
+    this.nota,
     this.enCurso = false,
     this.accion,
     super.key,
@@ -60,6 +62,13 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
   /// El documento se está enviando.
   final bool enCurso;
 
+  /// La miniatura de lo enviado, bajo el encabezado.
+  final Widget? vistaPrevia;
+
+  /// Una aclaración del estado (la aprobada sigue valiendo mientras se
+  /// verifica el reemplazo).
+  final String? nota;
+
   /// La acción del documento (tomar la foto, reintentar).
   final Widget? accion;
 
@@ -69,6 +78,13 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
     final descripcion = this.descripcion;
     final vigencia = this.vigencia;
     final motivo = this.motivo;
+    final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final titulo = Text(nombre, style: EscalaPaginaCampo.tituloFila(context));
+    final estado = ChipEstadoMarketplace(
+      etiqueta: etiquetaEstado,
+      tono: tonoEstado,
+      icono: iconoEstado,
+    );
     return TarjetaPaginaCampo(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,10 +133,23 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        nombre,
-                        style: EscalaPaginaCampo.tituloFila(context),
-                      ),
+                      // El estado va arriba a la derecha, alineado con el
+                      // título; un nombre largo se ajusta en varias líneas
+                      // sin empujar la pastilla. Con el texto muy ampliado
+                      // no cabe al lado y baja bajo el título.
+                      if (ampliado) ...[
+                        titulo,
+                        const SizedBox(height: EspaciadoCampo.xs),
+                        estado,
+                      ] else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: titulo),
+                            const SizedBox(width: EspaciadoCampo.s),
+                            estado,
+                          ],
+                        ),
                       if (descripcion != null) ...[
                         const SizedBox(height: EspaciadoCampo.xs),
                         Text(
@@ -130,18 +159,16 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
                           ).copyWith(color: paleta.textoSecundario),
                         ),
                       ],
-                      const SizedBox(height: EspaciadoCampo.s),
-                      ChipEstadoMarketplace(
-                        etiqueta: etiquetaEstado,
-                        tono: tonoEstado,
-                        icono: iconoEstado,
-                      ),
                     ],
                   ),
                 ),
               ],
             ),
           ),
+          if (vistaPrevia != null) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            vistaPrevia!,
+          ],
           if (vigencia != null) ...[
             const SizedBox(height: EspaciadoCampo.m),
             _Linea(
@@ -156,6 +183,14 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
               icono: Icons.info_outline_rounded,
               texto: motivo,
               color: paleta.error,
+            ),
+          ],
+          if (nota != null) ...[
+            const SizedBox(height: EspaciadoCampo.s),
+            _Linea(
+              icono: Icons.verified_outlined,
+              texto: nota!,
+              color: paleta.textoSecundario,
             ),
           ],
           if (accion != null) ...[

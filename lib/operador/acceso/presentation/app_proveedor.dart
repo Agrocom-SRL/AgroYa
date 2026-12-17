@@ -1,4 +1,3 @@
-import 'package:agroya/nucleo/auth/cuenta/presentation/recordatorio_verificar_celular.dart';
 import 'package:flutter/material.dart';
 import 'package:agroya/nucleo/ui/componentes/barras_sistema_campo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,7 +53,6 @@ class AppProveedor extends StatelessWidget {
           // instala las localizaciones; la app va fija en español.
           AppLocalizationsEs(),
           sesionExpirada: acceso.sesionExpirada,
-          bloqueo: acceso.bloqueo,
           renovarSesion: acceso.renovarSesion,
         )..iniciar(),
         child: TemaVisualApp(
@@ -79,11 +77,9 @@ class AppProveedor extends StatelessWidget {
                 conPortada: true,
                 permiteRegistro: permiteRegistro,
                 nota: acceso.nota,
-                construir: (context, sesion) => RecordatorioVerificarCelular(
-                  child: construirShell(
-                    context,
-                    () => context.read<AccesoCubit>().salir(),
-                  ),
+                construir: (context, sesion) => construirShell(
+                  context,
+                  () => context.read<AccesoCubit>().salir(),
                 ),
               ),
             ),

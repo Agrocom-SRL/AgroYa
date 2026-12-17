@@ -247,7 +247,7 @@ class _Contenido extends StatelessWidget {
           key: const ValueKey('servicio-hectareas-cultivo'),
           style: TipografiaCampo.metadatoFuerte.copyWith(color: paleta.texto),
         ),
-        if (s.terreno != null) ...[
+        if (s.terreno != null && s.terreno!.poligono.isNotEmpty) ...[
           const SizedBox(height: EspaciadoCampo.s),
           MapaExpandibleCampo(
             lotes: [s.terreno!],

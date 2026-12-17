@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+
 import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
+
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -83,9 +85,7 @@ class _Vista extends StatelessWidget {
     // El mapa llega a sangre bajo la barra de estado: sus íconos van oscuros
     // sobre el mapa claro y claros sobre el oscuro.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: paleta.brillo == Brightness.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      value: BarrasSistemaCampo.estilo(paleta.brillo),
       child: BlocBuilder<PropiedadesCubit, PropiedadesEstado>(
         builder: (context, estado) => _MapaConLista(
           key: const ValueKey('propiedades-mapa-pestana'),

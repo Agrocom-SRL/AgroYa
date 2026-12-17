@@ -115,11 +115,8 @@ class _MapaSolicitudGoogleState extends State<_MapaSolicitudGoogle>
           punto: l.centro,
           dpr: dpr,
           pin: PinLugarGoogle(
-            color: l.id == widget.elegido?.id
-                ? paleta.acentoTexto
-                : paleta.textoSecundario.withValues(
-                    alpha: widget.marcando ? 0.5 : 1,
-                  ),
+            color: paleta.ambar.withValues(alpha: widget.marcando ? 0.5 : 1),
+            halo: paleta.superficie,
             sombra: sombra,
             lado: l.id == widget.elegido?.id ? 48 : 40,
           ),
@@ -136,7 +133,8 @@ class _MapaSolicitudGoogleState extends State<_MapaSolicitudGoogle>
           punto: ubicacion,
           dpr: dpr,
           pin: PinLugarGoogle(
-            color: paleta.acentoTexto,
+            color: paleta.ambar,
+            halo: paleta.superficie,
             sombra: sombra,
             lado: 48,
           ),

@@ -2,6 +2,10 @@
 
 **Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `AgroYa` · Se apoya en el ADR 0024 (cuenta por app, verificación y solo lectura hasta la aprobación), el ADR 0025 (privacidad y permisos) y `docs/seguridad/permisos.md`.
 
+**Reemplazado en parte por el ADR 0052** (2026-12-17): la app ya no tiene bloqueo con huella o rostro ni `local_auth`. Los puntos 7 y 8, `NSFaceIDUsageDescription` del punto 6 y el límite declarado del bloqueo biométrico en Consecuencias quedan sin efecto; el resto sigue vigente.
+
+**Cambiado en parte** por el ADR 0045 (2026-12-14): en la etapa 3 de ese ADR la biometría deja de caer a la contraseña y cae a la entrada por celular con código de WhatsApp.
+
 **Reemplazada en parte** por el ADR 0035: el punto 5 ya no describe el sistema. `firebase_messaging` existe (push con Firebase Cloud Messaging, configurado por `--dart-define-from-file`, sin archivos nativos) y los identificadores de paquete ya cambiaron a `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`. Los demás puntos siguen vigentes.
 
 ## Contexto

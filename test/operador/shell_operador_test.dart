@@ -140,14 +140,12 @@ void main() {
     await abrirPerfil(tester);
     await tester.tap(find.byKey(const Key('perfil-menu')));
     await tester.pumpAndSettle();
-    for (final texto in [
-      'Apariencia',
-      'Notificaciones',
-      'Permisos del teléfono',
-      'Acerca de AgroYa',
-    ]) {
+    for (final texto in ['Apariencia', 'Notificaciones', 'Acerca de AgroYa']) {
       expect(find.text(texto), findsOneWidget, reason: texto);
     }
+    // Sin huella ni rostro y sin atajo a los permisos del sistema (ADR 0052).
+    expect(find.text('Huella o rostro'), findsNothing);
+    expect(find.text('Permisos del teléfono'), findsNothing);
     // Lo propio de la cuenta y del trabajo no está en el menú (la página de
     // abajo sí tiene «Cerrar sesión»).
     for (final texto in ['Cerrar sesión', 'Cobertura', 'Ajustes']) {

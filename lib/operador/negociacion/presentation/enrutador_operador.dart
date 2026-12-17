@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/cuenta/datos/presentation/abrir_datos_personales.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
@@ -29,6 +30,9 @@ enum PantallaDestino {
   /// calificar, rescindido o cancelado).
   trabajo,
   ticket,
+
+  /// «Mis datos»: el panel resolvió una solicitud de cambio de datos.
+  datosPersonales,
   ninguna,
 }
 
@@ -52,6 +56,7 @@ class EnrutadorOperador {
         'ticket' => PantallaDestino.ticket,
         'oferta' => PantallaDestino.pestanaOfertas,
         'solicitudes' => PantallaDestino.pestanaMapa,
+        recursoSolicitudCambioDatos => PantallaDestino.datosPersonales,
         _ => PantallaDestino.ninguna,
       };
 
@@ -125,6 +130,8 @@ class EnrutadorOperador {
         irAPestana(1);
       case PantallaDestino.pestanaMapa:
         irAPestana(0);
+      case PantallaDestino.datosPersonales:
+        await abrirDatosPersonales(contexto());
       case _:
         break;
     }

@@ -96,6 +96,28 @@ void main() {
     });
 
     test(
+      'lo pendiente es lo que falta subir, no lo que espera aprobación',
+      () async {
+        e.servidor.responder(
+          'GET',
+          '/api/proveedores/mi',
+          cuerpo: {
+            'proveedor': {'id': 12, 'estado': 'pendiente'},
+            'documentos_faltantes': ['selfie', 'cedula_anverso'],
+            'documentos_por_subir': ['selfie'],
+            'siguiente_paso': 'subir_documentos',
+            'apto_para_ofertas': false,
+            'disponibilidad': _disp('disponible', propia: true),
+            'disponibilidad_empresa': _disp('disponible', propia: true),
+          },
+        );
+        final c = await repo.estado();
+        expect(c.documentosPorSubir, [TipoDocumentoProveedor.selfie]);
+        expect(c.pendientes, [TipoDocumentoProveedor.selfie]);
+      },
+    );
+
+    test(
       'lee el estado, lo que falta y la disponibilidad de la empresa',
       () async {
         e.servidor.responder(
@@ -122,6 +144,9 @@ void main() {
         expect(c.aprobacion, EstadoAprobacion.rechazado);
         expect(c.motivo, 'Licencia ilegible');
         expect(c.documentosFaltantes, [TipoDocumentoProveedor.cedulaAnverso]);
+        // Sin `documentos_por_subir` (servidor anterior): los faltantes.
+        expect(c.documentosPorSubir, isNull);
+        expect(c.pendientes, [TipoDocumentoProveedor.cedulaAnverso]);
         expect(c.puedeVerMapa, isFalse);
         expect(c.disponibilidad.laCambioLaEmpresa, isTrue);
         expect(c.disponibilidadEmpresa.laCambioLaEmpresa, isFalse);
@@ -256,6 +281,47 @@ void main() {
         (c.state as EstadoCuentaListo).cuenta.aprobacion,
         EstadoAprobacion.pendiente,
       );
+    });
+
+    // Antes solo se atrapaban `SinConexion` y `OperacionRechazada`: ante
+    // otra falla el refresco terminaba con `actualizando: true` pegado.
+    test('una falla inesperada al actualizar apaga actualizando', () async {
+      final repo = _CuentaQueFalla(StateError('respuesta inesperada'));
+      final c = EstadoCuentaCubit(repo);
+      await c.cargar();
+      expect(c.state, isA<EstadoCuentaListo>());
+
+      repo.fallar = true;
+      await c.actualizar();
+      expect(c.state, isA<EstadoCuentaListo>());
+      expect((c.state as EstadoCuentaListo).actualizando, isFalse);
+      await c.close();
+    });
+
+    test('reenviar apaga reenviando si la lectura posterior falla', () async {
+      final repo = _CuentaQueFalla(StateError('respuesta inesperada'));
+      final c = EstadoCuentaCubit(repo);
+      await c.cargar();
+
+      repo.fallar = true;
+      await c.reenviar(mensajeSinRed: 'sin red');
+      expect(c.state, isA<EstadoCuentaListo>());
+      expect((c.state as EstadoCuentaListo).reenviando, isFalse);
+      await c.close();
+    });
+
+    test('una falla inesperada al cargar muestra el error', () async {
+      final repo = _CuentaQueFalla(StateError('respuesta inesperada'))
+        ..fallar = true;
+      final c = EstadoCuentaCubit(repo);
+      await c.cargar();
+      expect(
+        c.state,
+        isA<EstadoCuentaError>()
+            .having((e) => e.sinRed, 'sin red', isFalse)
+            .having((e) => e.mensaje, 'mensaje', isNull),
+      );
+      await c.close();
     });
   });
 
@@ -509,4 +575,18 @@ class _CuentaSinRed implements CuentaProveedorRepositorio {
   @override
   Future<EstadoDisponibilidad> cambiarDisponibilidad(Disponibilidad valor) =>
       throw const SinConexion();
+}
+
+/// Cuenta demo cuyo `estado()` lanza una falla que no es de red ni rechazo.
+class _CuentaQueFalla extends CuentaProveedorDemo {
+  _CuentaQueFalla(this._falla) : super(estado: _pendiente);
+
+  final Object _falla;
+  bool fallar = false;
+
+  @override
+  Future<EstadoCuentaProveedor> estado() async {
+    if (fallar) throw _falla;
+    return super.estado();
+  }
 }

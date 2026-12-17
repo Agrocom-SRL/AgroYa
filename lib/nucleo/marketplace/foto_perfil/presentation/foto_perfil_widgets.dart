@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../ui/componentes/hoja_origen_foto_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../../foto_preparador.dart';
@@ -239,78 +240,25 @@ class AccionesFotoPerfil extends StatelessWidget {
 }
 
 /// Hoja con las opciones: tomar una foto, elegir de la galería o quitarla.
-Future<void> mostrarOpcionesFotoPerfil(BuildContext context) {
+Future<void> mostrarOpcionesFotoPerfil(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
   final cubit = context.read<FotoPerfilCubit>();
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (hoja) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _OpcionHoja(
-            clave: const Key('foto-perfil-camara'),
-            icono: Icons.photo_camera_outlined,
-            texto: l10n.fotoPerfilTomarUnaFoto,
-            alToque: () async {
-              Navigator.pop(hoja);
-              if (await asegurarPermiso(context, PermisoApp.camara)) {
-                cubit.elegir(OrigenFoto.camara);
-              }
-            },
-          ),
-          _OpcionHoja(
-            clave: const Key('foto-perfil-galeria'),
-            icono: Icons.photo_library_outlined,
-            texto: l10n.fotoPerfilElegirGaleria,
-            alToque: () {
-              Navigator.pop(hoja);
-              cubit.elegir(OrigenFoto.galeria);
-            },
-          ),
-          if (cubit.state.tieneFoto)
-            _OpcionHoja(
-              clave: const Key('foto-perfil-quitar-hoja'),
-              icono: Icons.delete_outline_rounded,
-              peligro: true,
-              texto: l10n.fotoPerfilQuitarFoto,
-              alToque: () {
-                Navigator.pop(hoja);
-                cubit.quitar();
-              },
-            ),
-          const SizedBox(height: EspaciadoCampo.s),
-        ],
-      ),
-    ),
+  final eleccion = await mostrarHojaOrigenFotoCampo(
+    context,
+    prefijoClave: 'foto-perfil',
+    textoQuitar: cubit.state.tieneFoto ? l10n.fotoPerfilQuitarFoto : null,
   );
-}
-
-class _OpcionHoja extends StatelessWidget {
-  const _OpcionHoja({
-    required this.clave,
-    required this.icono,
-    required this.texto,
-    required this.alToque,
-    this.peligro = false,
-  });
-
-  final Key clave;
-  final bool peligro;
-  final IconData icono;
-  final String texto;
-  final VoidCallback alToque;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    key: clave,
-    minTileHeight: ObjetivoTactilCampo.guantes,
-    leading: Icon(
-      icono,
-      color: peligro ? context.paleta.error : context.paleta.acentoTexto,
-    ),
-    title: Text(texto),
-    onTap: alToque,
-  );
+  if (!context.mounted) return;
+  switch (eleccion) {
+    case EleccionHojaFoto.camara:
+      if (await asegurarPermiso(context, PermisoApp.camara)) {
+        cubit.elegir(OrigenFoto.camara);
+      }
+    case EleccionHojaFoto.galeria:
+      cubit.elegir(OrigenFoto.galeria);
+    case EleccionHojaFoto.quitar:
+      cubit.quitar();
+    case null:
+      break;
+  }
 }

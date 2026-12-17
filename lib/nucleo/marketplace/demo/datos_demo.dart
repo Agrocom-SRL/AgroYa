@@ -247,7 +247,6 @@ class DatosDemo {
     drones = [
       Dron(
         id: 'dron-agras-t50',
-        matricula: 'AGR-T50-014',
         modelo: 'DJI Agras T50',
         capacidadLitros: _d('40'),
         estado: EstadoDron.disponible,
@@ -257,7 +256,6 @@ class DatosDemo {
       ),
       Dron(
         id: 'dron-agras-t40',
-        matricula: 'AGR-T40-007',
         modelo: 'DJI Agras T40',
         capacidadLitros: _d('40'),
         estado: EstadoDron.enServicio,
@@ -267,7 +265,6 @@ class DatosDemo {
       ),
       Dron(
         id: 'dron-agras-t25',
-        matricula: 'TER-T25-031',
         modelo: 'DJI Agras T25',
         capacidadLitros: _d('20'),
         estado: EstadoDron.mantenimiento,

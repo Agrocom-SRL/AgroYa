@@ -65,7 +65,7 @@ class ConfirmacionPublicada extends StatelessWidget {
       ),
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: BarrasSistemaCampo.sobreBanda(paleta.brillo),
       child: ColoredBox(
         key: const ValueKey('publicar-confirmacion'),
         color: paleta.fondo,

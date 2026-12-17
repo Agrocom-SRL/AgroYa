@@ -76,6 +76,10 @@ class EstadoCuentaCubit extends Cubit<EstadoCuentaEstado> {
       _fallo(const EstadoCuentaError(sinRed: true));
     } on OperacionRechazada catch (e) {
       _fallo(EstadoCuentaError(mensaje: e.mensaje));
+    } on Object {
+      // Cualquier otra falla también apaga el deslizar para actualizar: sin
+      // esto quedaba `actualizando: true` pegado (o la carga, sin datos).
+      _fallo(const EstadoCuentaError());
     }
   }
 
@@ -104,6 +108,13 @@ class EstadoCuentaCubit extends Cubit<EstadoCuentaEstado> {
     } on OperacionRechazada catch (e) {
       if (!isClosed) {
         emit(actual.copiarCon(reenviando: false, aviso: () => e.mensaje));
+      }
+    } finally {
+      // Si la relectura posterior falla, `_fallo` conserva los datos con
+      // `reenviando: true`: la marca se apaga ante cualquier salida.
+      final ahora = state;
+      if (!isClosed && ahora is EstadoCuentaListo && ahora.reenviando) {
+        emit(ahora.copiarCon(reenviando: false));
       }
     }
   }

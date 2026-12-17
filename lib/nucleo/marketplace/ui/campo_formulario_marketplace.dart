@@ -48,12 +48,14 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.onFieldSubmitted,
     this.opcional = false,
     this.sufijo,
+    this.prefijo,
     this.marcador,
     this.cifra = false,
     this.cifraDestacada = false,
     this.estilo = EstiloCampo.limpio,
     this.icono,
     this.maxLength,
+    this.sugerencias,
     super.key,
   });
 
@@ -66,11 +68,20 @@ class CampoFormularioMarketplace extends StatefulWidget {
   /// Largo máximo; con él el campo muestra el contador («12/500»).
   final int? maxLength;
 
+  /// Sugerencias del teclado; nulo es el comportamiento por defecto
+  /// (activas salvo en campos ocultos). Un código no debe guardarse en el
+  /// historial del teclado: va en `false`.
+  final bool? sugerencias;
+
   /// Marca la etiqueta con «(opcional)».
   final bool opcional;
 
   /// Unidad a la derecha del valor («ha», «km»), en el tono secundario.
   final String? sufijo;
+
+  /// Texto fijo antes del valor («+591»), alineado con él; la etiqueta queda
+  /// siempre sobre el campo.
+  final String? prefijo;
 
   /// Texto de ejemplo mientras el campo está vacío.
   final String? marcador;
@@ -229,7 +240,7 @@ class _CampoFormularioMarketplaceState
               minLines: widget.obscureText ? 1 : widget.minLines,
               maxLines: widget.obscureText ? 1 : widget.maxLines,
               maxLength: widget.maxLength,
-              enableSuggestions: !widget.obscureText,
+              enableSuggestions: widget.sugerencias ?? !widget.obscureText,
               autocorrect: false,
               onChanged: widget.onChanged,
               onFieldSubmitted: widget.onFieldSubmitted,
@@ -241,6 +252,17 @@ class _CampoFormularioMarketplaceState
                 hintStyle: texto.bodyLarge?.copyWith(
                   color: paleta.textoSecundario,
                 ),
+                floatingLabelBehavior: widget.prefijo == null
+                    ? null
+                    : FloatingLabelBehavior.always,
+                prefix: widget.prefijo == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: EspaciadoCampo.s,
+                        ),
+                        child: Text(widget.prefijo!, style: estiloSufijo),
+                      ),
                 filled: false,
                 contentPadding: const EdgeInsets.symmetric(
                   vertical: EspaciadoCampo.s,
@@ -359,7 +381,7 @@ class _CampoFormularioMarketplaceState
             inputFormatters: widget.inputFormatters,
             obscureText: _oculto,
             maxLines: widget.obscureText ? 1 : widget.maxLines,
-            enableSuggestions: !widget.obscureText,
+            enableSuggestions: widget.sugerencias ?? !widget.obscureText,
             autocorrect: false,
             onChanged: widget.onChanged,
             onFieldSubmitted: widget.onFieldSubmitted,

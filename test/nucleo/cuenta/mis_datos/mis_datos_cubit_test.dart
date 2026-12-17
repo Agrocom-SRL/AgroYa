@@ -37,8 +37,25 @@ void main() {
   });
 
   test('un dato vacío se considera sin registrar', () {
-    expect(const DatoCuenta(etiqueta: 'a').sinRegistrar, isTrue);
-    expect(const DatoCuenta(etiqueta: 'a', valor: ' ').sinRegistrar, isTrue);
-    expect(const DatoCuenta(etiqueta: 'a', valor: 'x').sinRegistrar, isFalse);
+    expect(
+      const DatoCuenta(etiqueta: 'a', clase: ClaseDato.nombre).sinRegistrar,
+      isTrue,
+    );
+    expect(
+      const DatoCuenta(
+        etiqueta: 'a',
+        clase: ClaseDato.nombre,
+        valor: ' ',
+      ).sinRegistrar,
+      isTrue,
+    );
+    expect(
+      const DatoCuenta(
+        etiqueta: 'a',
+        clase: ClaseDato.nombre,
+        valor: 'x',
+      ).sinRegistrar,
+      isFalse,
+    );
   });
 }

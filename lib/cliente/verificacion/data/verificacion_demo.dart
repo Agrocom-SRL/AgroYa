@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../domain/verificacion.dart';
 import '../domain/verificacion_repositorio.dart';
 
@@ -19,6 +21,9 @@ class VerificacionDemo implements VerificacionRepositorio {
       TipoFotoVerificacion.documentoIdentidad,
     ],
   );
+
+  @override
+  Future<Uint8List?> vistaPrevia(String url) async => null;
 
   Future<void> _espera() async {
     final l = latencia;

@@ -5,9 +5,8 @@ import '../../../api/api_excepcion.dart';
 import '../../token_store.dart';
 import '../domain/cuenta_seguridad.dart';
 
-/// Seguridad de la cuenta contra la API (`/api/auth/recuperar*`,
-/// `/api/auth/renovar`, `/api/cuenta/*`). Es en línea y sin outbox: la
-/// persona espera la respuesta del servidor (ADR 0016).
+/// Seguridad de la cuenta contra la API (`/api/auth/renovar`,
+/// `/api/cuenta/*`). Es en línea y sin outbox: la persona espera la respuesta del servidor (ADR 0016).
 class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   CuentaSeguridadRed({
     required ApiClient api,
@@ -22,176 +21,28 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   final DateTime Function() _ahora;
 
   @override
-  Future<List<CanalCodigo>> metodosDeRecuperacion() async {
-    try {
-      final r = await _api.get('/api/auth/recuperar/metodos');
-      final datos = r.data;
-      return metodosDe(datos is Map ? datos['metodos'] : null);
-    } on ApiExcepcionServidor catch (e) {
-      // Un servidor desplegado sin la ruta solo sabe enviar por correo.
-      if (e.codigo == 404) return const [CanalCodigo.correo];
-      throw traducirFalla(e);
-    } on ApiExcepcionRed {
-      throw const CuentaSinConexion();
-    } on ApiExcepcionDesconocida {
-      throw const CuentaErrorDesconocido();
-    }
-  }
-
-  /// Canales conocidos de la respuesta, en el orden del servidor y sin
-  /// repetir; un valor que esta versión no conoce se ignora.
-  static List<CanalCodigo> metodosDe(Object? json) {
-    final canales = <CanalCodigo>[];
-    if (json is List) {
-      for (final m in json) {
-        final canal = CanalCodigo.deCodigo(m);
-        if (canal != null && !canales.contains(canal)) canales.add(canal);
-      }
-    }
-    return canales;
-  }
-
-  @override
-  Future<void> pedirRecuperacion({
-    required String identificador,
-    required AppCuenta app,
-    required CanalCodigo canal,
-  }) async {
-    await _llamar(
-      () => _api.post(
-        '/api/auth/recuperar',
-        data: {
-          'identificador': identificador.trim(),
-          'app': app.codigo,
-          'canal': canal.codigo,
-        },
-      ),
-      canal: canal,
-    );
-  }
-
-  @override
-  Future<String> confirmarRecuperacion({
-    required String identificador,
-    required AppCuenta app,
-    required String codigo,
-    required String contrasenaNueva,
-  }) async {
-    final cuerpo = await _llamar(
-      () => _api.post(
-        '/api/auth/recuperar/confirmar',
-        data: {
-          'identificador': identificador.trim(),
-          'app': app.codigo,
-          'codigo': codigo.trim(),
-          'password_nueva': contrasenaNueva,
-        },
-      ),
-    );
-    return '${cuerpo['username'] ?? ''}';
-  }
-
-  @override
-  Future<CodigoEnviado> pedirCodigoContrasena(CanalCodigo canal) async {
+  Future<CodigoEnviado> pedirCodigoCorreo(String correo) async {
     final c = await _llamar(
       () => _api.post(
-        '/api/cuenta/contrasena/codigo',
-        data: {'canal': canal.codigo},
+        '/api/cuenta/correo/verificacion',
+        data: {'correo': correo.trim()},
       ),
-      canal: canal,
+      canal: CanalCodigo.correo,
     );
     return CodigoEnviado(destino: c['destino'] as String?);
   }
 
   @override
-  Future<void> cambiarContrasena({
+  Future<void> confirmarCorreo({
+    required String correo,
     required String codigo,
-    required String contrasenaNueva,
   }) async {
     await _llamar(
-      () => _api.put(
-        '/api/cuenta/contrasena',
-        data: {'codigo': codigo.trim(), 'password_nueva': contrasenaNueva},
-      ),
-    );
-  }
-
-  @override
-  Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal) async {
-    final c = await _llamar(
       () => _api.post(
-        '/api/cuenta/telefono/verificacion',
-        data: {'canal': canal.codigo},
+        '/api/cuenta/correo/verificacion/confirmar',
+        data: {'correo': correo.trim(), 'codigo': codigo.trim()},
       ),
-      canal: canal,
-    );
-    return CodigoEnviado(destino: c['destino'] as String?);
-  }
-
-  @override
-  Future<void> confirmarTelefono(String codigo) async {
-    await _llamar(
-      () => _api.post(
-        '/api/cuenta/telefono/verificacion/confirmar',
-        data: {'codigo': codigo.trim()},
-      ),
-    );
-  }
-
-  @override
-  Future<VerificacionIniciada> iniciarVerificacionRegistro(
-    String telefono,
-  ) async => _iniciada(
-    await _llamar(
-      () => _api.post(
-        '/api/registro/telefono',
-        data: {'telefono': telefono.trim()},
-      ),
-    ),
-  );
-
-  @override
-  Future<ConsultaVerificacion> consultarVerificacionRegistro(String id) =>
-      _consultar('/api/registro/telefono/$id');
-
-  @override
-  Future<VerificacionIniciada> iniciarVerificacionCuenta() async => _iniciada(
-    await _llamar(
-      () => _api.post('/api/cuenta/telefono/verificacion/whatsapp'),
-    ),
-  );
-
-  @override
-  Future<ConsultaVerificacion> consultarVerificacionCuenta(String id) =>
-      _consultar('/api/cuenta/telefono/verificacion/whatsapp/$id');
-
-  Future<ConsultaVerificacion> _consultar(String ruta) async {
-    final Map<String, dynamic> c;
-    try {
-      c = await _llamar(() => _api.get(ruta));
-    } on CuentaVerificacionInexistente {
-      return const ConsultaVerificacion(EstadoVerificacion.vencida);
-    }
-    final token = c['token_de_verificacion'];
-    return ConsultaVerificacion(switch (c['estado']) {
-      'verificada' => EstadoVerificacion.verificada,
-      'vencida' => EstadoVerificacion.vencida,
-      _ => EstadoVerificacion.pendiente,
-    }, token: token is String && token.isNotEmpty ? token : null);
-  }
-
-  static VerificacionIniciada _iniciada(Map<String, dynamic> c) {
-    final expira = DateTime.tryParse('${c['expira_en']}');
-    if (c['verificacion_id'] == null || c['codigo'] == null || expira == null) {
-      throw const CuentaErrorDesconocido();
-    }
-    return VerificacionIniciada(
-      verificacionId: '${c['verificacion_id']}',
-      codigo: '${c['codigo']}',
-      texto: '${c['texto'] ?? ''}',
-      enlaceWhatsapp: '${c['enlace_whatsapp'] ?? ''}',
-      numeroEmpresa: '${c['numero_empresa'] ?? ''}',
-      expiraEn: expira,
+      canal: CanalCodigo.correo,
     );
   }
 
@@ -207,6 +58,9 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
     return PerfilSeguridad(
       telefonoVerificado:
           usuario is Map && usuario['telefono_verificado'] == true,
+      telefono: usuario is Map ? usuario['telefono'] as String? : null,
+      correo: usuario is Map ? usuario['correo'] as String? : null,
+      correoVerificado: usuario is Map && usuario['correo_verificado'] == true,
       fotoUrl: usuario is Map ? usuario['foto_url'] as String? : null,
       expiraEn: dispositivo is Map && dispositivo['expira_en'] is String
           ? DateTime.tryParse(dispositivo['expira_en'] as String)
@@ -257,15 +111,10 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   }
 
   @override
-  Future<EliminacionCuenta> eliminarCuenta({
-    String? contrasena,
-    String? codigo,
-  }) async {
+  Future<EliminacionCuenta> eliminarCuenta({required String codigo}) async {
     final c = await _llamar(
-      () => _api.post(
-        '/api/cuenta/eliminacion',
-        data: {'password': ?contrasena, 'codigo': ?codigo?.trim()},
-      ),
+      () =>
+          _api.post('/api/cuenta/eliminacion', data: {'codigo': codigo.trim()}),
     );
     return _eliminacionDe(c['eliminacion']) ?? _sinFecha();
   }
@@ -333,14 +182,15 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
         return const CuentaVerificacionInexistente();
       case 403 when codigo == 'cuenta_en_eliminacion':
         return const CuentaEnEliminacion();
-      case 409 when codigo == 'telefono_ya_verificado':
-        return const CuentaTelefonoYaVerificado();
+      case 409 when codigo == 'correo_en_uso':
+        return const CuentaContactoEnUso(CanalCodigo.correo);
+      case 409 when codigo == 'correo_ya_verificado':
+        return const CuentaCorreoYaVerificado();
       case 409 when codigo == 'eliminacion_bloqueada':
         return CuentaEliminacionBloqueada(_impedimentosDe(cuerpo['motivos']));
       case 422:
         return switch (codigo) {
           'codigo_invalido' => const CuentaCodigoInvalido(),
-          'contrasena_incorrecta' => const CuentaContrasenaIncorrecta(),
           'sin_destino' => CuentaSinDestino(canal),
           _ => CuentaDatosInvalidos(
             mensaje: cuerpo['message'] as String?,

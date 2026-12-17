@@ -31,18 +31,12 @@ enum EstadoOferta {
 
 /// Foto aprobada del dron del operador.
 class FotoDron {
-  const FotoDron({
-    required this.id,
-    required this.ruta,
-    this.tipo,
-    this.rutaMiniatura,
-  });
+  const FotoDron({required this.id, required this.ruta, this.rutaMiniatura});
 
   final String id;
 
   /// Ruta de la API o recurso empaquetado.
   final String ruta;
-  final String? tipo;
 
   /// Derivado chico para tiras y cuadrículas; sin él se pide [ruta].
   final String? rutaMiniatura;
@@ -60,7 +54,6 @@ class ProveedorOfertante {
     required this.tasaCancelacion,
     this.marcaDron,
     this.modeloDron,
-    this.anioDron,
     this.capacidadLitros,
     this.fotosDron = const [],
     this.fotoUrl,
@@ -78,7 +71,6 @@ class ProveedorOfertante {
   final double tasaCancelacion;
   final String? marcaDron;
   final String? modeloDron;
-  final int? anioDron;
   final Decimal? capacidadLitros;
   final List<FotoDron> fotosDron;
 

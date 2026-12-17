@@ -390,7 +390,7 @@ void main() {
       find.byKey(const ValueKey('publicar-sugerencia-urgente')),
       findsNothing,
     );
-    await elegirDia(tester, 'fecha-0');
+    await elegirDia(tester, 'fecha-1');
     expect(
       find.byKey(const ValueKey('publicar-sugerencia-urgente')),
       findsOneWidget,
@@ -446,14 +446,15 @@ void main() {
       tester,
       find.byKey(const ValueKey('solicitar-agregar-propiedad')),
     );
-    // Agregar propiedad (1e), paso 1: el mapa sin marcador hasta tocarlo.
+    // Agregar propiedad (1e), paso 1: un solo punto, el pin central; el mapa
+    // no dibuja otro marcador.
     expect(find.text('Ubica tu propiedad'), findsOneWidget);
     MapaPuntoCentralCampo mapaDePunto() => tester.widget<MapaPuntoCentralCampo>(
       find.byType(MapaPuntoCentralCampo),
     );
     expect(mapaDePunto().marcado, isNull);
     await marcarPuntoPropiedad(tester);
-    expect(mapaDePunto().marcado, isNotNull);
+    expect(mapaDePunto().marcado, isNull);
     await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
     await tester.pumpAndSettle();
     // Paso 2: sin nombre, hectáreas ni cultivo no se guarda y se marcan.
@@ -830,7 +831,7 @@ void main() {
       // El paso «Cuándo» se revisa con la urgencia abierta.
       if (i == 1) {
         cubit
-          ..elegirFecha(cubit.state.fechas[2])
+          ..elegirFecha(cubit.state.fechas[3])
           ..cambiarUrgente(true);
       }
       if (i == 2) cubit.elegirFechaLimite(DateTime(2026, 11, 28));
@@ -930,7 +931,7 @@ void main() {
       tester.getSize(find.byType(HojaInferiorCampo)).height,
       lessThanOrEqualTo(_telefono.height * 0.5),
     );
-    await tester.tap(find.byKey(const ValueKey('fecha-14')));
+    await tester.tap(find.byKey(const ValueKey('fecha-15')));
     await tester.pumpAndSettle();
     expect(find.byType(HojaInferiorCampo), findsNothing);
     expect(cubit.state.fecha, DateTime(2026, 12, 8));

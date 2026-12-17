@@ -7,7 +7,6 @@ import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
 import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
@@ -24,11 +23,8 @@ import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
 import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambios.dart';
-import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
-import 'package:agroya/nucleo/soporte/domain/soporte.dart';
-import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
@@ -38,6 +34,7 @@ import 'package:agroya/cliente/acceso/presentation/puerta_acceso_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/cliente/inicio/presentation/inicio_cliente_cubit.dart';
+import 'package:agroya/cliente/inicio/presentation/abrir_bandeja_avisos.dart';
 import 'package:agroya/cliente/inicio/presentation/inicio_cliente_pantalla.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
@@ -89,10 +86,8 @@ class AppCliente extends StatelessWidget {
         home: PuertaAccesoCliente(
           notaAcceso: dependencias.notaAcceso,
           sesionExpirada: dependencias.sesionExpirada,
-          bloqueo: dependencias.bloqueo,
           dentro: (context) => ShellCliente(
             conectividad: dependencias.conectividad,
-            bloqueo: dependencias.bloqueo,
             alCerrarSesion: context.read<ArranqueCubit>().cerrarSesion,
           ),
         ),
@@ -106,15 +101,7 @@ class AppCliente extends StatelessWidget {
 /// «Publicar lote» no es un destino: es la acción principal del inicio y abre
 /// el flujo sobre la navegación.
 class ShellCliente extends StatefulWidget {
-  const ShellCliente({
-    this.conectividad,
-    this.alCerrarSesion,
-    this.bloqueo,
-    super.key,
-  });
-
-  /// Si está, el perfil ofrece activar el desbloqueo con huella o rostro.
-  final BloqueoBiometrico? bloqueo;
+  const ShellCliente({this.conectividad, this.alCerrarSesion, super.key});
 
   /// Estado de la red para el banner «Sin señal»; sin él, siempre hay red.
   final ConectividadServicio? conectividad;
@@ -291,10 +278,7 @@ class _ShellClienteState extends State<ShellCliente> {
             alPublicar: (p) => _publicarLote(lote: p.lote),
           ),
           2 => HistorialPantalla(alPublicar: _publicarLote),
-          _ => CuentaPantalla(
-            alCerrarSesion: widget.alCerrarSesion,
-            bloqueo: widget.bloqueo,
-          ),
+          _ => CuentaPantalla(alCerrarSesion: widget.alCerrarSesion),
         },
       ),
     );
@@ -305,7 +289,7 @@ class _ShellClienteState extends State<ShellCliente> {
       fuentePush: avisosCuenta?.fuentePush,
       bus: context.read<BusDeCambios?>(),
       sonido: avisosCuenta == null ? null : SonidoDeAvisoAudio(),
-      alTocar: _abrirDestino,
+      alTocar: (destino) => abrirDestinoDeNotificacion(context, destino),
       child: alertas == null
           ? navegacion
           : AlertasClienteHost(
@@ -332,35 +316,6 @@ class _ShellClienteState extends State<ShellCliente> {
         estado: aviso.estado,
         mensaje: aviso.tipo == 'mensaje_nuevo',
       ),
-    );
-  }
-
-  /// Abre lo que dice la notificación tocada: la solicitud según su estado
-  /// (también para sus ofertas y mensajes) o el ticket de soporte.
-  void _abrirDestino(DestinoAviso destino) {
-    final Widget pantalla;
-    switch (destino.tipo) {
-      case 'solicitud' || 'oferta':
-        // Por el estado que tiene hoy la solicitud, no por el aviso.
-        unawaited(
-          abrirSolicitudPorEstado(
-            context,
-            destino.id,
-            estado: destino.estado,
-            mensaje: destino.esMensaje,
-          ),
-        );
-        return;
-      case 'ticket':
-        if (context.read<SoporteRepositorio?>() == null) return;
-        pantalla = TicketDetallePantalla(ticketId: destino.id);
-      default:
-        return;
-    }
-    unawaited(
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => pantalla)),
     );
   }
 }

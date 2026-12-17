@@ -94,6 +94,132 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('es')];
 
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nombre'**
+  String get editarDatosNombreTitulo;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbelo como figura en tu cédula de identidad.'**
+  String get editarDatosNombreApoyo;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula y número celular'**
+  String get editarDatosCedulaTitulo;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cédula de identidad y el número celular donde te contactamos.'**
+  String get editarDatosCedulaApoyo;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa tu nombre y tu cédula de identidad para guardar tus datos.'**
+  String get editarDatosCompletar;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un cambio pendiente de revisión en la oficina. Cuando responda podrás pedir otro.'**
+  String get editarDatosSolicitudAbierta;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por qué lo cambias?'**
+  String get editarDatosMotivoEtiqueta;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta ya está aprobada: la oficina revisa el cambio.'**
+  String get editarDatosMotivoAyuda;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos 10 caracteres.'**
+  String get editarDatosMotivoCorto;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get editarDatosGuardar;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a revisión'**
+  String get editarDatosEnviarSolicitud;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos guardados'**
+  String get editarDatosGuardado;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar. Vuelve a intentarlo.'**
+  String get editarDatosErrorGuardar;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio enviado a la oficina'**
+  String get editarDatosPendienteTitulo;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisaremos cuando lo revise. Mientras tanto, tus datos siguen como estaban.'**
+  String get editarDatosPendienteDetalle;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get editarDatosListo;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula de identidad'**
+  String get registroCedulaEtiqueta;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'1234567-1A LP'**
+  String get registroCedulaMarcador;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu cédula de identidad.'**
+  String get registroCedulaVacia;
+
+  /// ADR 0056: Mis datos por bloques y cédula en el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe entre 4 y 20 caracteres.'**
+  String get registroCedulaNoValida;
+
+  /// Aviso del bloque de edición con el motivo de rechazo (ADR 0056).
+  ///
+  /// In es, this message translates to:
+  /// **'La oficina rechazó tu último cambio: {motivo}'**
+  String editarDatosRechazada(String motivo);
+
   /// Título de la pantalla para reportar un problema con un servicio.
   ///
   /// In es, this message translates to:
@@ -589,19 +715,13 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadAyudaMapa.
   ///
   /// In es, this message translates to:
-  /// **'Toca el mapa sobre la entrada del campo para marcar tu propiedad. Puedes tocar otro lugar para moverla.'**
+  /// **'Mueve el mapa hasta que el pin quede sobre la entrada del campo.'**
   String get nuevaPropiedadAyudaMapa;
-
-  /// No description provided for @mapaMarcarCentro.
-  ///
-  /// In es, this message translates to:
-  /// **'Marcar el centro del mapa'**
-  String get mapaMarcarCentro;
 
   /// No description provided for @nuevaPropiedadMapaAccesible.
   ///
   /// In es, this message translates to:
-  /// **'Mapa para ubicar la propiedad: toca la entrada del campo para marcarla. Con el lector de pantalla, mueve el mapa hasta dejar su centro en la entrada y usa la acción «Marcar el centro del mapa».'**
+  /// **'Mapa para ubicar la propiedad: el pin del centro marca el punto. Mueve el mapa con el buscador o con «Usar mi ubicación» hasta dejar el pin en la entrada del campo.'**
   String get nuevaPropiedadMapaAccesible;
 
   /// No description provided for @nuevaPropiedadCoordenadasAccesible.
@@ -946,12 +1066,6 @@ abstract class AppLocalizations {
   /// **'{dron} · {litros} L'**
   String perfilPublicoDron(String dron, String litros);
 
-  /// No description provided for @perfilPublicoDronAnio.
-  ///
-  /// In es, this message translates to:
-  /// **'Año {anio}'**
-  String perfilPublicoDronAnio(int anio);
-
   /// No description provided for @perfilPublicoSinDron.
   ///
   /// In es, this message translates to:
@@ -1221,12 +1335,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Correo de respaldo'**
   String get registroCorreoEtiqueta;
-
-  /// No description provided for @registroCorreoAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Si olvidas tu usuario o contraseña, te enviamos ahí un código para recuperar el acceso.'**
-  String get registroCorreoAyuda;
 
   /// No description provided for @registroCorreoVacio.
   ///
@@ -1952,24 +2060,6 @@ abstract class AppLocalizations {
   /// **'Solicita un servicio y acuerda el precio con el operador.'**
   String get accesoSolicitaServicioSigueloVivo;
 
-  /// No description provided for @accesoUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario'**
-  String get accesoUsuario;
-
-  /// No description provided for @accesoUsuarioOCelular.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario o celular'**
-  String get accesoUsuarioOCelular;
-
-  /// No description provided for @accesoContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña'**
-  String get accesoContrasena;
-
   /// No description provided for @accesoIngresar.
   ///
   /// In es, this message translates to:
@@ -2042,6 +2132,12 @@ abstract class AppLocalizations {
   /// **'Reintentar'**
   String get accesoReintentar;
 
+  /// Operador: se abrió la app sin red con la sesión guardada; no pide ingreso.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión sigue abierta. Cuando vuelva la señal, toca «Reintentar» para ingresar.'**
+  String get accesoSinSenalSesionAbierta;
+
   /// No description provided for @accesoCreaCuenta.
   ///
   /// In es, this message translates to:
@@ -2065,18 +2161,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Teléfono'**
   String get accesoTelefono;
-
-  /// No description provided for @accesoConQueVasEntrar.
-  ///
-  /// In es, this message translates to:
-  /// **'Con este usuario ingresas a la app. Sin espacios ni correo.'**
-  String get accesoConQueVasEntrar;
-
-  /// No description provided for @accesoMinimoCaracteresConLetras.
-  ///
-  /// In es, this message translates to:
-  /// **'Mínimo {largoMinimoContrasena} caracteres, con letras y números.'**
-  String accesoMinimoCaracteresConLetras(int largoMinimoContrasena);
 
   /// No description provided for @calificarGraciasPorCalificarServicio.
   ///
@@ -4255,12 +4339,6 @@ abstract class AppLocalizations {
   /// **'Elige el día'**
   String get componentesFechaHojaDia;
 
-  /// No description provided for @accesoErrorCredenciales.
-  ///
-  /// In es, this message translates to:
-  /// **'El usuario o la contraseña no coinciden. Revísalos y vuelve a intentarlo.'**
-  String get accesoErrorCredenciales;
-
   /// No description provided for @accesoErrorSinConexion.
   ///
   /// In es, this message translates to:
@@ -4958,42 +5036,6 @@ abstract class AppLocalizations {
   /// **'Quitar la foto {numero}'**
   String terrenosQuitarFoto(int numero);
 
-  /// No description provided for @proveedorAccesoEntraCuenta.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresa a tu cuenta'**
-  String get proveedorAccesoEntraCuenta;
-
-  /// No description provided for @proveedorAccesoConUsuarioContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Con tu usuario y tu contraseña.'**
-  String get proveedorAccesoConUsuarioContrasena;
-
-  /// No description provided for @proveedorAccesoUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario'**
-  String get proveedorAccesoUsuario;
-
-  /// No description provided for @proveedorAccesoEscribeUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu usuario o celular.'**
-  String get proveedorAccesoEscribeUsuario;
-
-  /// No description provided for @proveedorAccesoContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña'**
-  String get proveedorAccesoContrasena;
-
-  /// No description provided for @proveedorAccesoEscribeContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu contraseña.'**
-  String get proveedorAccesoEscribeContrasena;
-
   /// No description provided for @proveedorAccesoEntrar.
   ///
   /// In es, this message translates to:
@@ -5036,17 +5078,11 @@ abstract class AppLocalizations {
   /// **'Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.'**
   String get proveedorAccesoDronVehiculoRevisamosAntes;
 
-  /// No description provided for @proveedorAccesoFrontalLateralPlacaSerie.
+  /// No description provided for @proveedorAccesoFotosDronApoyo.
   ///
   /// In es, this message translates to:
-  /// **'Opcional: frontal, lateral y placa de serie.'**
-  String get proveedorAccesoFrontalLateralPlacaSerie;
-
-  /// No description provided for @proveedorAccesoCarnetIdentidad.
-  ///
-  /// In es, this message translates to:
-  /// **'Carnet de identidad'**
-  String get proveedorAccesoCarnetIdentidad;
+  /// **'Sube al menos una foto de tu dron, la que quieras.'**
+  String get proveedorAccesoFotosDronApoyo;
 
   /// No description provided for @proveedorAccesoTelefono.
   ///
@@ -5054,47 +5090,17 @@ abstract class AppLocalizations {
   /// **'Teléfono'**
   String get proveedorAccesoTelefono;
 
-  /// No description provided for @proveedorAccesoConEsteUsuarioEntras.
-  ///
-  /// In es, this message translates to:
-  /// **'Con este usuario ingresas a la app. No usa correo.'**
-  String get proveedorAccesoConEsteUsuarioEntras;
-
-  /// No description provided for @proveedorAccesoUsaMenosCaracteres.
-  ///
-  /// In es, this message translates to:
-  /// **'Usa al menos 8 caracteres.'**
-  String get proveedorAccesoUsaMenosCaracteres;
-
   /// No description provided for @proveedorAccesoRevisionTerminarRegistro.
   ///
   /// In es, this message translates to:
   /// **'En revisión al terminar el registro'**
   String get proveedorAccesoRevisionTerminarRegistro;
 
-  /// No description provided for @proveedorAccesoNumeroSerie.
-  ///
-  /// In es, this message translates to:
-  /// **'Número de serie'**
-  String get proveedorAccesoNumeroSerie;
-
-  /// No description provided for @proveedorAccesoAnoOpcional.
-  ///
-  /// In es, this message translates to:
-  /// **'Año (opcional)'**
-  String get proveedorAccesoAnoOpcional;
-
   /// No description provided for @proveedorAccesoCapacidadDelTanqueLitros.
   ///
   /// In es, this message translates to:
   /// **'Capacidad del tanque (litros)'**
   String get proveedorAccesoCapacidadDelTanqueLitros;
-
-  /// No description provided for @proveedorAccesoAnchoPasadaMetros.
-  ///
-  /// In es, this message translates to:
-  /// **'Ancho de pasada (metros)'**
-  String get proveedorAccesoAnchoPasadaMetros;
 
   /// No description provided for @proveedorAccesoRegistroOperador.
   ///
@@ -5120,17 +5126,11 @@ abstract class AppLocalizations {
   /// **'Crear cuenta'**
   String get proveedorAccesoCrearCuenta;
 
-  /// No description provided for @proveedorAccesoReintentar.
+  /// No description provided for @proveedorAccesoFaltaUnaFoto.
   ///
   /// In es, this message translates to:
-  /// **'Reintentar'**
-  String get proveedorAccesoReintentar;
-
-  /// No description provided for @proveedorAccesoFaltanLasFotosObligatorias.
-  ///
-  /// In es, this message translates to:
-  /// **'Faltan las fotos obligatorias: frontal, lateral y placa de serie.'**
-  String get proveedorAccesoFaltanLasFotosObligatorias;
+  /// **'Sube al menos una foto de tu dron.'**
+  String get proveedorAccesoFaltaUnaFoto;
 
   /// No description provided for @proveedorAccesoPaso.
   ///
@@ -5150,12 +5150,6 @@ abstract class AppLocalizations {
   /// **'Un administrador las revisa antes de aprobar tu dron. Cada foto se comprime sola a menos de 300 KB.'**
   String get proveedorAccesoAdministradorLasRevisaAntes;
 
-  /// No description provided for @proveedorAccesoFoto.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto {etiqueta}'**
-  String proveedorAccesoFoto(String etiqueta);
-
   /// No description provided for @proveedorAccesoLista.
   ///
   /// In es, this message translates to:
@@ -5167,12 +5161,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta'**
   String get proveedorAccesoFalta;
-
-  /// No description provided for @proveedorAccesoFotoDelDron.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto {etiqueta} del dron'**
-  String proveedorAccesoFotoDelDron(String etiqueta);
 
   /// No description provided for @proveedorAccesoTomarOtra.
   ///
@@ -6434,24 +6422,6 @@ abstract class AppLocalizations {
   /// **'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal y seguimos donde quedó.'**
   String get proveedorAccesoSinConexionQueEscribiste;
 
-  /// No description provided for @proveedorAccesoSinConexionQueEscribiste2.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal.'**
-  String get proveedorAccesoSinConexionQueEscribiste2;
-
-  /// No description provided for @proveedorAccesoCuentaQuedoCreadaPero.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu cuenta quedó creada, pero no pudimos ingresar. Vuelve al ingreso e inicia sesión.'**
-  String get proveedorAccesoCuentaQuedoCreadaPero;
-
-  /// No description provided for @proveedorAccesoRevisaLosDatosMarcados.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisa los datos marcados y vuelve a intentarlo.'**
-  String get proveedorAccesoRevisaLosDatosMarcados;
-
   /// No description provided for @proveedorAccesoPudimosCompletarRegistroIntenta.
   ///
   /// In es, this message translates to:
@@ -6463,12 +6433,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu sesión venció. Ingresa de nuevo.'**
   String get proveedorAccesoSesionVencioEntraNuevo;
-
-  /// No description provided for @proveedorAccesoUsuarioContrasenaIncorrectosRevisa.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario o contraseña incorrectos. Revísalos y vuelve a intentarlo.'**
-  String get proveedorAccesoUsuarioContrasenaIncorrectosRevisa;
 
   /// No description provided for @proveedorAccesoSinConexionNecesitasSenal.
   ///
@@ -6487,6 +6451,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos ingresar. Vuelve a intentarlo en un momento.'**
   String get proveedorAccesoPudimosEntrarIntentaNuevo;
+
+  /// No description provided for @proveedorEntradaVerificacionVencida.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu verificación venció. Pide un código nuevo para ingresar.'**
+  String get proveedorEntradaVerificacionVencida;
+
+  /// No description provided for @proveedorEntradaCuentaDeshabilitada.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.'**
+  String get proveedorEntradaCuentaDeshabilitada;
+
+  /// No description provided for @proveedorEntradaTelefonoEnConflicto.
+  ///
+  /// In es, this message translates to:
+  /// **'No es posible ingresar con este correo. Escribe a soporte para resolverlo.'**
+  String get proveedorEntradaTelefonoEnConflicto;
+
+  /// No description provided for @proveedorEntradaNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'El ingreso con el correo no está disponible ahora. Vuelve a intentarlo más tarde.'**
+  String get proveedorEntradaNoDisponible;
 
   /// No description provided for @proveedorNegociacionSinConexionPuedeQue.
   ///
@@ -6859,78 +6847,6 @@ abstract class AppLocalizations {
   /// **'Cerrar'**
   String get permisosCerrar;
 
-  /// No description provided for @biometriaBloqueadaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Sesión bloqueada'**
-  String get biometriaBloqueadaTitulo;
-
-  /// No description provided for @biometriaBloqueadaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Usa tu huella o tu rostro para ingresar. Lo que hayas guardado en el teléfono sigue a salvo.'**
-  String get biometriaBloqueadaDetalle;
-
-  /// No description provided for @biometriaDesbloquear.
-  ///
-  /// In es, this message translates to:
-  /// **'Desbloquear'**
-  String get biometriaDesbloquear;
-
-  /// No description provided for @biometriaUsarContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresar con mi contraseña'**
-  String get biometriaUsarContrasena;
-
-  /// No description provided for @biometriaMotivoDesbloqueo.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma que eres tú para abrir AgroYa'**
-  String get biometriaMotivoDesbloqueo;
-
-  /// No description provided for @biometriaMotivoActivar.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma tu huella o rostro para activar el desbloqueo'**
-  String get biometriaMotivoActivar;
-
-  /// No description provided for @biometriaUsaContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos usar la huella o el rostro. Ingresa con tu contraseña.'**
-  String get biometriaUsaContrasena;
-
-  /// No description provided for @biometriaAjusteTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Desbloquear con huella o rostro'**
-  String get biometriaAjusteTitulo;
-
-  /// No description provided for @biometriaAjusteDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Al abrir la app te pedimos tu huella o rostro en vez de ingresar directo. No se envía a AgroYa.'**
-  String get biometriaAjusteDetalle;
-
-  /// No description provided for @biometriaAjusteSinRegistrar.
-  ///
-  /// In es, this message translates to:
-  /// **'Registra una huella o un rostro en los ajustes del teléfono para activarlo.'**
-  String get biometriaAjusteSinRegistrar;
-
-  /// No description provided for @biometriaAjusteSinHardware.
-  ///
-  /// In es, this message translates to:
-  /// **'Este teléfono no tiene lector de huella ni de rostro.'**
-  String get biometriaAjusteSinHardware;
-
-  /// No description provided for @biometriaNoConfirmada.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos confirmar tu huella o rostro. El desbloqueo sigue desactivado.'**
-  String get biometriaNoConfirmada;
-
   /// No description provided for @cuentaEnRevisionTitulo.
   ///
   /// In es, this message translates to:
@@ -6985,23 +6901,41 @@ abstract class AppLocalizations {
   /// **'No te falta ningún documento. Te avisamos cuando te aprueben.'**
   String get cuentaNadaFalta;
 
-  /// No description provided for @cuentaSubirDocumentos.
+  /// No description provided for @cuentaFaltaDocumentoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Subir documentos'**
-  String get cuentaSubirDocumentos;
+  /// **'Falta. Tócalo para tomar la foto.'**
+  String get cuentaFaltaDocumentoDetalle;
+
+  /// No description provided for @cuentaFaltaDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu dron'**
+  String get cuentaFaltaDron;
+
+  /// No description provided for @cuentaFaltaDronDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta. Tócalo para registrar tu dron.'**
+  String get cuentaFaltaDronDetalle;
+
+  /// No description provided for @cuentaFaltanFotosDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos de tu dron'**
+  String get cuentaFaltanFotosDron;
+
+  /// No description provided for @cuentaFaltanFotosDronDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan. Tócalo para agregar las fotos.'**
+  String get cuentaFaltanFotosDronDetalle;
 
   /// No description provided for @cuentaReenviar.
   ///
   /// In es, this message translates to:
   /// **'Volver a enviar a revisión'**
   String get cuentaReenviar;
-
-  /// No description provided for @cuentaActualizar.
-  ///
-  /// In es, this message translates to:
-  /// **'Actualizar'**
-  String get cuentaActualizar;
 
   /// No description provided for @cuentaErrorCarga.
   ///
@@ -7020,12 +6954,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión. Necesitamos señal para revisar tu cuenta.'**
   String get cuentaSinRed;
-
-  /// No description provided for @cuentaActualizandoSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'Actualizando el estado de tu cuenta'**
-  String get cuentaActualizandoSemantica;
 
   /// No description provided for @cuentaEstadoTitulo.
   ///
@@ -7111,29 +7039,29 @@ abstract class AppLocalizations {
   /// **'Cambiar foto'**
   String get documentosAccionCedulaCambiar;
 
-  /// No description provided for @documentosVistaPreviaTitulo.
+  /// No description provided for @documentosFilaPista.
   ///
   /// In es, this message translates to:
-  /// **'Revisa tu foto'**
-  String get documentosVistaPreviaTitulo;
+  /// **'Abre el documento para verlo o enviarlo'**
+  String get documentosFilaPista;
 
-  /// No description provided for @documentosVistaPreviaSemantica.
+  /// No description provided for @documentosDetallePrivacidad.
   ///
   /// In es, this message translates to:
-  /// **'Vista previa de la foto: {documento}'**
-  String documentosVistaPreviaSemantica(String documento);
+  /// **'Se envía por conexión segura y no se guarda en tu teléfono.'**
+  String get documentosDetallePrivacidad;
 
-  /// No description provided for @documentosRepetir.
+  /// No description provided for @documentosDetalleTocaParaAmpliar.
   ///
   /// In es, this message translates to:
-  /// **'Repetir'**
-  String get documentosRepetir;
+  /// **'Toca la foto para verla en grande.'**
+  String get documentosDetalleTocaParaAmpliar;
 
-  /// No description provided for @documentosUsarFoto.
+  /// No description provided for @documentosVerEnviado.
   ///
   /// In es, this message translates to:
-  /// **'Usar foto'**
-  String get documentosUsarFoto;
+  /// **'Ver en grande la foto enviada de {documento}'**
+  String documentosVerEnviado(String documento);
 
   /// No description provided for @documentosSubiendo.
   ///
@@ -7681,6 +7609,18 @@ abstract class AppLocalizations {
   /// **'Tu trabajo como operador, también en el lote sin señal'**
   String get portadaOperadorLema;
 
+  /// No description provided for @portadaClienteLema.
+  ///
+  /// In es, this message translates to:
+  /// **'Publica tu solicitud de fumigación y elige a tu operador'**
+  String get portadaClienteLema;
+
+  /// No description provided for @portadaClienteRegistrarse.
+  ///
+  /// In es, this message translates to:
+  /// **'Soy cliente y quiero registrarme'**
+  String get portadaClienteRegistrarse;
+
   /// No description provided for @portadaOperadorPanelDetalle.
   ///
   /// In es, this message translates to:
@@ -7849,35 +7789,11 @@ abstract class AppLocalizations {
   /// **'Notificaciones de AgroYa'**
   String get notificacionCanalSistema;
 
-  /// No description provided for @cuentaCanalWhatsApp.
-  ///
-  /// In es, this message translates to:
-  /// **'WhatsApp'**
-  String get cuentaCanalWhatsApp;
-
-  /// No description provided for @cuentaCanalSms.
-  ///
-  /// In es, this message translates to:
-  /// **'SMS'**
-  String get cuentaCanalSms;
-
   /// No description provided for @cuentaCanalCorreo.
   ///
   /// In es, this message translates to:
   /// **'Correo'**
   String get cuentaCanalCorreo;
-
-  /// No description provided for @cuentaCanalWhatsAppDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Al teléfono de tu cuenta'**
-  String get cuentaCanalWhatsAppDetalle;
-
-  /// No description provided for @cuentaCanalSmsDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Mensaje de texto al teléfono de tu cuenta'**
-  String get cuentaCanalSmsDetalle;
 
   /// No description provided for @cuentaCanalCorreoDetalle.
   ///
@@ -7903,23 +7819,11 @@ abstract class AppLocalizations {
   /// **'El código no es válido o ya venció. Revisa los 6 dígitos o pide uno nuevo.'**
   String get cuentaFallaCodigoInvalido;
 
-  /// No description provided for @cuentaFallaContrasenaIncorrecta.
-  ///
-  /// In es, this message translates to:
-  /// **'Esa contraseña no es la de tu cuenta. Revísala o confirma con un código.'**
-  String get cuentaFallaContrasenaIncorrecta;
-
   /// No description provided for @cuentaFallaSinCorreo.
   ///
   /// In es, this message translates to:
   /// **'Tu cuenta no tiene un correo de respaldo. Elige otro medio.'**
   String get cuentaFallaSinCorreo;
-
-  /// No description provided for @cuentaFallaSinTelefono.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu cuenta no tiene un teléfono para ese medio. Elige otro.'**
-  String get cuentaFallaSinTelefono;
 
   /// No description provided for @cuentaFallaEseMedio.
   ///
@@ -7956,12 +7860,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pediste varios códigos seguidos. Espera un momento antes de pedir otro.'**
   String get cuentaFallaLimiteExcedido;
-
-  /// No description provided for @cuentaFallaTelefonoYaVerificado.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu teléfono ya está verificado.'**
-  String get cuentaFallaTelefonoYaVerificado;
 
   /// No description provided for @cuentaFallaEliminacionBloqueada.
   ///
@@ -8113,24 +8011,6 @@ abstract class AppLocalizations {
   /// **'Te enviamos un código de 6 dígitos.'**
   String get cuentaCodigoEnvio;
 
-  /// No description provided for @cuentaCodigoEnvioCondicionalA.
-  ///
-  /// In es, this message translates to:
-  /// **'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos a {destino}.'**
-  String cuentaCodigoEnvioCondicionalA(String destino);
-
-  /// No description provided for @cuentaCodigoEnvioCondicionalPor.
-  ///
-  /// In es, this message translates to:
-  /// **'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos por {medio}.'**
-  String cuentaCodigoEnvioCondicionalPor(String medio);
-
-  /// No description provided for @cuentaCodigoEnvioCondicional.
-  ///
-  /// In es, this message translates to:
-  /// **'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos.'**
-  String get cuentaCodigoEnvioCondicional;
-
   /// No description provided for @cuentaCodigoVence.
   ///
   /// In es, this message translates to:
@@ -8161,18 +8041,6 @@ abstract class AppLocalizations {
   /// **'El código tiene 6 dígitos'**
   String get cuentaCodigoTieneSeisDigitos;
 
-  /// No description provided for @cuentaContrasenaNuevaEtiqueta.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña nueva'**
-  String get cuentaContrasenaNuevaEtiqueta;
-
-  /// No description provided for @cuentaContrasenaMinimo.
-  ///
-  /// In es, this message translates to:
-  /// **'Mínimo {cantidad} caracteres.'**
-  String cuentaContrasenaMinimo(int cantidad);
-
   /// No description provided for @cuentaCodigoReenviarEn.
   ///
   /// In es, this message translates to:
@@ -8191,12 +8059,6 @@ abstract class AppLocalizations {
   /// **'No me llegó: probar por otro medio'**
   String get cuentaCodigoOtroMedio;
 
-  /// No description provided for @cuentaCambiarContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get cuentaCambiarContrasena;
-
   /// No description provided for @cuentaIniciarSesion.
   ///
   /// In es, this message translates to:
@@ -8214,132 +8076,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar sesión'**
   String get cuentaCerrarSesion;
-
-  /// No description provided for @cuentaOlvideContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Olvidé mi contraseña'**
-  String get cuentaOlvideContrasena;
-
-  /// No description provided for @cuentaMetodosVacio.
-  ///
-  /// In es, this message translates to:
-  /// **'Por ahora no podemos enviarte un código. Escríbenos desde Ayuda y soporte y te ayudamos a recuperar tu acceso.'**
-  String get cuentaMetodosVacio;
-
-  /// No description provided for @cuentaMetodosReintentar.
-  ///
-  /// In es, this message translates to:
-  /// **'Vuelve a intentarlo'**
-  String get cuentaMetodosReintentar;
-
-  /// No description provided for @cuentaRecuperarTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Recuperar acceso'**
-  String get cuentaRecuperarTitulo;
-
-  /// No description provided for @cuentaRecuperarComoRecibir.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Cómo quieres recibir el código?'**
-  String get cuentaRecuperarComoRecibir;
-
-  /// No description provided for @cuentaRecuperarDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu usuario, teléfono o correo. Te enviaremos un código de 6 dígitos para crear una contraseña nueva.'**
-  String get cuentaRecuperarDetalle;
-
-  /// No description provided for @cuentaRecuperarIdentificador.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario, teléfono o correo'**
-  String get cuentaRecuperarIdentificador;
-
-  /// No description provided for @cuentaRecuperarEscribeIdentificador.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu usuario, teléfono o correo'**
-  String get cuentaRecuperarEscribeIdentificador;
-
-  /// No description provided for @cuentaRecuperarExitoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiaste tu contraseña'**
-  String get cuentaRecuperarExitoTitulo;
-
-  /// No description provided for @cuentaRecuperarExitoSinUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya puedes iniciar sesión con tu usuario y la contraseña nueva.'**
-  String get cuentaRecuperarExitoSinUsuario;
-
-  /// No description provided for @cuentaRecuperarExitoConUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu usuario es {usuario}. Ya puedes iniciar sesión con la contraseña nueva.'**
-  String cuentaRecuperarExitoConUsuario(String usuario);
-
-  /// No description provided for @cuentaCambiarConfirmaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma que eres tú'**
-  String get cuentaCambiarConfirmaTitulo;
-
-  /// No description provided for @cuentaCambiarConfirmaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos un código de 6 dígitos. Elige por dónde lo quieres recibir.'**
-  String get cuentaCambiarConfirmaDetalle;
-
-  /// No description provided for @cuentaCambiarExitoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu contraseña se cambió'**
-  String get cuentaCambiarExitoTitulo;
-
-  /// No description provided for @cuentaCambiarExitoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus otros dispositivos deberán iniciar sesión de nuevo. Este sigue con la sesión abierta.'**
-  String get cuentaCambiarExitoDetalle;
-
-  /// No description provided for @cuentaVerificaTelefono.
-  ///
-  /// In es, this message translates to:
-  /// **'Verifica tu teléfono'**
-  String get cuentaVerificaTelefono;
-
-  /// No description provided for @cuentaVerificarDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Así sabemos que el número es tuyo y podemos ayudarte a recuperar tu cuenta.'**
-  String get cuentaVerificarDetalle;
-
-  /// No description provided for @cuentaVerificar.
-  ///
-  /// In es, this message translates to:
-  /// **'Verificar'**
-  String get cuentaVerificar;
-
-  /// No description provided for @cuentaMasTarde.
-  ///
-  /// In es, this message translates to:
-  /// **'Más tarde'**
-  String get cuentaMasTarde;
-
-  /// No description provided for @cuentaTelefonoQuedoVerificado.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu teléfono quedó verificado'**
-  String get cuentaTelefonoQuedoVerificado;
-
-  /// No description provided for @cuentaAjustesTelefonoPendienteDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma por WhatsApp que el número es tuyo. Toma menos de un minuto.'**
-  String get cuentaAjustesTelefonoPendienteDetalle;
 
   /// No description provided for @cuentaAjustesPrivacidad.
   ///
@@ -8485,30 +8221,6 @@ abstract class AppLocalizations {
   /// **'{texto}, en curso'**
   String cuentaBotonEnCurso(String texto);
 
-  /// No description provided for @cuentaEliminarConfirmaContrasenaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma con tu contraseña'**
-  String get cuentaEliminarConfirmaContrasenaTitulo;
-
-  /// No description provided for @cuentaEliminarConfirmaContrasenaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu cuenta se cerrará en todos tus dispositivos y quedará en espera 7 días antes de borrarse.'**
-  String get cuentaEliminarConfirmaContrasenaDetalle;
-
-  /// No description provided for @cuentaContrasenaEtiqueta.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña'**
-  String get cuentaContrasenaEtiqueta;
-
-  /// No description provided for @cuentaEliminarUsarCodigo.
-  ///
-  /// In es, this message translates to:
-  /// **'Olvidé mi contraseña: usar un código'**
-  String get cuentaEliminarUsarCodigo;
-
   /// No description provided for @cuentaEliminarConfirmaCodigoTitulo.
   ///
   /// In es, this message translates to:
@@ -8518,14 +8230,8 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaEliminarConfirmaCodigoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Elige por dónde recibir un código de 6 dígitos. Con él confirmas que eres tú, sin la contraseña.'**
+  /// **'Elige por dónde recibir un código de 6 dígitos. Con él confirmas que eres tú. Tu cuenta se cerrará en todos tus dispositivos y quedará en espera 7 días antes de borrarse.'**
   String get cuentaEliminarConfirmaCodigoDetalle;
-
-  /// No description provided for @cuentaEliminarUsarContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Usar mi contraseña'**
-  String get cuentaEliminarUsarContrasena;
 
   /// No description provided for @cuentaEliminarSolicitadaTitulo.
   ///
@@ -8599,12 +8305,6 @@ abstract class AppLocalizations {
   /// **'¿Cuál es tu celular?'**
   String get verifWaCelularTitulo;
 
-  /// No description provided for @verifWaCelularApoyo.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo verificamos por WhatsApp antes de crear tu cuenta. Es gratis y toma menos de un minuto.'**
-  String get verifWaCelularApoyo;
-
   /// No description provided for @verifWaCelularEtiqueta.
   ///
   /// In es, this message translates to:
@@ -8635,23 +8335,11 @@ abstract class AppLocalizations {
   /// **'Continuar'**
   String get verifWaContinuar;
 
-  /// No description provided for @verifWaApoyo.
-  ///
-  /// In es, this message translates to:
-  /// **'Envía este código por WhatsApp para confirmar que el número {telefono} es tuyo.'**
-  String verifWaApoyo(String telefono);
-
   /// No description provided for @verifWaCodigoEtiqueta.
   ///
   /// In es, this message translates to:
   /// **'Tu código'**
   String get verifWaCodigoEtiqueta;
-
-  /// No description provided for @verifWaEnviar.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar por WhatsApp'**
-  String get verifWaEnviar;
 
   /// No description provided for @verifWaVence.
   ///
@@ -8664,12 +8352,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esperando tu mensaje. Al enviarlo, vuelve a esta pantalla.'**
   String get verifWaEsperando;
-
-  /// No description provided for @verifWaSinWhatsapp.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos abrir WhatsApp. Copia el código y envíalo al {numero}.'**
-  String verifWaSinWhatsapp(String numero);
 
   /// No description provided for @verifWaCopiarCodigo.
   ///
@@ -8707,12 +8389,6 @@ abstract class AppLocalizations {
   /// **'El código venció'**
   String get verifWaVencidoTitulo;
 
-  /// No description provided for @verifWaVencidoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Genera otro código y envíalo por WhatsApp.'**
-  String get verifWaVencidoDetalle;
-
   /// No description provided for @verifWaGenerarOtro.
   ///
   /// In es, this message translates to:
@@ -8724,12 +8400,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar el número'**
   String get verifWaCambiarNumero;
-
-  /// No description provided for @verifWaCanalNoDisponible.
-  ///
-  /// In es, this message translates to:
-  /// **'La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.'**
-  String get verifWaCanalNoDisponible;
 
   /// No description provided for @verifWaReintentar.
   ///
@@ -8746,7 +8416,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifWaTokenVencido.
   ///
   /// In es, this message translates to:
-  /// **'La verificación de tu número venció. Verifícalo de nuevo para crear tu cuenta.'**
+  /// **'Tu verificación venció. Pide un código nuevo para crear tu cuenta.'**
   String get verifWaTokenVencido;
 
   /// No description provided for @verifWaNumeroVerificado.
@@ -8755,41 +8425,17 @@ abstract class AppLocalizations {
   /// **'Celular verificado'**
   String get verifWaNumeroVerificado;
 
+  /// Fila de solo lectura del registro del operador con el correo que recibió el código (ADR 0053).
+  ///
+  /// In es, this message translates to:
+  /// **'Correo verificado'**
+  String get registroCorreoVerificado;
+
   /// No description provided for @verifWaPorSms.
   ///
   /// In es, this message translates to:
   /// **'Recibir un código por SMS'**
   String get verifWaPorSms;
-
-  /// No description provided for @verifWaCuentaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Verifica tu celular'**
-  String get verifWaCuentaTitulo;
-
-  /// No description provided for @verifWaCuentaApoyo.
-  ///
-  /// In es, this message translates to:
-  /// **'Envía este código por WhatsApp para confirmar el número de tu cuenta.'**
-  String get verifWaCuentaApoyo;
-
-  /// No description provided for @verifWaCuentaListo.
-  ///
-  /// In es, this message translates to:
-  /// **'Listo'**
-  String get verifWaCuentaListo;
-
-  /// No description provided for @verifWaAvisoAccion.
-  ///
-  /// In es, this message translates to:
-  /// **'Verificar'**
-  String get verifWaAvisoAccion;
-
-  /// No description provided for @verifWaRecordatorio.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu celular aún no está verificado.'**
-  String get verifWaRecordatorio;
 
   /// No description provided for @cuentaTerminaRegistroTitulo.
   ///
@@ -10307,342 +9953,6 @@ abstract class AppLocalizations {
   /// **'Apariencia, notificaciones y cuenta'**
   String get perfilPilAjustesDetalle;
 
-  /// No description provided for @datosPersonalesTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos personales'**
-  String get datosPersonalesTitulo;
-
-  /// No description provided for @datosPersonalesAjustesDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisa o corrige tus datos'**
-  String get datosPersonalesAjustesDetalle;
-
-  /// No description provided for @datosPersonalesAvisoUnaVez.
-  ///
-  /// In es, this message translates to:
-  /// **'Puedes editar tus datos una sola vez. Revísalos bien antes de guardar.'**
-  String get datosPersonalesAvisoUnaVez;
-
-  /// No description provided for @datosPersonalesNombre.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre completo'**
-  String get datosPersonalesNombre;
-
-  /// No description provided for @datosPersonalesCorreo.
-  ///
-  /// In es, this message translates to:
-  /// **'Correo electrónico'**
-  String get datosPersonalesCorreo;
-
-  /// No description provided for @datosPersonalesTelefono.
-  ///
-  /// In es, this message translates to:
-  /// **'Teléfono'**
-  String get datosPersonalesTelefono;
-
-  /// No description provided for @datosPersonalesEmpresa.
-  ///
-  /// In es, this message translates to:
-  /// **'Empresa'**
-  String get datosPersonalesEmpresa;
-
-  /// No description provided for @datosPersonalesDocumento.
-  ///
-  /// In es, this message translates to:
-  /// **'Documento'**
-  String get datosPersonalesDocumento;
-
-  /// No description provided for @datosPersonalesNombreObligatorio.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu nombre.'**
-  String get datosPersonalesNombreObligatorio;
-
-  /// No description provided for @datosPersonalesEmpresaObligatoria.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe el nombre de la empresa.'**
-  String get datosPersonalesEmpresaObligatoria;
-
-  /// No description provided for @datosPersonalesCorreoInvalido.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe un correo válido, por ejemplo nombre@correo.com.'**
-  String get datosPersonalesCorreoInvalido;
-
-  /// No description provided for @datosPersonalesTelefonoInvalido.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe un teléfono válido, con al menos 8 dígitos.'**
-  String get datosPersonalesTelefonoInvalido;
-
-  /// No description provided for @datosPersonalesGuardar.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar cambios'**
-  String get datosPersonalesGuardar;
-
-  /// No description provided for @datosPersonalesConfirmarTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Guardar tus datos?'**
-  String get datosPersonalesConfirmarTitulo;
-
-  /// No description provided for @datosPersonalesConfirmarAviso.
-  ///
-  /// In es, this message translates to:
-  /// **'Después solo podrás pedir cambios a atención al cliente.'**
-  String get datosPersonalesConfirmarAviso;
-
-  /// No description provided for @datosPersonalesRevisar.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisar'**
-  String get datosPersonalesRevisar;
-
-  /// No description provided for @datosPersonalesConfirmarSi.
-  ///
-  /// In es, this message translates to:
-  /// **'Sí, guardar'**
-  String get datosPersonalesConfirmarSi;
-
-  /// No description provided for @datosPersonalesGuardado.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardamos tus datos.'**
-  String get datosPersonalesGuardado;
-
-  /// No description provided for @datosPersonalesYaEditado.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya usaste tu edición. Para cambiar un dato, pide el cambio a atención al cliente.'**
-  String get datosPersonalesYaEditado;
-
-  /// No description provided for @datosPersonalesEdicionAgotada.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus datos ya se editaron desde otro dispositivo. Para cambiar algo, pide el cambio a atención al cliente.'**
-  String get datosPersonalesEdicionAgotada;
-
-  /// No description provided for @datosPersonalesSolicitar.
-  ///
-  /// In es, this message translates to:
-  /// **'Solicitar un cambio'**
-  String get datosPersonalesSolicitar;
-
-  /// No description provided for @datosPersonalesSolicitudEnRevision.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu solicitud de cambio está en revisión. Te avisamos cuando tengamos respuesta.'**
-  String get datosPersonalesSolicitudEnRevision;
-
-  /// No description provided for @datosPersonalesErrorTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos cargar tus datos'**
-  String get datosPersonalesErrorTitulo;
-
-  /// No description provided for @datosPersonalesErrorDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisa tu conexión y vuelve a intentarlo.'**
-  String get datosPersonalesErrorDetalle;
-
-  /// No description provided for @datosPersonalesErrorGuardar.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos guardar tus datos. Vuelve a intentarlo.'**
-  String get datosPersonalesErrorGuardar;
-
-  /// No description provided for @datosPersonalesErrorSinConexion.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin conexión. Conéctate y vuelve a intentar.'**
-  String get datosPersonalesErrorSinConexion;
-
-  /// No description provided for @datosPersonalesSolicitarIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuéntanos qué dato quieres cambiar y por qué. Atención al cliente lo revisa y, si corresponde, lo corrige por ti.'**
-  String get datosPersonalesSolicitarIntro;
-
-  /// No description provided for @datosPersonalesMotivo.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Qué quieres cambiar y por qué?'**
-  String get datosPersonalesMotivo;
-
-  /// No description provided for @datosPersonalesMotivoAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Por ejemplo: mi teléfono cambió porque perdí el chip.'**
-  String get datosPersonalesMotivoAyuda;
-
-  /// No description provided for @datosPersonalesMotivoCorto.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuéntanos un poco más (mínimo 10 caracteres).'**
-  String get datosPersonalesMotivoCorto;
-
-  /// No description provided for @datosPersonalesEnviar.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar solicitud'**
-  String get datosPersonalesEnviar;
-
-  /// No description provided for @datosPersonalesEnviada.
-  ///
-  /// In es, this message translates to:
-  /// **'Recibimos tu solicitud'**
-  String get datosPersonalesEnviada;
-
-  /// No description provided for @datosPersonalesEnviadaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Atención al cliente la revisará y te responderá. Mientras tanto tus datos siguen igual.'**
-  String get datosPersonalesEnviadaDetalle;
-
-  /// No description provided for @datosPersonalesListo.
-  ///
-  /// In es, this message translates to:
-  /// **'Listo'**
-  String get datosPersonalesListo;
-
-  /// No description provided for @datosPersonalesErrorEnviar.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos enviar tu solicitud. Vuelve a intentarlo.'**
-  String get datosPersonalesErrorEnviar;
-
-  /// No description provided for @datosPersonalesSolicitudAbierta.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya tienes una solicitud en revisión.'**
-  String get datosPersonalesSolicitudAbierta;
-
-  /// No description provided for @contrasenaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get contrasenaTitulo;
-
-  /// No description provided for @contrasenaFilaAjustes.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get contrasenaFilaAjustes;
-
-  /// No description provided for @contrasenaFilaAjustesDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Con un código que te enviamos'**
-  String get contrasenaFilaAjustesDetalle;
-
-  /// No description provided for @contrasenaCanalTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Dónde te enviamos el código?'**
-  String get contrasenaCanalTitulo;
-
-  /// No description provided for @contrasenaCanalDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Te mandamos un código de 6 números. Vale 10 minutos.'**
-  String get contrasenaCanalDetalle;
-
-  /// No description provided for @contrasenaCanalWhatsapp.
-  ///
-  /// In es, this message translates to:
-  /// **'WhatsApp'**
-  String get contrasenaCanalWhatsapp;
-
-  /// No description provided for @contrasenaCanalSms.
-  ///
-  /// In es, this message translates to:
-  /// **'Mensaje de texto'**
-  String get contrasenaCanalSms;
-
-  /// No description provided for @contrasenaCanalCorreo.
-  ///
-  /// In es, this message translates to:
-  /// **'Correo electrónico'**
-  String get contrasenaCanalCorreo;
-
-  /// No description provided for @contrasenaEnviarCodigo.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar código'**
-  String get contrasenaEnviarCodigo;
-
-  /// No description provided for @contrasenaCodigoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe el código'**
-  String get contrasenaCodigoTitulo;
-
-  /// No description provided for @contrasenaCodigoEnviadoA.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo enviamos a {destino}.'**
-  String contrasenaCodigoEnviadoA(String destino);
-
-  /// No description provided for @contrasenaCampoCodigo.
-  ///
-  /// In es, this message translates to:
-  /// **'Código de 6 números'**
-  String get contrasenaCampoCodigo;
-
-  /// No description provided for @contrasenaCampoNueva.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña nueva'**
-  String get contrasenaCampoNueva;
-
-  /// No description provided for @contrasenaCampoNuevaAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Usa al menos 4 caracteres.'**
-  String get contrasenaCampoNuevaAyuda;
-
-  /// No description provided for @contrasenaCampoRepetir.
-  ///
-  /// In es, this message translates to:
-  /// **'Repite la contraseña nueva'**
-  String get contrasenaCampoRepetir;
-
-  /// No description provided for @contrasenaPedirOtro.
-  ///
-  /// In es, this message translates to:
-  /// **'No me llegó, pedir otro código'**
-  String get contrasenaPedirOtro;
-
-  /// No description provided for @contrasenaGuardar.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get contrasenaGuardar;
-
-  /// No description provided for @contrasenaListoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Listo, cambiamos tu contraseña'**
-  String get contrasenaListoTitulo;
-
-  /// No description provided for @contrasenaListoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus otros dispositivos tendrán que iniciar sesión de nuevo.'**
-  String get contrasenaListoDetalle;
-
-  /// No description provided for @contrasenaVolverAjustes.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver al perfil'**
-  String get contrasenaVolverAjustes;
-
   /// No description provided for @permisosCamaraTitulo.
   ///
   /// In es, this message translates to:
@@ -10973,18 +10283,6 @@ abstract class AppLocalizations {
   /// **'Selfie y cédula de identidad'**
   String get perfilR3DocumentosDetalle;
 
-  /// No description provided for @contrasenaErrorSinRed.
-  ///
-  /// In es, this message translates to:
-  /// **'No hay conexión. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.'**
-  String get contrasenaErrorSinRed;
-
-  /// No description provided for @contrasenaErrorCanalNoDisponible.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese medio no está disponible ahora. Elige otro para recibir el código.'**
-  String get contrasenaErrorCanalNoDisponible;
-
   /// Tooltip del menú ⋮ de la cabecera del perfil, con la configuración de la app.
   ///
   /// In es, this message translates to:
@@ -10996,18 +10294,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Notificaciones'**
   String get ajustesNotificaciones;
-
-  /// No description provided for @ajustesBiometria.
-  ///
-  /// In es, this message translates to:
-  /// **'Huella o rostro'**
-  String get ajustesBiometria;
-
-  /// No description provided for @ajustesPermisos.
-  ///
-  /// In es, this message translates to:
-  /// **'Permisos del teléfono'**
-  String get ajustesPermisos;
 
   /// No description provided for @ajustesAcercaDe.
   ///
@@ -11111,17 +10397,17 @@ abstract class AppLocalizations {
   /// **'Teléfono'**
   String get perfilTelefono;
 
-  /// No description provided for @perfilTelefonoConfirmado.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirmaste que el número es tuyo'**
-  String get perfilTelefonoConfirmado;
-
   /// No description provided for @perfilTelefonoReintentar.
   ///
   /// In es, this message translates to:
   /// **'{motivo} Toca para reintentar.'**
   String perfilTelefonoReintentar(String motivo);
+
+  /// Fila «Teléfono» de Mi cuenta: el celular de contacto, de solo lectura.
+  ///
+  /// In es, this message translates to:
+  /// **'{telefono} · Se cambia en Mis datos'**
+  String perfilTelefonoContacto(String telefono);
 
   /// No description provided for @perfilVerificacionDocumentos.
   ///
@@ -11687,12 +10973,6 @@ abstract class AppLocalizations {
   /// **'Sincronizando…'**
   String get envioSincronizando;
 
-  /// No description provided for @envioDesbloqueando.
-  ///
-  /// In es, this message translates to:
-  /// **'Desbloqueando…'**
-  String get envioDesbloqueando;
-
   /// No description provided for @envioAceptando.
   ///
   /// In es, this message translates to:
@@ -11786,14 +11066,32 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronFotosAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Sube la foto frontal, la lateral y la de la placa de serie. Un administrador las revisa antes de aprobar tu dron.'**
+  /// **'Sube al menos una foto de tu dron, la que quieras. Un administrador las revisa antes de aprobarlo.'**
   String get proveedorDronFotosAyuda;
 
-  /// No description provided for @proveedorDronFotoOtra.
+  /// No description provided for @proveedorDronFotoNumero.
   ///
   /// In es, this message translates to:
-  /// **'Otra foto (opcional)'**
-  String get proveedorDronFotoOtra;
+  /// **'Foto {numero}'**
+  String proveedorDronFotoNumero(int numero);
+
+  /// No description provided for @proveedorDronFotoNumeroDelDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto {numero} del dron'**
+  String proveedorDronFotoNumeroDelDron(int numero);
+
+  /// No description provided for @proveedorDronAgregarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar una foto'**
+  String get proveedorDronAgregarFoto;
+
+  /// No description provided for @proveedorDronAgregarOtraFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar otra foto'**
+  String get proveedorDronAgregarOtraFoto;
 
   /// No description provided for @proveedorDronEnviarRevision.
   ///
@@ -11831,11 +11129,11 @@ abstract class AppLocalizations {
   /// **'No pudimos guardar tu dron. Vuelve a intentarlo.'**
   String get proveedorDronNoPudimosGuardar;
 
-  /// No description provided for @proveedorDronFaltanFotos.
+  /// No description provided for @proveedorDronFaltaUnaFoto.
   ///
   /// In es, this message translates to:
-  /// **'Faltan fotos: frontal, lateral y placa de serie.'**
-  String get proveedorDronFaltanFotos;
+  /// **'Sube al menos una foto de tu dron.'**
+  String get proveedorDronFaltaUnaFoto;
 
   /// No description provided for @proveedorDronRegistradoTitulo.
   ///
@@ -11912,14 +11210,8 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronFotoDeServidor.
   ///
   /// In es, this message translates to:
-  /// **'Foto {etiqueta} del dron, {estado}'**
-  String proveedorDronFotoDeServidor(String etiqueta, String estado);
-
-  /// No description provided for @proveedorDronPonerNumeroValido.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe un año de cuatro cifras.'**
-  String get proveedorDronPonerNumeroValido;
+  /// **'Foto {numero} del dron, {estado}'**
+  String proveedorDronFotoDeServidor(int numero, String estado);
 
   /// No description provided for @soporteTitulo.
   ///
@@ -11980,12 +11272,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Teléfono'**
   String get soporteCanalTelefono;
-
-  /// No description provided for @soporteCanalWhatsapp.
-  ///
-  /// In es, this message translates to:
-  /// **'WhatsApp'**
-  String get soporteCanalWhatsapp;
 
   /// No description provided for @soporteCopiado.
   ///
@@ -13372,12 +12658,6 @@ abstract class AppLocalizations {
   /// **'No pudimos enviar la foto. Tómala de nuevo.'**
   String get verificacionEnvioError;
 
-  /// No description provided for @verificacionAccionArchivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Elegir una imagen o un PDF'**
-  String get verificacionAccionArchivo;
-
   /// No description provided for @verificacionAnularError.
   ///
   /// In es, this message translates to:
@@ -13513,14 +12793,8 @@ abstract class AppLocalizations {
   /// No description provided for @misDatosEditarPerfil.
   ///
   /// In es, this message translates to:
-  /// **'Editar perfil'**
+  /// **'Editar datos'**
   String get misDatosEditarPerfil;
-
-  /// No description provided for @misDatosSinEdicion.
-  ///
-  /// In es, this message translates to:
-  /// **'Editar el perfil todavía no está disponible para tu cuenta. Si un dato está mal, escríbenos desde Ayuda y soporte.'**
-  String get misDatosSinEdicion;
 
   /// No description provided for @misDatosFilaTitulo.
   ///
@@ -13972,18 +13246,6 @@ abstract class AppLocalizations {
   /// **'¿Por qué este precio?'**
   String get editarJustificacion;
 
-  /// No description provided for @editarDesde.
-  ///
-  /// In es, this message translates to:
-  /// **'Desde'**
-  String get editarDesde;
-
-  /// No description provided for @editarHasta.
-  ///
-  /// In es, this message translates to:
-  /// **'Hasta'**
-  String get editarHasta;
-
   /// No description provided for @editarHectareasInvalidas.
   ///
   /// In es, this message translates to:
@@ -14398,18 +13660,6 @@ abstract class AppLocalizations {
   /// **'los usuarios bloqueados'**
   String get bloqueadosQueNoCargo;
 
-  /// No description provided for @versionesTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Versiones de tus documentos'**
-  String get versionesTitulo;
-
-  /// No description provided for @versionesIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Sube uno o varios archivos. Antes de la aprobación puedes cambiarlos o anularlos; después, el nuevo archivo espera la verificación de la oficina y el actual sigue valiendo.'**
-  String get versionesIntro;
-
   /// No description provided for @versionesVigente.
   ///
   /// In es, this message translates to:
@@ -14440,12 +13690,6 @@ abstract class AppLocalizations {
   /// **'Vencido'**
   String get versionesVencido;
 
-  /// No description provided for @versionesSinSubir.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin subir'**
-  String get versionesSinSubir;
-
   /// No description provided for @versionesVigenteSigue.
   ///
   /// In es, this message translates to:
@@ -14458,29 +13702,11 @@ abstract class AppLocalizations {
   /// **'{tamano} MB'**
   String versionesTamano(String tamano);
 
-  /// No description provided for @versionesSubir.
-  ///
-  /// In es, this message translates to:
-  /// **'Subir archivos'**
-  String get versionesSubir;
-
-  /// No description provided for @versionesReemplazar.
-  ///
-  /// In es, this message translates to:
-  /// **'Subir un reemplazo'**
-  String get versionesReemplazar;
-
   /// No description provided for @versionesAnular.
   ///
   /// In es, this message translates to:
   /// **'Anular'**
   String get versionesAnular;
-
-  /// No description provided for @versionesAnularSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'Anular {documento}'**
-  String versionesAnularSemantica(String documento);
 
   /// No description provided for @versionesPdf.
   ///
@@ -14494,65 +13720,383 @@ abstract class AppLocalizations {
   /// **'Imagen'**
   String get versionesImagen;
 
-  /// No description provided for @versionesColaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Archivos en envío'**
-  String get versionesColaTitulo;
-
-  /// No description provided for @versionesSubiendo.
-  ///
-  /// In es, this message translates to:
-  /// **'Subiendo…'**
-  String get versionesSubiendo;
-
-  /// No description provided for @versionesVuelveAIntentar.
-  ///
-  /// In es, this message translates to:
-  /// **'Vuelve a intentarlo'**
-  String get versionesVuelveAIntentar;
-
-  /// No description provided for @versionesQuitar.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar'**
-  String get versionesQuitar;
-
-  /// No description provided for @versionesArchivoMuyPesado.
-  ///
-  /// In es, this message translates to:
-  /// **'El archivo pesa más de {maximo} MB. Elige uno más liviano.'**
-  String versionesArchivoMuyPesado(int maximo);
-
-  /// No description provided for @versionesFormatoNoAdmitido.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese formato no se admite. Sube una imagen o un PDF.'**
-  String get versionesFormatoNoAdmitido;
-
-  /// No description provided for @versionesArchivoVacio.
-  ///
-  /// In es, this message translates to:
-  /// **'El archivo está vacío. Elige otro.'**
-  String get versionesArchivoVacio;
-
-  /// No description provided for @versionesSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'{documento}: {estado}'**
-  String versionesSemantica(String documento, String estado);
-
-  /// No description provided for @versionesAbrir.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver versiones de tus documentos'**
-  String get versionesAbrir;
-
   /// No description provided for @versionesMotivo.
   ///
   /// In es, this message translates to:
   /// **'Motivo: {motivo}'**
   String versionesMotivo(String motivo);
+
+  /// Título de la pantalla 1 del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo te llamas?'**
+  String get registroCelularNombreTitulo;
+
+  /// Texto de apoyo de la pantalla del nombre: explica por qué se pide y dónde queda hasta crear la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo usamos para tu cuenta. Por ahora solo se guarda en este teléfono.'**
+  String get registroCelularNombreApoyo;
+
+  /// Etiqueta del campo de nombre del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get registroCelularNombreEtiqueta;
+
+  /// Etiqueta del campo de apellido del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellido'**
+  String get registroCelularApellidoEtiqueta;
+
+  /// Error bajo el campo de nombre cuando está vacío.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu nombre.'**
+  String get registroCelularNombreVacio;
+
+  /// Error bajo el campo de apellido cuando está vacío.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu apellido.'**
+  String get registroCelularApellidoVacio;
+
+  /// Error bajo el campo de nombre o apellido que pasa el máximo de 80 caracteres.
+  ///
+  /// In es, this message translates to:
+  /// **'Es muy largo. Usa {maximo} caracteres o menos.'**
+  String registroCelularDemasiadoLargo(int maximo);
+
+  /// Etiqueta del campo de correo del acceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get accesoCorreoEtiqueta;
+
+  /// Ayuda bajo el campo de correo del acceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Te llegará un correo con el código.'**
+  String get accesoCorreoAyuda;
+
+  /// Error bajo el campo de correo cuando está vacío.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo.'**
+  String get accesoCorreoVacio;
+
+  /// Error bajo el campo de correo cuando la forma no es válida.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el correo: debe tener la forma nombre@dominio.com.'**
+  String get accesoCorreoNoValido;
+
+  /// Título del paso del registro donde se escribe el correo que recibe el código (ADR 0053).
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuál es tu correo?'**
+  String get registroCelularTitulo;
+
+  /// Texto de apoyo del paso del correo del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.'**
+  String get registroCelularApoyo;
+
+  /// Etiqueta del campo de celular del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Número celular'**
+  String get registroCelularEtiqueta;
+
+  /// Prefijo de Bolivia que se muestra antes del campo de celular.
+  ///
+  /// In es, this message translates to:
+  /// **'+591'**
+  String get registroCelularPrefijo;
+
+  /// Ayuda bajo el campo de celular: cómo escribir un número de otro país.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los 8 dígitos. Para otro país, empieza con + y el código del país.'**
+  String get registroCelularAyuda;
+
+  /// Error bajo el campo de celular cuando está vacío.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu número de celular.'**
+  String get registroCelularVacio;
+
+  /// Error bajo el campo de celular cuando el servidor dice que el número no es válido.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.'**
+  String get registroCelularNoValido;
+
+  /// Ayuda bajo el campo obligatorio del celular de contacto en el registro: no se verifica (ADR 0053).
+  ///
+  /// In es, this message translates to:
+  /// **'Es tu número de contacto. No necesitas verificarlo.'**
+  String get registroOtroContactoAyuda;
+
+  /// Botón principal de la pantalla del celular: pide el envío del código.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar código'**
+  String get registroCelularEnviarCodigo;
+
+  /// Texto de apoyo de «Escribe el código»; el número va como placeholder.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviamos un código de 6 dígitos a {telefono}.'**
+  String codigoCelularApoyo(String telefono);
+
+  /// Etiqueta semántica (lector de pantalla) del campo de los 6 dígitos.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de 6 dígitos'**
+  String get codigoCelularCampoSemantica;
+
+  /// Botón para pedir un código nuevo; se habilita cuando lo indica el servidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar otro código'**
+  String get codigoCelularEnviarOtro;
+
+  /// Cuenta regresiva del reenvío; los segundos los entrega el servidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás pedir otro código en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}'**
+  String codigoCelularReenvioEn(int segundos);
+
+  /// Acción de «Escribe el código»: vuelve a escribir el correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar correo'**
+  String get codigoCelularCambiarNumero;
+
+  /// Estado de carga al pedir el envío del código.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando código…'**
+  String get codigoCelularEnviando;
+
+  /// Estado de carga al verificar el código.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificando tu código…'**
+  String get codigoCelularVerificando;
+
+  /// Error 429 cuando la espera se expresa en minutos (Retry-After).
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Podrás volver a intentarlo en {minutos, plural, =1{1 minuto} other{{minutos} minutos}}.'**
+  String codigoCelularDemasiadosMinutos(int minutos);
+
+  /// Error 429 cuando la espera se expresa en segundos (Retry-After).
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Podrás volver a intentarlo en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}.'**
+  String codigoCelularDemasiadosSegundos(int segundos);
+
+  /// Error 503 canal_no_disponible. Va con «Reintentar» y, si el servidor ofrece otro canal, esa opción.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos enviar el código por ahora; no es un problema de tu cuenta.'**
+  String get codigoCelularCanalNoDisponible;
+
+  /// Aviso de vencimiento; el tiempo restante lo formatea la pantalla.
+  ///
+  /// In es, this message translates to:
+  /// **'El código vence en {tiempo}.'**
+  String codigoCelularVence(String tiempo);
+
+  /// Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de crear la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu verificación venció. Pide un código nuevo para crear tu cuenta.'**
+  String get registroCelularTokenInvalido;
+
+  /// Título de la pantalla de ingreso: el código llega solo al correo (ADR 0053).
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa con tu correo'**
+  String get entradaCelularTitulo;
+
+  /// Texto de apoyo de la entrada por celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviaremos un código a tu correo para confirmar que es tuyo.'**
+  String get entradaCelularApoyo;
+
+  /// Enlace de la entrada por celular que abre el registro (nombre, celular y código).
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tienes cuenta? Crear cuenta'**
+  String get entradaCelularCrearCuenta;
+
+  /// Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de entrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu verificación venció. Pide un código nuevo para ingresar.'**
+  String get entradaCelularTokenInvalido;
+
+  /// 403 cuenta_deshabilitada al entrar con el celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.'**
+  String get entradaCelularCuentaDeshabilitada;
+
+  /// 409 telefono_en_conflicto al entrar con el celular.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede ingresar con este correo. Escribe a soporte para resolverlo.'**
+  String get entradaCelularTelefonoEnConflicto;
+
+  /// El número tiene cuenta, pero de otra app (p. ej. operador).
+  ///
+  /// In es, this message translates to:
+  /// **'Este correo no tiene una cuenta de cliente.'**
+  String get entradaCelularCuentaAjena;
+
+  /// Al abrir la app con un registro a medias guardado en el teléfono.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Deseas continuar con el registro de {nombre}?'**
+  String registroRetomarTitulo(String nombre);
+
+  /// Apoyo del aviso para retomar el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardamos tus datos en este teléfono para que no tengas que escribirlos otra vez.'**
+  String get registroRetomarApoyo;
+
+  /// Retoma el registro en la verificación del celular guardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get registroRetomarContinuar;
+
+  /// Retoma el registro corrigiendo nombre y apellido.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get registroRetomarEditar;
+
+  /// Borra el registro guardado y muestra la entrada por celular.
+  ///
+  /// In es, this message translates to:
+  /// **'No soy yo'**
+  String get registroRetomarNoSoyYo;
+
+  /// Fila del perfil y título de la pantalla con el celular y el correo de la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar tu cuenta'**
+  String get recuperarCuentaTitulo;
+
+  /// Detalle de la fila «Recuperar tu cuenta» del perfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu correo para ingresar y tu celular de contacto'**
+  String get recuperarCuentaFilaDetalle;
+
+  /// Para qué sirve tener celular y correo verificados.
+  ///
+  /// In es, this message translates to:
+  /// **'Entras con un código que llega a tu correo. Tu celular es el dato de contacto: para cambiarlo, comunícate con la oficina.'**
+  String get recuperarCuentaExplicacion;
+
+  /// Rótulo de la fila del celular en «Recuperar tu cuenta».
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get recuperarCuentaCelular;
+
+  /// Rótulo de la fila del correo en «Recuperar tu cuenta».
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get recuperarCuentaCorreo;
+
+  /// Estado: el servidor marcó el contacto como verificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificado'**
+  String get recuperarCuentaVerificado;
+
+  /// Estado: el contacto existe pero falta confirmarlo con un código.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin verificar'**
+  String get recuperarCuentaSinVerificar;
+
+  /// Estado: la cuenta no tiene ese contacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin agregar'**
+  String get recuperarCuentaSinAgregar;
+
+  /// Detalle de la fila: el contacto y su estado.
+  ///
+  /// In es, this message translates to:
+  /// **'{contacto} · {estado}'**
+  String recuperarCuentaContactoEstado(String contacto, String estado);
+
+  /// Estado del celular en «Recuperar tu cuenta»: no se verifica, es solo contacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Dato de contacto'**
+  String get recuperarCuentaCelularContacto;
+
+  /// Título del paso para agregar, cambiar o verificar el correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu correo'**
+  String get recuperarCuentaCorreoTitulo;
+
+  /// Explica el paso del correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo. Te enviamos un código para confirmar que es tuyo.'**
+  String get recuperarCuentaCorreoDetalle;
+
+  /// Botón que confirma el código del contacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get recuperarCuentaConfirmar;
+
+  /// Éxito al verificar el correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu correo quedó verificado'**
+  String get recuperarCuentaCorreoListo;
+
+  /// Botón que cierra el paso verificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get recuperarCuentaVolverAlPerfil;
+
+  /// Error al leer el celular y el correo; toca para reintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus datos. {motivo}'**
+  String recuperarCuentaReintentar(String motivo);
+
+  /// 409 correo_en_uso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese correo ya está en otra cuenta. Usa otro correo.'**
+  String get cuentaFallaCorreoEnUso;
+
+  /// 409 correo_ya_verificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese correo ya está verificado en tu cuenta.'**
+  String get cuentaFallaCorreoYaVerificado;
 }
 
 class _AppLocalizationsDelegate

@@ -15,9 +15,6 @@ import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/di/dependencias_proveedor.dart';
 import 'package:agroya/operador/di/retiro_base_local.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
-import 'package:agroya/nucleo/auth/biometria.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 
@@ -66,6 +63,7 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
   final proveedor = DependenciasProveedor.red(
     http,
     negociacion: negociacion,
+    api: api,
     seguridad: seguridad,
     legal: LegalRed(api),
     ubicaciones: ubicaciones,
@@ -86,10 +84,6 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
       registroDrones: RegistroDronesRed(http),
       sesionExpirada: expiracion.stream,
       renovarSesion: seguridad.renovarSiCorresponde,
-      bloqueo: BloqueoBiometrico(
-        BiometriaLocalAuth(),
-        BloqueoBiometricoStoreSeguro(),
-      ),
     ),
     selectorImagen: SelectorImagenImagePicker(),
   );

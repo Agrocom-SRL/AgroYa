@@ -225,13 +225,6 @@ class _Dron extends StatelessWidget {
                   color: paleta.texto,
                 ),
               ),
-              if (p.anioDron != null)
-                Text(
-                  t.perfilPublicoDronAnio(p.anioDron!),
-                  style: TipografiaCampo.cuerpoSecundario.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
             ],
           ),
         ),

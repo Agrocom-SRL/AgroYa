@@ -14,16 +14,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/cambiar_contrasena_pantalla.dart'
-    as seguridad;
 import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
-import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
-import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
-import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
-import 'package:agroya/nucleo/cuenta/presentation/cambiar_contrasena_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/datos/presentation/editar_datos_pantalla.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/canales_pantalla.dart';
@@ -33,18 +28,22 @@ import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 import '../ui_negociacion_cliente/ayudas.dart';
 
 const _datos = DatosPersonales(
-  nombre: 'Hugo Antelo',
+  nombres: 'Hugo',
+  apellidos: 'Antelo',
+  nombreCompleto: 'Hugo Antelo',
+  documento: DocumentoIdentidad(
+    tipo: TipoDocumentoIdentidad.ci,
+    numero: '1234567',
+  ),
   correo: 'hugo@ejemplo.com',
+  correoVerificado: true,
   telefono: '+591 77123456',
-  empresa: 'Los Tajibos',
+  telefonoVerificado: true,
 );
 
 /// Los repositorios de cuenta que la app del cliente compone, sin latencia.
 Widget _conCuenta(Widget hijo) => MultiRepositoryProvider(
   providers: [
-    RepositoryProvider<ContrasenaRepositorio>.value(
-      value: ContrasenaDemo(latencia: Duration.zero),
-    ),
     RepositoryProvider<DatosPersonalesRepositorio>.value(
       value: DatosPersonalesDemo(
         _datos,
@@ -108,15 +107,14 @@ void main() {
     }
   }
 
-  // Cambiar contraseña con código (el flujo que compone la app del
-  // cliente): canales como filas del perfil, uno elegido en green-100.
-  matriz('cambiar_contrasena', () => const CambiarContrasenaPantalla());
-  // La variante de la seguridad de la cuenta (sin `ContrasenaRepositorio`).
   matriz(
-    'cambiar_contrasena_seguridad',
-    () => const seguridad.CambiarContrasenaPantalla(),
+    'editar_datos_nombre',
+    () => const EditarDatosPantalla(bloque: BloqueDatos.nombre),
   );
-  matriz('datos_personales', () => const DatosPersonalesPantalla());
+  matriz(
+    'editar_datos_documento',
+    () => const EditarDatosPantalla(bloque: BloqueDatos.documento),
+  );
   matriz(
     'eliminar_cuenta',
     () => EliminarCuentaPantalla(alCerrarSesion: () {}),

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/documentos/ui/fila_version.dart';
+import 'fila_version.dart';
+import '../../../nucleo/documentos/presentation/documentos_campo.dart';
 import '../../../nucleo/documentos/versiones_archivo.dart';
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
@@ -35,11 +36,12 @@ Future<void> abrirVerificacion(
 ///
 /// - Arriba, un resumen con lo que sigue según el servidor (subir fotos, en
 ///   revisión, corregir, listo, suspendida o dada de baja).
-/// - Una tarjeta por foto, siempre selfie y documento, con su estado (ícono y
-///   texto), el motivo de un rechazo o de un fallo de envío y su acción.
+/// - Una lista sin botones ([FilaDocumentoCampo]), siempre selfie y
+///   documento, con su estado en texto; cada fila abre la pantalla de la foto
+///   ([VerificacionFotoPantalla]) con el motivo, las versiones y la acción.
 /// - Toda foto sale de la cámara, nunca de la galería: la selfie, de la
 ///   frontal, tomada en el momento. Antes de la cámara se explica el permiso;
-///   después se ve una vista previa («Repetir» / «Usar foto»).
+///   la foto tomada se envía directo, sin hoja de confirmación.
 ///
 /// Las fotos no se muestran después ni se guardan: solo su estado. La
 /// captura y el envío los hace [VerificacionCubit]; la app no decide nada.
@@ -52,7 +54,6 @@ class VerificacionPantalla extends StatelessWidget {
       create: (context) => VerificacionCubit(
         context.read<VerificacionRepositorio>(),
         context.read<PreparadorFoto>(),
-        selectorArchivos: context.read<SelectorArchivos>(),
       )..cargar(),
       child: const _Pagina(),
     );
@@ -73,9 +74,9 @@ EtapaFoto etapaDeFoto(VerificacionEstado estado, TipoFotoVerificacion tipo) {
   };
 }
 
-/// Pide el permiso de cámara explicando el motivo, toma la foto, la muestra
-/// para confirmarla y la envía con la capa de progreso. La foto vive solo en
-/// memoria y [VerificacionCubit.enviar] la borra al terminar.
+/// Pide el permiso de cámara explicando el motivo, toma la foto y la envía
+/// directo con la capa de progreso (sin hoja de confirmación). La foto vive
+/// solo en memoria y [VerificacionCubit.enviar] la borra al terminar.
 Future<void> _capturar(BuildContext context, TipoFotoVerificacion tipo) async {
   final cubit = context.read<VerificacionCubit>();
   final gestor = context.read<GestorPermisos>();
@@ -90,60 +91,29 @@ Future<void> _capturar(BuildContext context, TipoFotoVerificacion tipo) async {
   );
   if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
 
-  CapturaVerificacion? captura;
-  while (true) {
-    var denegada = false;
-    captura = await cubit.tomar(
-      tipo,
-      alDenegar: () {
-        gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
-        denegada = true;
-      },
-    );
-    if (!context.mounted) {
-      captura?.borrar();
-      return;
-    }
-    if (denegada) {
-      await pedirPermisoConExplicacion(
-        context,
-        gestor,
-        PermisoApp.camara,
-        soloCamara: esSelfie,
-      );
-      return;
-    }
-    if (captura == null) return;
-    final usar = await mostrarVistaPreviaFoto(
-      context,
-      bytes: captura.bytes,
-      descripcion: tipo.etiqueta(AppLocalizations.of(context)),
-    );
-    if (usar == true && context.mounted) break;
-    // «Repetir» o cerrar la hoja: esta foto no se envía y no queda en memoria.
-    captura.borrar();
-    if (usar == null || !context.mounted) return;
-  }
-
-  await enviarConCarga(
-    context,
-    () => cubit.enviar(captura!),
-    mensaje: AppLocalizations.of(context).documentosSubiendo,
+  var denegada = false;
+  final captura = await cubit.tomar(
+    tipo,
+    alDenegar: () {
+      gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
+      denegada = true;
+    },
   );
-  if (cubit.state.fallo == null && cubit.state.subiendo == null) {
-    HapticaCampo.confirmacion();
-  }
-}
-
-/// Elige un archivo del dispositivo para el documento (imagen o PDF) y lo
-/// envía. La selfie nunca pasa por aquí: sale de la cámara.
-Future<void> _elegirArchivo(BuildContext context) async {
-  final cubit = context.read<VerificacionCubit>();
-  final captura = await cubit.elegirArchivoDocumento();
-  if (captura == null || !context.mounted) {
+  if (!context.mounted) {
     captura?.borrar();
     return;
   }
+  if (denegada) {
+    await pedirPermisoConExplicacion(
+      context,
+      gestor,
+      PermisoApp.camara,
+      soloCamara: esSelfie,
+    );
+    return;
+  }
+  if (captura == null) return;
+
   await enviarConCarga(
     context,
     () => cubit.enviar(captura),
@@ -167,7 +137,15 @@ class _Pagina extends StatelessWidget {
           ahora.verificacion?.siguientePaso ==
               SiguientePasoVerificacion.inicio &&
           antes.verificacion != ahora.verificacion,
-      listener: (context, _) => Navigator.of(context).maybePop(),
+      listener: (context, _) {
+        // Si se envió desde la pantalla de una foto, se cierran las dos.
+        final propia = ModalRoute.of(context);
+        final navegador = Navigator.of(context);
+        if (propia != null && !propia.isCurrent) {
+          navegador.popUntil((ruta) => ruta == propia);
+        }
+        navegador.maybePop();
+      },
       builder: (context, estado) => PaginaPerfilCampo(
         titulo: l10n.verificacionTitulo,
         cuerpo: _Cuerpo(estado: estado),
@@ -205,20 +183,10 @@ class _Cuerpo extends StatelessWidget {
         onReintentar: context.read<VerificacionCubit>().cargar,
       );
     }
-    final aviso = switch (estado.aviso) {
-      AvisoCaptura.camaraNoDisponible => l10n.documentosCamaraNoDisponible,
-      AvisoCaptura.fotoMuyPesada => l10n.fotoMuyPesada,
-      AvisoCaptura.fotoNoProcesable => l10n.fotoNoProcesable,
-      AvisoCaptura.archivoMuyPesado => l10n.versionesArchivoMuyPesado(
-        context.read<VerificacionCubit>().pesoMaximoMb,
-      ),
-      AvisoCaptura.archivoNoAdmitido => l10n.versionesFormatoNoAdmitido,
-      AvisoCaptura.archivoVacio => l10n.versionesArchivoVacio,
-      null => null,
-    };
     // La oficina la verificó en persona: se le pide completar lo que falta.
     final pideCompletar =
         v.verificadaPorOficina && v.documentosFaltantes.isNotEmpty;
+    final cubit = context.read<VerificacionCubit>();
     return ListView(
       padding: PaginaPerfilCampo.relleno,
       children: [
@@ -231,21 +199,96 @@ class _Cuerpo extends StatelessWidget {
             icono: Icons.verified_user_outlined,
           ),
         ],
-        if (aviso != null) ...[
-          const SizedBox(height: EspaciadoCampo.m),
-          Semantics(
-            liveRegion: true,
-            child: AvisoMarketplace(mensaje: aviso, tono: TonoAviso.error),
-          ),
-        ],
         const SizedBox(height: PaginaPerfilCampo.separacion),
-        for (final tipo in TipoFotoVerificacion.values) ...[
-          _TarjetaFoto(tipo: tipo, estado: estado, verificacion: v),
-          const SizedBox(height: EspaciadoCampo.s),
-        ],
+        GrupoFilasCampo(
+          key: const Key('verificacion-lista'),
+          filas: [
+            for (final tipo in TipoFotoVerificacion.values)
+              _FilaFoto(tipo: tipo, estado: estado, cubit: cubit),
+          ],
+        ),
       ],
     );
   }
+}
+
+/// Una fila de la lista ([FilaDocumentoCampo], la misma del operador): abre
+/// la pantalla de la foto con el mismo cubit.
+class _FilaFoto extends StatelessWidget {
+  const _FilaFoto({
+    required this.tipo,
+    required this.estado,
+    required this.cubit,
+  });
+
+  final TipoFotoVerificacion tipo;
+  final VerificacionEstado estado;
+  final VerificacionCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final etapa = etapaDeFoto(estado, tipo);
+    return FilaDocumentoCampo(
+      codigo: tipo.codigo,
+      icono: tipo.icono,
+      nombre: tipo.etiqueta(l10n),
+      etiquetaEstado: etapa.etiqueta(l10n),
+      iconoEstado: etapa.icono,
+      tonoEstado: etapa.tono,
+      enCurso: etapa == EtapaFoto.subiendo,
+      alToque: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider.value(
+            value: cubit,
+            child: VerificacionFotoPantalla(tipo: tipo),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// La pantalla dedicada de una foto ([PaginaDocumentoCampo], la misma del
+/// operador): estado, motivo, versiones (ADR 0043), instrucciones y una sola
+/// acción. Lee el [VerificacionCubit] de la lista.
+class VerificacionFotoPantalla extends StatelessWidget {
+  const VerificacionFotoPantalla({required this.tipo, super.key});
+
+  final TipoFotoVerificacion tipo;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<VerificacionCubit, VerificacionEstado>(
+        builder: (context, estado) {
+          final l10n = AppLocalizations.of(context);
+          final v = estado.verificacion;
+          final etapa = etapaDeFoto(estado, tipo);
+          if (v == null) {
+            return PaginaDocumentoCampo(
+              titulo: tipo.etiqueta(l10n),
+              codigo: tipo.codigo,
+              icono: tipo.icono,
+              ilustracion: tipo.ilustracion,
+              etiquetaEstado: etapa.etiqueta(l10n),
+              iconoEstado: etapa.icono,
+              tonoEstado: etapa.tono,
+              instrucciones: tipo.descripcion(l10n),
+              alterno: estado.cargando
+                  ? const Center(child: EsqueletoTarjetaDocumento())
+                  : EstadoErrorMarketplace(
+                      titulo: l10n.verificacionErrorCarga,
+                      detalle: estado.sinRed
+                          ? l10n.cuentaSinRed
+                          : l10n.cuentaErrorDetalle,
+                      sinConexion: estado.sinRed,
+                      onReintentar: context.read<VerificacionCubit>().cargar,
+                    ),
+            );
+          }
+          return _TarjetaFoto(tipo: tipo, estado: estado, verificacion: v);
+        },
+      );
 }
 
 /// Lo que sigue según el servidor, o que ya está todo.
@@ -338,55 +381,56 @@ class _TarjetaFoto extends StatelessWidget {
         estado.subiendo == null &&
         etapa != EtapaFoto.subiendo &&
         (requisito?.puedeSubir ?? etapa != EtapaFoto.aprobada);
-    final tarjeta = TarjetaDocumentoMarketplace(
-      key: Key('verificacion-${tipo.codigo}'),
+    // Lo último enviado: el reemplazo en espera o, sin él, la versión actual.
+    final version = requisito?.reemplazoPendiente ?? requisito?.versionActual;
+    final conVista =
+        version != null &&
+        version.urlMiniatura != null &&
+        etapa != EtapaFoto.subiendo;
+    final aviso = switch (estado.aviso) {
+      AvisoCaptura.camaraNoDisponible => l10n.documentosCamaraNoDisponible,
+      AvisoCaptura.fotoMuyPesada => l10n.fotoMuyPesada,
+      AvisoCaptura.fotoNoProcesable => l10n.fotoNoProcesable,
+      null => null,
+    };
+    return PaginaDocumentoCampo(
+      titulo: nombre,
+      codigo: tipo.codigo,
       icono: tipo.icono,
-      nombre: nombre,
-      descripcion: tipo.descripcion(l10n),
+      ilustracion: tipo.ilustracion,
       etiquetaEstado: etiquetaEtapa,
       iconoEstado: etapa.icono,
       tonoEstado: etapa.tono,
-      etiquetaSemantica: l10n.documentosSemantica(nombre, etiquetaEtapa),
-      motivo: motivo,
+      instrucciones: tipo.descripcion(l10n),
       enCurso: etapa == EtapaFoto.subiendo,
-      accion: !puedeCapturar
-          ? null
-          : BotonSecundarioCampo(
-              key: Key('verificacion-${tipo.codigo}-accion'),
-              anchoCompleto: true,
-              enAcento: true,
-              onPressed: () => _capturar(context, tipo),
-              icono: tipo.iconoAccion,
-              texto: tipo.accion(l10n, repetir: etapa != EtapaFoto.faltante),
-            ),
-    );
-    final versiones = requisito == null
-        ? null
-        : _VersionesRequisito(
+      vistaPrevia: conVista
+          ? VistaPreviaDocumentoCampo(
+              codigo: tipo.codigo,
+              nombre: nombre,
+              version: version,
+              descargar: context.read<VerificacionCubit>().vistaPrevia,
+            )
+          : null,
+      motivo: motivo,
+      aviso: aviso,
+      extra: [
+        if (requisito != null)
+          _VersionesRequisito(
             requisito: requisito,
             falloAnular: estado.falloAnular?.tipo == tipo
                 ? estado.falloAnular
                 : null,
-          );
-    // El documento también admite un PDF o una imagen del dispositivo; la
-    // selfie, no (se toma en el momento).
-    final archivo =
-        tipo == TipoFotoVerificacion.documentoIdentidad && puedeCapturar
-        ? Padding(
-            padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
-            child: BotonSecundarioCampo(
-              key: Key('verificacion-${tipo.codigo}-archivo'),
+          ),
+      ],
+      accion: !puedeCapturar
+          ? null
+          : BotonPrimarioCampo(
+              key: Key('verificacion-${tipo.codigo}-accion'),
               anchoCompleto: true,
-              onPressed: () => _elegirArchivo(context),
-              icono: Icons.upload_file_rounded,
-              texto: l10n.verificacionAccionArchivo,
+              onPressed: () => _capturar(context, tipo),
+              icono: tipo.iconoAccion,
+              texto: tipo.accion(l10n, repetir: etapa != EtapaFoto.faltante),
             ),
-          )
-        : null;
-    if (versiones == null && archivo == null) return tarjeta;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [tarjeta, ?archivo, ?versiones],
     );
   }
 

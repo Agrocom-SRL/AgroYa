@@ -21,13 +21,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../marketplace/ayudas_prueba.dart';
 
 /// Lo que es configuración de la app: va solo en el menú ⋮.
-const _configuracion = {
-  'Apariencia',
-  'Notificaciones',
-  'Huella o rostro',
-  'Permisos del teléfono',
-  'Acerca de AgroYa',
-};
+const _configuracion = {'Apariencia', 'Notificaciones', 'Acerca de AgroYa'};
+
+/// Opciones quitadas del menú (ADR 0052): no vuelven ni aquí ni en el perfil.
+const _quitadas = {'Huella o rostro', 'Permisos del teléfono'};
 
 /// Lo propio de la cuenta: va solo en la página del perfil.
 const _cuenta = {
@@ -93,6 +90,8 @@ void _verificar(({List<String> perfil, List<String> menu}) r) {
   expect(r.menu.toSet().difference(_configuracion), isEmpty);
   expect(r.perfil.toSet().intersection(_configuracion), isEmpty);
   expect(r.menu.toSet().intersection(_cuenta), isEmpty);
+  expect(r.menu.toSet().intersection(_quitadas), isEmpty);
+  expect(r.perfil.toSet().intersection(_quitadas), isEmpty);
   expect(r.perfil, contains('Cerrar sesión'));
   expect(r.perfil, contains('Calificaciones'));
   expect(r.menu, containsAll(['Apariencia', 'Notificaciones']));

@@ -19,6 +19,9 @@ import '../../nucleo/notificaciones/domain/bus_de_cambios.dart';
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../../nucleo/conectividad/data/conectividad_real.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
+import '../../nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import '../../nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
+import '../../nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import '../../nucleo/auth/dispositivo_store.dart';
 import '../../nucleo/api/marketplace_http.dart';
 import '../../nucleo/trabajo/data/trabajo_demo.dart';
@@ -74,16 +77,12 @@ import '../../nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
 
 import 'package:agroya/cliente/demo/avatar_demo.dart';
 
-import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
 import '../calificar/domain/calificacion_repositorio.dart';
 
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
-import '../../nucleo/cuenta/data/contrasena_demo.dart';
-import '../../nucleo/cuenta/data/contrasena_red.dart';
-import '../../nucleo/cuenta/domain/contrasena_repositorio.dart';
 import '../contactos/data/contactos_demo.dart';
 import '../contactos/data/contactos_red.dart';
 import '../contactos/domain/contactos_repositorio.dart';
@@ -117,12 +116,9 @@ import '../verificacion/domain/verificacion_repositorio.dart';
 import '../solicitar/data/solicitud_demo.dart';
 import '../solicitar/data/solicitud_red.dart';
 import '../solicitar/domain/solicitud_repositorio.dart';
-import '../../nucleo/auth/biometria.dart';
 import '../../nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import '../../nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
 import '../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import '../../nucleo/auth/bloqueo_biometrico.dart';
-import '../../nucleo/auth/bloqueo_biometrico_store.dart';
 import '../solicitudes/data/solicitudes_demo.dart';
 import '../solicitudes/data/solicitudes_red.dart';
 import '../solicitudes/domain/solicitudes_repositorio.dart';
@@ -150,7 +146,6 @@ class DependenciasCliente {
     this.avisos,
     this.preferenciasAvisos,
     this.contactos,
-    this.contrasena,
     this.datosPersonales,
     this.misDatos,
     this.estadoCuenta,
@@ -160,13 +155,13 @@ class DependenciasCliente {
     this.moderacion,
     this.notaAcceso,
     this.sesionExpirada,
-    this.bloqueo,
     PropiedadesRepositorio? propiedades,
     CultivosRepositorio? cultivos,
     ConectividadServicio? conectividad,
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
     LegalRepositorio? legal,
+    VerificacionCodigoRepositorio? verificacionCodigo,
     RegistroPush? registroPush,
     VerificacionRepositorio? verificacion,
     SelectorArchivos? selectorArchivos,
@@ -179,6 +174,7 @@ class DependenciasCliente {
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        legal = legal ?? LegalDemo(),
+       verificacionCodigo = verificacionCodigo ?? VerificacionCodigoDemo(),
        registroPush =
            registroPush ??
            RegistroPush(
@@ -254,7 +250,6 @@ class DependenciasCliente {
           ),
       push: DispositivosPushDemo(TokenPushEnMemoria()),
       contactos: ContactosDemo(),
-      contrasena: ContrasenaDemo(),
       soporte: SoporteDemo(),
       trabajo: TrabajoDemo(
         alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
@@ -269,17 +264,24 @@ class DependenciasCliente {
       ),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
-          nombre: DatosDemo.clienteNombre,
+          nombres: 'Hugo',
+          apellidos: 'Antelo',
+          nombreCompleto: 'Hugo Antelo',
+          documento: DocumentoIdentidad(
+            tipo: TipoDocumentoIdentidad.ci,
+            numero: '6123456',
+          ),
           correo: 'hugo.antelo@ejemplo.com',
+          correoVerificado: true,
           telefono: '+591 7712 3456',
-          empresa: DatosDemo.clienteEmpresa,
+          telefonoVerificado: true,
         ),
       ),
       // La persona demo se registró con el celular ya verificado (ADR 0071).
       seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
       notaAcceso:
-          'Modo demo: ingresa con cualquier usuario y una contraseña de 4 '
-          'caracteres o más. Los datos son ficticios.',
+          'Modo demo: ingresa con cualquier celular y el código 000000. '
+          'Los datos son ficticios.',
     );
   }
 
@@ -368,7 +370,6 @@ class DependenciasCliente {
         ),
       ),
       contactos: ContactosRed(http),
-      contrasena: ContrasenaRed(marketplace),
       soporte: SoporteRed(marketplace),
       trabajo: TrabajoRed(marketplace),
       reclamos: ReclamosRed(marketplace),
@@ -377,17 +378,14 @@ class DependenciasCliente {
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
       ),
-      datosPersonales: const DatosPersonalesRed(),
+      datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
-      bloqueo: BloqueoBiometrico(
-        BiometriaLocalAuth(),
-        BloqueoBiometricoStoreSeguro(),
-      ),
       conectividad: ConectividadReal(),
       seguridad: CuentaSeguridadRed(api: api, tokenStore: tokenStore),
       permisos: GestorPermisosPlataforma(),
       legal: LegalRed(api),
+      verificacionCodigo: VerificacionCodigoRed(api: api),
       verificacion: VerificacionRed(marketplace),
       preguntaNotificaciones: PreguntaNotificacionesLocal(),
     );
@@ -445,9 +443,6 @@ class DependenciasCliente {
   /// gestiona (las pruebas que no los necesitan lo omiten).
   final ContactosRepositorio? contactos;
 
-  /// Cambio de contraseña con código; sin él Ajustes no ofrece la fila.
-  final ContrasenaRepositorio? contrasena;
-
   /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
   /// ofrece el grupo «Ayuda».
   final SoporteRepositorio? soporte;
@@ -471,8 +466,8 @@ class DependenciasCliente {
   /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
   final EstadoCuentaRepositorio? estadoCuenta;
 
-  /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
-  /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
+  /// Seguridad de la cuenta: verificar el teléfono, renovar la sesión y
+  /// eliminar la cuenta (códigos por SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
 
   /// Permisos del sistema con su explicación previa (ADR 0026): la cámara se
@@ -487,16 +482,16 @@ class DependenciasCliente {
   /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
   final LegalRepositorio legal;
 
+  /// Envío y verificación del código del celular en el registro (ADR 0045);
+  /// en demo y pruebas, en memoria (el código válido es `000000`).
+  final VerificacionCodigoRepositorio verificacionCodigo;
+
   /// Verificación de identidad (selfie y documento): `GET /api/verificacion`
   /// y sus dos `PUT`; en demo y pruebas, en memoria.
   final VerificacionRepositorio verificacion;
 
   /// Elige el archivo del documento de verificación (imagen o PDF).
   final SelectorArchivos selectorArchivos;
-
-  /// Desbloqueo con huella o rostro (ADR 0026). Solo en la app real: la demo
-  /// no guarda sesión.
-  final BloqueoBiometrico? bloqueo;
 
   /// Nota que la pantalla de ingreso muestra bajo el formulario; solo la
   /// define el modo demo.
@@ -529,6 +524,9 @@ class DependenciasCliente {
       RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
       RepositoryProvider<GestorPermisos>.value(value: permisos),
       RepositoryProvider<LegalRepositorio>.value(value: legal),
+      RepositoryProvider<VerificacionCodigoRepositorio>.value(
+        value: verificacionCodigo,
+      ),
       RepositoryProvider<VerificacionRepositorio>.value(value: verificacion),
       RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
       RepositoryProvider<FotosTerrenoRepositorio>.value(value: fotosTerreno),
@@ -545,8 +543,6 @@ class DependenciasCliente {
         ),
       if (contactos != null)
         RepositoryProvider<ContactosRepositorio>.value(value: contactos!),
-      if (contrasena != null)
-        RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
       if (soporte != null)
         RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
       if (trabajo != null)

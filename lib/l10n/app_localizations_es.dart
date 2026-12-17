@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -7,6 +8,78 @@ import 'app_localizations.dart';
 /// The translations for Spanish Castilian (`es`).
 class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get editarDatosNombreTitulo => 'Tu nombre';
+
+  @override
+  String get editarDatosNombreApoyo =>
+      'Escríbelo como figura en tu cédula de identidad.';
+
+  @override
+  String get editarDatosCedulaTitulo => 'Cédula y número celular';
+
+  @override
+  String get editarDatosCedulaApoyo =>
+      'Tu cédula de identidad y el número celular donde te contactamos.';
+
+  @override
+  String get editarDatosCompletar =>
+      'Completa tu nombre y tu cédula de identidad para guardar tus datos.';
+
+  @override
+  String get editarDatosSolicitudAbierta =>
+      'Tienes un cambio pendiente de revisión en la oficina. Cuando responda podrás pedir otro.';
+
+  @override
+  String get editarDatosMotivoEtiqueta => '¿Por qué lo cambias?';
+
+  @override
+  String get editarDatosMotivoAyuda =>
+      'Tu cuenta ya está aprobada: la oficina revisa el cambio.';
+
+  @override
+  String get editarDatosMotivoCorto => 'Escribe al menos 10 caracteres.';
+
+  @override
+  String get editarDatosGuardar => 'Guardar';
+
+  @override
+  String get editarDatosEnviarSolicitud => 'Enviar a revisión';
+
+  @override
+  String get editarDatosGuardado => 'Datos guardados';
+
+  @override
+  String get editarDatosErrorGuardar =>
+      'No pudimos guardar. Vuelve a intentarlo.';
+
+  @override
+  String get editarDatosPendienteTitulo => 'Cambio enviado a la oficina';
+
+  @override
+  String get editarDatosPendienteDetalle =>
+      'Te avisaremos cuando lo revise. Mientras tanto, tus datos siguen como estaban.';
+
+  @override
+  String get editarDatosListo => 'Listo';
+
+  @override
+  String get registroCedulaEtiqueta => 'Cédula de identidad';
+
+  @override
+  String get registroCedulaMarcador => '1234567-1A LP';
+
+  @override
+  String get registroCedulaVacia => 'Escribe tu cédula de identidad.';
+
+  @override
+  String get registroCedulaNoValida => 'Escribe entre 4 y 20 caracteres.';
+
+  @override
+  String editarDatosRechazada(String motivo) {
+    return 'La oficina rechazó tu último cambio: $motivo';
+  }
 
   @override
   String get problemaTitulo => 'Reportar un problema';
@@ -301,14 +374,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadAyudaMapa =>
-      'Toca el mapa sobre la entrada del campo para marcar tu propiedad. Puedes tocar otro lugar para moverla.';
-
-  @override
-  String get mapaMarcarCentro => 'Marcar el centro del mapa';
+      'Mueve el mapa hasta que el pin quede sobre la entrada del campo.';
 
   @override
   String get nuevaPropiedadMapaAccesible =>
-      'Mapa para ubicar la propiedad: toca la entrada del campo para marcarla. Con el lector de pantalla, mueve el mapa hasta dejar su centro en la entrada y usa la acción «Marcar el centro del mapa».';
+      'Mapa para ubicar la propiedad: el pin del centro marca el punto. Mueve el mapa con el buscador o con «Usar mi ubicación» hasta dejar el pin en la entrada del campo.';
 
   @override
   String nuevaPropiedadCoordenadasAccesible(String coordenadas) {
@@ -505,11 +575,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String perfilPublicoDronAnio(int anio) {
-    return 'Año $anio';
-  }
-
-  @override
   String get perfilPublicoSinDron => 'Este operador aún no muestra su dron.';
 
   @override
@@ -671,10 +736,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroCorreoEtiqueta => 'Correo de respaldo';
-
-  @override
-  String get registroCorreoAyuda =>
-      'Si olvidas tu usuario o contraseña, te enviamos ahí un código para recuperar el acceso.';
 
   @override
   String get registroCorreoVacio => 'Escribe un correo de respaldo.';
@@ -1137,15 +1198,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solicita un servicio y acuerda el precio con el operador.';
 
   @override
-  String get accesoUsuario => 'Usuario';
-
-  @override
-  String get accesoUsuarioOCelular => 'Usuario o celular';
-
-  @override
-  String get accesoContrasena => 'Contraseña';
-
-  @override
   String get accesoIngresar => 'Ingresar';
 
   @override
@@ -1184,6 +1236,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoReintentar => 'Reintentar';
 
   @override
+  String get accesoSinSenalSesionAbierta =>
+      'Tu sesión sigue abierta. Cuando vuelva la señal, toca «Reintentar» para ingresar.';
+
+  @override
   String get accesoCreaCuenta => 'Crea tu cuenta';
 
   @override
@@ -1194,15 +1250,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accesoTelefono => 'Teléfono';
-
-  @override
-  String get accesoConQueVasEntrar =>
-      'Con este usuario ingresas a la app. Sin espacios ni correo.';
-
-  @override
-  String accesoMinimoCaracteresConLetras(int largoMinimoContrasena) {
-    return 'Mínimo $largoMinimoContrasena caracteres, con letras y números.';
-  }
 
   @override
   String get calificarGraciasPorCalificarServicio =>
@@ -2575,10 +2622,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesFechaHojaDia => 'Elige el día';
 
   @override
-  String get accesoErrorCredenciales =>
-      'El usuario o la contraseña no coinciden. Revísalos y vuelve a intentarlo.';
-
-  @override
   String get accesoErrorSinConexion =>
       'Sin conexión. Lo que escribiste sigue aquí: vuelve a intentarlo cuando tengas señal.';
 
@@ -3032,25 +3075,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorAccesoEntraCuenta => 'Ingresa a tu cuenta';
-
-  @override
-  String get proveedorAccesoConUsuarioContrasena =>
-      'Con tu usuario y tu contraseña.';
-
-  @override
-  String get proveedorAccesoUsuario => 'Usuario';
-
-  @override
-  String get proveedorAccesoEscribeUsuario => 'Escribe tu usuario o celular.';
-
-  @override
-  String get proveedorAccesoContrasena => 'Contraseña';
-
-  @override
-  String get proveedorAccesoEscribeContrasena => 'Escribe tu contraseña.';
-
-  @override
   String get proveedorAccesoEntrar => 'Ingresar';
 
   @override
@@ -3075,38 +3099,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.';
 
   @override
-  String get proveedorAccesoFrontalLateralPlacaSerie =>
-      'Opcional: frontal, lateral y placa de serie.';
-
-  @override
-  String get proveedorAccesoCarnetIdentidad => 'Carnet de identidad';
+  String get proveedorAccesoFotosDronApoyo =>
+      'Sube al menos una foto de tu dron, la que quieras.';
 
   @override
   String get proveedorAccesoTelefono => 'Teléfono';
-
-  @override
-  String get proveedorAccesoConEsteUsuarioEntras =>
-      'Con este usuario ingresas a la app. No usa correo.';
-
-  @override
-  String get proveedorAccesoUsaMenosCaracteres => 'Usa al menos 8 caracteres.';
 
   @override
   String get proveedorAccesoRevisionTerminarRegistro =>
       'En revisión al terminar el registro';
 
   @override
-  String get proveedorAccesoNumeroSerie => 'Número de serie';
-
-  @override
-  String get proveedorAccesoAnoOpcional => 'Año (opcional)';
-
-  @override
   String get proveedorAccesoCapacidadDelTanqueLitros =>
       'Capacidad del tanque (litros)';
-
-  @override
-  String get proveedorAccesoAnchoPasadaMetros => 'Ancho de pasada (metros)';
 
   @override
   String get proveedorAccesoRegistroOperador => 'Registro de operador';
@@ -3121,11 +3126,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorAccesoCrearCuenta => 'Crear cuenta';
 
   @override
-  String get proveedorAccesoReintentar => 'Reintentar';
-
-  @override
-  String get proveedorAccesoFaltanLasFotosObligatorias =>
-      'Faltan las fotos obligatorias: frontal, lateral y placa de serie.';
+  String get proveedorAccesoFaltaUnaFoto =>
+      'Sube al menos una foto de tu dron.';
 
   @override
   String proveedorAccesoPaso(int paso, int total, String titulo) {
@@ -3142,20 +3144,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un administrador las revisa antes de aprobar tu dron. Cada foto se comprime sola a menos de 300 KB.';
 
   @override
-  String proveedorAccesoFoto(String etiqueta) {
-    return 'Foto $etiqueta';
-  }
-
-  @override
   String get proveedorAccesoLista => 'Lista';
 
   @override
   String get proveedorAccesoFalta => 'Falta';
-
-  @override
-  String proveedorAccesoFotoDelDron(String etiqueta) {
-    return 'Foto $etiqueta del dron';
-  }
 
   @override
   String get proveedorAccesoTomarOtra => 'Tomar otra';
@@ -3946,28 +3938,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal y seguimos donde quedó.';
 
   @override
-  String get proveedorAccesoSinConexionQueEscribiste2 =>
-      'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal.';
-
-  @override
-  String get proveedorAccesoCuentaQuedoCreadaPero =>
-      'Tu cuenta quedó creada, pero no pudimos ingresar. Vuelve al ingreso e inicia sesión.';
-
-  @override
-  String get proveedorAccesoRevisaLosDatosMarcados =>
-      'Revisa los datos marcados y vuelve a intentarlo.';
-
-  @override
   String get proveedorAccesoPudimosCompletarRegistroIntenta =>
       'No pudimos completar el registro. Vuelve a intentarlo.';
 
   @override
   String get proveedorAccesoSesionVencioEntraNuevo =>
       'Tu sesión venció. Ingresa de nuevo.';
-
-  @override
-  String get proveedorAccesoUsuarioContrasenaIncorrectosRevisa =>
-      'Usuario o contraseña incorrectos. Revísalos y vuelve a intentarlo.';
 
   @override
   String get proveedorAccesoSinConexionNecesitasSenal =>
@@ -3980,6 +3956,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorAccesoPudimosEntrarIntentaNuevo =>
       'No pudimos ingresar. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get proveedorEntradaVerificacionVencida =>
+      'Tu verificación venció. Pide un código nuevo para ingresar.';
+
+  @override
+  String get proveedorEntradaCuentaDeshabilitada =>
+      'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.';
+
+  @override
+  String get proveedorEntradaTelefonoEnConflicto =>
+      'No es posible ingresar con este correo. Escribe a soporte para resolverlo.';
+
+  @override
+  String get proveedorEntradaNoDisponible =>
+      'El ingreso con el correo no está disponible ahora. Vuelve a intentarlo más tarde.';
 
   @override
   String get proveedorNegociacionSinConexionPuedeQue =>
@@ -4250,50 +4242,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permisosCerrar => 'Cerrar';
 
   @override
-  String get biometriaBloqueadaTitulo => 'Sesión bloqueada';
-
-  @override
-  String get biometriaBloqueadaDetalle =>
-      'Usa tu huella o tu rostro para ingresar. Lo que hayas guardado en el teléfono sigue a salvo.';
-
-  @override
-  String get biometriaDesbloquear => 'Desbloquear';
-
-  @override
-  String get biometriaUsarContrasena => 'Ingresar con mi contraseña';
-
-  @override
-  String get biometriaMotivoDesbloqueo =>
-      'Confirma que eres tú para abrir AgroYa';
-
-  @override
-  String get biometriaMotivoActivar =>
-      'Confirma tu huella o rostro para activar el desbloqueo';
-
-  @override
-  String get biometriaUsaContrasena =>
-      'No pudimos usar la huella o el rostro. Ingresa con tu contraseña.';
-
-  @override
-  String get biometriaAjusteTitulo => 'Desbloquear con huella o rostro';
-
-  @override
-  String get biometriaAjusteDetalle =>
-      'Al abrir la app te pedimos tu huella o rostro en vez de ingresar directo. No se envía a AgroYa.';
-
-  @override
-  String get biometriaAjusteSinRegistrar =>
-      'Registra una huella o un rostro en los ajustes del teléfono para activarlo.';
-
-  @override
-  String get biometriaAjusteSinHardware =>
-      'Este teléfono no tiene lector de huella ni de rostro.';
-
-  @override
-  String get biometriaNoConfirmada =>
-      'No pudimos confirmar tu huella o rostro. El desbloqueo sigue desactivado.';
-
-  @override
   String get cuentaEnRevisionTitulo => 'Tu cuenta está en revisión';
 
   @override
@@ -4327,13 +4275,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'No te falta ningún documento. Te avisamos cuando te aprueben.';
 
   @override
-  String get cuentaSubirDocumentos => 'Subir documentos';
+  String get cuentaFaltaDocumentoDetalle => 'Falta. Tócalo para tomar la foto.';
+
+  @override
+  String get cuentaFaltaDron => 'Tu dron';
+
+  @override
+  String get cuentaFaltaDronDetalle => 'Falta. Tócalo para registrar tu dron.';
+
+  @override
+  String get cuentaFaltanFotosDron => 'Fotos de tu dron';
+
+  @override
+  String get cuentaFaltanFotosDronDetalle =>
+      'Faltan. Tócalo para agregar las fotos.';
 
   @override
   String get cuentaReenviar => 'Volver a enviar a revisión';
-
-  @override
-  String get cuentaActualizar => 'Actualizar';
 
   @override
   String get cuentaErrorCarga => 'No pudimos revisar el estado de tu cuenta';
@@ -4344,10 +4302,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaSinRed =>
       'Sin conexión. Necesitamos señal para revisar tu cuenta.';
-
-  @override
-  String get cuentaActualizandoSemantica =>
-      'Actualizando el estado de tu cuenta';
 
   @override
   String get cuentaEstadoTitulo => 'Estado de tu cuenta';
@@ -4396,18 +4350,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentosAccionCedulaCambiar => 'Cambiar foto';
 
   @override
-  String get documentosVistaPreviaTitulo => 'Revisa tu foto';
+  String get documentosFilaPista => 'Abre el documento para verlo o enviarlo';
 
   @override
-  String documentosVistaPreviaSemantica(String documento) {
-    return 'Vista previa de la foto: $documento';
+  String get documentosDetallePrivacidad =>
+      'Se envía por conexión segura y no se guarda en tu teléfono.';
+
+  @override
+  String get documentosDetalleTocaParaAmpliar =>
+      'Toca la foto para verla en grande.';
+
+  @override
+  String documentosVerEnviado(String documento) {
+    return 'Ver en grande la foto enviada de $documento';
   }
-
-  @override
-  String get documentosRepetir => 'Repetir';
-
-  @override
-  String get documentosUsarFoto => 'Usar foto';
 
   @override
   String get documentosSubiendo => 'Enviando tu foto…';
@@ -4754,6 +4710,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu trabajo como operador, también en el lote sin señal';
 
   @override
+  String get portadaClienteLema =>
+      'Publica tu solicitud de fumigación y elige a tu operador';
+
+  @override
+  String get portadaClienteRegistrarse => 'Soy cliente y quiero registrarme';
+
+  @override
   String get portadaOperadorPanelDetalle =>
       'Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.';
 
@@ -4850,20 +4813,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificacionCanalSistema => 'Notificaciones de AgroYa';
 
   @override
-  String get cuentaCanalWhatsApp => 'WhatsApp';
-
-  @override
-  String get cuentaCanalSms => 'SMS';
-
-  @override
   String get cuentaCanalCorreo => 'Correo';
-
-  @override
-  String get cuentaCanalWhatsAppDetalle => 'Al teléfono de tu cuenta';
-
-  @override
-  String get cuentaCanalSmsDetalle =>
-      'Mensaje de texto al teléfono de tu cuenta';
 
   @override
   String get cuentaCanalCorreoDetalle => 'Al correo de respaldo de tu cuenta';
@@ -4880,16 +4830,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'El código no es válido o ya venció. Revisa los 6 dígitos o pide uno nuevo.';
 
   @override
-  String get cuentaFallaContrasenaIncorrecta =>
-      'Esa contraseña no es la de tu cuenta. Revísala o confirma con un código.';
-
-  @override
   String get cuentaFallaSinCorreo =>
       'Tu cuenta no tiene un correo de respaldo. Elige otro medio.';
-
-  @override
-  String get cuentaFallaSinTelefono =>
-      'Tu cuenta no tiene un teléfono para ese medio. Elige otro.';
 
   @override
   String get cuentaFallaEseMedio => 'Ese medio';
@@ -4916,10 +4858,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaFallaLimiteExcedido =>
       'Pediste varios códigos seguidos. Espera un momento antes de pedir otro.';
-
-  @override
-  String get cuentaFallaTelefonoYaVerificado =>
-      'Tu teléfono ya está verificado.';
 
   @override
   String get cuentaFallaEliminacionBloqueada =>
@@ -5019,20 +4957,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaCodigoEnvio => 'Te enviamos un código de 6 dígitos.';
 
   @override
-  String cuentaCodigoEnvioCondicionalA(String destino) {
-    return 'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos a $destino.';
-  }
-
-  @override
-  String cuentaCodigoEnvioCondicionalPor(String medio) {
-    return 'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos por $medio.';
-  }
-
-  @override
-  String get cuentaCodigoEnvioCondicional =>
-      'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos.';
-
-  @override
   String cuentaCodigoVence(String envio) {
     return '$envio Vence en 10 minutos.';
   }
@@ -5050,14 +4974,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaCodigoTieneSeisDigitos => 'El código tiene 6 dígitos';
 
   @override
-  String get cuentaContrasenaNuevaEtiqueta => 'Contraseña nueva';
-
-  @override
-  String cuentaContrasenaMinimo(int cantidad) {
-    return 'Mínimo $cantidad caracteres.';
-  }
-
-  @override
   String cuentaCodigoReenviarEn(String tiempo) {
     return 'Reenviar código en $tiempo';
   }
@@ -5069,9 +4985,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaCodigoOtroMedio => 'No me llegó: probar por otro medio';
 
   @override
-  String get cuentaCambiarContrasena => 'Cambiar contraseña';
-
-  @override
   String get cuentaIniciarSesion => 'Iniciar sesión';
 
   @override
@@ -5079,79 +4992,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaCerrarSesion => 'Cerrar sesión';
-
-  @override
-  String get cuentaOlvideContrasena => 'Olvidé mi contraseña';
-
-  @override
-  String get cuentaMetodosVacio =>
-      'Por ahora no podemos enviarte un código. Escríbenos desde Ayuda y soporte y te ayudamos a recuperar tu acceso.';
-
-  @override
-  String get cuentaMetodosReintentar => 'Vuelve a intentarlo';
-
-  @override
-  String get cuentaRecuperarTitulo => 'Recuperar acceso';
-
-  @override
-  String get cuentaRecuperarComoRecibir => '¿Cómo quieres recibir el código?';
-
-  @override
-  String get cuentaRecuperarDetalle =>
-      'Escribe tu usuario, teléfono o correo. Te enviaremos un código de 6 dígitos para crear una contraseña nueva.';
-
-  @override
-  String get cuentaRecuperarIdentificador => 'Usuario, teléfono o correo';
-
-  @override
-  String get cuentaRecuperarEscribeIdentificador =>
-      'Escribe tu usuario, teléfono o correo';
-
-  @override
-  String get cuentaRecuperarExitoTitulo => 'Cambiaste tu contraseña';
-
-  @override
-  String get cuentaRecuperarExitoSinUsuario =>
-      'Ya puedes iniciar sesión con tu usuario y la contraseña nueva.';
-
-  @override
-  String cuentaRecuperarExitoConUsuario(String usuario) {
-    return 'Tu usuario es $usuario. Ya puedes iniciar sesión con la contraseña nueva.';
-  }
-
-  @override
-  String get cuentaCambiarConfirmaTitulo => 'Confirma que eres tú';
-
-  @override
-  String get cuentaCambiarConfirmaDetalle =>
-      'Te enviamos un código de 6 dígitos. Elige por dónde lo quieres recibir.';
-
-  @override
-  String get cuentaCambiarExitoTitulo => 'Tu contraseña se cambió';
-
-  @override
-  String get cuentaCambiarExitoDetalle =>
-      'Tus otros dispositivos deberán iniciar sesión de nuevo. Este sigue con la sesión abierta.';
-
-  @override
-  String get cuentaVerificaTelefono => 'Verifica tu teléfono';
-
-  @override
-  String get cuentaVerificarDetalle =>
-      'Así sabemos que el número es tuyo y podemos ayudarte a recuperar tu cuenta.';
-
-  @override
-  String get cuentaVerificar => 'Verificar';
-
-  @override
-  String get cuentaMasTarde => 'Más tarde';
-
-  @override
-  String get cuentaTelefonoQuedoVerificado => 'Tu teléfono quedó verificado';
-
-  @override
-  String get cuentaAjustesTelefonoPendienteDetalle =>
-      'Confirma por WhatsApp que el número es tuyo. Toma menos de un minuto.';
 
   @override
   String get cuentaAjustesPrivacidad => 'Privacidad y datos';
@@ -5246,28 +5086,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get cuentaEliminarConfirmaContrasenaTitulo =>
-      'Confirma con tu contraseña';
-
-  @override
-  String get cuentaEliminarConfirmaContrasenaDetalle =>
-      'Tu cuenta se cerrará en todos tus dispositivos y quedará en espera 7 días antes de borrarse.';
-
-  @override
-  String get cuentaContrasenaEtiqueta => 'Contraseña';
-
-  @override
-  String get cuentaEliminarUsarCodigo => 'Olvidé mi contraseña: usar un código';
-
-  @override
   String get cuentaEliminarConfirmaCodigoTitulo => 'Confirma con un código';
 
   @override
   String get cuentaEliminarConfirmaCodigoDetalle =>
-      'Elige por dónde recibir un código de 6 dígitos. Con él confirmas que eres tú, sin la contraseña.';
-
-  @override
-  String get cuentaEliminarUsarContrasena => 'Usar mi contraseña';
+      'Elige por dónde recibir un código de 6 dígitos. Con él confirmas que eres tú. Tu cuenta se cerrará en todos tus dispositivos y quedará en espera 7 días antes de borrarse.';
 
   @override
   String get cuentaEliminarSolicitadaTitulo =>
@@ -5315,10 +5138,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verifWaCelularTitulo => '¿Cuál es tu celular?';
 
   @override
-  String get verifWaCelularApoyo =>
-      'Lo verificamos por WhatsApp antes de crear tu cuenta. Es gratis y toma menos de un minuto.';
-
-  @override
   String get verifWaCelularEtiqueta => 'Celular';
 
   @override
@@ -5335,15 +5154,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verifWaContinuar => 'Continuar';
 
   @override
-  String verifWaApoyo(String telefono) {
-    return 'Envía este código por WhatsApp para confirmar que el número $telefono es tuyo.';
-  }
-
-  @override
   String get verifWaCodigoEtiqueta => 'Tu código';
-
-  @override
-  String get verifWaEnviar => 'Enviar por WhatsApp';
 
   @override
   String verifWaVence(String tiempo) {
@@ -5353,11 +5164,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get verifWaEsperando =>
       'Esperando tu mensaje. Al enviarlo, vuelve a esta pantalla.';
-
-  @override
-  String verifWaSinWhatsapp(String numero) {
-    return 'No pudimos abrir WhatsApp. Copia el código y envíalo al $numero.';
-  }
 
   @override
   String get verifWaCopiarCodigo => 'Copiar código';
@@ -5378,18 +5184,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verifWaVencidoTitulo => 'El código venció';
 
   @override
-  String get verifWaVencidoDetalle =>
-      'Genera otro código y envíalo por WhatsApp.';
-
-  @override
   String get verifWaGenerarOtro => 'Generar otro código';
 
   @override
   String get verifWaCambiarNumero => 'Cambiar el número';
-
-  @override
-  String get verifWaCanalNoDisponible =>
-      'La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.';
 
   @override
   String get verifWaReintentar => 'Reintentar';
@@ -5399,29 +5197,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verifWaTokenVencido =>
-      'La verificación de tu número venció. Verifícalo de nuevo para crear tu cuenta.';
+      'Tu verificación venció. Pide un código nuevo para crear tu cuenta.';
 
   @override
   String get verifWaNumeroVerificado => 'Celular verificado';
 
   @override
+  String get registroCorreoVerificado => 'Correo verificado';
+
+  @override
   String get verifWaPorSms => 'Recibir un código por SMS';
-
-  @override
-  String get verifWaCuentaTitulo => 'Verifica tu celular';
-
-  @override
-  String get verifWaCuentaApoyo =>
-      'Envía este código por WhatsApp para confirmar el número de tu cuenta.';
-
-  @override
-  String get verifWaCuentaListo => 'Listo';
-
-  @override
-  String get verifWaAvisoAccion => 'Verificar';
-
-  @override
-  String get verifWaRecordatorio => 'Tu celular aún no está verificado.';
 
   @override
   String get cuentaTerminaRegistroTitulo => 'Termina tu registro';
@@ -6396,195 +6181,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilPilAjustesDetalle => 'Apariencia, notificaciones y cuenta';
 
   @override
-  String get datosPersonalesTitulo => 'Datos personales';
-
-  @override
-  String get datosPersonalesAjustesDetalle => 'Revisa o corrige tus datos';
-
-  @override
-  String get datosPersonalesAvisoUnaVez =>
-      'Puedes editar tus datos una sola vez. Revísalos bien antes de guardar.';
-
-  @override
-  String get datosPersonalesNombre => 'Nombre completo';
-
-  @override
-  String get datosPersonalesCorreo => 'Correo electrónico';
-
-  @override
-  String get datosPersonalesTelefono => 'Teléfono';
-
-  @override
-  String get datosPersonalesEmpresa => 'Empresa';
-
-  @override
-  String get datosPersonalesDocumento => 'Documento';
-
-  @override
-  String get datosPersonalesNombreObligatorio => 'Escribe tu nombre.';
-
-  @override
-  String get datosPersonalesEmpresaObligatoria =>
-      'Escribe el nombre de la empresa.';
-
-  @override
-  String get datosPersonalesCorreoInvalido =>
-      'Escribe un correo válido, por ejemplo nombre@correo.com.';
-
-  @override
-  String get datosPersonalesTelefonoInvalido =>
-      'Escribe un teléfono válido, con al menos 8 dígitos.';
-
-  @override
-  String get datosPersonalesGuardar => 'Guardar cambios';
-
-  @override
-  String get datosPersonalesConfirmarTitulo => '¿Guardar tus datos?';
-
-  @override
-  String get datosPersonalesConfirmarAviso =>
-      'Después solo podrás pedir cambios a atención al cliente.';
-
-  @override
-  String get datosPersonalesRevisar => 'Revisar';
-
-  @override
-  String get datosPersonalesConfirmarSi => 'Sí, guardar';
-
-  @override
-  String get datosPersonalesGuardado => 'Guardamos tus datos.';
-
-  @override
-  String get datosPersonalesYaEditado =>
-      'Ya usaste tu edición. Para cambiar un dato, pide el cambio a atención al cliente.';
-
-  @override
-  String get datosPersonalesEdicionAgotada =>
-      'Tus datos ya se editaron desde otro dispositivo. Para cambiar algo, pide el cambio a atención al cliente.';
-
-  @override
-  String get datosPersonalesSolicitar => 'Solicitar un cambio';
-
-  @override
-  String get datosPersonalesSolicitudEnRevision =>
-      'Tu solicitud de cambio está en revisión. Te avisamos cuando tengamos respuesta.';
-
-  @override
-  String get datosPersonalesErrorTitulo => 'No pudimos cargar tus datos';
-
-  @override
-  String get datosPersonalesErrorDetalle =>
-      'Revisa tu conexión y vuelve a intentarlo.';
-
-  @override
-  String get datosPersonalesErrorGuardar =>
-      'No pudimos guardar tus datos. Vuelve a intentarlo.';
-
-  @override
-  String get datosPersonalesErrorSinConexion =>
-      'Sin conexión. Conéctate y vuelve a intentar.';
-
-  @override
-  String get datosPersonalesSolicitarIntro =>
-      'Cuéntanos qué dato quieres cambiar y por qué. Atención al cliente lo revisa y, si corresponde, lo corrige por ti.';
-
-  @override
-  String get datosPersonalesMotivo => '¿Qué quieres cambiar y por qué?';
-
-  @override
-  String get datosPersonalesMotivoAyuda =>
-      'Por ejemplo: mi teléfono cambió porque perdí el chip.';
-
-  @override
-  String get datosPersonalesMotivoCorto =>
-      'Cuéntanos un poco más (mínimo 10 caracteres).';
-
-  @override
-  String get datosPersonalesEnviar => 'Enviar solicitud';
-
-  @override
-  String get datosPersonalesEnviada => 'Recibimos tu solicitud';
-
-  @override
-  String get datosPersonalesEnviadaDetalle =>
-      'Atención al cliente la revisará y te responderá. Mientras tanto tus datos siguen igual.';
-
-  @override
-  String get datosPersonalesListo => 'Listo';
-
-  @override
-  String get datosPersonalesErrorEnviar =>
-      'No pudimos enviar tu solicitud. Vuelve a intentarlo.';
-
-  @override
-  String get datosPersonalesSolicitudAbierta =>
-      'Ya tienes una solicitud en revisión.';
-
-  @override
-  String get contrasenaTitulo => 'Cambiar contraseña';
-
-  @override
-  String get contrasenaFilaAjustes => 'Cambiar contraseña';
-
-  @override
-  String get contrasenaFilaAjustesDetalle => 'Con un código que te enviamos';
-
-  @override
-  String get contrasenaCanalTitulo => '¿Dónde te enviamos el código?';
-
-  @override
-  String get contrasenaCanalDetalle =>
-      'Te mandamos un código de 6 números. Vale 10 minutos.';
-
-  @override
-  String get contrasenaCanalWhatsapp => 'WhatsApp';
-
-  @override
-  String get contrasenaCanalSms => 'Mensaje de texto';
-
-  @override
-  String get contrasenaCanalCorreo => 'Correo electrónico';
-
-  @override
-  String get contrasenaEnviarCodigo => 'Enviar código';
-
-  @override
-  String get contrasenaCodigoTitulo => 'Escribe el código';
-
-  @override
-  String contrasenaCodigoEnviadoA(String destino) {
-    return 'Lo enviamos a $destino.';
-  }
-
-  @override
-  String get contrasenaCampoCodigo => 'Código de 6 números';
-
-  @override
-  String get contrasenaCampoNueva => 'Contraseña nueva';
-
-  @override
-  String get contrasenaCampoNuevaAyuda => 'Usa al menos 4 caracteres.';
-
-  @override
-  String get contrasenaCampoRepetir => 'Repite la contraseña nueva';
-
-  @override
-  String get contrasenaPedirOtro => 'No me llegó, pedir otro código';
-
-  @override
-  String get contrasenaGuardar => 'Cambiar contraseña';
-
-  @override
-  String get contrasenaListoTitulo => 'Listo, cambiamos tu contraseña';
-
-  @override
-  String get contrasenaListoDetalle =>
-      'Tus otros dispositivos tendrán que iniciar sesión de nuevo.';
-
-  @override
-  String get contrasenaVolverAjustes => 'Volver al perfil';
-
-  @override
   String get permisosCamaraTitulo => 'Usar la cámara';
 
   @override
@@ -6772,24 +6368,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilR3DocumentosDetalle => 'Selfie y cédula de identidad';
 
   @override
-  String get contrasenaErrorSinRed =>
-      'No hay conexión. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.';
-
-  @override
-  String get contrasenaErrorCanalNoDisponible =>
-      'Ese medio no está disponible ahora. Elige otro para recibir el código.';
-
-  @override
   String get ajustesMenuTooltip => 'Configuración de la app';
 
   @override
   String get ajustesNotificaciones => 'Notificaciones';
-
-  @override
-  String get ajustesBiometria => 'Huella o rostro';
-
-  @override
-  String get ajustesPermisos => 'Permisos del teléfono';
 
   @override
   String get ajustesAcercaDe => 'Acerca de AgroYa';
@@ -6852,11 +6434,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilTelefono => 'Teléfono';
 
   @override
-  String get perfilTelefonoConfirmado => 'Confirmaste que el número es tuyo';
-
-  @override
   String perfilTelefonoReintentar(String motivo) {
     return '$motivo Toca para reintentar.';
+  }
+
+  @override
+  String perfilTelefonoContacto(String telefono) {
+    return '$telefono · Se cambia en Mis datos';
   }
 
   @override
@@ -7200,9 +6784,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get envioSincronizando => 'Sincronizando…';
 
   @override
-  String get envioDesbloqueando => 'Desbloqueando…';
-
-  @override
   String get envioAceptando => 'Aceptando…';
 
   @override
@@ -7249,10 +6830,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronFotosAyuda =>
-      'Sube la foto frontal, la lateral y la de la placa de serie. Un administrador las revisa antes de aprobar tu dron.';
+      'Sube al menos una foto de tu dron, la que quieras. Un administrador las revisa antes de aprobarlo.';
 
   @override
-  String get proveedorDronFotoOtra => 'Otra foto (opcional)';
+  String proveedorDronFotoNumero(int numero) {
+    return 'Foto $numero';
+  }
+
+  @override
+  String proveedorDronFotoNumeroDelDron(int numero) {
+    return 'Foto $numero del dron';
+  }
+
+  @override
+  String get proveedorDronAgregarFoto => 'Agregar una foto';
+
+  @override
+  String get proveedorDronAgregarOtraFoto => 'Agregar otra foto';
 
   @override
   String get proveedorDronEnviarRevision => 'Enviar a revisión';
@@ -7274,8 +6868,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos guardar tu dron. Vuelve a intentarlo.';
 
   @override
-  String get proveedorDronFaltanFotos =>
-      'Faltan fotos: frontal, lateral y placa de serie.';
+  String get proveedorDronFaltaUnaFoto => 'Sube al menos una foto de tu dron.';
 
   @override
   String get proveedorDronRegistradoTitulo => 'Dron en revisión';
@@ -7323,13 +6916,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorDronAgregarPrimero => 'Agregar mi dron';
 
   @override
-  String proveedorDronFotoDeServidor(String etiqueta, String estado) {
-    return 'Foto $etiqueta del dron, $estado';
+  String proveedorDronFotoDeServidor(int numero, String estado) {
+    return 'Foto $numero del dron, $estado';
   }
-
-  @override
-  String get proveedorDronPonerNumeroValido =>
-      'Escribe un año de cuatro cifras.';
 
   @override
   String get soporteTitulo => 'Ayuda y soporte';
@@ -7362,9 +6951,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get soporteCanalTelefono => 'Teléfono';
-
-  @override
-  String get soporteCanalWhatsapp => 'WhatsApp';
 
   @override
   String soporteCopiado(String valor) {
@@ -8199,9 +7785,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos enviar la foto. Tómala de nuevo.';
 
   @override
-  String get verificacionAccionArchivo => 'Elegir una imagen o un PDF';
-
-  @override
   String get verificacionAnularError =>
       'No pudimos anular el archivo. Vuelve a intentarlo.';
 
@@ -8285,11 +7868,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get misDatosEliminacionSalida => 'Volver';
 
   @override
-  String get misDatosEditarPerfil => 'Editar perfil';
-
-  @override
-  String get misDatosSinEdicion =>
-      'Editar el perfil todavía no está disponible para tu cuenta. Si un dato está mal, escríbenos desde Ayuda y soporte.';
+  String get misDatosEditarPerfil => 'Editar datos';
 
   @override
   String get misDatosFilaTitulo => 'Mis datos';
@@ -8558,12 +8137,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editarJustificacion => '¿Por qué este precio?';
 
   @override
-  String get editarDesde => 'Desde';
-
-  @override
-  String get editarHasta => 'Hasta';
-
-  @override
   String get editarHectareasInvalidas =>
       'Escribe las hectáreas a fumigar, mayores que cero.';
 
@@ -8802,13 +8375,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bloqueadosQueNoCargo => 'los usuarios bloqueados';
 
   @override
-  String get versionesTitulo => 'Versiones de tus documentos';
-
-  @override
-  String get versionesIntro =>
-      'Sube uno o varios archivos. Antes de la aprobación puedes cambiarlos o anularlos; después, el nuevo archivo espera la verificación de la oficina y el actual sigue valiendo.';
-
-  @override
   String get versionesVigente => 'Vigente';
 
   @override
@@ -8824,9 +8390,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionesVencido => 'Vencido';
 
   @override
-  String get versionesSinSubir => 'Sin subir';
-
-  @override
   String get versionesVigenteSigue =>
       'Tu documento vigente sigue siendo válido hasta que la oficina verifique el nuevo.';
 
@@ -8836,18 +8399,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get versionesSubir => 'Subir archivos';
-
-  @override
-  String get versionesReemplazar => 'Subir un reemplazo';
-
-  @override
   String get versionesAnular => 'Anular';
-
-  @override
-  String versionesAnularSemantica(String documento) {
-    return 'Anular $documento';
-  }
 
   @override
   String get versionesPdf => 'Archivo PDF';
@@ -8856,39 +8408,248 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionesImagen => 'Imagen';
 
   @override
-  String get versionesColaTitulo => 'Archivos en envío';
-
-  @override
-  String get versionesSubiendo => 'Subiendo…';
-
-  @override
-  String get versionesVuelveAIntentar => 'Vuelve a intentarlo';
-
-  @override
-  String get versionesQuitar => 'Quitar';
-
-  @override
-  String versionesArchivoMuyPesado(int maximo) {
-    return 'El archivo pesa más de $maximo MB. Elige uno más liviano.';
-  }
-
-  @override
-  String get versionesFormatoNoAdmitido =>
-      'Ese formato no se admite. Sube una imagen o un PDF.';
-
-  @override
-  String get versionesArchivoVacio => 'El archivo está vacío. Elige otro.';
-
-  @override
-  String versionesSemantica(String documento, String estado) {
-    return '$documento: $estado';
-  }
-
-  @override
-  String get versionesAbrir => 'Ver versiones de tus documentos';
-
-  @override
   String versionesMotivo(String motivo) {
     return 'Motivo: $motivo';
   }
+
+  @override
+  String get registroCelularNombreTitulo => '¿Cómo te llamas?';
+
+  @override
+  String get registroCelularNombreApoyo =>
+      'Lo usamos para tu cuenta. Por ahora solo se guarda en este teléfono.';
+
+  @override
+  String get registroCelularNombreEtiqueta => 'Nombre';
+
+  @override
+  String get registroCelularApellidoEtiqueta => 'Apellido';
+
+  @override
+  String get registroCelularNombreVacio => 'Escribe tu nombre.';
+
+  @override
+  String get registroCelularApellidoVacio => 'Escribe tu apellido.';
+
+  @override
+  String registroCelularDemasiadoLargo(int maximo) {
+    return 'Es muy largo. Usa $maximo caracteres o menos.';
+  }
+
+  @override
+  String get accesoCorreoEtiqueta => 'Correo';
+
+  @override
+  String get accesoCorreoAyuda => 'Te llegará un correo con el código.';
+
+  @override
+  String get accesoCorreoVacio => 'Escribe tu correo.';
+
+  @override
+  String get accesoCorreoNoValido =>
+      'Revisa el correo: debe tener la forma nombre@dominio.com.';
+
+  @override
+  String get registroCelularTitulo => '¿Cuál es tu correo?';
+
+  @override
+  String get registroCelularApoyo =>
+      'Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.';
+
+  @override
+  String get registroCelularEtiqueta => 'Número celular';
+
+  @override
+  String get registroCelularPrefijo => '+591';
+
+  @override
+  String get registroCelularAyuda =>
+      'Escribe los 8 dígitos. Para otro país, empieza con + y el código del país.';
+
+  @override
+  String get registroCelularVacio => 'Escribe tu número de celular.';
+
+  @override
+  String get registroCelularNoValido =>
+      'Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.';
+
+  @override
+  String get registroOtroContactoAyuda =>
+      'Es tu número de contacto. No necesitas verificarlo.';
+
+  @override
+  String get registroCelularEnviarCodigo => 'Enviar código';
+
+  @override
+  String codigoCelularApoyo(String telefono) {
+    return 'Te enviamos un código de 6 dígitos a $telefono.';
+  }
+
+  @override
+  String get codigoCelularCampoSemantica => 'Código de 6 dígitos';
+
+  @override
+  String get codigoCelularEnviarOtro => 'Enviar otro código';
+
+  @override
+  String codigoCelularReenvioEn(int segundos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      segundos,
+      locale: localeName,
+      other: '$segundos segundos',
+      one: '1 segundo',
+    );
+    return 'Podrás pedir otro código en $_temp0';
+  }
+
+  @override
+  String get codigoCelularCambiarNumero => 'Cambiar correo';
+
+  @override
+  String get codigoCelularEnviando => 'Enviando código…';
+
+  @override
+  String get codigoCelularVerificando => 'Verificando tu código…';
+
+  @override
+  String codigoCelularDemasiadosMinutos(int minutos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutos,
+      locale: localeName,
+      other: '$minutos minutos',
+      one: '1 minuto',
+    );
+    return 'Demasiados intentos. Podrás volver a intentarlo en $_temp0.';
+  }
+
+  @override
+  String codigoCelularDemasiadosSegundos(int segundos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      segundos,
+      locale: localeName,
+      other: '$segundos segundos',
+      one: '1 segundo',
+    );
+    return 'Demasiados intentos. Podrás volver a intentarlo en $_temp0.';
+  }
+
+  @override
+  String get codigoCelularCanalNoDisponible =>
+      'No pudimos enviar el código por ahora; no es un problema de tu cuenta.';
+
+  @override
+  String codigoCelularVence(String tiempo) {
+    return 'El código vence en $tiempo.';
+  }
+
+  @override
+  String get registroCelularTokenInvalido =>
+      'Tu verificación venció. Pide un código nuevo para crear tu cuenta.';
+
+  @override
+  String get entradaCelularTitulo => 'Ingresa con tu correo';
+
+  @override
+  String get entradaCelularApoyo =>
+      'Te enviaremos un código a tu correo para confirmar que es tuyo.';
+
+  @override
+  String get entradaCelularCrearCuenta => '¿No tienes cuenta? Crear cuenta';
+
+  @override
+  String get entradaCelularTokenInvalido =>
+      'Tu verificación venció. Pide un código nuevo para ingresar.';
+
+  @override
+  String get entradaCelularCuentaDeshabilitada =>
+      'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.';
+
+  @override
+  String get entradaCelularTelefonoEnConflicto =>
+      'No se puede ingresar con este correo. Escribe a soporte para resolverlo.';
+
+  @override
+  String get entradaCelularCuentaAjena =>
+      'Este correo no tiene una cuenta de cliente.';
+
+  @override
+  String registroRetomarTitulo(String nombre) {
+    return '¿Deseas continuar con el registro de $nombre?';
+  }
+
+  @override
+  String get registroRetomarApoyo =>
+      'Guardamos tus datos en este teléfono para que no tengas que escribirlos otra vez.';
+
+  @override
+  String get registroRetomarContinuar => 'Continuar';
+
+  @override
+  String get registroRetomarEditar => 'Editar';
+
+  @override
+  String get registroRetomarNoSoyYo => 'No soy yo';
+
+  @override
+  String get recuperarCuentaTitulo => 'Recuperar tu cuenta';
+
+  @override
+  String get recuperarCuentaFilaDetalle =>
+      'Tu correo para ingresar y tu celular de contacto';
+
+  @override
+  String get recuperarCuentaExplicacion =>
+      'Entras con un código que llega a tu correo. Tu celular es el dato de contacto: para cambiarlo, comunícate con la oficina.';
+
+  @override
+  String get recuperarCuentaCelular => 'Celular';
+
+  @override
+  String get recuperarCuentaCorreo => 'Correo';
+
+  @override
+  String get recuperarCuentaVerificado => 'Verificado';
+
+  @override
+  String get recuperarCuentaSinVerificar => 'Sin verificar';
+
+  @override
+  String get recuperarCuentaSinAgregar => 'Sin agregar';
+
+  @override
+  String recuperarCuentaContactoEstado(String contacto, String estado) {
+    return '$contacto · $estado';
+  }
+
+  @override
+  String get recuperarCuentaCelularContacto => 'Dato de contacto';
+
+  @override
+  String get recuperarCuentaCorreoTitulo => 'Tu correo';
+
+  @override
+  String get recuperarCuentaCorreoDetalle =>
+      'Escribe tu correo. Te enviamos un código para confirmar que es tuyo.';
+
+  @override
+  String get recuperarCuentaConfirmar => 'Confirmar';
+
+  @override
+  String get recuperarCuentaCorreoListo => 'Tu correo quedó verificado';
+
+  @override
+  String get recuperarCuentaVolverAlPerfil => 'Listo';
+
+  @override
+  String recuperarCuentaReintentar(String motivo) {
+    return 'No pudimos cargar tus datos. $motivo';
+  }
+
+  @override
+  String get cuentaFallaCorreoEnUso =>
+      'Ese correo ya está en otra cuenta. Usa otro correo.';
+
+  @override
+  String get cuentaFallaCorreoYaVerificado =>
+      'Ese correo ya está verificado en tu cuenta.';
 }

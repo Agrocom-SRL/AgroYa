@@ -5,13 +5,10 @@ import '../domain/cuenta_seguridad.dart';
 class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   CuentaSeguridadDemo({
     this.telefonoVerificado = false,
+    this.telefono = '+59171234545',
+    this.correo,
+    this.correoVerificado = false,
     this.canalesCaidos = const {},
-    this.metodosDeRecuperacionDemo = const [
-      CanalCodigo.correo,
-      CanalCodigo.whatsapp,
-      CanalCodigo.sms,
-    ],
-    this.fallaMetodos,
     this.impedimentos = const [],
     DateTime Function()? ahora,
   }) : _ahora = ahora ?? DateTime.now;
@@ -19,20 +16,19 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   static const codigoValido = '000000';
 
   bool telefonoVerificado;
+  String? telefono;
+  String? correo;
+  bool correoVerificado;
+
+  String? _correoPendiente;
 
   /// Canales que responden `503 canal_no_disponible`.
   final Set<CanalCodigo> canalesCaidos;
   final List<ImpedimentoEliminacion> impedimentos;
 
-  /// Lo que responde `GET /api/auth/recuperar/metodos` en el demo.
-  final List<CanalCodigo> metodosDeRecuperacionDemo;
-
-  /// Si no es `null`, leer los métodos de recuperación falla con ella.
-  final CuentaFalla? fallaMetodos;
   final DateTime Function() _ahora;
 
   EliminacionCuenta? _eliminacion;
-  String contrasena = 'demo';
 
   void _canal(CanalCodigo canal) {
     if (canalesCaidos.contains(canal)) throw CuentaCanalNoDisponible(canal);
@@ -42,118 +38,43 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
     if (codigo.trim() != codigoValido) throw const CuentaCodigoInvalido();
   }
 
-  @override
-  Future<List<CanalCodigo>> metodosDeRecuperacion() async {
-    final falla = fallaMetodos;
-    if (falla != null) throw falla;
-    return metodosDeRecuperacionDemo;
-  }
-
-  @override
-  Future<void> pedirRecuperacion({
-    required String identificador,
-    required AppCuenta app,
-    required CanalCodigo canal,
-  }) async => _canal(canal);
-
-  @override
-  Future<String> confirmarRecuperacion({
-    required String identificador,
-    required AppCuenta app,
-    required String codigo,
-    required String contrasenaNueva,
-  }) async {
-    _codigo(codigo);
-    contrasena = contrasenaNueva;
-    return 'demo.usuario';
-  }
-
-  @override
-  Future<CodigoEnviado> pedirCodigoContrasena(CanalCodigo canal) async {
-    _canal(canal);
-    return const CodigoEnviado(destino: '+591 ••••• 45');
-  }
-
-  @override
-  Future<void> cambiarContrasena({
-    required String codigo,
-    required String contrasenaNueva,
-  }) async {
-    _codigo(codigo);
-    contrasena = contrasenaNueva;
-  }
-
-  @override
-  Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal) async {
-    if (telefonoVerificado) throw const CuentaTelefonoYaVerificado();
-    _canal(canal);
-    return const CodigoEnviado(destino: '+591 ••••• 45');
-  }
-
-  @override
-  Future<void> confirmarTelefono(String codigo) async {
-    _codigo(codigo);
-    telefonoVerificado = true;
-  }
-
   /// Consultas que faltan para que la verificación demo se dé por hecha:
-  /// simula que la persona ya envió el mensaje por WhatsApp.
+  /// simula que la persona ya confirmó el código.
   int consultasHastaVerificar = 2;
-  int _consultas = 0;
 
   /// Código de la última verificación demo iniciada.
   static const codigoVerificacionDemo = '482913';
 
-  VerificacionIniciada _iniciadaDemo() {
-    _consultas = 0;
-    return VerificacionIniciada(
-      verificacionId: '00000000-0000-4000-8000-000000000071',
-      codigo: codigoVerificacionDemo,
-      texto:
-          'Verifico mi número en AgroYa. Mi código es $codigoVerificacionDemo',
-      enlaceWhatsapp:
-          'https://wa.me/59177316593?text=Verifico%20mi%20n%C3%BAmero%20en%20AgroYa.%20Mi%20c%C3%B3digo%20es%20$codigoVerificacionDemo',
-      numeroEmpresa: '+59177316593',
-      expiraEn: _ahora().add(const Duration(minutes: 10)),
-    );
-  }
-
-  ConsultaVerificacion _consultaDemo({required bool conToken}) {
-    _consultas++;
-    if (_consultas < consultasHastaVerificar) {
-      return const ConsultaVerificacion(EstadoVerificacion.pendiente);
+  @override
+  Future<CodigoEnviado> pedirCodigoCorreo(String correo) async {
+    _canal(CanalCodigo.correo);
+    if (correoVerificado && correo.trim() == this.correo) {
+      throw const CuentaCorreoYaVerificado();
     }
-    return ConsultaVerificacion(
-      EstadoVerificacion.verificada,
-      token: conToken ? 'token-demo' : null,
-    );
+    _correoPendiente = correo.trim();
+    return CodigoEnviado(destino: correo.trim());
   }
 
   @override
-  Future<VerificacionIniciada> iniciarVerificacionRegistro(
-    String telefono,
-  ) async => _iniciadaDemo();
-
-  @override
-  Future<ConsultaVerificacion> consultarVerificacionRegistro(String id) async =>
-      _consultaDemo(conToken: true);
-
-  @override
-  Future<VerificacionIniciada> iniciarVerificacionCuenta() async {
-    if (telefonoVerificado) throw const CuentaTelefonoYaVerificado();
-    return _iniciadaDemo();
+  Future<void> confirmarCorreo({
+    required String correo,
+    required String codigo,
+  }) async {
+    _codigo(codigo);
+    if (_correoPendiente != correo.trim()) {
+      throw const CuentaCodigoInvalido();
+    }
+    this.correo = correo.trim();
+    correoVerificado = true;
   }
 
   @override
-  Future<ConsultaVerificacion> consultarVerificacionCuenta(String id) async {
-    final c = _consultaDemo(conToken: false);
-    if (c.estado == EstadoVerificacion.verificada) telefonoVerificado = true;
-    return c;
-  }
-
-  @override
-  Future<PerfilSeguridad> perfil() async =>
-      PerfilSeguridad(telefonoVerificado: telefonoVerificado);
+  Future<PerfilSeguridad> perfil() async => PerfilSeguridad(
+    telefonoVerificado: telefonoVerificado,
+    telefono: telefono,
+    correo: correo,
+    correoVerificado: correoVerificado,
+  );
 
   @override
   Future<bool> renovarSiCorresponde({
@@ -170,20 +91,13 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   @override
   Future<CodigoEnviado> pedirCodigoEliminacion(CanalCodigo canal) async {
     _canal(canal);
-    return const CodigoEnviado(destino: '+591 ••••• 45');
+    return const CodigoEnviado(destino: 'a•••@correo.com');
   }
 
   @override
-  Future<EliminacionCuenta> eliminarCuenta({
-    String? contrasena,
-    String? codigo,
-  }) async {
+  Future<EliminacionCuenta> eliminarCuenta({required String codigo}) async {
     if (impedimentos.isNotEmpty) throw CuentaEliminacionBloqueada(impedimentos);
-    if (codigo != null) {
-      _codigo(codigo);
-    } else if (contrasena != this.contrasena) {
-      throw const CuentaContrasenaIncorrecta();
-    }
+    _codigo(codigo);
     final ahora = _ahora();
     return _eliminacion = EliminacionCuenta(
       estado: EstadoEliminacion.solicitada,

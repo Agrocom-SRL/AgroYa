@@ -49,7 +49,6 @@ Future<void> main() async {
       construirShell: (context, alSalir) => ShellOperador(
         conectividad: ConectividadReal(),
         alSalir: alSalir,
-        bloqueo: c.acceso.bloqueo,
         conCuenta: true,
       ),
     ),

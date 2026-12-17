@@ -42,7 +42,6 @@ Dron _dron(
   EstadoAprobacion aprobacion = EstadoAprobacion.aprobado,
 }) => Dron(
   id: id,
-  matricula: id.toUpperCase(),
   modelo: 'Dron $id',
   capacidadLitros: Decimal.fromInt(40),
   estado: estado,

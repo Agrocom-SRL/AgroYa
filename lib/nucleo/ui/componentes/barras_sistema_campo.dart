@@ -31,6 +31,21 @@ class BarrasSistemaCampo extends StatelessWidget {
     );
   }
 
+  /// Estilo bajo una banda oscura que llega a sangre bajo la barra de
+  /// estado (la cabecera verde, una foto): la barra sigue transparente, la
+  /// hora y la batería van claras y la barra de navegación sigue el tema de
+  /// la página ([brilloTema]).
+  ///
+  /// Nunca usar `SystemUiOverlayStyle.light` o `.dark` a secas: no traen
+  /// `statusBarColor` y Android (antes del 15) conserva el último color
+  /// opaco que pidió otra pantalla, que tapa la banda con una franja del
+  /// fondo; además `.light` pinta de negro la barra de navegación.
+  static SystemUiOverlayStyle sobreBanda(Brightness brilloTema) =>
+      estilo(brilloTema).copyWith(
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      );
+
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(

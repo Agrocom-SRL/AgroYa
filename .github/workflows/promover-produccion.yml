@@ -4,7 +4,7 @@ name: Promover a producción
 # `production` con rollout escalonado, o amplía la fracción de un release que
 # ya está en producción (ADR 0034). Otra aprobación: environment
 # `tiendas-produccion`, con su propia cuenta de servicio (permiso de publicar en
-# producción), distinta de la de `tiendas` (solo pistas de prueba).
+# producción), distinta de la de `tiendas` (solo pistas internas).
 #
 # Nunca publica directo al 100 %: `promover` exige 0 < fracción < 1 (por
 # defecto 0.1); solo `ampliar` admite 1 para completar un rollout en curso.

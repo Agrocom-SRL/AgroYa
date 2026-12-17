@@ -1,5 +1,6 @@
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,15 +21,21 @@ void main() {
       await captura(t, 'cliente_04_onboarding_3');
       await tocar(t, find.byKey(const Key('onboarding-continuar')));
     });
-    await paso('login y registro', () async {
-      await captura(t, 'cliente_05_login');
-      await tocar(t, find.byKey(const Key('login-crear-cuenta')));
+    await paso('entrada por correo y registro', () async {
+      await captura(t, 'cliente_05_entrada');
+      await tocar(t, find.byKey(const Key('entrada-crear-cuenta')));
       await captura(t, 'cliente_06_registro');
-      await tocar(t, find.byKey(const Key('registro-volver')));
-      await t.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
-      await t.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
-      await esperar(t, 300);
-      await tocar(t, find.byKey(const Key('login-ingresar')), ms: 1800);
+      await tocar(t, find.byKey(const Key('acceso-volver')));
+      await t.enterText(
+        find.byKey(const Key('paso-celular-correo')),
+        'ana@example.com',
+      );
+      await tocar(t, find.byKey(const Key('paso-celular-enviar')), ms: 1200);
+      await t.enterText(
+        find.byKey(const Key('campo-codigo-celular')),
+        VerificacionCodigoDemo.codigoValido,
+      );
+      await esperar(t, 1800);
     });
     await paso('inicio', () async {
       await captura(t, 'cliente_07_inicio');

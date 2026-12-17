@@ -50,6 +50,22 @@ void main() {
     expect(find.text('Así queda el punto de carga.'), findsOneWidget);
   });
 
+  testWidgets('tocar la burbuja con foto llama a alAbrir', (tester) async {
+    var abierta = 0;
+    await _montar(
+      tester,
+      BurbujaFotoChatCampo(
+        foto: const ColoredBox(color: Colors.green),
+        propio: false,
+        hora: '10:32',
+        etiquetaSemantica: 'Operador, 10:32: foto',
+        alAbrir: () => abierta++,
+      ),
+    );
+    await tester.tap(find.byType(BurbujaFotoChatCampo));
+    expect(abierta, 1);
+  });
+
   testWidgets('el evento del sistema es una píldora acentoContenedor', (
     tester,
   ) async {

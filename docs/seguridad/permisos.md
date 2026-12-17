@@ -9,13 +9,12 @@ Los permisos propios de cada flavor viven en su source set; el manifest común (
 | Permiso o característica | `cliente` | `operador` | Por qué |
 | --- | --- | --- | --- |
 | `INTERNET` | sí | sí | Negociar, rescindir, calificar, chatear y subir fotos; el tráfico en claro está prohibido en release |
-| `CAMERA` (+ `uses-feature camera` y `camera.autofocus` con `required=false`) | sí | sí | Fotos de perfil, terreno, documentos y chat. Permiso de ejecución: se pide con el motivo explicado justo antes de abrir la cámara (`lib/nucleo/permisos`). Declarado, el intent de captura exige que esté concedido; sin cámara el dispositivo sigue instalando y elige de galería |
+| `CAMERA` (+ `uses-feature camera` y `camera.autofocus` con `required=false`) | sí | sí | Fotos de perfil, terreno, documentos y chat. Permiso de ejecución: se pide con el aviso del sistema al tocar la acción que abre la cámara, sin hoja previa (`lib/nucleo/permisos`, ADR 0055); si quedó bloqueado, la app ofrece abrir los ajustes. Declarado, el intent de captura exige que esté concedido; sin cámara el dispositivo sigue instalando y elige de galería |
 | `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` | sí | sí | «Usar mi ubicación» centra el mapa (operador: mapa de solicitudes; cliente: Propiedades, «¿Dónde fumigamos?» y agregar o editar propiedad); la posición se usa en el dispositivo y no se envía ni se guarda. Se declaran las dos para que en Android 12+ la persona elija precisa o aproximada. No hay ubicación en segundo plano ni servicio en primer plano |
 | `POST_NOTIFICATIONS` | sí | sí | Notificaciones del sistema: los push del servidor (Firebase Messaging) y los avisos de la bandeja que la app presenta en sus canales. El operador recibe solicitudes nuevas, ofertas, el trabajo y mensajes; el cliente, ofertas y contraofertas, el trabajo y mensajes. Qué se notifica lo decide el servidor |
 | `USE_FULL_SCREEN_INTENT` | no | sí | La alarma de nueva solicitud abre la solicitud sobre la pantalla bloqueada (notificación de pantalla completa, categoría alarma). Desde Android 14 el usuario puede retirarlo: el Inicio del operador lo avisa y lleva a su ajuste. **Play Console pide la declaración de uso de pantalla completa** (alarma de solicitud nueva) |
 | `SYSTEM_ALERT_WINDOW` | no | sí | «Mostrar sobre otras apps», pedido por el dueño para que la alarma aparezca aunque el operador esté en otra app. Se pide desde el aviso del Inicio, con su motivo; es un permiso especial (se concede en una pantalla de ajustes). **Declaración y justificación en Play Console** |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | no | sí | Excluir la app de la optimización de batería para no perder solicitudes con la app cerrada o la pantalla apagada. Se pide desde el aviso del Inicio; Play restringe este permiso a apps cuyo caso lo justifica (alarmas y avisos críticos): **justificarlo en Play Console** |
-| `USE_BIOMETRIC` | sí | sí | Desbloquear con huella o rostro el token ya guardado (opcional, ADR 0026); lo aporta `local_auth` |
 | `ACCESS_NETWORK_STATE`, `VIBRATE` | sí | sí | Los aportan `connectivity_plus` y `flutter_local_notifications` (los canales de ofertas y mensajes vibran); son permisos normales, sin aviso al usuario |
 | `WAKE_LOCK`, `com.google.android.c2dm.permission.RECEIVE` | sí | sí | Los aporta `firebase_messaging` para recibir el push; son permisos normales, sin aviso al usuario |
 
@@ -70,10 +69,10 @@ El Inicio del operador (con la cuenta aprobada) muestra una tarjeta mientras fal
 
 | Flavor | Permisos |
 | --- | --- |
-| `cliente` | `INTERNET`, `CAMERA`, `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `USE_FINGERPRINT`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `VIBRATE`, `com.google.android.c2dm.permission.RECEIVE` y el `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` propio de AndroidX |
+| `cliente` | `INTERNET`, `CAMERA`, `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `POST_NOTIFICATIONS`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `VIBRATE`, `com.google.android.c2dm.permission.RECEIVE` y el `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` propio de AndroidX |
 | `operador` | Los mismos, más `USE_FULL_SCREEN_INTENT`, `SYSTEM_ALERT_WINDOW` y `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` |
 
-`USE_FINGERPRINT` lo aporta `local_auth` junto con `USE_BIOMETRIC`.
+No hay `USE_BIOMETRIC` ni `USE_FINGERPRINT`: la app no tiene bloqueo con huella o rostro ni `local_auth` (ADR 0052).
 
 Para ver el manifest fusionado de un flavor sin compilar la app: generar el wrapper de Gradle una vez (`bin/probar flutter build apk --config-only --flavor cliente -t lib/main_cliente.dart`), correr `cd android && ../bin/probar ./gradlew :app:process<Flavor>ReleaseMainManifest` y leer `build/app/intermediates/merged_manifest/<flavor>Release/process<Flavor>ReleaseMainManifest/AndroidManifest.xml`.
 
@@ -88,7 +87,6 @@ Para ver el manifest fusionado de un flavor sin compilar la app: generar el wrap
 | `NSCameraUsageDescription` | ambos | Selfie de verificación, documento y fotos del terreno, y quién las ve |
 | `NSPhotoLibraryUsageDescription` | ambos | Fotos que la persona elige (perfil, logo, documentos, terreno); no se lee el resto de la galería |
 | `NSLocationWhenInUseUsageDescription` | ambos | La ubicación se usa solo mientras la app está abierta y solo si toca «Usar mi ubicación», para centrar el mapa; se usa solo en el teléfono, no se envía ni se guarda (ADR 0025, punto 13) |
-| `NSFaceIDUsageDescription` | ambos | Desbloquear la sesión en este teléfono si la persona lo activa; la biometría no sale del teléfono (ADR 0026) |
 | `UIBackgroundModes` = `remote-notification` | ambos | Push remoto de Firebase Messaging en las dos apps; el entitlement `aps-environment=production` (`ios/Runner/Runner.entitlements`) se enlaza en `Release-cliente` y `Release-operador` (ADR 0026, enmienda, y ADR 0034) |
 
 `ios/Runner/PrivacyInfo.xcprivacy` es el manifiesto de privacidad de la app: sin rastreo, datos recogidos y APIs de motivo requerido. Está incluido en la fase de recursos del target `Runner`.

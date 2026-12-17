@@ -5,17 +5,13 @@
 
 import 'dart:typed_data';
 
-import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
-import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/registro_cliente_cubit.dart';
-import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
-import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart'
-    hide MotivoFalloAcceso;
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
@@ -50,15 +46,6 @@ class _CompresorQueFalla implements CompresorEvidencia {
 class _AccesoQueRevienta implements AccesoProveedorRepositorio {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw StateError('inesperado');
-}
-
-class _AccesoClienteQueRevienta extends AccesoDemo {
-  _AccesoClienteQueRevienta()
-    : super(AlmacenDemoCliente(), latencia: Duration.zero);
-
-  @override
-  Future<SesionCliente> registrar(DatosRegistroCliente datos) async =>
-      throw StateError('inesperado');
 }
 
 class _Drones implements RegistroDronesRepositorio {
@@ -182,8 +169,8 @@ void main() {
       final c = crear(
         selector: _SelectorQueFalla(const PermisoCamaraDenegado()),
       );
-      await c.elegirFoto(TipoFotoDron.values.first, deGaleria: false);
-      expect(c.state.fotoCargando, isNull);
+      await c.elegirFoto(deGaleria: false);
+      expect(c.state.fotoCargando, isFalse);
       expect(c.state.fotoError, _l10n.fotoPermisoCamaraDenegado);
       await c.close();
     });
@@ -194,16 +181,16 @@ void main() {
           FotoNoProcesable(PlatformException(code: 'boom')),
         ),
       );
-      await c.elegirFoto(TipoFotoDron.values.first, deGaleria: false);
-      expect(c.state.fotoCargando, isNull);
+      await c.elegirFoto(deGaleria: false);
+      expect(c.state.fotoCargando, isFalse);
       expect(c.state.fotoError, _l10n.fotoNoProcesable);
       await c.close();
     });
 
     test('el compresor que revienta: aviso', () async {
       final c = crear(compresor: _CompresorQueFalla());
-      await c.elegirFoto(TipoFotoDron.values.first, deGaleria: false);
-      expect(c.state.fotoCargando, isNull);
+      await c.elegirFoto(deGaleria: false);
+      expect(c.state.fotoCargando, isFalse);
       expect(c.state.fotoError, _l10n.fotoNoProcesable);
       await c.close();
     });
@@ -213,14 +200,10 @@ void main() {
       () async {
         final c = crear();
         await c.crearCuenta(
-          DatosPersona(
-            nombres: 'Carlos',
-            apellidos: 'Mamani',
-            documentoIdentidad: '123',
-            telefono: '70012345',
-            usuario: 'carlos.mamani',
-            contrasena: 'abcd',
-            correo: 'respaldo@correo.bo',
+          DatosRegistroConCelular(
+            token: const TokenDeVerificacion('tok'),
+            nombre: 'Carlos',
+            apellido: 'Mamani',
             aceptacion: const AceptacionLegal(
               terminosVersion: '2026-3',
               privacidadVersion: '2026-3',
@@ -235,25 +218,5 @@ void main() {
         await c.close();
       },
     );
-  });
-
-  test('RegistroClienteCubit: un fallo inesperado deja de enviar', () async {
-    final c = RegistroClienteCubit(_AccesoClienteQueRevienta());
-    await c.enviar(
-      const DatosRegistroCliente(
-        nombre: 'Ana Roca',
-        telefono: '77123456',
-        usuario: 'ana',
-        contrasena: 'segura123',
-        correo: 'respaldo@correo.bo',
-        aceptacion: AceptacionLegal(
-          terminosVersion: '2026-3',
-          privacidadVersion: '2026-3',
-        ),
-      ),
-    );
-    expect(c.state.enviando, isFalse);
-    expect(c.state.fallo, MotivoFalloAcceso.desconocido);
-    await c.close();
   });
 }

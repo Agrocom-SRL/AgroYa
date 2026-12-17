@@ -114,7 +114,6 @@ void main() {
       expect(find.text('Ayuda y soporte'), findsOneWidget);
       expect(find.text('soporte@agrocom.com.bo'), findsOneWidget);
       expect(find.text('+591 2 2400000'), findsOneWidget);
-      expect(find.text('+591 70000000'), findsOneWidget);
       expect(_clave('soporte-sitio-web'), findsOneWidget);
       expect(_clave('soporte-mis-tickets'), findsOneWidget);
       expect(find.text('Escribir a soporte'), findsOneWidget);
@@ -141,7 +140,7 @@ void main() {
         ),
       );
       await _tocar(tester, _clave('soporte-sitio-web'));
-      expect(abierta.toString(), 'https://drones.agrocom.com.bo/soporte');
+      expect(abierta.toString(), 'https://agroya.com.bo/soporte');
     });
 
     testWidgets('si no se puede abrir, copia la dirección y avisa', (
@@ -153,7 +152,7 @@ void main() {
         AyudaSoportePantalla(abridor: (_) async => false),
       );
       await _tocar(tester, _clave('soporte-sitio-web'));
-      expect(copiado, ['https://drones.agrocom.com.bo/soporte']);
+      expect(copiado, ['https://agroya.com.bo/soporte']);
       expect(find.textContaining('Copiamos la dirección'), findsOneWidget);
     });
 

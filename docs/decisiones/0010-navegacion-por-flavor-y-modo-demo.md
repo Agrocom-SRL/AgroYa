@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada (decisión revisable); reescrita según el ADR 0033 · **Serie:** ADR propios de `AgroYa`.
 
+> **Enmienda 2026-12-17:** la propiedad se registra con un punto (su ubicación), no con un polígono; nadie dibuja lotes ni contornos (ver ADR 0059).
+
 ## Contexto
 
 La interfaz es la parte del producto que más hay que ver y probar, y el backend del marketplace avanza por separado. Las dos apps (`cliente` y `operador`) necesitan correr completas, con datos creíbles, sin servidor y sin red, para poder revisar el diseño en un emulador, un simulador o un iPad. Al mismo tiempo, las pantallas no pueden acoplarse a datos de ejemplo: cuando existen los repositorios reales, estos reemplazan a los de demostración sin tocar la interfaz.

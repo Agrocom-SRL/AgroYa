@@ -21,10 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Las páginas que se abren desde el Perfil y desde su menú ⋮.
 const _paginas = [
-  'lib/nucleo/cuenta/presentation/cambiar_contrasena_pantalla.dart',
-  'lib/nucleo/auth/cuenta/presentation/cambiar_contrasena_pantalla.dart',
-  'lib/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart',
-  'lib/nucleo/cuenta/datos/presentation/solicitar_cambio_pantalla.dart',
+  'lib/nucleo/cuenta/datos/presentation/editar_datos_pantalla.dart',
   'lib/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart',
   'lib/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart',
   'lib/nucleo/marketplace/ui/calificaciones_pantalla.dart',

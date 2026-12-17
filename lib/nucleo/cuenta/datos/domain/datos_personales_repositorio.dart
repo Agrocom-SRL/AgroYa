@@ -1,19 +1,23 @@
 import 'datos_personales.dart';
 
-/// Datos personales de la cuenta: una sola edición libre tras el registro y,
-/// después, solicitudes de cambio a atención al cliente (online-first).
+/// Datos personales de la cuenta: edición libre por bloques mientras la
+/// cuenta no está aprobada y, después, solicitudes de cambio que aprueba la
+/// oficina; el celular se cambia siempre directo (ADR 0056 de la app, ADR
+/// 0093 de `agroya-web`). Todo en línea.
 abstract interface class DatosPersonalesRepositorio {
-  /// `false` cuando el servidor todavía no ofrece esta función: la app no
-  /// muestra la entrada en Ajustes.
+  /// `false` cuando la app no compuso esta función: no se muestra la entrada.
   bool get disponible;
 
   Future<EstadoDatosPersonales> cargar();
 
-  /// Guarda [datos] y gasta la única edición. El servidor responde `409` si
-  /// ya se usó; llega como `OperacionRechazada` con `codigo: 409`.
-  Future<EstadoDatosPersonales> editarUnaVez(DatosPersonales datos);
+  /// Guarda un bloque (`PUT /api/cuenta/datos`). Aprobada la cuenta, cambiar
+  /// nombre o documento responde `409 requiere_solicitud`
+  /// (`OperacionRechazada`).
+  Future<EstadoDatosPersonales> guardar(DatosEditables datos);
 
-  /// Pide a atención al cliente que corrija un dato, con el [motivo] escrito.
-  /// Un administrador la revisa; los datos no cambian desde la app.
-  Future<SolicitudCambio> solicitarCambio(String motivo);
+  /// Pide cambiar [datos] (solo los que cambian) con el [motivo] escrito.
+  Future<SolicitudCambio> solicitarCambio({
+    required String motivo,
+    required DatosEditables datos,
+  });
 }

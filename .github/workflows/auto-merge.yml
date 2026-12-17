@@ -30,7 +30,7 @@ name: Auto-merge
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
     branches: [develop, master]
   workflow_run:
     # Nombre exacto del workflow de ci.yml.
@@ -63,7 +63,9 @@ jobs:
     # Un PR en draft se abre justamente para que NO se integre solo: es el
     # modo en que una tarea automatizada entrega trabajo para revisión. Al
     # marcarlo "Ready for review" salta el evento ready_for_review y el
-    # auto-merge corre normalmente. Para workflow_run solo cuentan los CI de
+    # auto-merge corre normalmente. Al devolverlo a borrador salta
+    # converted_to_draft: cancela el sondeo en curso (mismo grupo de
+    # concurrencia) y este `if` deja el run nuevo omitido. Para workflow_run solo cuentan los CI de
     # PR (no el nocturno ni el manual) que terminaron en success; el draft y
     # la base se verifican en el paso, con el estado actual del PR.
     if: >-
@@ -171,6 +173,17 @@ jobs:
             fi
             if [ "$ALL_DONE" = true ]; then
               echo "Checks requeridos en verde — mergeando."
+              # Estado vigente justo antes de fusionar: el PR pudo cerrarse o
+              # pasar a borrador mientras el sondeo esperaba.
+              if ! NOW=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json state,isDraft); then
+                echo "::error::No se pudo releer el PR $PR_NUMBER antes de fusionar."
+                exit 1
+              fi
+              if [ "$(jq -r '.state' <<< "$NOW")" != "OPEN" ] \
+                || [ "$(jq -r '.isDraft' <<< "$NOW")" = "true" ]; then
+                echo "::notice::PR $PR_NUMBER ya no está abierto o volvió a borrador: no se mergea."
+                exit 0
+              fi
               # --delete-branch borra la rama al integrar. Con squash los
               # commits originales no quedan como ancestros de develop, así que
               # una rama vieja no se distingue de una viva mirando el grafo: sin
