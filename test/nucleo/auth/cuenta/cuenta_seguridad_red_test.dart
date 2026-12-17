@@ -44,7 +44,7 @@ void main() {
         }),
       );
       expect(
-        repo.pedirCodigoTelefono(CanalCodigo.sms),
+        repo.pedirCodigoEliminacion(CanalCodigo.sms),
         throwsA(
           isA<CuentaCanalNoDisponible>().having(
             (f) => f.canal,
@@ -64,7 +64,7 @@ void main() {
         ),
       );
       expect(
-        repo.pedirCodigoTelefono(CanalCodigo.sms),
+        repo.pedirCodigoEliminacion(CanalCodigo.sms),
         throwsA(
           isA<CuentaLimiteExcedido>().having(
             (f) => f.espera,
@@ -102,7 +102,7 @@ void main() {
         () => api.post(any(), data: any(named: 'data')),
       ).thenThrow(const ApiExcepcionRed());
       expect(
-        repo.pedirCodigoTelefono(CanalCodigo.sms),
+        repo.pedirCodigoEliminacion(CanalCodigo.sms),
         throwsA(isA<CuentaSinConexion>()),
       );
     });
@@ -110,12 +110,11 @@ void main() {
 
   group('con sesión', () {
     test('409 telefono_ya_verificado', () {
-      when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
-        const ApiExcepcionServidor(409, {'codigo': 'telefono_ya_verificado'}),
-      );
       expect(
-        repo.pedirCodigoTelefono(CanalCodigo.sms),
-        throwsA(isA<CuentaTelefonoYaVerificado>()),
+        CuentaSeguridadRed.traducirFalla(
+          const ApiExcepcionServidor(409, {'codigo': 'telefono_ya_verificado'}),
+        ),
+        isA<CuentaTelefonoYaVerificado>(),
       );
     });
 
@@ -294,70 +293,13 @@ void main() {
     });
   });
 
-  group('verificación del teléfono por código', () {
-    test('la cuenta pide el código y lo confirma por las rutas del '
-        'contrato', () async {
-      when(
-        () => api.post(
-          '/api/cuenta/telefono/verificacion',
-          data: {'canal': 'sms'},
-        ),
-      ).thenAnswer(
-        (_) async => _ok({'message': 'x', 'destino': '+591 ••••• 45'}, 202),
-      );
-      expect(
-        (await repo.pedirCodigoTelefono(CanalCodigo.sms)).destino,
-        '+591 ••••• 45',
-      );
-      when(
-        () => api.post(
-          '/api/cuenta/telefono/verificacion/confirmar',
-          data: {'codigo': '482913'},
-        ),
-      ).thenAnswer(
-        (_) async => _ok({
-          'message': 'x',
-          'telefono_verificado_en': '2026-12-16T12:00:00Z',
-        }),
-      );
-      await repo.confirmarTelefono(' 482913 ');
-      verify(
-        () => api.post(
-          '/api/cuenta/telefono/verificacion/confirmar',
-          data: {'codigo': '482913'},
-        ),
-      ).called(1);
-    });
-
-    test('422 sin_destino al pedir y 422 codigo_invalido al confirmar', () {
-      when(
-        () => api.post(
-          '/api/cuenta/telefono/verificacion',
-          data: any(named: 'data'),
-        ),
-      ).thenThrow(const ApiExcepcionServidor(422, {'codigo': 'sin_destino'}));
-      expect(
-        repo.pedirCodigoTelefono(CanalCodigo.sms),
-        throwsA(
-          isA<CuentaSinDestino>().having(
-            (f) => f.canal,
-            'canal',
-            CanalCodigo.sms,
-          ),
-        ),
-      );
-      when(
-        () => api.post(
-          '/api/cuenta/telefono/verificacion/confirmar',
-          data: any(named: 'data'),
-        ),
-      ).thenThrow(
-        const ApiExcepcionServidor(422, {'codigo': 'codigo_invalido'}),
-      );
-      expect(
-        repo.confirmarTelefono('000000'),
-        throwsA(isA<CuentaCodigoInvalido>()),
-      );
-    });
+  test('422 sin_destino lleva el canal de la ruta que lo pidió', () {
+    expect(
+      CuentaSeguridadRed.traducirFalla(
+        const ApiExcepcionServidor(422, {'codigo': 'sin_destino'}),
+        canal: CanalCodigo.sms,
+      ),
+      isA<CuentaSinDestino>().having((f) => f.canal, 'canal', CanalCodigo.sms),
+    );
   });
 }

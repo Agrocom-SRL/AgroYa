@@ -8083,30 +8083,6 @@ abstract class AppLocalizations {
   /// **'Cerrar sesión'**
   String get cuentaCerrarSesion;
 
-  /// No description provided for @cuentaVerificaTelefono.
-  ///
-  /// In es, this message translates to:
-  /// **'Verifica tu teléfono'**
-  String get cuentaVerificaTelefono;
-
-  /// No description provided for @cuentaVerificarDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Así sabemos que el número es tuyo y podemos ayudarte a recuperar tu cuenta.'**
-  String get cuentaVerificarDetalle;
-
-  /// No description provided for @cuentaVerificar.
-  ///
-  /// In es, this message translates to:
-  /// **'Verificar'**
-  String get cuentaVerificar;
-
-  /// No description provided for @cuentaTelefonoQuedoVerificado.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu teléfono quedó verificado'**
-  String get cuentaTelefonoQuedoVerificado;
-
   /// No description provided for @cuentaAjustesTelefonoPendienteDetalle.
   ///
   /// In es, this message translates to:
@@ -8466,18 +8442,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Recibir un código por SMS'**
   String get verifWaPorSms;
-
-  /// No description provided for @verifWaCuentaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Verifica tu celular'**
-  String get verifWaCuentaTitulo;
-
-  /// No description provided for @verifWaCuentaListo.
-  ///
-  /// In es, this message translates to:
-  /// **'Listo'**
-  String get verifWaCuentaListo;
 
   /// No description provided for @verifWaAvisoAccion.
   ///

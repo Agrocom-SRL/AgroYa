@@ -77,7 +77,8 @@ void main() {
       (c.state as AjustesSeguridadListo).perfil.telefonoVerificado,
       isFalse,
     );
-    await repo.confirmarTelefono(CuentaSeguridadDemo.codigoValido);
+    await repo.enviarSmsCelular('+59171234545');
+    await repo.confirmarCelular(CuentaSeguridadDemo.codigoValido);
     await c.cargar();
     expect(
       (c.state as AjustesSeguridadListo).perfil.telefonoVerificado,

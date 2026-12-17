@@ -39,19 +39,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
     if (codigo.trim() != codigoValido) throw const CuentaCodigoInvalido();
   }
 
-  @override
-  Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal) async {
-    if (telefonoVerificado) throw const CuentaTelefonoYaVerificado();
-    _canal(canal);
-    return const CodigoEnviado(destino: '+591 ••••• 45');
-  }
-
-  @override
-  Future<void> confirmarTelefono(String codigo) async {
-    _codigo(codigo);
-    telefonoVerificado = true;
-  }
-
   /// Consultas que faltan para que la verificación demo se dé por hecha:
   /// simula que la persona ya confirmó el código.
   int consultasHastaVerificar = 2;
