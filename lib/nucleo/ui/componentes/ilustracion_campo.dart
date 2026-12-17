@@ -6,7 +6,7 @@ import '../tokens_campo.dart';
 
 /// Ilustraciones de Storyset (procedencia en
 /// `assets/ilustraciones/FUENTES.md`) de los estados vacíos, de error, de
-/// «no encontrado» y sin conexión. Una entrada por archivo.
+/// «no encontrado», sin conexión y de los documentos por subir. Una entrada por archivo.
 enum IlustracionCampo {
   vacioSolicitudes('vacio_solicitudes', 1),
   vacioOfertas('vacio_ofertas', 1.5),
@@ -21,6 +21,8 @@ enum IlustracionCampo {
   vacioServicios('vacio_servicios', 1),
   vacioDrones('vacio_drones', 1),
   vacioDocumentos('vacio_documentos', 1),
+  documentoSelfie('documento_selfie', 1),
+  documentoCedula('documento_cedula', 1),
   sinResultados('sin_resultados', 1.5),
   noEncontrado('no_encontrado', 1.5),
   sinRed('sin_red', 1),

@@ -132,12 +132,14 @@ class FilaDocumentoCampo extends StatelessWidget {
 /// La pantalla dedicada de un documento, igual en las dos apps, como página
 /// del perfil ([PaginaPerfilCampo]) con el nombre del documento de título:
 ///
-/// - arriba, lo enviado en grande ([vistaPrevia]) o, si no hay, el [icono]
-///   del documento en un círculo de la marca;
-/// - el estado en su pastilla, el [motivo] de un rechazo, la [nota] (la
-///   aprobada sigue valiendo), la [vigencia] y el [aviso] de la captura;
+/// - arriba, lo enviado en grande ([vistaPrevia]) o, si no hay, la
+///   [ilustracion] del documento (o su [icono] en un círculo de la marca);
+/// - una tarjeta con el nombre del documento y, en su esquina superior
+///   derecha, el estado en su pastilla; debajo, la [vigencia], las
+///   [instrucciones] y la nota de privacidad (mucha gente no lee la barra);
+/// - el [motivo] de un rechazo, la [nota] (la aprobada sigue valiendo) y el
+///   [aviso] de la captura;
 /// - lo [extra] del flavor (las versiones del cliente);
-/// - las [instrucciones] y la nota de privacidad;
 /// - abajo, una sola [accion] (tomar o cambiar la foto).
 ///
 /// [alterno] reemplaza el cuerpo mientras carga o tras un error.
@@ -150,6 +152,7 @@ class PaginaDocumentoCampo extends StatelessWidget {
     required this.iconoEstado,
     required this.tonoEstado,
     required this.instrucciones,
+    this.ilustracion,
     this.enCurso = false,
     this.vistaPrevia,
     this.motivo,
@@ -169,6 +172,9 @@ class PaginaDocumentoCampo extends StatelessWidget {
   final IconData iconoEstado;
   final TonoEstado tonoEstado;
   final String instrucciones;
+
+  /// Lo que se ve mientras no hay nada enviado; sin ella, el [icono].
+  final IlustracionCampo? ilustracion;
   final bool enCurso;
   final Widget? vistaPrevia;
   final String? motivo;
@@ -203,23 +209,82 @@ class PaginaDocumentoCampo extends StatelessWidget {
     final nota = this.nota;
     final vigencia = this.vigencia;
     final aviso = this.aviso;
+    final ilustracion = this.ilustracion;
+    final Widget visual =
+        vistaPrevia ??
+        (ilustracion != null && !enCurso
+            ? _IlustracionDocumento(
+                ilustracion: ilustracion,
+                respaldo: _IconoGrande(icono: icono, enCurso: false),
+              )
+            : _IconoGrande(icono: icono, enCurso: enCurso));
     return ListView(
       padding: PaginaPerfilCampo.relleno,
       children: [
-        vistaPrevia ?? _IconoGrande(icono: icono, enCurso: enCurso),
+        visual,
         const SizedBox(height: EspaciadoCampo.l),
-        Semantics(
-          liveRegion: true,
-          label: l10n.documentosSemantica(titulo, etiquetaEstado),
-          excludeSemantics: true,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ChipEstadoMarketplace(
-              key: Key('documento-$codigo-estado'),
-              etiqueta: etiquetaEstado,
-              tono: tonoEstado,
-              icono: iconoEstado,
-            ),
+        TarjetaPaginaCampo(
+          key: Key('documento-$codigo-tarjeta'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // La pastilla va arriba a la derecha y no pasa de la mitad del
+              // ancho: con un nombre largo, el nombre se parte en líneas.
+              LayoutBuilder(
+                builder: (context, c) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          titulo,
+                          key: Key('documento-$codigo-titulo'),
+                          style: EscalaPaginaCampo.tituloFila(context),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: EspaciadoCampo.m),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: c.maxWidth / 2),
+                      child: Semantics(
+                        liveRegion: true,
+                        label: l10n.documentosSemantica(titulo, etiquetaEstado),
+                        excludeSemantics: true,
+                        child: ChipEstadoMarketplace(
+                          key: Key('documento-$codigo-estado'),
+                          etiqueta: etiquetaEstado,
+                          tono: tonoEstado,
+                          icono: iconoEstado,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (vigencia != null) ...[
+                const SizedBox(height: EspaciadoCampo.xs),
+                Text(
+                  vigencia,
+                  style: TipografiaCampo.metadato.copyWith(
+                    color: paleta.textoSecundario,
+                  ),
+                ),
+              ],
+              const SizedBox(height: EspaciadoCampo.m),
+              Text(
+                instrucciones,
+                key: Key('documento-$codigo-instrucciones'),
+                style: EscalaPaginaCampo.cuerpo(context),
+              ),
+              const SizedBox(height: EspaciadoCampo.s),
+              Text(
+                l10n.documentosDetallePrivacidad,
+                style: EscalaPaginaCampo.secundario(
+                  context,
+                ).copyWith(color: paleta.textoSecundario),
+              ),
+            ],
           ),
         ),
         if (motivo != null) ...[
@@ -234,15 +299,6 @@ class PaginaDocumentoCampo extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.m),
           AvisoMarketplace(mensaje: nota, icono: Icons.verified_outlined),
         ],
-        if (vigencia != null) ...[
-          const SizedBox(height: EspaciadoCampo.s),
-          Text(
-            vigencia,
-            style: TipografiaCampo.metadato.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
-        ],
         if (aviso != null) ...[
           const SizedBox(height: EspaciadoCampo.m),
           Semantics(
@@ -251,20 +307,33 @@ class PaginaDocumentoCampo extends StatelessWidget {
           ),
         ],
         for (final w in extra) ...[const SizedBox(height: EspaciadoCampo.m), w],
-        const SizedBox(height: EspaciadoCampo.l),
-        Text(
-          instrucciones,
-          key: Key('documento-$codigo-instrucciones'),
-          style: EscalaPaginaCampo.cuerpo(context),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Text(
-          l10n.documentosDetallePrivacidad,
-          style: EscalaPaginaCampo.secundario(
-            context,
-          ).copyWith(color: paleta.textoSecundario),
-        ),
       ],
+    );
+  }
+}
+
+/// Sin nada enviado: la ilustración del documento en el mismo espacio que
+/// ocupa la vista previa (4:3 del ancho), para que la pantalla no salte al
+/// enviar la foto.
+class _IlustracionDocumento extends StatelessWidget {
+  const _IlustracionDocumento({
+    required this.ilustracion,
+    required this.respaldo,
+  });
+
+  final IlustracionCampo ilustracion;
+  final Widget respaldo;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) => IlustracionEstadoCampo(
+        key: Key('documento-ilustracion-${ilustracion.archivo}'),
+        ilustracion: ilustracion,
+        respaldo: respaldo,
+        altoDisponible:
+            c.maxWidth * 3 / 4 / IlustracionMedidasCampo.fraccionAlto,
+      ),
     );
   }
 }
