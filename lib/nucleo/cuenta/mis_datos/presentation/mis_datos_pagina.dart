@@ -153,8 +153,9 @@ class _EnEliminacion extends StatelessWidget {
       const SizedBox(height: EspaciadoCampo.s),
       Text(
         detalle,
-        style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: context.paleta.textoSecundario),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: context.paleta.textoSecundario),
       ),
       const SizedBox(height: PaginaPerfilCampo.separacion),
       BotonPrimarioCampo(
