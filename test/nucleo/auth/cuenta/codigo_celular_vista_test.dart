@@ -252,7 +252,7 @@ void main() {
     expect(find.byKey(const Key('cuenta-reenvio')), findsNothing);
   });
 
-  prueba('SMS no disponible al celular ofrece usar el correo (ADR 0049)', (
+  prueba('el correo sin envío avisa que el canal no está disponible', (
     tester,
   ) async {
     await montar(
@@ -261,7 +261,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text(AppLocalizationsEs().codigoCelularSmsNoDisponible),
+      find.text(AppLocalizationsEs().codigoCelularCanalNoDisponible),
       findsOneWidget,
     );
   });

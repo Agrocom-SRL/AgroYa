@@ -57,9 +57,9 @@ abstract final class SeccionesCuentaPerfil {
   }
 }
 
-/// «Teléfono»: si falta confirmarlo, abre el paso del celular de «Recuperar
-/// tu cuenta» (SMS de Firebase, ADR 0050). Lee el estado del servidor; sin
-/// red ofrece reintentar.
+/// «Teléfono»: el celular de contacto de la cuenta, de solo lectura. No se
+/// verifica ni se cambia desde la app (ADR 0089 de `agroya-web`): lo cambia
+/// la oficina. Lee el dato del servidor; sin red ofrece reintentar.
 class FilaTelefonoPerfil extends StatelessWidget {
   const FilaTelefonoPerfil({super.key});
 
@@ -107,19 +107,9 @@ class _FilaTelefono extends StatelessWidget {
           clave: const Key('perfil-telefono'),
           icono: Icons.phone_android_rounded,
           titulo: t.perfilTelefono,
-          detalle: perfil.telefonoVerificado
-              ? t.perfilTelefonoConfirmado
-              : t.cuentaAjustesTelefonoPendienteDetalle,
-          alToque: perfil.telefonoVerificado
-              ? null
-              : () async {
-                  final ok = await abrirVerificarContacto(
-                    context,
-                    canal: CanalCodigo.sms,
-                    actual: perfil.telefono,
-                  );
-                  if (ok) await cubit.cargar();
-                },
+          detalle: perfil.telefono == null || perfil.telefono!.isEmpty
+              ? t.recuperarCuentaSinAgregar
+              : t.perfilTelefonoContacto(perfil.telefono!),
         ),
       },
     );

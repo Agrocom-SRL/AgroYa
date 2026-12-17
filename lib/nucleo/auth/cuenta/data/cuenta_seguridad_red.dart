@@ -4,8 +4,6 @@ import '../../../api/api_client.dart';
 import '../../../api/api_excepcion.dart';
 import '../../token_store.dart';
 import '../domain/cuenta_seguridad.dart';
-import '../domain/verificacion_codigo.dart';
-import '../domain/verificador_sms.dart';
 
 /// Seguridad de la cuenta contra la API (`/api/auth/renovar`,
 /// `/api/cuenta/*`). Es en línea y sin outbox: la persona espera la respuesta del servidor (ADR 0016).
@@ -13,24 +11,14 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   CuentaSeguridadRed({
     required ApiClient api,
     required TokenStore tokenStore,
-    VerificadorSms? sms,
     DateTime Function()? ahora,
   }) : _api = api,
        _tokenStore = tokenStore,
-       _sms = sms,
        _ahora = ahora ?? DateTime.now;
 
   final ApiClient _api;
   final TokenStore _tokenStore;
-
-  /// El SMS de Firebase (ADR 0050); sin él, el SMS no está disponible.
-  final VerificadorSms? _sms;
   final DateTime Function() _ahora;
-
-  /// Id de Firebase del último SMS enviado para cambiar el celular y para
-  /// eliminar la cuenta. Solo en memoria.
-  String? _idSmsCelular;
-  String? _idSmsEliminacion;
 
   @override
   Future<CodigoEnviado> pedirCodigoCorreo(String correo) async {
@@ -57,63 +45,6 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
       canal: CanalCodigo.correo,
     );
   }
-
-  @override
-  Future<CodigoEnviado> enviarSmsCelular(String telefono) async {
-    final envio = await _enviarSms(telefono.trim());
-    _idSmsCelular = envio.id;
-    return CodigoEnviado(
-      destino: telefono.trim(),
-      codigoAutomatico: envio.codigoAutomatico,
-    );
-  }
-
-  @override
-  Future<void> confirmarCelular(String codigo) async {
-    final id = _idSmsCelular;
-    if (id == null) throw const CuentaVerificacionInexistente();
-    final idToken = await _idToken(id, codigo);
-    await _llamar(
-      () => _api.post(
-        '/api/cuenta/telefono/verificacion/firebase',
-        data: {'firebase_id_token': idToken},
-      ),
-      canal: CanalCodigo.sms,
-    );
-    _idSmsCelular = null;
-  }
-
-  Future<EnvioSms> _enviarSms(String telefono) async {
-    final sms = _sms;
-    if (sms == null) throw const CuentaCanalNoDisponible(CanalCodigo.sms);
-    try {
-      return await sms.enviar(telefono);
-    } on VerificacionCodigoFalla catch (e) {
-      throw _deVerificacion(e);
-    }
-  }
-
-  Future<String> _idToken(String id, String codigo) async {
-    final sms = _sms;
-    if (sms == null) throw const CuentaCanalNoDisponible(CanalCodigo.sms);
-    try {
-      return await sms.idToken(id: id, codigo: codigo.trim());
-    } on VerificacionCodigoFalla catch (e) {
-      throw _deVerificacion(e);
-    }
-  }
-
-  static CuentaFalla _deVerificacion(VerificacionCodigoFalla e) => switch (e) {
-    VerificacionSinConexion() => const CuentaSinConexion(),
-    VerificacionCodigoInvalido() => const CuentaCodigoInvalido(),
-    VerificacionDemasiadosIntentos(:final espera) => CuentaLimiteExcedido(
-      espera: espera,
-    ),
-    VerificacionCanalNoDisponible() => const CuentaCanalNoDisponible(
-      CanalCodigo.sms,
-    ),
-    VerificacionErrorDesconocido() => const CuentaErrorDesconocido(),
-  };
 
   @override
   Future<PerfilSeguridad> perfil() async {
@@ -176,33 +107,15 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
       ),
       canal: canal,
     );
-    _idSmsEliminacion = null;
-    if (ModoConfirmacion.deCodigo(c['modo']) == ModoConfirmacion.firebase) {
-      // El SMS lo envía Firebase al celular de la cuenta (ADR 0050).
-      final telefono = (await perfil()).telefono;
-      if (telefono == null || telefono.isEmpty) {
-        throw const CuentaSinDestino(CanalCodigo.sms);
-      }
-      final envio = await _enviarSms(telefono);
-      _idSmsEliminacion = envio.id;
-      return CodigoEnviado(
-        destino: c['destino'] as String?,
-        codigoAutomatico: envio.codigoAutomatico,
-      );
-    }
     return CodigoEnviado(destino: c['destino'] as String?);
   }
 
   @override
   Future<EliminacionCuenta> eliminarCuenta({required String codigo}) async {
-    final idSms = _idSmsEliminacion;
-    final datos = idSms != null
-        ? {'firebase_id_token': await _idToken(idSms, codigo)}
-        : {'codigo': codigo.trim()};
     final c = await _llamar(
-      () => _api.post('/api/cuenta/eliminacion', data: datos),
+      () =>
+          _api.post('/api/cuenta/eliminacion', data: {'codigo': codigo.trim()}),
     );
-    _idSmsEliminacion = null;
     return _eliminacionDe(c['eliminacion']) ?? _sinFecha();
   }
 
@@ -271,20 +184,13 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
         return const CuentaEnEliminacion();
       case 409 when codigo == 'correo_en_uso':
         return const CuentaContactoEnUso(CanalCodigo.correo);
-      case 409 when codigo == 'telefono_en_uso':
-        return const CuentaContactoEnUso(CanalCodigo.sms);
       case 409 when codigo == 'correo_ya_verificado':
         return const CuentaCorreoYaVerificado();
-      case 409 when codigo == 'telefono_ya_verificado':
-        return const CuentaTelefonoYaVerificado();
       case 409 when codigo == 'eliminacion_bloqueada':
         return CuentaEliminacionBloqueada(_impedimentosDe(cuerpo['motivos']));
       case 422:
         return switch (codigo) {
           'codigo_invalido' => const CuentaCodigoInvalido(),
-          // El ID token de Firebase no sirvió (vencido o de otro proyecto):
-          // se reintenta; no es culpa del código escrito.
-          'firebase_token_invalido' => const CuentaErrorDesconocido(),
           'sin_destino' => CuentaSinDestino(canal),
           _ => CuentaDatosInvalidos(
             mensaje: cuerpo['message'] as String?,

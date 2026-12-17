@@ -17,7 +17,6 @@ import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
-import 'package:agroya/nucleo/auth/cuenta/data/verificador_sms_segun_entorno.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
@@ -179,10 +178,7 @@ class DependenciasProveedor {
     versiones: VersionesDocumentosRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
-    verificacionCodigo: VerificacionCodigoRed(
-      api: api,
-      sms: verificadorSms(ConfigFirebase.operador),
-    ),
+    verificacionCodigo: VerificacionCodigoRed(api: api),
     legal: legal,
     crearPuenteSocket: crearPuenteSocket,
   );

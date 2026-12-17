@@ -1,11 +1,12 @@
 /// Seguridad de la cuenta que comparten los dos flavors: verificar el
-/// teléfono, renovar la sesión y eliminar la cuenta. Todo es en línea y lo decide el servidor (ADR 0046 y 0047 de
+/// correo, renovar la sesión y eliminar la cuenta. El celular es solo un dato
+/// de contacto: no se verifica (ADR 0089 de `agroya-web`). Todo es en línea y lo decide el servidor (ADR 0046 y 0047 de
 /// `agroya-web`); la app muestra, envía y explica.
 library;
 
-/// Por dónde llega el código de 6 dígitos.
+/// Por dónde llega el código de 6 dígitos: solo el correo (el SMS se retiró,
+/// ADR 0089 de `agroya-web`).
 enum CanalCodigo {
-  sms('sms'),
   correo('correo');
 
   const CanalCodigo(this.codigo);
@@ -19,10 +20,6 @@ enum CanalCodigo {
     }
     return null;
   }
-
-  /// Canales que sirven para verificar el teléfono: el correo no prueba la
-  /// posesión del teléfono.
-  static const paraTelefono = [sms];
 }
 
 /// Desde qué app se escribe: el mismo teléfono puede estar en una cuenta de
@@ -36,28 +33,11 @@ enum AppCuenta {
 }
 
 /// El servidor envió el código. [destino] ya viene enmascarado
-/// (`+591 ••••• 45`); la app nunca conoce el número completo.
+/// (`a•••@correo.com`); la app nunca conoce el destino completo.
 class CodigoEnviado {
-  const CodigoEnviado({this.destino, this.codigoAutomatico});
+  const CodigoEnviado({this.destino});
 
   final String? destino;
-
-  /// Android: el código que Play Services leyó del SMS de Firebase
-  /// (autorrecuperación). Emite a lo más una vez; `null` si no aplica.
-  final Stream<String>? codigoAutomatico;
-}
-
-/// Cómo se confirma la eliminación (`modo` de
-/// `POST /api/cuenta/eliminacion/codigo`).
-enum ModoConfirmacion {
-  /// El servidor envió un código.
-  codigo,
-
-  /// La app envía el SMS con Firebase y confirma con el ID token (ADR 0050).
-  firebase;
-
-  static ModoConfirmacion deCodigo(Object? valor) =>
-      valor == 'firebase' ? firebase : codigo;
 }
 
 /// Lo que dice la sesión sobre la seguridad de la cuenta.
@@ -200,11 +180,6 @@ final class CuentaVerificacionInexistente extends CuentaFalla {
   const CuentaVerificacionInexistente();
 }
 
-/// `409 telefono_ya_verificado`.
-final class CuentaTelefonoYaVerificado extends CuentaFalla {
-  const CuentaTelefonoYaVerificado();
-}
-
 /// `409 correo_en_uso` o `telefono_en_uso`: ese contacto es de otra cuenta
 /// del mismo tipo (el servidor no dice cuál).
 final class CuentaContactoEnUso extends CuentaFalla {
@@ -258,16 +233,8 @@ abstract interface class CuentaSeguridadRepositorio {
     required String codigo,
   });
 
-  /// Envía el SMS de Firebase a [telefono] (E.164) para agregar, cambiar o
-  /// verificar el celular de la cuenta (ADR 0050).
-  Future<CodigoEnviado> enviarSmsCelular(String telefono);
-
-  /// Confirma [codigo] con Firebase y envía el ID token a
-  /// `POST /api/cuenta/telefono/verificacion/firebase`.
-  Future<void> confirmarCelular(String codigo);
-
-  /// `GET /api/auth/sesion`: si el teléfono ya está verificado y cuándo
-  /// caduca el token.
+  /// `GET /api/auth/sesion`: el celular de contacto, el correo y su
+  /// verificación, y cuándo caduca el token.
   Future<PerfilSeguridad> perfil();
 
   /// `POST /api/auth/renovar` cuando al token le quedan menos de [margen].
@@ -280,13 +247,12 @@ abstract interface class CuentaSeguridadRepositorio {
   /// `GET /api/cuenta/eliminacion`.
   Future<ConsultaEliminacion> consultarEliminacion();
 
-  /// `POST /api/cuenta/eliminacion/codigo`. Con `modo: firebase` el SMS lo
-  /// envía la app con Firebase al celular de la cuenta.
+  /// `POST /api/cuenta/eliminacion/codigo` (`canal: correo`): el código va
+  /// al correo verificado de la cuenta.
   Future<CodigoEnviado> pedirCodigoEliminacion(CanalCodigo canal);
 
   /// `POST /api/cuenta/eliminacion` con el [codigo] de
-  /// [pedirCodigoEliminacion] (o, en `modo: firebase`, con el ID token que
-  /// Firebase da por ese código); las cuentas no tienen contraseña (ADR 0045).
+  /// [pedirCodigoEliminacion]; las cuentas no tienen contraseña (ADR 0045).
   /// Si prospera, el servidor revoca todos los tokens: quien llama cierra la
   /// sesión local.
   Future<EliminacionCuenta> eliminarCuenta({required String codigo});

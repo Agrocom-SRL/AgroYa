@@ -7687,23 +7687,11 @@ abstract class AppLocalizations {
   /// **'Notificaciones de AgroYa'**
   String get notificacionCanalSistema;
 
-  /// No description provided for @cuentaCanalSms.
-  ///
-  /// In es, this message translates to:
-  /// **'SMS'**
-  String get cuentaCanalSms;
-
   /// No description provided for @cuentaCanalCorreo.
   ///
   /// In es, this message translates to:
   /// **'Correo'**
   String get cuentaCanalCorreo;
-
-  /// No description provided for @cuentaCanalSmsDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Mensaje de texto al teléfono de tu cuenta'**
-  String get cuentaCanalSmsDetalle;
 
   /// No description provided for @cuentaCanalCorreoDetalle.
   ///
@@ -7734,12 +7722,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu cuenta no tiene un correo de respaldo. Elige otro medio.'**
   String get cuentaFallaSinCorreo;
-
-  /// No description provided for @cuentaFallaSinTelefono.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu cuenta no tiene un teléfono para ese medio. Elige otro.'**
-  String get cuentaFallaSinTelefono;
 
   /// No description provided for @cuentaFallaEseMedio.
   ///
@@ -7776,12 +7758,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pediste varios códigos seguidos. Espera un momento antes de pedir otro.'**
   String get cuentaFallaLimiteExcedido;
-
-  /// No description provided for @cuentaFallaTelefonoYaVerificado.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu teléfono ya está verificado.'**
-  String get cuentaFallaTelefonoYaVerificado;
 
   /// No description provided for @cuentaFallaEliminacionBloqueada.
   ///
@@ -7998,12 +7974,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar sesión'**
   String get cuentaCerrarSesion;
-
-  /// No description provided for @cuentaAjustesTelefonoPendienteDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma con un código que el número es tuyo. Toma menos de un minuto.'**
-  String get cuentaAjustesTelefonoPendienteDetalle;
 
   /// No description provided for @cuentaAjustesPrivacidad.
   ///
@@ -8364,18 +8334,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Recibir un código por SMS'**
   String get verifWaPorSms;
-
-  /// No description provided for @verifWaAvisoAccion.
-  ///
-  /// In es, this message translates to:
-  /// **'Verificar'**
-  String get verifWaAvisoAccion;
-
-  /// No description provided for @verifWaRecordatorio.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu celular aún no está verificado.'**
-  String get verifWaRecordatorio;
 
   /// No description provided for @cuentaTerminaRegistroTitulo.
   ///
@@ -10160,7 +10118,7 @@ abstract class AppLocalizations {
   /// No description provided for @datosPersonalesContactoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'No se editan aquí: se cambian verificándolos con un código.'**
+  /// **'No se editan aquí: el correo se cambia verificándolo con un código y el celular lo cambia la oficina.'**
   String get datosPersonalesContactoDetalle;
 
   /// No description provided for @datosPersonalesContactoAccion.
@@ -10661,17 +10619,17 @@ abstract class AppLocalizations {
   /// **'Teléfono'**
   String get perfilTelefono;
 
-  /// No description provided for @perfilTelefonoConfirmado.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirmaste que el número es tuyo'**
-  String get perfilTelefonoConfirmado;
-
   /// No description provided for @perfilTelefonoReintentar.
   ///
   /// In es, this message translates to:
   /// **'{motivo} Toca para reintentar.'**
   String perfilTelefonoReintentar(String motivo);
+
+  /// Fila «Teléfono» de Mi cuenta: el celular de contacto, de solo lectura.
+  ///
+  /// In es, this message translates to:
+  /// **'{telefono} · Para cambiarlo, comunícate con la oficina'**
+  String perfilTelefonoContacto(String telefono);
 
   /// No description provided for @perfilVerificacionDocumentos.
   ///
@@ -14242,12 +14200,6 @@ abstract class AppLocalizations {
   /// **'Demasiados intentos. Podrás volver a intentarlo en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}.'**
   String codigoCelularDemasiadosSegundos(int segundos);
 
-  /// El SMS aún no está disponible (modo firebase o 503): ofrece usar el correo.
-  ///
-  /// In es, this message translates to:
-  /// **'Por ahora no podemos enviar el código por SMS. Vuelve atrás y elige «Correo» para recibirlo en tu correo.'**
-  String get codigoCelularSmsNoDisponible;
-
   /// Error 503 canal_no_disponible. Va con «Reintentar» y, si el servidor ofrece otro canal, esa opción.
   ///
   /// In es, this message translates to:
@@ -14347,13 +14299,13 @@ abstract class AppLocalizations {
   /// Detalle de la fila «Recuperar tu cuenta» del perfil.
   ///
   /// In es, this message translates to:
-  /// **'Tu celular y tu correo para ingresar'**
+  /// **'Tu correo para ingresar y tu celular de contacto'**
   String get recuperarCuentaFilaDetalle;
 
   /// Para qué sirve tener celular y correo verificados.
   ///
   /// In es, this message translates to:
-  /// **'Si pierdes acceso a uno, entras con el otro.'**
+  /// **'Entras con un código que llega a tu correo. Tu celular es el dato de contacto: para cambiarlo, comunícate con la oficina.'**
   String get recuperarCuentaExplicacion;
 
   /// Rótulo de la fila del celular en «Recuperar tu cuenta».
@@ -14392,6 +14344,12 @@ abstract class AppLocalizations {
   /// **'{contacto} · {estado}'**
   String recuperarCuentaContactoEstado(String contacto, String estado);
 
+  /// Estado del celular en «Recuperar tu cuenta»: no se verifica, es solo contacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Dato de contacto'**
+  String get recuperarCuentaCelularContacto;
+
   /// Título del paso para agregar, cambiar o verificar el correo.
   ///
   /// In es, this message translates to:
@@ -14404,18 +14362,6 @@ abstract class AppLocalizations {
   /// **'Escribe tu correo. Te enviamos un código para confirmar que es tuyo.'**
   String get recuperarCuentaCorreoDetalle;
 
-  /// Título del paso para agregar, cambiar o verificar el celular.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu celular'**
-  String get recuperarCuentaCelularTitulo;
-
-  /// Explica el paso del celular.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu celular. Te enviamos un código por SMS para confirmar que es tuyo.'**
-  String get recuperarCuentaCelularDetalle;
-
   /// Botón que confirma el código del contacto.
   ///
   /// In es, this message translates to:
@@ -14427,12 +14373,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu correo quedó verificado'**
   String get recuperarCuentaCorreoListo;
-
-  /// Éxito al verificar el celular.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu celular quedó verificado'**
-  String get recuperarCuentaCelularListo;
 
   /// Botón que cierra el paso verificado.
   ///
@@ -14451,12 +14391,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ese correo ya está en otra cuenta. Usa otro correo.'**
   String get cuentaFallaCorreoEnUso;
-
-  /// 409 telefono_en_uso.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese celular ya está en otra cuenta. Usa otro número.'**
-  String get cuentaFallaTelefonoEnUso;
 
   /// 409 correo_ya_verificado.
   ///

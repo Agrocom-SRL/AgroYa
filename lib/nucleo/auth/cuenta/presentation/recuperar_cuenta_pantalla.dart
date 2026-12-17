@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -27,10 +26,11 @@ Future<void> abrirRecuperarCuenta(BuildContext context) {
   );
 }
 
-/// «Recuperar tu cuenta» (ADR 0087 de `agroya-web`, paso 4): el celular y el
-/// correo de la cuenta con su estado, tal como los entrega el servidor
-/// (`GET /api/auth/sesion`). Desde aquí se agrega o cambia cada uno: el correo
-/// con un código por correo y el celular con el SMS de Firebase.
+/// «Recuperar tu cuenta» (ADR 0087 de `agroya-web`, paso 4): el correo de
+/// acceso con su verificación y el celular de contacto, tal como los entrega
+/// el servidor (`GET /api/auth/sesion`). El correo se agrega o cambia con un
+/// código por correo; el celular no se verifica ni se cambia desde la app
+/// (ADR 0089 de `agroya-web`): lo cambia la oficina.
 class RecuperarCuentaPantalla extends StatelessWidget {
   const RecuperarCuentaPantalla({super.key});
 
@@ -97,23 +97,21 @@ class _Contactos extends StatelessWidget {
         ),
         AjustesSeguridadListo(:final perfil) => GrupoFilasCampo(
           filas: [
-            _fila(
+            _filaCorreo(
               context,
+              contacto: perfil.correo,
+              verificado: perfil.correoVerificado,
+            ),
+            FilaAjusteCampo(
               clave: const Key('recuperar-celular'),
               icono: Icons.phone_android_rounded,
               titulo: l10n.recuperarCuentaCelular,
-              contacto: perfil.telefono,
-              verificado: perfil.telefonoVerificado,
-              canal: CanalCodigo.sms,
-            ),
-            _fila(
-              context,
-              clave: const Key('recuperar-correo'),
-              icono: Icons.mail_outline_rounded,
-              titulo: l10n.recuperarCuentaCorreo,
-              contacto: perfil.correo,
-              verificado: perfil.correoVerificado,
-              canal: CanalCodigo.correo,
+              detalle: perfil.telefono == null || perfil.telefono!.isEmpty
+                  ? l10n.recuperarCuentaSinAgregar
+                  : l10n.recuperarCuentaContactoEstado(
+                      perfil.telefono!,
+                      l10n.recuperarCuentaCelularContacto,
+                    ),
             ),
           ],
         ),
@@ -121,14 +119,10 @@ class _Contactos extends StatelessWidget {
     );
   }
 
-  Widget _fila(
+  Widget _filaCorreo(
     BuildContext context, {
-    required Key clave,
-    required IconData icono,
-    required String titulo,
     required String? contacto,
     required bool verificado,
-    required CanalCodigo canal,
   }) {
     final l10n = AppLocalizations.of(context);
     final tiene = contacto != null && contacto.isNotEmpty;
@@ -138,9 +132,9 @@ class _Contactos extends StatelessWidget {
         ? l10n.recuperarCuentaVerificado
         : l10n.recuperarCuentaSinVerificar;
     return FilaAjusteCampo(
-      clave: clave,
-      icono: icono,
-      titulo: titulo,
+      clave: const Key('recuperar-correo'),
+      icono: Icons.mail_outline_rounded,
+      titulo: l10n.recuperarCuentaCorreo,
       detalle: tiene
           ? l10n.recuperarCuentaContactoEstado(contacto, estado)
           : estado,
@@ -148,7 +142,6 @@ class _Contactos extends StatelessWidget {
         final cubit = context.read<AjustesSeguridadCubit>();
         final ok = await abrirVerificarContacto(
           context,
-          canal: canal,
           actual: verificado ? null : contacto,
         );
         if (ok) await cubit.cargar();
@@ -157,11 +150,10 @@ class _Contactos extends StatelessWidget {
   }
 }
 
-/// Abre el paso para agregar, cambiar o verificar un contacto. Devuelve
+/// Abre el paso para agregar, cambiar o verificar el correo. Devuelve
 /// `true` si quedó verificado.
 Future<bool> abrirVerificarContacto(
   BuildContext context, {
-  required CanalCodigo canal,
   String? actual,
 }) async {
   final repositorio = context.read<CuentaSeguridadRepositorio>();
@@ -169,25 +161,18 @@ Future<bool> abrirVerificarContacto(
     MaterialPageRoute<bool>(
       builder: (_) => RepositoryProvider<CuentaSeguridadRepositorio>.value(
         value: repositorio,
-        child: VerificarContactoPantalla(canal: canal, actual: actual),
+        child: VerificarContactoPantalla(actual: actual),
       ),
     ),
   );
   return ok ?? false;
 }
 
-/// Escribir el correo o el celular, recibir el código y confirmarlo. El
-/// correo lo confirma el servidor; el celular, Firebase y luego el servidor.
+/// Escribir el correo, recibir el código y confirmarlo con el servidor.
 class VerificarContactoPantalla extends StatefulWidget {
-  const VerificarContactoPantalla({
-    required this.canal,
-    this.actual,
-    super.key,
-  });
+  const VerificarContactoPantalla({this.actual, super.key});
 
-  final CanalCodigo canal;
-
-  /// El contacto sin verificar que ya tiene la cuenta, para no reescribirlo.
+  /// El correo sin verificar que ya tiene la cuenta, para no reescribirlo.
   final String? actual;
 
   @override
@@ -197,7 +182,7 @@ class VerificarContactoPantalla extends StatefulWidget {
 
 class _VerificarContactoPantallaState extends State<VerificarContactoPantalla> {
   late final TextEditingController _campo = TextEditingController(
-    text: _valorInicial(),
+    text: widget.actual ?? '',
   );
   bool _intentado = false;
 
@@ -205,46 +190,19 @@ class _VerificarContactoPantallaState extends State<VerificarContactoPantalla> {
       .read<CuentaSeguridadRepositorio>();
 
   late final FlujoCodigoCubit _flujo = FlujoCodigoCubit(
-    canales: [widget.canal],
-    pedir: (_) => _esCorreo
-        ? _repositorio.pedirCodigoCorreo(_normalizado!)
-        : _repositorio.enviarSmsCelular(_normalizado!),
+    canales: const [CanalCodigo.correo],
+    pedir: (_) => _repositorio.pedirCodigoCorreo(_normalizado!),
     confirmar: (codigo) async {
-      if (_esCorreo) {
-        await _repositorio.confirmarCorreo(
-          correo: _normalizado!,
-          codigo: codigo,
-        );
-      } else {
-        await _repositorio.confirmarCelular(codigo);
-      }
+      await _repositorio.confirmarCorreo(correo: _normalizado!, codigo: codigo);
       return null;
     },
   );
 
-  bool get _esCorreo => widget.canal == CanalCodigo.correo;
-
-  String _valorInicial() {
-    final actual = widget.actual;
-    if (actual == null || actual.isEmpty) return '';
-    if (widget.canal == CanalCodigo.correo) return actual;
-    // Un celular de Bolivia se muestra sin el prefijo, que el campo ya pone.
-    return celularParaCampo(actual);
-  }
-
-  String? get _normalizado => _esCorreo
-      ? normalizarCorreoAcceso(_campo.text)
-      : normalizarCelularRegistro(_campo.text);
+  String? get _normalizado => normalizarCorreoAcceso(_campo.text);
 
   String? _error(AppLocalizations l10n) {
-    if (_campo.text.trim().isEmpty) {
-      return _esCorreo ? l10n.accesoCorreoVacio : l10n.registroCelularVacio;
-    }
-    if (_normalizado == null) {
-      return _esCorreo
-          ? l10n.accesoCorreoNoValido
-          : l10n.registroCelularNoValido;
-    }
+    if (_campo.text.trim().isEmpty) return l10n.accesoCorreoVacio;
+    if (_normalizado == null) return l10n.accesoCorreoNoValido;
     return null;
   }
 
@@ -269,9 +227,7 @@ class _VerificarContactoPantallaState extends State<VerificarContactoPantalla> {
         builder: (context, estado) {
           final listo = estado.etapa == EtapaCodigo.listo;
           return PaginaPerfilCampo(
-            titulo: _esCorreo
-                ? l10n.recuperarCuentaCorreoTitulo
-                : l10n.recuperarCuentaCelularTitulo,
+            titulo: l10n.recuperarCuentaCorreoTitulo,
             etiquetaVolver: l10n.componentesVolver,
             pie: listo
                 ? BotonPrimarioCampo(
@@ -285,21 +241,13 @@ class _VerificarContactoPantallaState extends State<VerificarContactoPantalla> {
               padding: PaginaPerfilCampo.relleno,
               children: [
                 if (listo)
-                  _Verificado(
-                    texto: _esCorreo
-                        ? l10n.recuperarCuentaCorreoListo
-                        : l10n.recuperarCuentaCelularListo,
-                  )
+                  _Verificado(texto: l10n.recuperarCuentaCorreoListo)
                 else
                   FlujoCodigoVista(
-                    tituloElegir: _esCorreo
-                        ? l10n.recuperarCuentaCorreoTitulo
-                        : l10n.recuperarCuentaCelularTitulo,
-                    detalleElegir: _esCorreo
-                        ? l10n.recuperarCuentaCorreoDetalle
-                        : l10n.recuperarCuentaCelularDetalle,
+                    tituloElegir: l10n.recuperarCuentaCorreoTitulo,
+                    detalleElegir: l10n.recuperarCuentaCorreoDetalle,
                     textoConfirmar: l10n.recuperarCuentaConfirmar,
-                    antesDelSelector: _campoContacto(l10n, estado),
+                    antesDelSelector: _campoCorreo(l10n, estado),
                     validarAntesDeEnviar: _validar,
                   ),
               ],
@@ -310,40 +258,21 @@ class _VerificarContactoPantallaState extends State<VerificarContactoPantalla> {
     );
   }
 
-  Widget _campoContacto(AppLocalizations l10n, FlujoCodigoEstado estado) {
-    final error = _intentado ? _error(l10n) : null;
-    void cambio(String _) {
-      setState(() {});
-      _flujo.limpiarFalla();
-    }
-
-    if (_esCorreo) {
-      return CampoFormularioMarketplace(
-        key: const Key('contacto-correo'),
-        etiqueta: l10n.accesoCorreoEtiqueta,
-        icono: Icons.mail_outline,
-        controller: _campo,
-        keyboardType: TextInputType.emailAddress,
-        textInputAction: TextInputAction.done,
-        autofillHints: const [AutofillHints.email],
-        enabled: !estado.ocupado,
-        onChanged: cambio,
-        errorServidor: error,
-      );
-    }
+  Widget _campoCorreo(AppLocalizations l10n, FlujoCodigoEstado estado) {
     return CampoFormularioMarketplace(
-      key: const Key('contacto-celular'),
-      etiqueta: l10n.registroCelularEtiqueta,
-      prefijo: l10n.registroCelularPrefijo,
-      prefijoChip: true,
+      key: const Key('contacto-correo'),
+      etiqueta: l10n.accesoCorreoEtiqueta,
+      icono: Icons.mail_outline,
       controller: _campo,
-      keyboardType: TextInputType.phone,
+      keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.done,
-      autofillHints: const [AutofillHints.telephoneNumber],
-      inputFormatters: const <TextInputFormatter>[FormatoCelularBolivia()],
+      autofillHints: const [AutofillHints.email],
       enabled: !estado.ocupado,
-      onChanged: cambio,
-      errorServidor: error,
+      onChanged: (_) {
+        setState(() {});
+        _flujo.limpiarFalla();
+      },
+      errorServidor: _intentado ? _error(l10n) : null,
     );
   }
 }

@@ -8,6 +8,7 @@
 import 'dart:io' show Platform;
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_cuenta_pantalla.dart';
@@ -98,16 +99,14 @@ Future<void> _asentar(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('muestra el celular verificado y el correo sin agregar', (
+  testWidgets('muestra el correo sin agregar y el celular de contacto', (
     tester,
   ) async {
     await _montar(tester, CuentaSeguridadDemo(telefonoVerificado: true));
     await _asentar(tester);
-    expect(
-      find.text('Si pierdes acceso a uno, entras con el otro.'),
-      findsOneWidget,
-    );
-    expect(find.text('+59171234545 · Verificado'), findsOneWidget);
+    final l10n = AppLocalizationsEs();
+    expect(find.text(l10n.recuperarCuentaExplicacion), findsOneWidget);
+    expect(find.text('+59171234545 · Dato de contacto'), findsOneWidget);
     expect(find.text('Sin agregar'), findsOneWidget);
   });
 
@@ -163,34 +162,15 @@ void main() {
     expect(find.byKey(const Key('campo-codigo')), findsNothing);
   });
 
-  testWidgets('verifica el celular con el SMS y vuelve con el estado nuevo', (
+  testWidgets('el celular es solo contacto: no abre ninguna verificación', (
     tester,
   ) async {
-    final repo = CuentaSeguridadDemo();
-    await _montar(tester, repo);
+    await _montar(tester, CuentaSeguridadDemo());
     await _asentar(tester);
-    expect(find.text('+59171234545 · Sin verificar'), findsOneWidget);
     await tester.tap(find.byKey(const Key('recuperar-celular')));
     await _asentar(tester);
-
-    // El celular sin verificar de la cuenta ya viene escrito: sin él, el SMS
-    // no saldría.
-    await tester.tap(find.byKey(const Key('canal-sms')));
-    await _asentar(tester);
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('campo-codigo')),
-        matching: find.byType(EditableText),
-      ),
-      CuentaSeguridadDemo.codigoValido,
-    );
-    await tester.tap(find.byKey(const Key('confirmar-codigo')).first);
-    await _asentar(tester);
-    expect(repo.telefonoVerificado, isTrue);
-
-    await tester.tap(find.byKey(const Key('contacto-listo')));
-    await _asentar(tester);
-    expect(find.text('+59171234545 · Verificado'), findsOneWidget);
+    expect(find.byType(VerificarContactoPantalla), findsNothing);
+    expect(find.byKey(const Key('canal-correo')), findsNothing);
   });
 
   testWidgets('goldens', (tester) async {
@@ -208,16 +188,13 @@ void main() {
         await _golden(tester, 'recuperar_cuenta_$sufijo');
         await _montarGolden(
           tester,
-          const VerificarContactoPantalla(
-            canal: CanalCodigo.sms,
-            actual: '+59171234545',
-          ),
+          const VerificarContactoPantalla(actual: 'luis@correo.com'),
           CuentaSeguridadDemo(),
           modo: modo,
           tamano: t,
         );
         await _asentar(tester);
-        await _golden(tester, 'recuperar_cuenta_celular_$sufijo');
+        await _golden(tester, 'recuperar_cuenta_correo_$sufijo');
       }
     }
   });

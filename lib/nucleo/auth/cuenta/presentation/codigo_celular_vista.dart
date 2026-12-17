@@ -254,11 +254,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
         return _conReintento(
           context,
           cubit,
-          // Al celular, el SMS aún no sale (modo Firebase, ADR 0049): se
-          // ofrece recibir el código por correo.
-          esCorreoDestino(widget.telefono)
-              ? l10n.codigoCelularCanalNoDisponible
-              : l10n.codigoCelularSmsNoDisponible,
+          l10n.codigoCelularCanalNoDisponible,
           TonoAviso.alerta,
           icono: Icons.chat_outlined,
         );

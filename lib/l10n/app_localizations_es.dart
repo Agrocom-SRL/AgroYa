@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4757,14 +4756,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificacionCanalSistema => 'Notificaciones de AgroYa';
 
   @override
-  String get cuentaCanalSms => 'SMS';
-
-  @override
   String get cuentaCanalCorreo => 'Correo';
-
-  @override
-  String get cuentaCanalSmsDetalle =>
-      'Mensaje de texto al teléfono de tu cuenta';
 
   @override
   String get cuentaCanalCorreoDetalle => 'Al correo de respaldo de tu cuenta';
@@ -4783,10 +4775,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaFallaSinCorreo =>
       'Tu cuenta no tiene un correo de respaldo. Elige otro medio.';
-
-  @override
-  String get cuentaFallaSinTelefono =>
-      'Tu cuenta no tiene un teléfono para ese medio. Elige otro.';
 
   @override
   String get cuentaFallaEseMedio => 'Ese medio';
@@ -4813,10 +4801,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaFallaLimiteExcedido =>
       'Pediste varios códigos seguidos. Espera un momento antes de pedir otro.';
-
-  @override
-  String get cuentaFallaTelefonoYaVerificado =>
-      'Tu teléfono ya está verificado.';
 
   @override
   String get cuentaFallaEliminacionBloqueada =>
@@ -4951,10 +4935,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaCerrarSesion => 'Cerrar sesión';
-
-  @override
-  String get cuentaAjustesTelefonoPendienteDetalle =>
-      'Confirma con un código que el número es tuyo. Toma menos de un minuto.';
 
   @override
   String get cuentaAjustesPrivacidad => 'Privacidad y datos';
@@ -5170,12 +5150,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verifWaPorSms => 'Recibir un código por SMS';
-
-  @override
-  String get verifWaAvisoAccion => 'Verificar';
-
-  @override
-  String get verifWaRecordatorio => 'Tu celular aún no está verificado.';
 
   @override
   String get cuentaTerminaRegistroTitulo => 'Termina tu registro';
@@ -6298,7 +6272,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get datosPersonalesContactoDetalle =>
-      'No se editan aquí: se cambian verificándolos con un código.';
+      'No se editan aquí: el correo se cambia verificándolo con un código y el celular lo cambia la oficina.';
 
   @override
   String get datosPersonalesContactoAccion => 'Ir a Recuperar tu cuenta';
@@ -6588,11 +6562,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilTelefono => 'Teléfono';
 
   @override
-  String get perfilTelefonoConfirmado => 'Confirmaste que el número es tuyo';
-
-  @override
   String perfilTelefonoReintentar(String motivo) {
     return '$motivo Toca para reintentar.';
+  }
+
+  @override
+  String perfilTelefonoContacto(String telefono) {
+    return '$telefono · Para cambiarlo, comunícate con la oficina';
   }
 
   @override
@@ -8731,10 +8707,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get codigoCelularSmsNoDisponible =>
-      'Por ahora no podemos enviar el código por SMS. Vuelve atrás y elige «Correo» para recibirlo en tu correo.';
-
-  @override
   String get codigoCelularCanalNoDisponible =>
       'No pudimos enviar el código por ahora; no es un problema de tu cuenta.';
 
@@ -8796,11 +8768,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recuperarCuentaFilaDetalle =>
-      'Tu celular y tu correo para ingresar';
+      'Tu correo para ingresar y tu celular de contacto';
 
   @override
   String get recuperarCuentaExplicacion =>
-      'Si pierdes acceso a uno, entras con el otro.';
+      'Entras con un código que llega a tu correo. Tu celular es el dato de contacto: para cambiarlo, comunícate con la oficina.';
 
   @override
   String get recuperarCuentaCelular => 'Celular';
@@ -8823,6 +8795,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get recuperarCuentaCelularContacto => 'Dato de contacto';
+
+  @override
   String get recuperarCuentaCorreoTitulo => 'Tu correo';
 
   @override
@@ -8830,20 +8805,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe tu correo. Te enviamos un código para confirmar que es tuyo.';
 
   @override
-  String get recuperarCuentaCelularTitulo => 'Tu celular';
-
-  @override
-  String get recuperarCuentaCelularDetalle =>
-      'Escribe tu celular. Te enviamos un código por SMS para confirmar que es tuyo.';
-
-  @override
   String get recuperarCuentaConfirmar => 'Confirmar';
 
   @override
   String get recuperarCuentaCorreoListo => 'Tu correo quedó verificado';
-
-  @override
-  String get recuperarCuentaCelularListo => 'Tu celular quedó verificado';
 
   @override
   String get recuperarCuentaVolverAlPerfil => 'Listo';
@@ -8856,10 +8821,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaFallaCorreoEnUso =>
       'Ese correo ya está en otra cuenta. Usa otro correo.';
-
-  @override
-  String get cuentaFallaTelefonoEnUso =>
-      'Ese celular ya está en otra cuenta. Usa otro número.';
 
   @override
   String get cuentaFallaCorreoYaVerificado =>
