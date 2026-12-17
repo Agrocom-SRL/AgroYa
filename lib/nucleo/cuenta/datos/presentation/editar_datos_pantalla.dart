@@ -15,7 +15,6 @@ import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../ui/componentes/componentes_campo.dart';
-import '../../../ui/paleta_campo.dart';
 import '../../../ui/tema_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/datos_personales.dart';
@@ -310,8 +309,6 @@ class _FormularioState extends State<_Formulario> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final operador = context.temaCampo.flavor == Flavor.operador;
     return BlocBuilder<EditarDatosCubit, EditarDatosEstado>(
       builder: (context, estado) {
@@ -334,13 +331,13 @@ class _FormularioState extends State<_Formulario> {
               header: true,
               child: Text(
                 _nombre ? t.editarDatosNombreTitulo : t.editarDatosCedulaTitulo,
-                style: texto.headlineSmall,
+                style: EscalaPaginaCampo.tituloSeccion(context),
               ),
             ),
             const SizedBox(height: EspaciadoCampo.s),
             Text(
               _nombre ? t.editarDatosNombreApoyo : t.editarDatosCedulaApoyo,
-              style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
+              style: EscalaPaginaCampo.cuerpo(context),
             ),
             const SizedBox(height: EspaciadoCampo.l),
             if (widget.estado.datosIncompletos) ...[
@@ -492,15 +489,13 @@ class _SolicitudEnviada extends StatelessWidget {
           header: true,
           child: Text(
             t.editarDatosPendienteTitulo,
-            style: Theme.of(context).textTheme.headlineSmall,
+            style: EscalaPaginaCampo.tituloSeccion(context),
           ),
         ),
         const SizedBox(height: EspaciadoCampo.s),
         Text(
           t.editarDatosPendienteDetalle,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: context.paleta.textoSecundario,
-          ),
+          style: EscalaPaginaCampo.cuerpo(context),
         ),
         const SizedBox(height: EspaciadoCampo.xl),
         BotonPrincipalMarketplace(
