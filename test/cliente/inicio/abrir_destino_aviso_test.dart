@@ -6,7 +6,7 @@ import 'package:agroya/cliente/inicio/presentation/abrir_bandeja_avisos.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
-import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/datos/presentation/editar_datos_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:flutter/material.dart';
@@ -60,7 +60,7 @@ class _Servidor implements DatosPersonalesRepositorio {
   }
 
   @override
-  Future<EstadoDatosPersonales> editarUnaVez(DatosEditables datos) =>
+  Future<EstadoDatosPersonales> guardar(DatosEditables datos) =>
       throw UnimplementedError();
 
   @override
@@ -126,8 +126,8 @@ void main() {
       DestinoAviso.deCarga('solicitud_cambio_datos:12')!,
     );
     await tester.pumpAndSettle();
-    expect(find.byType(DatosPersonalesPantalla), findsOneWidget);
-    expect(find.byKey(const Key('datos-solicitud-rechazada')), findsOneWidget);
+    expect(find.byType(EditarDatosPantalla), findsOneWidget);
+    expect(find.byKey(const Key('editar-datos-rechazada')), findsOneWidget);
     expect(find.textContaining('El documento no coincide.'), findsOneWidget);
   });
 
@@ -137,7 +137,7 @@ void main() {
     final contexto = await _montar(tester, servidor);
     abrirDestinoDeAviso(contexto, _aviso('solicitud_cambio_datos'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('datos-solicitud-pendiente')), findsOneWidget);
+    expect(find.byKey(const Key('editar-datos-pendiente')), findsOneWidget);
     expect(servidor.cargas, 1);
 
     // El panel la aprobó mientras tanto: al volver a abrirla no queda el
@@ -148,8 +148,7 @@ void main() {
     abrirDestinoDeAviso(contexto, _aviso('solicitud_cambio_datos'));
     await tester.pumpAndSettle();
     expect(servidor.cargas, 2);
-    expect(find.byKey(const Key('datos-solicitud-pendiente')), findsNothing);
-    expect(find.byKey(const Key('datos-solicitud-aprobada')), findsOneWidget);
+    expect(find.byKey(const Key('editar-datos-pendiente')), findsNothing);
   });
 
   testWidgets('un recurso desconocido no abre nada', (tester) async {
@@ -158,7 +157,7 @@ void main() {
     abrirDestinoDeNotificacion(contexto, const DestinoAviso('reclamo', 3));
     abrirDestinoDeAviso(contexto, _aviso('reclamo'));
     await tester.pumpAndSettle();
-    expect(find.byType(DatosPersonalesPantalla), findsNothing);
+    expect(find.byType(EditarDatosPantalla), findsNothing);
     expect(servidor.cargas, 0);
   });
 
@@ -169,6 +168,6 @@ void main() {
       const DestinoAviso('solicitud_cambio_datos', 12),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(DatosPersonalesPantalla), findsNothing);
+    expect(find.byType(EditarDatosPantalla), findsNothing);
   });
 }

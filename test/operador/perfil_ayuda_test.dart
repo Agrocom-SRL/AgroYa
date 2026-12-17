@@ -49,7 +49,7 @@ void main() {
     (tester) async {
       await abrir(tester);
       final ayuda = find.byKey(const Key('perfil-ayuda-soporte'));
-      final privacidad = find.byKey(const Key('perfil-eliminar-cuenta'));
+      final privacidad = find.byKey(const Key('perfil-usuarios-bloqueados'));
       await tester.scrollUntilVisible(
         privacidad,
         200,

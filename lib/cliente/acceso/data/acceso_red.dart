@@ -131,6 +131,8 @@ class AccesoRed implements AccesoRepositorio {
           'apellido': datos.apellido.trim(),
           if (datos.telefono != null) 'telefono': datos.telefono,
           if (datos.correo != null) 'correo': datos.correo,
+          if (datos.cedula != null)
+            'documento_identidad': {'tipo': 'ci', 'numero': datos.cedula},
           ...datos.aceptacion.aCuerpo(),
           'uuid_dispositivo': uuid,
           'nombre_dispositivo': 'Agrocom cliente',

@@ -18,7 +18,7 @@ import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
-import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/datos/presentation/editar_datos_pantalla.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/canales_pantalla.dart';
@@ -107,7 +107,14 @@ void main() {
     }
   }
 
-  matriz('datos_personales', () => const DatosPersonalesPantalla());
+  matriz(
+    'editar_datos_nombre',
+    () => const EditarDatosPantalla(bloque: BloqueDatos.nombre),
+  );
+  matriz(
+    'editar_datos_documento',
+    () => const EditarDatosPantalla(bloque: BloqueDatos.documento),
+  );
   matriz(
     'eliminar_cuenta',
     () => EliminarCuentaPantalla(alCerrarSesion: () {}),

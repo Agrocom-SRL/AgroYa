@@ -131,6 +131,8 @@ class PasoCelularVista extends StatefulWidget {
     this.apoyo,
     this.alOtroContacto,
     this.otroContactoInicial = '',
+    this.alCedula,
+    this.cedulaInicial = '',
     super.key,
   });
 
@@ -171,6 +173,11 @@ class PasoCelularVista extends StatefulWidget {
   /// Lo ya escrito en el campo del celular, para no perderlo al volver.
   final String otroContactoInicial;
 
+  /// Con él se pide la cédula de identidad junto al celular de contacto
+  /// (obligatoria, ADR 0056) y se entrega recortada antes de continuar.
+  final ValueChanged<String>? alCedula;
+  final String cedulaInicial;
+
   @override
   State<PasoCelularVista> createState() => _PasoCelularVistaState();
 }
@@ -181,6 +188,7 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
   );
 
   /// Celular de contacto del registro: obligatorio y sin verificar.
+  late final _cedula = TextEditingController(text: widget.cedulaInicial);
   late final _celular = TextEditingController(
     text:
         widget.otroContactoInicial.isEmpty ||
@@ -207,6 +215,7 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
   void dispose() {
     _correo.dispose();
     _celular.dispose();
+    _cedula.dispose();
     super.dispose();
   }
 
@@ -231,6 +240,11 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
       }
       alOtro(normalizarOtroContacto(DestinoAcceso.celular, _celular.text));
     }
+    final alCedula = widget.alCedula;
+    if (alCedula != null) {
+      if (errorCedulaRegistro(l10n, _cedula.text) != null) return;
+      alCedula(_cedula.text.trim());
+    }
     widget.alEnviar(_normalizado!);
   }
 
@@ -250,7 +264,10 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
     final errorOtro = widget.alOtroContacto != null && _intentado
         ? errorOtroContacto(l10n, DestinoAcceso.celular, _celular.text)
         : null;
-    _anunciar(error ?? errorOtro);
+    final errorCedula = widget.alCedula != null && _intentado
+        ? errorCedulaRegistro(l10n, _cedula.text)
+        : null;
+    _anunciar(error ?? errorOtro ?? errorCedula);
     return DesplazableTarjetaAcceso(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,6 +311,17 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
               tipo: DestinoAcceso.celular,
               controller: _celular,
               error: errorOtro,
+              enabled: !widget.enviando,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _enviar(),
+            ),
+          ],
+          if (widget.alCedula != null) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            CampoCedulaRegistro(
+              key: const Key('registro-cedula'),
+              controller: _cedula,
+              error: errorCedula,
               enabled: !widget.enviando,
               onChanged: (_) => setState(() {}),
               onFieldSubmitted: (_) => _enviar(),

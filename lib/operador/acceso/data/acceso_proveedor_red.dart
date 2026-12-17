@@ -127,6 +127,8 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
           'apellido': d.apellido.trim(),
           if (d.telefono != null) 'telefono': d.telefono,
           if (d.correo != null) 'correo': d.correo,
+          if (d.cedula != null)
+            'documento_identidad': {'tipo': 'ci', 'numero': d.cedula},
           'uuid_dispositivo': uuid,
           'nombre_dispositivo': nombreDispositivo,
           ...d.aceptacion.aCuerpo(),

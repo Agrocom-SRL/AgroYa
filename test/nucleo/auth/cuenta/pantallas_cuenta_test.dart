@@ -78,11 +78,12 @@ void main() {
       );
       await _asentar(tester);
       expect(
-        find.text('+59171234545 · Para cambiarlo, comunícate con la oficina'),
+        find.text('+59171234545 · Se cambia en Mis datos'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('perfil-contrasena')), findsNothing);
-      expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
+      // «Eliminar cuenta» vive en «Mis datos» (ADR 0056).
+      expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsNothing);
       expect(
         tester.getSemantics(find.byKey(const Key('perfil-telefono'))),
         isNot(matchesSemantics(isButton: true)),
@@ -287,7 +288,7 @@ class _MiCuentaYPrivacidad extends StatelessWidget {
     body: ListView(
       children: [
         ...SeccionesCuentaPerfil.filasMiCuenta(context),
-        GrupoPrivacidadPerfil(alCerrarSesion: () {}),
+        const GrupoPrivacidadPerfil(),
       ],
     ),
   );

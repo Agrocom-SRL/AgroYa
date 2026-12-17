@@ -50,6 +50,7 @@ class RegistroCelularEstado {
     this.apellido = '',
     this.telefono = '',
     this.otroContacto = '',
+    this.cedula = '',
     this.mayorDeEdad = false,
     this.aceptaTerminos = false,
     this.aceptaPrivacidad = false,
@@ -73,6 +74,9 @@ class RegistroCelularEstado {
   /// El otro contacto opcional, ya normalizado (`''` si no se escribió): el
   /// correo si [telefono] es un celular, o el celular si es un correo.
   final String otroContacto;
+
+  /// Cédula de identidad escrita en el registro (obligatoria, ADR 0056).
+  final String cedula;
 
   final bool mayorDeEdad;
   final bool aceptaTerminos;
@@ -104,6 +108,7 @@ class RegistroCelularEstado {
     String? apellido,
     String? telefono,
     String? otroContacto,
+    String? cedula,
     bool? mayorDeEdad,
     bool? aceptaTerminos,
     bool? aceptaPrivacidad,
@@ -122,6 +127,7 @@ class RegistroCelularEstado {
     apellido: apellido ?? this.apellido,
     telefono: telefono ?? this.telefono,
     otroContacto: otroContacto ?? this.otroContacto,
+    cedula: cedula ?? this.cedula,
     mayorDeEdad: mayorDeEdad ?? this.mayorDeEdad,
     aceptaTerminos: aceptaTerminos ?? this.aceptaTerminos,
     aceptaPrivacidad: aceptaPrivacidad ?? this.aceptaPrivacidad,

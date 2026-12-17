@@ -216,6 +216,13 @@ void main() {
         find.descendant(of: celular, matching: find.byType(EditableText)),
         '70012345',
       );
+      // La cédula es obligatoria (ADR 0056).
+      final cedula = find.byKey(const Key('registro-cedula'));
+      await tester.ensureVisible(cedula);
+      await tester.enterText(
+        find.descendant(of: cedula, matching: find.byType(EditableText)),
+        '1234567 LP',
+      );
     }
 
     testWidgets('en el paso 1 se ven las dos casillas y sin marcarlas no se '
@@ -234,6 +241,7 @@ void main() {
       await _tocar(tester, find.text('Crear cuenta'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(acceso.enviados, hasLength(1));
+      expect(acceso.enviados.single.cedula, '1234567 LP');
     });
 
     for (final (modo, nombre) in [

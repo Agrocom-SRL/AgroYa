@@ -185,7 +185,9 @@ class _Contenido extends StatelessWidget {
         FilaMisDatosPerfil(
           alToque: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => const MisDatosProveedorPantalla(),
+              builder: (_) => MisDatosProveedorPantalla(
+                alCerrarSesion: () => _salir(context),
+              ),
             ),
           ),
         ),
@@ -312,9 +314,7 @@ class _Contenido extends StatelessWidget {
                       const GrupoAyudaPerfil(),
                     ],
                     const SizedBox(height: EspaciadoCampo.xl),
-                    GrupoPrivacidadPerfil(
-                      alCerrarSesion: () => _salir(context),
-                    ),
+                    const GrupoPrivacidadPerfil(),
                     const SizedBox(height: EspaciadoCampo.xl),
                     BotonCerrarSesionPerfil(alSalir: () => _salir(context)),
                   ],

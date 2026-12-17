@@ -31,6 +31,14 @@ Future<void> verificarCelularEnRegistro(
   if (otroCelular.evaluate().isNotEmpty) {
     await tester.enterText(otroCelular, '70000000');
   }
+  // Y la cédula de identidad (ADR 0056).
+  final cedula = find.descendant(
+    of: find.byKey(const Key('registro-cedula')),
+    matching: find.byType(EditableText),
+  );
+  if (cedula.evaluate().isNotEmpty) {
+    await tester.enterText(cedula, '1234567 LP');
+  }
   final enviar = find.byKey(const Key('paso-celular-enviar'));
   await tester.ensureVisible(enviar);
   await tester.pump();

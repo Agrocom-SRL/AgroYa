@@ -32,22 +32,31 @@ class DocumentoIdentidad {
   int get hashCode => Object.hash(tipo, numero);
 }
 
-/// Los datos que cubren la edición única y las solicitudes de cambio
-/// (ADR 0088 de `agroya-web`). En una solicitud viajan solo los que cambian,
-/// así que cada uno puede faltar.
+/// Un bloque de datos que se guarda (ADR 0093 de `agroya-web`): solo viajan
+/// los que cambian, así que cada uno puede faltar. El [telefono] se edita
+/// siempre directo; en una solicitud de cambio nunca viaja.
 class DatosEditables {
-  const DatosEditables({this.nombres, this.apellidos, this.documento});
+  const DatosEditables({
+    this.nombres,
+    this.apellidos,
+    this.documento,
+    this.telefono,
+  });
 
   final String? nombres;
   final String? apellidos;
   final DocumentoIdentidad? documento;
+  final String? telefono;
 
-  bool get vacio => nombres == null && apellidos == null && documento == null;
+  bool get vacio =>
+      nombres == null &&
+      apellidos == null &&
+      documento == null &&
+      telefono == null;
 }
 
-/// Datos personales vigentes de la cuenta (cliente o proveedor). El correo y
-/// el celular son solo de lectura: se cambian verificándolos en «Recuperar tu
-/// cuenta».
+/// Datos personales vigentes de la cuenta (cliente o proveedor). El correo
+/// no se edita aquí: se cambia con un código en su propio flujo.
 class DatosPersonales {
   const DatosPersonales({
     required this.nombreCompleto,
@@ -86,7 +95,7 @@ class DatosPersonales {
       nombreCompleto: [n, a].whereType<String>().join(' '),
       correo: correo,
       correoVerificado: correoVerificado,
-      telefono: telefono,
+      telefono: cambios.telefono ?? telefono,
       telefonoVerificado: telefonoVerificado,
     );
   }
@@ -126,19 +135,24 @@ class EstadoDatosPersonales {
     required this.datos,
     required this.puedeEditar,
     required this.puedeSolicitar,
-    this.edicionUsadaEn,
+    this.datosIncompletos = false,
     this.solicitud,
   });
 
   final DatosPersonales datos;
 
-  /// `true` mientras le queda la edición única.
+  /// `true` mientras la cuenta no está aprobada: nombre y documento se
+  /// guardan directo, sin límite. Aprobada, van por solicitud de cambio.
   final bool puedeEditar;
 
   /// `true` si puede enviar una solicitud de cambio.
   final bool puedeSolicitar;
 
-  final DateTime? edicionUsadaEn;
+  /// Cuenta vieja sin persona: nombres, apellidos y documento van juntos.
+  final bool datosIncompletos;
+
+  bool get solicitudPendiente =>
+      solicitud?.estado == EstadoSolicitudCambio.pendiente;
 
   /// La pendiente o la última resuelta; `null` si nunca pidió un cambio.
   final SolicitudCambio? solicitud;

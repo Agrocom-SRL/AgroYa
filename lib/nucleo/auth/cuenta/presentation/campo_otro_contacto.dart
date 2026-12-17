@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
@@ -76,9 +77,8 @@ class CampoOtroContacto extends StatelessWidget {
       etiqueta: correo
           ? l10n.accesoCorreoEtiqueta
           : l10n.registroCelularEtiqueta,
-      icono: correo ? Icons.mail_outline : null,
+      icono: correo ? Icons.mail_outline : Icons.phone_android_rounded,
       prefijo: correo ? null : l10n.registroCelularPrefijo,
-      prefijoChip: !correo,
       controller: controller,
       ayuda: l10n.registroOtroContactoAyuda,
       keyboardType: correo ? TextInputType.emailAddress : TextInputType.phone,
@@ -87,6 +87,59 @@ class CampoOtroContacto extends StatelessWidget {
         correo ? AutofillHints.email : AutofillHints.telephoneNumber,
       ],
       inputFormatters: correo ? null : const [FormatoCelularBolivia()],
+      enabled: enabled,
+      onChanged: onChanged,
+      onFieldSubmitted: onFieldSubmitted,
+      validator: validator,
+      errorServidor: error,
+    );
+  }
+}
+
+/// Error de la cédula de identidad, o `null` si es válida: obligatoria y de 4
+/// a 20 caracteres, con complemento y extensión opcionales (`1234567-1A LP`).
+/// Solo revisa la forma: la regla final la da el servidor.
+String? errorCedulaRegistro(AppLocalizations l10n, String crudo) {
+  final v = crudo.trim();
+  if (v.isEmpty) return l10n.registroCedulaVacia;
+  if (v.length < 4 || v.length > 20) return l10n.registroCedulaNoValida;
+  return null;
+}
+
+/// Campo de la cédula de identidad: el registro de las dos apps y el bloque
+/// «Cédula y celular» de «Editar datos». No guarda nada.
+class CampoCedulaRegistro extends StatelessWidget {
+  const CampoCedulaRegistro({
+    required this.controller,
+    this.error,
+    this.enabled = true,
+    this.onChanged,
+    this.onFieldSubmitted,
+    this.validator,
+    super.key,
+  });
+
+  final TextEditingController controller;
+
+  /// Texto ya traducido, bajo el campo.
+  final String? error;
+  final bool enabled;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onFieldSubmitted;
+  final FormFieldValidator<String>? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return CampoFormularioMarketplace(
+      etiqueta: l10n.registroCedulaEtiqueta,
+      icono: Icons.badge_outlined,
+      marcador: l10n.registroCedulaMarcador,
+      controller: controller,
+      keyboardType: TextInputType.text,
+      textCapitalization: TextCapitalization.characters,
+      textInputAction: TextInputAction.next,
+      inputFormatters: [LengthLimitingTextInputFormatter(20)],
       enabled: enabled,
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,

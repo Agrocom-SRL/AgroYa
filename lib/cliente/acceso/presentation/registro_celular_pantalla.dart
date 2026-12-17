@@ -252,6 +252,8 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
             : null,
         alOtroContacto: _registro.otroContacto,
         otroContactoInicial: estado.otroContacto,
+        alCedula: _registro.cedula,
+        cedulaInicial: estado.cedula,
         alContinuar: _registro.confirmarNombre,
       ),
       PasoRegistroCelular.celular => _celular(context, estado),
@@ -293,6 +295,8 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
       telefonoInicial: estado.telefono,
       otroContactoInicial: estado.otroContacto,
       alOtroContacto: _registro.otroContacto,
+      alCedula: _registro.cedula,
+      cedulaInicial: estado.cedula,
       yaTieneCuenta: estado.yaTieneCuenta,
       errorDelServidor: estado.falla == FallaRegistroCelular.tokenInvalido
           ? l10n.registroCelularTokenInvalido

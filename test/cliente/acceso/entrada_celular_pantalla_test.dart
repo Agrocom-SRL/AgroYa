@@ -233,6 +233,10 @@ void main() {
       find.byKey(const Key('registro-otro-celular')),
       '70000000',
     );
+    await tester.enterText(
+      find.byKey(const Key('registro-cedula')),
+      '1234567 LP',
+    );
     await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     // No vuelve a pedir el correo: faltan solo las casillas legales.
@@ -277,6 +281,10 @@ void main() {
     await tester.enterText(
       find.byKey(const Key('registro-otro-celular')),
       '70000000',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registro-cedula')),
+      '1234567 LP',
     );
     await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
