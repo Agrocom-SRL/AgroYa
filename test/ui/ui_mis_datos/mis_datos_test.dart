@@ -154,32 +154,12 @@ void main() {
       expect(find.textContaining('Lo valida'), findsNothing);
       expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
       expect(find.byIcon(Icons.badge_outlined), findsOneWidget);
-      expect(find.byKey(const Key('mis-datos-editar')), findsOneWidget);
+      expect(find.byKey(const Key('mis-datos-editar')), findsNothing);
+      expect(find.text('Editar perfil'), findsNothing);
       expect(
         find.byKey(const Key('mis-datos-eliminar-cuenta')),
         findsOneWidget,
       );
-    });
-
-    testWidgets('«Editar perfil» recorre nombre y después cédula y celular', (
-      t,
-    ) async {
-      await _montar(
-        t,
-        const MisDatosClientePantalla(),
-        modo: ModoVisualCampo.claro,
-        repos: _repos(MisDatosClienteDemo()),
-        tamano: const Size(412, 2400),
-      );
-      await t.tap(find.byKey(const Key('mis-datos-editar')));
-      await t.pumpAndSettle();
-      expect(find.byKey(const Key('editar-datos-nombre')), findsOneWidget);
-      expect(find.text('Hugo'), findsOneWidget);
-      await t.tap(find.byKey(const Key('editar-datos-guardar')));
-      await t.pumpAndSettle();
-      expect(find.byKey(const Key('editar-datos-documento')), findsOneWidget);
-      expect(find.text('4561237 SC'), findsOneWidget);
-      expect(find.byType(EditarDatosPantalla), findsOneWidget);
     });
 
     testWidgets('aprobada: cambiar la cédula pide motivo y queda pendiente', (

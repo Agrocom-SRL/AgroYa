@@ -77,9 +77,8 @@ class CampoOtroContacto extends StatelessWidget {
       etiqueta: correo
           ? l10n.accesoCorreoEtiqueta
           : l10n.registroCelularEtiqueta,
-      icono: correo ? Icons.mail_outline : null,
+      icono: correo ? Icons.mail_outline : Icons.phone_android_rounded,
       prefijo: correo ? null : l10n.registroCelularPrefijo,
-      prefijoChip: !correo,
       controller: controller,
       ayuda: l10n.registroOtroContactoAyuda,
       keyboardType: correo ? TextInputType.emailAddress : TextInputType.phone,

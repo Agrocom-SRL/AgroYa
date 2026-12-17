@@ -109,13 +109,13 @@ abstract class AppLocalizations {
   /// ADR 0056: Mis datos por bloques y cédula en el registro.
   ///
   /// In es, this message translates to:
-  /// **'Cédula y celular'**
+  /// **'Cédula y número celular'**
   String get editarDatosCedulaTitulo;
 
   /// ADR 0056: Mis datos por bloques y cédula en el registro.
   ///
   /// In es, this message translates to:
-  /// **'Tu cédula de identidad y el celular donde te contactamos.'**
+  /// **'Tu cédula de identidad y el número celular donde te contactamos.'**
   String get editarDatosCedulaApoyo;
 
   /// ADR 0056: Mis datos por bloques y cédula en el registro.
@@ -13813,7 +13813,7 @@ abstract class AppLocalizations {
   /// Etiqueta del campo de celular del registro.
   ///
   /// In es, this message translates to:
-  /// **'Celular'**
+  /// **'Número celular'**
   String get registroCelularEtiqueta;
 
   /// Prefijo de Bolivia que se muestra antes del campo de celular.

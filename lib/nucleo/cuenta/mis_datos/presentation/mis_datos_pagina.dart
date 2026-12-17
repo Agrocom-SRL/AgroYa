@@ -16,9 +16,8 @@ import 'mis_datos_cubit.dart';
 
 /// «Mis datos»: lo que la cuenta tiene registrado, cada dato con su ícono y
 /// sin notas ni candados (ADR 0056). Siempre abre, también con la cuenta sin
-/// aprobar. Con [DatosPersonalesRepositorio], «Editar perfil» recorre los
-/// dos bloques (nombre; cédula y celular) y cada fila lleva a su bloque; el
-/// correo lleva a su cambio con código. Al pie, «Eliminar cuenta».
+/// aprobar. Con [DatosPersonalesRepositorio], cada fila lleva a su bloque
+/// (nombre; cédula y número celular); el correo lleva a su cambio con código. Al pie, «Eliminar cuenta».
 class MisDatosPagina extends StatelessWidget {
   const MisDatosPagina({required this.leer, this.alCerrarSesion, super.key});
 
@@ -140,17 +139,7 @@ class _Vista extends StatelessWidget {
                   ),
                   const SizedBox(height: PaginaPerfilCampo.separacion),
                 ],
-                if (edicion == true)
-                  BotonPrimarioCampo(
-                    key: const Key('mis-datos-editar'),
-                    texto: l10n.misDatosEditarPerfil,
-                    onPressed: () async {
-                      await abrirEditarDatos(context, continuar: true);
-                      if (context.mounted) await cubit.cargar();
-                    },
-                  ),
                 if (seguridad && alCerrarSesion != null) ...[
-                  const SizedBox(height: PaginaPerfilCampo.separacion),
                   GrupoFilasCampo(
                     filas: [
                       FilaAjusteCampo(

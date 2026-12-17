@@ -16,11 +16,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escríbelo como figura en tu cédula de identidad.';
 
   @override
-  String get editarDatosCedulaTitulo => 'Cédula y celular';
+  String get editarDatosCedulaTitulo => 'Cédula y número celular';
 
   @override
   String get editarDatosCedulaApoyo =>
-      'Tu cédula de identidad y el celular donde te contactamos.';
+      'Tu cédula de identidad y el número celular donde te contactamos.';
 
   @override
   String get editarDatosCompletar =>
@@ -8459,7 +8459,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.';
 
   @override
-  String get registroCelularEtiqueta => 'Celular';
+  String get registroCelularEtiqueta => 'Número celular';
 
   @override
   String get registroCelularPrefijo => '+591';

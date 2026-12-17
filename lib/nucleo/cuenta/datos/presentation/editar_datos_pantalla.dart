@@ -28,13 +28,11 @@ enum BloqueDatos { nombre, documento }
 /// Largo máximo de nombres y apellidos, igual que en el registro.
 const _largoNombre = 80;
 
-/// Abre un bloque. Con [continuar], al guardar el nombre sigue a la cédula y
-/// el celular (el recorrido de «Editar perfil»). Devuelve cuando la persona
-/// termina, para que «Mis datos» vuelva a leer.
+/// Abre un bloque. Devuelve cuando la persona termina, para que «Mis datos»
+/// vuelva a leer.
 Future<void> abrirEditarDatos(
   BuildContext context, {
   BloqueDatos bloque = BloqueDatos.nombre,
-  bool continuar = false,
 }) async {
   final repositorio = context.read<DatosPersonalesRepositorio?>();
   if (repositorio == null || !repositorio.disponible) return;
@@ -42,7 +40,7 @@ Future<void> abrirEditarDatos(
     MaterialPageRoute<void>(
       builder: (_) => RepositoryProvider<DatosPersonalesRepositorio>.value(
         value: repositorio,
-        child: EditarDatosPantalla(bloque: bloque, continuar: continuar),
+        child: EditarDatosPantalla(bloque: bloque),
       ),
     ),
   );
@@ -51,13 +49,11 @@ Future<void> abrirEditarDatos(
 class EditarDatosPantalla extends StatelessWidget {
   const EditarDatosPantalla({
     required this.bloque,
-    this.continuar = false,
     this.nombrePendiente = const DatosEditables(),
     super.key,
   });
 
   final BloqueDatos bloque;
-  final bool continuar;
 
   /// Nombres y apellidos del bloque anterior que viajan con la cédula
   /// (cuenta sin persona, `datos_incompletos`).
@@ -67,23 +63,14 @@ class EditarDatosPantalla extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
         EditarDatosCubit(context.read<DatosPersonalesRepositorio>())..cargar(),
-    child: _Vista(
-      bloque: bloque,
-      continuar: continuar,
-      nombrePendiente: nombrePendiente,
-    ),
+    child: _Vista(bloque: bloque, nombrePendiente: nombrePendiente),
   );
 }
 
 class _Vista extends StatelessWidget {
-  const _Vista({
-    required this.bloque,
-    required this.continuar,
-    required this.nombrePendiente,
-  });
+  const _Vista({required this.bloque, required this.nombrePendiente});
 
   final BloqueDatos bloque;
-  final bool continuar;
   final DatosEditables nombrePendiente;
 
   @override
@@ -111,7 +98,6 @@ class _Vista extends StatelessWidget {
           FaseEditarDatos.lista || FaseEditarDatos.guardando => _Formulario(
             key: ValueKey(bloque),
             bloque: bloque,
-            continuar: continuar,
             nombrePendiente: nombrePendiente,
             estado: estado.datos!,
           ),
@@ -124,14 +110,12 @@ class _Vista extends StatelessWidget {
 class _Formulario extends StatefulWidget {
   const _Formulario({
     required this.bloque,
-    required this.continuar,
     required this.nombrePendiente,
     required this.estado,
     super.key,
   });
 
   final BloqueDatos bloque;
-  final bool continuar;
   final DatosEditables nombrePendiente;
   final EstadoDatosPersonales estado;
 
@@ -236,24 +220,22 @@ class _FormularioState extends State<_Formulario> {
     final incompletos = widget.estado.datosIncompletos;
 
     // Sin persona: el nombre viaja junto con la cédula en el bloque siguiente.
-    if (_nombre && (widget.continuar || incompletos)) {
-      if (incompletos) {
-        await navegador.pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) => RepositoryProvider.value(
-              value: context.read<DatosPersonalesRepositorio>(),
-              child: EditarDatosPantalla(
-                bloque: BloqueDatos.documento,
-                nombrePendiente: DatosEditables(
-                  nombres: _limpio(_nombres),
-                  apellidos: _limpio(_apellidos),
-                ),
+    if (_nombre && incompletos) {
+      await navegador.pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => RepositoryProvider.value(
+            value: context.read<DatosPersonalesRepositorio>(),
+            child: EditarDatosPantalla(
+              bloque: BloqueDatos.documento,
+              nombrePendiente: DatosEditables(
+                nombres: _limpio(_nombres),
+                apellidos: _limpio(_apellidos),
               ),
             ),
           ),
-        );
-        return;
-      }
+        ),
+      );
+      return;
     }
 
     final telefono = _telefonoCambiado();
@@ -289,17 +271,6 @@ class _FormularioState extends State<_Formulario> {
       motivo: _motivo.text.trim(),
     );
     if (!ok || !mounted || !solicitud.vacio) return;
-    if (_nombre && widget.continuar) {
-      await navegador.pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => RepositoryProvider.value(
-            value: context.read<DatosPersonalesRepositorio>(),
-            child: const EditarDatosPantalla(bloque: BloqueDatos.documento),
-          ),
-        ),
-      );
-      return;
-    }
     ScaffoldMessenger.maybeOf(
       context,
     )?.showSnackBar(SnackBar(content: Text(t.editarDatosGuardado)));
@@ -320,8 +291,7 @@ class _FormularioState extends State<_Formulario> {
         String? error(String campo) =>
             estado.errores[campo] ??
             (_intentado ? _errorLocal(t, campo) : null);
-        final siguiente =
-            _nombre && (widget.continuar || widget.estado.datosIncompletos);
+        final siguiente = _nombre && widget.estado.datosIncompletos;
         final rechazo = widget.estado.solicitud;
         return ListView(
           key: Key('editar-datos-${widget.bloque.name}'),
@@ -423,8 +393,8 @@ class _FormularioState extends State<_Formulario> {
               CampoFormularioMarketplace(
                 key: const Key('editar-datos-celular'),
                 etiqueta: t.registroCelularEtiqueta,
+                icono: Icons.phone_android_rounded,
                 prefijo: t.registroCelularPrefijo,
-                prefijoChip: true,
                 controller: _celular,
                 enabled: !enviando,
                 keyboardType: TextInputType.phone,

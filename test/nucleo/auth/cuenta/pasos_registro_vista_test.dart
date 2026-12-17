@@ -455,7 +455,9 @@ void main() {
       );
       expect(find.text('ana@example.com'), findsOneWidget);
       expect(find.text('+591'), findsOneWidget);
-      expect(find.byKey(const Key('campo-prefijo-chip')), findsOneWidget);
+      expect(find.byKey(const Key('campo-prefijo-chip')), findsNothing);
+      expect(find.text('Número celular'), findsOneWidget);
+      expect(find.byIcon(Icons.phone_android_rounded), findsOneWidget);
       expect(find.text('712 34 567'), findsOneWidget);
     });
 

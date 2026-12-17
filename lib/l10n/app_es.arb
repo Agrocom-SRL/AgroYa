@@ -3,9 +3,9 @@
   "@editarDatosNombreTitulo": {"description": "ADR 0056: Mis datos por bloques y cédula en el registro."},
   "editarDatosNombreApoyo": "Escríbelo como figura en tu cédula de identidad.",
   "@editarDatosNombreApoyo": {"description": "ADR 0056: Mis datos por bloques y cédula en el registro."},
-  "editarDatosCedulaTitulo": "Cédula y celular",
+  "editarDatosCedulaTitulo": "Cédula y número celular",
   "@editarDatosCedulaTitulo": {"description": "ADR 0056: Mis datos por bloques y cédula en el registro."},
-  "editarDatosCedulaApoyo": "Tu cédula de identidad y el celular donde te contactamos.",
+  "editarDatosCedulaApoyo": "Tu cédula de identidad y el número celular donde te contactamos.",
   "@editarDatosCedulaApoyo": {"description": "ADR 0056: Mis datos por bloques y cédula en el registro."},
   "editarDatosCompletar": "Completa tu nombre y tu cédula de identidad para guardar tus datos.",
   "@editarDatosCompletar": {"description": "ADR 0056: Mis datos por bloques y cédula en el registro."},
@@ -2688,7 +2688,7 @@
   "registroCelularApoyo": "Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.",
   "@registroCelularApoyo": {"description": "Texto de apoyo del paso del correo del registro."},
 
-  "registroCelularEtiqueta": "Celular",
+  "registroCelularEtiqueta": "Número celular",
   "@registroCelularEtiqueta": {"description": "Etiqueta del campo de celular del registro."},
 
   "registroCelularPrefijo": "+591",
