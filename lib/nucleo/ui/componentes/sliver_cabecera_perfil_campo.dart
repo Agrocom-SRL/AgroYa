@@ -8,6 +8,7 @@ import '../tokens_campo.dart';
 import 'cabecera_perfil_campo.dart';
 import 'cabecera_verde_campo.dart';
 import 'fondo_pasto_campo.dart';
+import 'barras_sistema_campo.dart';
 
 /// La cabecera de perfil ([CabeceraPerfilCampo]) como sliver: expandida es la
 /// misma banda con pasto, foto, insignia, menú, avatar, nombre, detalle y
@@ -249,7 +250,7 @@ class _CabeceraColapsable extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Íconos claros de la barra de estado sobre el verde, colapsada o no.
-      value: SystemUiOverlayStyle.light,
+      value: BarrasSistemaCampo.sobreBanda(paleta.brillo),
       child: DecoratedBox(
         decoration: BoxDecoration(color: paleta.cabecera, borderRadius: forma),
         child: ClipRRect(

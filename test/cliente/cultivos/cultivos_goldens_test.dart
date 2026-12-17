@@ -73,6 +73,20 @@ void main() {
     });
   }
 
+  // La cabecera llega a sangre bajo la barra de estado (32 de inset): el
+  // verde arranca en y=0 y la flecha y el título quedan debajo de la hora.
+  testWidgets('lista bajo la barra de estado', skip: saltar, (tester) async {
+    prepararPantallaCultivos(tester, tamano: const Size(360, 780));
+    tester.view.padding = const FakeViewPadding(top: 32);
+    tester.view.viewPadding = const FakeViewPadding(top: 32);
+    await tester.pumpWidget(
+      envolverCultivos(_repo(), const CultivosPantalla()),
+    );
+    await precargarFotosCultivos(tester);
+    await asentarCultivos(tester);
+    await _comparar('cultivos_lista_barra_estado_claro_360');
+  });
+
   testWidgets('detalle de un cultivo', skip: saltar, (tester) async {
     await _abrir(tester, _repo());
     await tester.tap(find.text('Soya'));
