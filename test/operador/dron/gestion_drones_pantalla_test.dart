@@ -152,9 +152,11 @@ void main() {
 
   /// Agrega una foto de la galería: las fotos son libres, sin tipo.
   Future<void> galeria(WidgetTester tester) async {
-    final b = find.byKey(const Key('dron-foto-galeria'));
+    final b = find.byKey(const Key('dron-foto-elegir'));
     await ver(tester, b);
     await tester.tap(b);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dron-foto-galeria')));
     await tester.pumpAndSettle();
   }
 
@@ -502,13 +504,53 @@ void main() {
       tester,
     ) async {
       await montar(tester, const DronFormularioPantalla(), tamano: _chico);
-      final camara = find.byKey(const Key('dron-foto-camara'));
-      await ver(tester, camara);
-      expect(tester.getSize(camara).height, greaterThanOrEqualTo(56));
+      final agregar = find.byKey(const Key('dron-foto-elegir'));
+      await ver(tester, agregar);
+      expect(tester.getSize(agregar).height, greaterThanOrEqualTo(56));
       expect(
         tester.getSize(find.byKey(const Key('dron-enviar'))).height,
         greaterThanOrEqualTo(56),
       );
+    });
+
+    testWidgets('un solo «Agregar foto» abre la hoja con cámara y galería', (
+      tester,
+    ) async {
+      await montar(tester, const DronFormularioPantalla());
+      // Ya no hay dos botones sueltos en la pantalla: los da la hoja.
+      expect(find.byKey(const Key('dron-foto-camara')), findsNothing);
+      expect(find.byKey(const Key('dron-foto-galeria')), findsNothing);
+      final agregar = find.byKey(const Key('dron-foto-elegir'));
+      await ver(tester, agregar);
+      await tester.tap(agregar);
+      await tester.pumpAndSettle();
+      expect(find.text('Tomar una foto'), findsOneWidget);
+      expect(find.text('Elegir de la galería'), findsOneWidget);
+      for (final c in ['dron-foto-camara', 'dron-foto-galeria']) {
+        expect(
+          tester.getSize(find.byKey(Key(c))).height,
+          greaterThanOrEqualTo(56),
+        );
+      }
+      expect(find.byKey(const Key('dron-foto-quitar-hoja')), findsNothing);
+      await golden(tester, 'dron_hoja_foto_412x915_x1');
+    });
+
+    testWidgets('los campos del dron llevan su ícono', (tester) async {
+      await montar(tester, const DronFormularioPantalla());
+      for (final (c, icono) in [
+        ('marca', Icons.precision_manufacturing_outlined),
+        ('modelo', Icons.category_outlined),
+        ('capacidad_tanque_l', Icons.water_drop_outlined),
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key('dron-campo-$c')),
+            matching: find.byIcon(icono),
+          ),
+          findsOneWidget,
+        );
+      }
     });
   });
 }
