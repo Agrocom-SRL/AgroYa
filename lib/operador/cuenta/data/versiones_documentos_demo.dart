@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 
@@ -80,4 +82,10 @@ class VersionesDocumentosDemo implements VersionesDocumentosRepositorio {
 
   @override
   Future<LimitesDocumento> limites() async => const LimitesDocumento();
+
+  /// Vistas previas por URL, para las pruebas; sin ella, no hay imagen.
+  final Map<String, Uint8List> vistas = {};
+
+  @override
+  Future<Uint8List?> vistaPrevia(String url) async => vistas[url];
 }

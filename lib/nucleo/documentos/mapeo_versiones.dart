@@ -20,5 +20,6 @@ VersionDocumento? versionDocumentoDesdeJson(Object? j) {
     venceEn: _fecha(j['vence_en']),
     motivoRechazo: j['motivo_rechazo'] as String?,
     urlMiniatura: j['url_miniatura'] as String?,
+    urlMedia: j['url_media'] as String?,
   );
 }

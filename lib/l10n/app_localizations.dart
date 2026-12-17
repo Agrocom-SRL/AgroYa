@@ -6775,23 +6775,41 @@ abstract class AppLocalizations {
   /// **'No te falta ningún documento. Te avisamos cuando te aprueben.'**
   String get cuentaNadaFalta;
 
-  /// No description provided for @cuentaSubirDocumentos.
+  /// No description provided for @cuentaFaltaDocumentoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Subir documentos'**
-  String get cuentaSubirDocumentos;
+  /// **'Falta. Tócalo para tomar la foto.'**
+  String get cuentaFaltaDocumentoDetalle;
+
+  /// No description provided for @cuentaFaltaDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu dron'**
+  String get cuentaFaltaDron;
+
+  /// No description provided for @cuentaFaltaDronDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta. Tócalo para registrar tu dron.'**
+  String get cuentaFaltaDronDetalle;
+
+  /// No description provided for @cuentaFaltanFotosDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos de tu dron'**
+  String get cuentaFaltanFotosDron;
+
+  /// No description provided for @cuentaFaltanFotosDronDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan. Tócalo para agregar las fotos.'**
+  String get cuentaFaltanFotosDronDetalle;
 
   /// No description provided for @cuentaReenviar.
   ///
   /// In es, this message translates to:
   /// **'Volver a enviar a revisión'**
   String get cuentaReenviar;
-
-  /// No description provided for @cuentaActualizar.
-  ///
-  /// In es, this message translates to:
-  /// **'Actualizar'**
-  String get cuentaActualizar;
 
   /// No description provided for @cuentaErrorCarga.
   ///
@@ -6810,12 +6828,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión. Necesitamos señal para revisar tu cuenta.'**
   String get cuentaSinRed;
-
-  /// No description provided for @cuentaActualizandoSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'Actualizando el estado de tu cuenta'**
-  String get cuentaActualizandoSemantica;
 
   /// No description provided for @cuentaEstadoTitulo.
   ///
@@ -6900,6 +6912,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar foto'**
   String get documentosAccionCedulaCambiar;
+
+  /// No description provided for @documentosVerEnviado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en grande la foto enviada de {documento}'**
+  String documentosVerEnviado(String documento);
 
   /// No description provided for @documentosVistaPreviaTitulo.
   ///
@@ -13846,18 +13864,6 @@ abstract class AppLocalizations {
   /// **'los usuarios bloqueados'**
   String get bloqueadosQueNoCargo;
 
-  /// No description provided for @versionesTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Versiones de tus documentos'**
-  String get versionesTitulo;
-
-  /// No description provided for @versionesIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Sube uno o varios archivos. Antes de la aprobación puedes cambiarlos o anularlos; después, el nuevo archivo espera la verificación de la oficina y el actual sigue valiendo.'**
-  String get versionesIntro;
-
   /// No description provided for @versionesVigente.
   ///
   /// In es, this message translates to:
@@ -13888,12 +13894,6 @@ abstract class AppLocalizations {
   /// **'Vencido'**
   String get versionesVencido;
 
-  /// No description provided for @versionesSinSubir.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin subir'**
-  String get versionesSinSubir;
-
   /// No description provided for @versionesVigenteSigue.
   ///
   /// In es, this message translates to:
@@ -13906,29 +13906,11 @@ abstract class AppLocalizations {
   /// **'{tamano} MB'**
   String versionesTamano(String tamano);
 
-  /// No description provided for @versionesSubir.
-  ///
-  /// In es, this message translates to:
-  /// **'Subir archivos'**
-  String get versionesSubir;
-
-  /// No description provided for @versionesReemplazar.
-  ///
-  /// In es, this message translates to:
-  /// **'Subir un reemplazo'**
-  String get versionesReemplazar;
-
   /// No description provided for @versionesAnular.
   ///
   /// In es, this message translates to:
   /// **'Anular'**
   String get versionesAnular;
-
-  /// No description provided for @versionesAnularSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'Anular {documento}'**
-  String versionesAnularSemantica(String documento);
 
   /// No description provided for @versionesPdf.
   ///
@@ -13941,60 +13923,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Imagen'**
   String get versionesImagen;
-
-  /// No description provided for @versionesColaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Archivos en envío'**
-  String get versionesColaTitulo;
-
-  /// No description provided for @versionesSubiendo.
-  ///
-  /// In es, this message translates to:
-  /// **'Subiendo…'**
-  String get versionesSubiendo;
-
-  /// No description provided for @versionesVuelveAIntentar.
-  ///
-  /// In es, this message translates to:
-  /// **'Vuelve a intentarlo'**
-  String get versionesVuelveAIntentar;
-
-  /// No description provided for @versionesQuitar.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar'**
-  String get versionesQuitar;
-
-  /// No description provided for @versionesArchivoMuyPesado.
-  ///
-  /// In es, this message translates to:
-  /// **'El archivo pesa más de {maximo} MB. Elige uno más liviano.'**
-  String versionesArchivoMuyPesado(int maximo);
-
-  /// No description provided for @versionesFormatoNoAdmitido.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese formato no se admite. Sube una imagen o un PDF.'**
-  String get versionesFormatoNoAdmitido;
-
-  /// No description provided for @versionesArchivoVacio.
-  ///
-  /// In es, this message translates to:
-  /// **'El archivo está vacío. Elige otro.'**
-  String get versionesArchivoVacio;
-
-  /// No description provided for @versionesSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'{documento}: {estado}'**
-  String versionesSemantica(String documento, String estado);
-
-  /// No description provided for @versionesAbrir.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver versiones de tus documentos'**
-  String get versionesAbrir;
 
   /// No description provided for @versionesMotivo.
   ///

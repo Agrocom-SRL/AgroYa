@@ -10,7 +10,9 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show DocumentoProveedor, EstadoAprobacion, EstadoDocumento, SinConexion;
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
+import 'package:agroya/operador/cuenta/data/versiones_documentos_demo.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart';
 import 'package:agroya/operador/perfil/presentation/documentos_pantalla.dart'
     show FilaDocumentoProveedor;
@@ -71,6 +73,7 @@ Future<void> _montar(
   SelectorImagenFalso? selector,
   Size tamano = const Size(412, 915),
   bool asentar = true,
+  VersionesDocumentosRepositorio? versiones,
 }) async {
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
@@ -79,6 +82,9 @@ Future<void> _montar(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<CuentaProveedorRepositorio>.value(value: repo),
+        RepositoryProvider<VersionesDocumentosRepositorio?>.value(
+          value: versiones,
+        ),
         RepositoryProvider<PreparadorFoto>.value(
           value: preparadorDePrueba(selector),
         ),
@@ -125,7 +131,60 @@ Future<void> _tocar(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+/// El anverso en revisión, con su vista previa y reemplazable.
+VersionesDocumentosDemo _versionesAnverso() {
+  const version = VersionDocumento(
+    id: 7,
+    estado: EstadoVersion.pendienteVerificacion,
+    esVigente: false,
+    esReemplazo: false,
+    bytes: 1000,
+    tipoArchivo: TipoArchivo.imagen,
+    puedeReemplazar: true,
+    puedeAnular: true,
+    urlMiniatura: '/mini/7',
+  );
+  return VersionesDocumentosDemo(
+    requisitos: const [
+      RequisitoDocumento(
+        tipo: TipoDocumentoProveedor.cedulaAnverso,
+        pagina: 1,
+        obligatorio: true,
+        puedeSubir: true,
+        versionActual: version,
+      ),
+    ],
+  );
+}
+
 void main() {
+  testWidgets('lo enviado muestra su miniatura y, sin aprobar, se cambia', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      _cuenta(
+        documentos: const [
+          DocumentoEnviado(
+            id: 7,
+            tipo: TipoDocumentoProveedor.cedulaAnverso,
+            estado: EstadoDocumentoEnviado.enRevision,
+          ),
+        ],
+      ),
+      versiones: _versionesAnverso(),
+    );
+    expect(find.byKey(const Key('documento-cedula_anverso-vista')), findsOne);
+    expect(find.byKey(const Key('documentos-versiones')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('documento-cedula_anverso')),
+        matching: find.text('Cambiar foto'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('muestra tres tarjetas en orden: selfie, anverso y reverso, '
       'con su guía y sin alerta', (tester) async {
     await _montar(tester, _cuenta());
