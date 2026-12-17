@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
 import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
@@ -109,7 +108,6 @@ class ShellOperador extends StatefulWidget {
   const ShellOperador({
     this.conectividad,
     this.alSalir,
-    this.bloqueo,
     this.conCuenta = false,
     super.key,
   });
@@ -117,9 +115,6 @@ class ShellOperador extends StatefulWidget {
   /// App real: el mapa solo se abre a un proveedor aprobado, y el perfil
   /// ofrece documentos y disponibilidad (ADR 0024). La demo no lo usa.
   final bool conCuenta;
-
-  /// Si está, el perfil ofrece activar el desbloqueo con huella o rostro.
-  final BloqueoBiometrico? bloqueo;
 
   /// Estado de la red para el banner «Sin señal»; sin él, siempre hay red.
   final ConectividadServicio? conectividad;
@@ -305,7 +300,6 @@ class _ShellOperadorState extends State<ShellOperador> {
           _ => PerfilPantalla(
             onVerDrones: _verDrones,
             alSalir: widget.alSalir,
-            bloqueo: widget.bloqueo,
             conCuenta: widget.conCuenta,
           ),
         },

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/auth/bloqueo_biometrico.dart';
 import '../../../nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
@@ -38,10 +37,7 @@ import 'mis_datos_pantalla.dart';
 /// La bandeja de notificaciones vive en la campana del inicio y no se repite
 /// aquí.
 class CuentaPantalla extends StatefulWidget {
-  const CuentaPantalla({this.alCerrarSesion, this.bloqueo, super.key});
-
-  /// Si está, el menú ⋮ ofrece el desbloqueo con huella o rostro (ADR 0026).
-  final BloqueoBiometrico? bloqueo;
+  const CuentaPantalla({this.alCerrarSesion, super.key});
 
   /// Acción de cerrar sesión; sin ella no se ofrecen ni salir ni eliminar la
   /// cuenta.
@@ -140,7 +136,7 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
               SliverCabeceraPerfilCampo(
                 imagen: ImagenesCampo.perfilCliente,
                 alineacionImagen: const Alignment(-0.6, 0),
-                accion: MenuConfiguracionCampo(bloqueo: widget.bloqueo),
+                accion: const MenuConfiguracionCampo(),
                 insignia: InsigniaEstadoPerfil(
                   estado: _estadoPerfil(cuenta.estado),
                 ),

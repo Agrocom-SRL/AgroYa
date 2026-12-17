@@ -7,7 +7,6 @@ import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/ui/componentes/pagina_perfil_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/legal/presentation/compuerta_legal.dart';
-import 'package:agroya/nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/entrada_celular_pantalla.dart';
@@ -72,12 +71,6 @@ class _PuertaAccesoState extends State<PuertaAcceso> {
           estado: estado,
           permiteRegistro: permiteRegistro,
           alCerrar: () => setState(() => _verPortada = widget.conPortada),
-        ),
-        AccesoBloqueado(:final desbloqueando) => PantallaBloqueoBiometrico(
-          desbloqueando: desbloqueando,
-          alDesbloquear: context.read<AccesoCubit>().desbloquear,
-          alEntrarConCelular: () =>
-              context.read<AccesoCubit>().entrarConCelularTrasBloqueo(),
         ),
         AccesoEnEliminacion() => CuentaEnEliminacionPantalla(
           alConservada: context.read<AccesoCubit>().cuentaConservada,

@@ -30,8 +30,6 @@
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>AgroYa usa tu ubicación solo mientras usas la app, cuando tocas «Usar mi ubicación», para centrar el mapa donde estás. Tu ubicación se usa solo en este teléfono (puede quedar guardada aquí la última posición conocida): no se envía a AgroYa ni a otras personas, y nunca se sigue en vivo ni en segundo plano.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>AgroYa usa Face ID para desbloquear tu sesión en este teléfono si lo activas. La huella o el rostro no salen del teléfono: AgroYa nunca los recibe.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

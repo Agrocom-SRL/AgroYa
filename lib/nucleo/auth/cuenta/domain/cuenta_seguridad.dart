@@ -295,6 +295,6 @@ abstract interface class CuentaSeguridadRepositorio {
   Future<EliminacionCuenta> conservarCuenta();
 }
 
-/// Renueva la sesión al desbloquear con biometría. Lo implementa
+/// Renueva la sesión al abrir la app con sesión guardada. Lo implementa
 /// [CuentaSeguridadRepositorio].
 typedef RenovadorSesion = Future<bool> Function();

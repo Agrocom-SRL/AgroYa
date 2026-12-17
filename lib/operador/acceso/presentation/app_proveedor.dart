@@ -54,7 +54,6 @@ class AppProveedor extends StatelessWidget {
           // instala las localizaciones; la app va fija en español.
           AppLocalizationsEs(),
           sesionExpirada: acceso.sesionExpirada,
-          bloqueo: acceso.bloqueo,
           renovarSesion: acceso.renovarSesion,
         )..iniciar(),
         child: TemaVisualApp(

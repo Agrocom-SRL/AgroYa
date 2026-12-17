@@ -7,13 +7,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-// `local_auth` (desbloqueo con huella o rostro, ADR 0026) muestra el aviso del
-// sistema como un fragmento: exige una actividad de fragmentos.
-class MainActivity : FlutterFragmentActivity() {
+class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Dice si el build trae clave de Google Maps (sin ella, los mapas usan

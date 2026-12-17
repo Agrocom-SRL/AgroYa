@@ -13,7 +13,6 @@ import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
@@ -297,7 +296,6 @@ class DependenciasAccesoProveedor {
     required this.registroDrones,
     this.sesionExpirada,
     this.nota,
-    this.bloqueo,
     this.renovarSesion,
   });
 
@@ -310,11 +308,7 @@ class DependenciasAccesoProveedor {
   /// Host y versión al pie del ingreso.
   final String? nota;
 
-  /// Desbloqueo con huella o rostro (ADR 0026); sin él, la app entra directo
-  /// con la sesión guardada.
-  final BloqueoBiometrico? bloqueo;
-
-  /// Renueva el token al desbloquear con la biometría si le quedan pocos
-  /// días (`POST /api/auth/renovar`).
+  /// Renueva el token al abrir con sesión guardada si le quedan pocos días
+  /// (`POST /api/auth/renovar`, ADR 0052).
   final RenovadorSesion? renovarSesion;
 }

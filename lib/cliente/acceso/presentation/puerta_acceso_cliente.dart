@@ -4,12 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../l10n/app_localizations_es.dart';
-import '../../../nucleo/auth/bloqueo_biometrico.dart';
 import '../../../nucleo/auth/cuenta/presentation/recordatorio_verificar_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
-import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
 import '../../../nucleo/auth/presentation/portada_acceso_pantalla.dart';
 import '../../../nucleo/auth/prerregistro_store.dart';
 import '../../../nucleo/legal/presentation/compuerta_legal.dart';
@@ -35,7 +32,6 @@ class PuertaAccesoCliente extends StatefulWidget {
     required this.dentro,
     this.notaAcceso,
     this.sesionExpirada,
-    this.bloqueo,
     this.prerregistro = const PrerregistroStore(),
     super.key,
   });
@@ -44,9 +40,6 @@ class PuertaAccesoCliente extends StatefulWidget {
   /// pregunta si se continúa antes de mostrar la entrada (ADR 0045, nota
   /// 2026-12-15).
   final PrerregistroStore prerregistro;
-
-  /// Desbloqueo con huella o rostro al abrir con sesión guardada (opcional).
-  final BloqueoBiometrico? bloqueo;
 
   final WidgetBuilder dentro;
   final String? notaAcceso;
@@ -62,11 +55,7 @@ class PuertaAccesoCliente extends StatefulWidget {
 class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
   late final ArranqueCubit _arranque = ArranqueCubit(
     context.read<AccesoRepositorio>(),
-    bloqueo: widget.bloqueo,
     renovarSesion: _renovador(context),
-    // Este estado vive antes de que haya localizaciones en el árbol; la app
-    // va fija en español.
-    l10n: AppLocalizationsEs(),
   );
 
   /// La renovación de la sesión existe solo si la app provee la seguridad de
@@ -252,14 +241,6 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
                 nota: _vencida
                     ? AppLocalizations.of(context).accesoSesionVencioEntraNuevo
                     : widget.notaAcceso,
-              ),
-            ),
-            EtapaArranque.bloqueada => (
-              'bloqueada',
-              PantallaBloqueoBiometrico(
-                desbloqueando: estado.desbloqueando,
-                alDesbloquear: _arranque.desbloquear,
-                alEntrarConCelular: _arranque.entrarConCelularTrasBloqueo,
               ),
             ),
             EtapaArranque.enEliminacion => (
