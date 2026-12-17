@@ -81,12 +81,14 @@ EstadoCuentaProveedor _con(
   List<TipoDocumentoProveedor> faltantes = const [
     TipoDocumentoProveedor.cedulaAnverso,
   ],
+  List<TipoDocumentoProveedor>? porSubir,
 }) => EstadoCuentaProveedor(
   proveedorId: 1,
   aprobacion: a,
   motivo: motivo,
   siguientePaso: siguientePaso,
   documentosFaltantes: faltantes,
+  documentosPorSubir: porSubir,
   aptoParaOfertas: a == EstadoAprobacion.aprobado,
   disponibilidad: const EstadoDisponibilidad(valor: Disponibilidad.disponible),
   disponibilidadEmpresa: const EstadoDisponibilidad(
@@ -120,6 +122,27 @@ void main() {
     );
     expect(find.byKey(const Key('cuenta-subir-documentos')), findsNothing);
     expect(find.byKey(const Key('cuenta-actualizar')), findsNothing);
+  });
+
+  testWidgets('un documento enviado (en revisión) ya no es un pendiente', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      CuentaProveedorDemo(
+        estado: _con(
+          EstadoAprobacion.pendiente,
+          siguientePaso: SiguientePasoProveedor.subirDocumentos,
+          faltantes: const [
+            TipoDocumentoProveedor.selfie,
+            TipoDocumentoProveedor.cedulaAnverso,
+          ],
+          porSubir: const [TipoDocumentoProveedor.selfie],
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('cuenta-falta-selfie')), findsOneWidget);
+    expect(find.byKey(const Key('cuenta-falta-cedula_anverso')), findsNothing);
   });
 
   testWidgets('sin dron: la fila «Tu dron» se toca para registrarlo', (

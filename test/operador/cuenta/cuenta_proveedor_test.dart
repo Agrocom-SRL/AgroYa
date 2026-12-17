@@ -96,6 +96,28 @@ void main() {
     });
 
     test(
+      'lo pendiente es lo que falta subir, no lo que espera aprobación',
+      () async {
+        e.servidor.responder(
+          'GET',
+          '/api/proveedores/mi',
+          cuerpo: {
+            'proveedor': {'id': 12, 'estado': 'pendiente'},
+            'documentos_faltantes': ['selfie', 'cedula_anverso'],
+            'documentos_por_subir': ['selfie'],
+            'siguiente_paso': 'subir_documentos',
+            'apto_para_ofertas': false,
+            'disponibilidad': _disp('disponible', propia: true),
+            'disponibilidad_empresa': _disp('disponible', propia: true),
+          },
+        );
+        final c = await repo.estado();
+        expect(c.documentosPorSubir, [TipoDocumentoProveedor.selfie]);
+        expect(c.pendientes, [TipoDocumentoProveedor.selfie]);
+      },
+    );
+
+    test(
       'lee el estado, lo que falta y la disponibilidad de la empresa',
       () async {
         e.servidor.responder(
@@ -122,6 +144,9 @@ void main() {
         expect(c.aprobacion, EstadoAprobacion.rechazado);
         expect(c.motivo, 'Licencia ilegible');
         expect(c.documentosFaltantes, [TipoDocumentoProveedor.cedulaAnverso]);
+        // Sin `documentos_por_subir` (servidor anterior): los faltantes.
+        expect(c.documentosPorSubir, isNull);
+        expect(c.pendientes, [TipoDocumentoProveedor.cedulaAnverso]);
         expect(c.puedeVerMapa, isFalse);
         expect(c.disponibilidad.laCambioLaEmpresa, isTrue);
         expect(c.disponibilidadEmpresa.laCambioLaEmpresa, isFalse);

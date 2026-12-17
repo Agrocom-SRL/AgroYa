@@ -130,10 +130,11 @@ class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
 ///   y qué significa y, mientras la cuenta está pendiente, el paso a paso
 ///   (registro, documentos, revisión) con el paso en curso; el motivo, si lo
 ///   hay, en un aviso de alerta.
-/// - «Qué falta»: una fila tocable por cada cosa pendiente (cada documento,
-///   el dron o sus fotos) que lleva directo a donde se completa. Al volver se
-///   relee el estado; también al tirar hacia abajo y cuando el servidor avisa
-///   un cambio de la cuenta. No hay botón «Actualizar» ni «Subir
+/// - «Qué falta»: una fila tocable por cada cosa que la persona todavía
+///   tiene que hacer (cada documento sin enviar, el dron o sus fotos) que
+///   lleva directo a donde se completa; un documento enviado (en revisión)
+///   ya no aparece. Al volver se relee el estado; también al tirar hacia
+///   abajo y cuando el servidor avisa un cambio de la cuenta. No hay botón «Actualizar» ni «Subir
 ///   documentos».
 /// - Al pie, solo tras un rechazo, la acción principal «Volver a enviar a
 ///   revisión». Acciones de 56 (72 en el oscuro de campo).
@@ -303,14 +304,12 @@ class EstadoCuentaPantalla extends StatelessWidget {
               key: const Key('cuenta-que-falta'),
               titulo: l10n.cuentaQueFalta,
               filas: [
-                if (cuenta.documentosFaltantes.isEmpty &&
-                    !faltaDron &&
-                    !faltanFotosDron)
+                if (cuenta.pendientes.isEmpty && !faltaDron && !faltanFotosDron)
                   FilaAjusteCampo(
                     icono: Icons.task_alt_rounded,
                     titulo: l10n.cuentaNadaFalta,
                   ),
-                for (final tipo in cuenta.documentosFaltantes)
+                for (final tipo in cuenta.pendientes)
                   FilaAjusteCampo(
                     clave: Key('cuenta-falta-${tipo.codigo}'),
                     icono: tipo.icono,
