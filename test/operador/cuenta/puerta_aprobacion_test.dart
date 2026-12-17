@@ -162,6 +162,38 @@ void main() {
     expect(find.text('Tu dron'), findsOneWidget);
   });
 
+  testWidgets('en revisión sin pendientes: lleva al mapa (ADR 0058)', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      CuentaProveedorDemo(
+        estado: _con(
+          EstadoAprobacion.pendiente,
+          siguientePaso: SiguientePasoProveedor.enRevision,
+          faltantes: const [TipoDocumentoProveedor.selfie],
+          porSubir: const [],
+        ),
+      ),
+    );
+    expect(find.text('MAPA-DE-SOLICITUDES'), findsOneWidget);
+  });
+
+  testWidgets('rechazado: sigue en el Estado de cuenta para corregir', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      CuentaProveedorDemo(
+        estado: _con(
+          EstadoAprobacion.rechazado,
+          siguientePaso: SiguientePasoProveedor.corregir,
+        ),
+      ),
+    );
+    expect(find.text('MAPA-DE-SOLICITUDES'), findsNothing);
+  });
+
   testWidgets('el aviso del servidor de que la cuenta cambió la relee sola', (
     tester,
   ) async {

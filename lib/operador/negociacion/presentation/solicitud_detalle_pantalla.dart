@@ -13,6 +13,9 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/operador/cuenta/presentation/hoja_cuenta_en_revision.dart';
+import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
@@ -822,17 +825,45 @@ class _Pie extends StatelessWidget {
   final OfertarEstado estado;
   final double margen;
 
+  /// La cuenta en revisión ve el detalle pero no oferta (ADR 0058): lo dice
+  /// el servidor (`puede_ofertar` de `mis-datos`). Si no puede, la hoja lo
+  /// explica y lleva al Estado de cuenta. Sin dato (sin red), deja seguir: el
+  /// servidor responde `403 cuenta_no_aprobada` si corresponde.
+  Future<bool> _puedeOfertar(BuildContext context) async {
+    final repo = context.read<EstadoCuentaRepositorio?>();
+    if (repo == null) return true;
+    final EstadoCuenta cuenta;
+    try {
+      cuenta = await repo.cargar();
+    } on Object {
+      return true;
+    }
+    if (cuenta.puedeOfertar || !context.mounted) return cuenta.puedeOfertar;
+    await mostrarHojaCuentaEnRevision(
+      context,
+      detalle: AppLocalizations.of(context).cuentaEnRevisionOfertar,
+      alVerEstado: () => unawaited(EstadoCuentaPantalla.abrir(context)),
+    );
+    return false;
+  }
+
   /// El precio se elige en la pantalla de negociación (el selector −/+ con el
   /// total a la vista y la nota «¿Por qué este precio?»).
-  Future<void> _ofertar(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          NegociacionPantalla(solicitudId: solicitud.id, solicitud: solicitud),
-    ),
-  );
+  Future<void> _ofertar(BuildContext context) async {
+    if (!await _puedeOfertar(context) || !context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NegociacionPantalla(
+          solicitudId: solicitud.id,
+          solicitud: solicitud,
+        ),
+      ),
+    );
+  }
 
   /// Aceptar el precio del cliente: la hoja pide la nota opcional y confirma.
   Future<void> _aceptar(BuildContext context) async {
+    if (!await _puedeOfertar(context) || !context.mounted) return;
     final cubit = context.read<OfertarCubit>();
     final nota = await pedirNotaAlAceptar(context, solicitud: solicitud);
     if (nota == null) return;

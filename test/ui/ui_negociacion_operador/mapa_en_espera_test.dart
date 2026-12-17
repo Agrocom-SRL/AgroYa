@@ -43,6 +43,8 @@ const _espera = EstadoCuenta(
   documentosFaltantes: ['selfie', 'documento_identidad'],
   puedePublicar: false,
   recibeSolicitudes: false,
+  veSolicitudes: false,
+  puedeOfertar: false,
 );
 
 void main() {
@@ -68,7 +70,7 @@ void main() {
     envoltorios: envoltorios,
   );
 
-  testWidgets('recibe_solicitudes falso: motivo y acceso, sin la lista', (
+  testWidgets('ve_solicitudes falso: motivo y acceso, sin la lista', (
     tester,
   ) async {
     final c = await cubit(_espera);

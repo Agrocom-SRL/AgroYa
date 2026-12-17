@@ -197,8 +197,9 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
             BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
               builder: (context, estado) {
                 // La cuenta en espera no ve solicitudes nuevas: el motivo y el
-                // acceso a los documentos van en lugar de la lista.
-                if (!servidor.recibeSolicitudes ||
+                // acceso a los documentos van en lugar de la lista. La cuenta
+                // en revisión sí las ve (`ve_solicitudes`, ADR 0058).
+                if (!servidor.veSolicitudes ||
                     estado.estado == EstadoMapa.enEspera) {
                   return MercadoEnEspera(
                     estado: EstadoCuenta(
@@ -208,6 +209,8 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                       documentosFaltantes: servidor.documentosFaltantes,
                       puedePublicar: false,
                       recibeSolicitudes: false,
+                      veSolicitudes: false,
+                      puedeOfertar: false,
                     ),
                     alVolver: widget.estadoCuenta?.cargar,
                   );

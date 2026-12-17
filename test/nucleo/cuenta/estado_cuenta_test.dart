@@ -23,6 +23,31 @@ void main() {
     expect(e.recibeSolicitudes, isFalse);
   });
 
+  test(
+    'la cuenta en revisión ve las solicitudes pero no oferta (ADR 0058)',
+    () {
+      final e = mapearEstadoCuenta({
+        'en_espera': null,
+        'permisos': {
+          'puede_publicar': false,
+          'recibe_solicitudes': false,
+          've_solicitudes': true,
+          'puede_ofertar': false,
+        },
+      });
+      expect(e.veSolicitudes, isTrue);
+      expect(e.puedeOfertar, isFalse);
+    },
+  );
+
+  test('servidor anterior sin ve_solicitudes: vale recibe_solicitudes', () {
+    final e = mapearEstadoCuenta({
+      'permisos': {'puede_publicar': false, 'recibe_solicitudes': false},
+    });
+    expect(e.veSolicitudes, isFalse);
+    expect(e.puedeOfertar, isFalse);
+  });
+
   test('sin permisos ni espera no bloquea nada', () {
     final e = mapearEstadoCuenta({'en_espera': null});
     expect(e.enEspera, isFalse);
