@@ -301,7 +301,7 @@ void main() {
       }
     });
 
-    testWidgets('el pie lleva la acción principal ámbar en el cliente', (
+    testWidgets('el pie lleva la acción principal naranja en el cliente', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -317,11 +317,11 @@ void main() {
       final paleta = PaletaCampo.claroCliente;
       expect(
         boton.style!.backgroundColor!.resolve(<WidgetState>{}),
-        paleta.ambar,
+        paleta.botonPrincipal,
       );
       expect(
         boton.style!.foregroundColor!.resolve(<WidgetState>{}),
-        paleta.sobreAmbar,
+        paleta.sobreBotonPrincipal,
       );
     });
   });

@@ -58,7 +58,7 @@ Color? _color(WidgetTester tester, Key clave) {
 }
 
 void main() {
-  testWidgets('el ámbar está en el contador y en la acción de cada tema', (
+  testWidgets('el contador va en ámbar y la acción en naranja en cada tema', (
     tester,
   ) async {
     await _abrir(tester);
@@ -71,7 +71,7 @@ void main() {
       );
       expect(
         _color(tester, Key('apariencia-accion-${modo.name}')),
-        p.ambar,
+        p.botonPrincipal,
         reason: modo.name,
       );
     }

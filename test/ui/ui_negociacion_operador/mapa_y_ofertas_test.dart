@@ -464,7 +464,7 @@ void main() {
     });
 
     testWidgets('tocar un pin resalta su tarjeta y muestra «Ver y ofertar» '
-        'en ámbar', (tester) async {
+        'en el naranja del botón principal', (tester) async {
       await abrir(tester);
       // Sin solicitud elegida no hay acción principal.
       expect(accion, findsNothing);
@@ -473,7 +473,7 @@ void main() {
       expect(elegida.seleccionada, isTrue);
       expect(accion, findsOneWidget);
       expect(find.text('Ver y ofertar'), findsOneWidget);
-      expect(fondoAccion(tester), paleta(tester).ambar);
+      expect(fondoAccion(tester), paleta(tester).botonPrincipal);
       expect(tester.getSize(accion).height, greaterThanOrEqualTo(56));
       await decodificarImagenes(tester);
       await golden(tester, 'mapa_seleccion_412x915_x1');
@@ -485,7 +485,7 @@ void main() {
       );
     });
 
-    testWidgets('con la negociación cerrada, la acción no es ámbar', (
+    testWidgets('con la negociación cerrada, la acción no es la principal', (
       tester,
     ) async {
       await abrir(tester);
@@ -841,7 +841,7 @@ void main() {
       await abrir(tester, id: 1);
       await bajarHasta(tester, find.text('Precio del cliente'));
       expect(find.byType(TarjetaTotalCampo), findsNothing);
-      // Superficie neutra: el ámbar queda para la acción principal.
+      // Superficie neutra: el color fuerte queda para la acción principal.
       expect(find.byType(TarjetaPrecioContraparteCampo), findsNothing);
       final precio = tester.widget<CifraCampo>(
         find.byKey(const ValueKey('detalle-precio-cliente')),

@@ -319,6 +319,65 @@ void main() {
     );
   });
 
+  group('botón principal (ADR 0057)', () {
+    final paletas = {
+      'claro cliente': PaletaCampo.deModo(
+        ModoVisualCampo.claro,
+        flavor: Flavor.cliente,
+      ),
+      'claro operador': PaletaCampo.deModo(
+        ModoVisualCampo.claro,
+        flavor: Flavor.operador,
+      ),
+      'oscuro cliente': PaletaCampo.deModo(
+        ModoVisualCampo.oscuro,
+        flavor: Flavor.cliente,
+      ),
+      'oscuro operador': PaletaCampo.deModo(
+        ModoVisualCampo.oscuro,
+        flavor: Flavor.operador,
+      ),
+    };
+
+    test('es naranja #FF6A00 con texto blanco en las dos apps y temas', () {
+      paletas.forEach((nombre, p) {
+        expect(p.botonPrincipal, const Color(0xFFFF6A00), reason: nombre);
+        expect(p.sobreBotonPrincipal, const Color(0xFFFFFFFF), reason: nombre);
+      });
+    });
+
+    // Excepción explícita al AA (decisión del dueño 2026-12-17, ADR 0057):
+    // el blanco sobre #FF6A00 da ~2,9:1, por debajo del 4,5:1 de texto
+    // normal. Solo este par queda exento; los demás rellenos y contenedores
+    // siguen exigiendo AA o AAA en las pruebas de arriba. Este piso evita
+    // que el par empeore más de lo que se aceptó.
+    test('blanco sobre naranja: excepción aceptada, sin empeorar', () {
+      final p = paletas.values.first;
+      final ratio = ContrasteWcag.ratio(
+        p.sobreBotonPrincipal,
+        p.botonPrincipal,
+      );
+      expect(ratio, greaterThanOrEqualTo(2.8));
+      expect(ratio, lessThan(ContrasteWcag.aaTexto));
+    });
+
+    test('presionado oscurece el naranja y mejora el contraste', () {
+      final p = paletas.values.first;
+      expect(
+        ContrasteWcag.ratio(p.sobreBotonPrincipal, p.botonPrincipalPresionado),
+        greaterThan(
+          ContrasteWcag.ratio(p.sobreBotonPrincipal, p.botonPrincipal),
+        ),
+      );
+      expect(
+        p.capaBotonPrincipal.resolve({WidgetState.pressed}),
+        p.botonPrincipalPresionado,
+      );
+      expect(p.capaBotonPrincipal.resolve({WidgetState.disabled}), isNull);
+      expect(p.capaBotonPrincipal.resolve(<WidgetState>{}), isNull);
+    });
+  });
+
   test('el claro del cliente usa los tokens del handoff', () {
     const p = PaletaCampo.claroCliente;
     expect(p.cabecera, const Color(0xFF0F3D2A));

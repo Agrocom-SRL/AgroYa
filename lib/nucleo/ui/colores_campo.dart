@@ -17,8 +17,8 @@ abstract final class ColoresCampo {
   static const Color verdeHierba = Color(0xFF1A6420);
 
   /// Naranja de marca (#FF6A00): el marcador que la persona coloca en el
-  /// mapa para ubicar su propiedad. Solo para ese marcador, no para botones
-  /// ni texto.
+  /// mapa para ubicar su propiedad y, desde el ADR 0057, el relleno del
+  /// botón principal ([naranjaBoton]). Nunca como color de texto.
   static const Color naranjaMarca = Color(0xFFFF6A00);
 
   // --- Tema claro del cliente (handoff «AgroYa Cliente») ---
@@ -51,8 +51,24 @@ abstract final class ColoresCampo {
   static const Color esqueletoCliente = Color(0xFFE6EAE4);
   static const Color esqueletoBrilloCliente = Color(0xFFEEF1EC);
 
-  /// Ámbar del cliente: solo acción principal y contador de notificaciones.
+  /// Ámbar del cliente: contador de notificaciones, marcas y pines (la
+  /// acción principal usa [naranjaBoton] desde el ADR 0057).
   static const Color ambarCliente = Color(0xFFF5A524);
+
+  /// Relleno del botón principal en los dos flavors y los dos temas
+  /// (ADR 0057, decisión del dueño 2026-12-17): naranja con texto e ícono
+  /// blancos ([sobreNaranjaBoton]). El blanco da 2,9:1 sobre este naranja:
+  /// por debajo del 4,5:1 de AA para texto normal, excepción aceptada por el
+  /// dueño y documentada en `paleta_campo_test.dart`.
+  static const Color naranjaBoton = naranjaMarca;
+
+  /// Botón principal presionado (y, a medias, con foco o el puntero
+  /// encima): el mismo naranja oscurecido, para que el toque se note sin
+  /// cambiar de familia.
+  static const Color naranjaBotonPresionado = Color(0xFFD45800);
+
+  /// Texto e ícono sobre [naranjaBoton].
+  static const Color sobreNaranjaBoton = Color(0xFFFFFFFF);
 
   /// Ámbar como texto de advertencia («Muchos obstáculos»).
   static const Color ambarTextoCliente = Color(0xFF8A5A00);

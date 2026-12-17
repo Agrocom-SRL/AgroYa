@@ -6,8 +6,8 @@ import 'contenido_envio_campo.dart';
 
 /// Átomo «botón principal»: la acción principal de la pantalla, una por
 /// pantalla, con un ícono opcional a la izquierda. Alto mínimo 56 (guantes,
-/// sol directo). Por defecto es el CTA ámbar (el 10 % del
-/// sistema 60/30/10) con texto grafito, en todas las pantallas y los dos
+/// sol directo). Es el CTA naranja `#FF6A00` (el 10 % del sistema 60/30/10)
+/// con texto e ícono blancos (ADR 0057), en todas las pantallas y los dos
 /// temas: no hay otra apariencia de acción principal.
 ///
 /// La forma y la etiqueta salen del [TemaCampo] instalado: en el `operador`,
@@ -58,8 +58,8 @@ class BotonPrimarioCampo extends StatelessWidget {
     final paleta = context.paleta;
     final tema = context.temaCampo;
     final etiqueta = tema.estiloBotonPrincipal;
-    final fondo = paleta.ambar;
-    final sobreFondo = paleta.sobreAmbar;
+    final fondo = paleta.botonPrincipal;
+    final sobreFondo = paleta.sobreBotonPrincipal;
     final boton = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: altoMinimo),
       child: FilledButton(
@@ -75,7 +75,7 @@ class BotonPrimarioCampo extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(tema.radioBotonPrincipal),
           ),
-        ),
+        ).copyWith(overlayColor: paleta.capaBotonPrincipal),
         child: ContenidoEnvioCampo(
           enviando: enviando,
           textoEnviando: textoEnviando,

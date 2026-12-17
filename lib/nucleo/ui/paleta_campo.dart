@@ -680,3 +680,34 @@ extension FocoAmbarPaleta on PaletaCampo {
   /// que el texto seleccionado siga leyéndose.
   Color get seleccionAmbar => focoAmbar.withValues(alpha: 0.35);
 }
+
+/// El botón principal (ADR 0057): naranja `#FF6A00` con texto e ícono
+/// blancos, igual en los dos flavors y los dos temas. Es un rol propio, no
+/// [PaletaCampo.ambar]: el ámbar sigue en lo que pide atención (contadores,
+/// pines, marcas de elegido, el «+» de la cabecera).
+extension BotonPrincipalPaleta on PaletaCampo {
+  /// Relleno del botón principal.
+  Color get botonPrincipal => ColoresCampo.naranjaBoton;
+
+  /// Texto e ícono sobre [botonPrincipal].
+  Color get sobreBotonPrincipal => ColoresCampo.sobreNaranjaBoton;
+
+  /// Relleno al presionar: [botonPrincipal] oscurecido.
+  Color get botonPrincipalPresionado => ColoresCampo.naranjaBotonPresionado;
+
+  /// Capa de estado del botón principal: oscurece el naranja al presionar
+  /// y, a medias, con foco o el puntero encima (en vez del blanco que
+  /// derivaría Material de [sobreBotonPrincipal]).
+  WidgetStateProperty<Color?> get capaBotonPrincipal =>
+      WidgetStateProperty.resolveWith((estados) {
+        if (estados.contains(WidgetState.disabled)) return null;
+        if (estados.contains(WidgetState.pressed)) {
+          return botonPrincipalPresionado;
+        }
+        if (estados.contains(WidgetState.hovered) ||
+            estados.contains(WidgetState.focused)) {
+          return botonPrincipalPresionado.withValues(alpha: 0.5);
+        }
+        return null;
+      });
+}

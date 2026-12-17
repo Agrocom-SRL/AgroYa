@@ -277,13 +277,14 @@ abstract final class AgrocomThemeCampo {
       dividerColor: paleta.borde,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          // El CTA es el 10 % de acento del sistema: ámbar en todo botón lleno.
-          backgroundColor: paleta.ambar,
-          foregroundColor: paleta.sobreAmbar,
+          // El CTA es el 10 % de acento del sistema: naranja con texto
+          // blanco en todo botón lleno (ADR 0057).
+          backgroundColor: paleta.botonPrincipal,
+          foregroundColor: paleta.sobreBotonPrincipal,
           minimumSize: Size(64, altoBoton),
           shape: forma,
           textStyle: estiloBoton,
-        ),
+        ).copyWith(overlayColor: paleta.capaBotonPrincipal),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: esCliente

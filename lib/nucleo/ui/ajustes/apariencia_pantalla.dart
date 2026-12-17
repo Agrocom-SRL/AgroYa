@@ -228,10 +228,10 @@ class _VistaPrevia extends StatelessWidget {
             ),
           ),
           const SizedBox(height: EspaciadoCampo.s),
-          // La acción principal del mercado: el ámbar del 10 %.
+          // La acción principal del mercado: el naranja del botón (ADR 0057).
           _Barra(
             key: Key('apariencia-accion-${modo.name}'),
-            color: p.ambar,
+            color: p.botonPrincipal,
             ancho: double.infinity,
             alto: 16,
           ),

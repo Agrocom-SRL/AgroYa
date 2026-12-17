@@ -4,7 +4,7 @@ import '../../ui/componentes/contenido_envio_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 
-/// Acción principal de una pantalla del marketplace: botón ámbar del tema a
+/// Acción principal de una pantalla del marketplace: botón naranja del tema a
 /// ancho completo, con estado de envío. Mientras [enviando] no acepta toques,
 /// muestra el gerundio ([textoEnviando]) con un indicador y lo anuncia a los
 /// lectores de pantalla.
@@ -58,8 +58,8 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
     final paleta = context.paleta;
     final activo = widget.onPressed != null && !widget.enviando;
     final reducido = MovimientoCampo.reducido(context);
-    final fondo = paleta.ambar;
-    final sobreFondo = paleta.sobreAmbar;
+    final fondo = paleta.botonPrincipal;
+    final sobreFondo = paleta.sobreBotonPrincipal;
     return semanticaDeEnvio(
       context,
       enviando: widget.enviando,
