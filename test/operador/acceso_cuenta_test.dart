@@ -1,6 +1,6 @@
 // Acceso del operador según el contrato de cuenta: `app` en el ingreso, `429`,
 // `403 tipo_de_cuenta_incorrecto`, `409 cuenta_ya_registrada`, sesión
-// restringida por eliminación, renovación al desbloquear y `siguiente_paso`.
+// restringida por eliminación, renovación al abrir y `siguiente_paso`.
 
 import 'dart:typed_data';
 
@@ -8,9 +8,6 @@ import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
-import 'package:agroya/nucleo/auth/biometria.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
@@ -93,22 +90,11 @@ void main() {
   });
 
   group('AccesoCubit', () {
-    late BiometriaFalsa biometria;
-    late BloqueoBiometricoStoreEnMemoria store;
-    late BloqueoBiometrico bloqueo;
-
-    setUp(() {
-      biometria = BiometriaFalsa();
-      store = BloqueoBiometricoStoreEnMemoria(activo: true);
-      bloqueo = BloqueoBiometrico(biometria, store);
-    });
-
-    test('al desbloquear con la biometría renueva la sesión', () async {
+    test('con sesión guardada entra directo y renueva la sesión', () async {
       var renovaciones = 0;
       final c = AccesoCubit(
         _Acceso()..sesion = _sesion(),
         AppLocalizationsEs(),
-        bloqueo: bloqueo,
         renovarSesion: () async {
           renovaciones++;
           return true;
@@ -120,13 +106,11 @@ void main() {
       await c.close();
     });
 
-    test('cancelar la biometría no renueva ni entra', () async {
-      biometria.resultado = ResultadoBiometria.cancelado;
+    test('sin sesión guardada no renueva nada', () async {
       var renovaciones = 0;
       final c = AccesoCubit(
-        _Acceso()..sesion = _sesion(),
+        _Acceso(),
         AppLocalizationsEs(),
-        bloqueo: bloqueo,
         renovarSesion: () async {
           renovaciones++;
           return true;
@@ -134,7 +118,7 @@ void main() {
       );
       await c.iniciar();
       expect(renovaciones, 0);
-      expect(c.state, isA<AccesoBloqueado>());
+      expect(c.state, isA<AccesoSinSesion>());
       await c.close();
     });
 
