@@ -1240,10 +1240,10 @@
   "proveedorAccesoSinConexionNecesitasSenal": "Sin conexión. Necesitas señal para ingresar; lo que ya guardaste en el teléfono sigue ahí.",
   "proveedorAccesoEstaCuentaEstaApp": "Esta cuenta no es de esta app.",
   "proveedorAccesoPudimosEntrarIntentaNuevo": "No pudimos ingresar. Vuelve a intentarlo en un momento.",
-  "proveedorEntradaVerificacionVencida": "La verificación del número venció. Verifícalo de nuevo para ingresar.",
+  "proveedorEntradaVerificacionVencida": "Tu verificación venció. Pide un código nuevo para ingresar.",
   "proveedorEntradaCuentaDeshabilitada": "Esta cuenta está deshabilitada. Escribe a soporte para revisarla.",
-  "proveedorEntradaTelefonoEnConflicto": "No es posible ingresar con este número. Escribe a soporte para resolverlo.",
-  "proveedorEntradaNoDisponible": "El ingreso con el celular no está disponible ahora. Vuelve a intentarlo más tarde.",
+  "proveedorEntradaTelefonoEnConflicto": "No es posible ingresar con este correo. Escribe a soporte para resolverlo.",
+  "proveedorEntradaNoDisponible": "El ingreso con el correo no está disponible ahora. Vuelve a intentarlo más tarde.",
   "proveedorNegociacionSinConexionPuedeQue": "Sin conexión: puede que lo que ves esté desactualizado.",
   "proveedorNegociacionListoClienteEligioPuedes": "¡Listo! El cliente te eligió. Ya puedes escribirle desde «Servicio».",
   "proveedorNegociacionRechazasteOfertaDelCliente": "Rechazaste la oferta del cliente.",
@@ -1611,8 +1611,10 @@
   "verifWaCambiarNumero": "Cambiar el número",
   "verifWaReintentar": "Reintentar",
   "verifWaPreparando": "Preparando tu código…",
-  "verifWaTokenVencido": "La verificación de tu número venció. Verifícalo de nuevo para crear tu cuenta.",
+  "verifWaTokenVencido": "Tu verificación venció. Pide un código nuevo para crear tu cuenta.",
   "verifWaNumeroVerificado": "Celular verificado",
+  "registroCorreoVerificado": "Correo verificado",
+  "@registroCorreoVerificado": {"description": "Fila de solo lectura del registro del operador con el correo que recibió el código (ADR 0053)."},
   "verifWaPorSms": "Recibir un código por SMS",
   "verifWaAvisoAccion": "Verificar",
   "verifWaRecordatorio": "Tu celular aún no está verificado.",
@@ -2706,15 +2708,6 @@
   "registroCelularDemasiadoLargo": "Es muy largo. Usa {maximo} caracteres o menos.",
   "@registroCelularDemasiadoLargo": {"description": "Error bajo el campo de nombre o apellido que pasa el máximo de 80 caracteres.", "placeholders": {"maximo": {"type": "int"}}},
 
-  "accesoDestinoSemantica": "Dónde recibir el código",
-  "@accesoDestinoSemantica": {"description": "Etiqueta accesible del selector Celular o Correo del acceso (ADR 0049)."},
-
-  "accesoDestinoCelular": "Celular",
-  "@accesoDestinoCelular": {"description": "Opción del selector: el código llega por SMS al celular."},
-
-  "accesoDestinoCorreo": "Correo",
-  "@accesoDestinoCorreo": {"description": "Opción del selector: el código llega al correo."},
-
   "accesoCorreoEtiqueta": "Correo",
   "@accesoCorreoEtiqueta": {"description": "Etiqueta del campo de correo del acceso."},
 
@@ -2727,11 +2720,11 @@
   "accesoCorreoNoValido": "Revisa el correo: debe tener la forma nombre@dominio.com.",
   "@accesoCorreoNoValido": {"description": "Error bajo el campo de correo cuando la forma no es válida."},
 
-  "registroCelularTitulo": "¿Dónde te enviamos el código?",
-  "@registroCelularTitulo": {"description": "Título de la pantalla 2 del registro (celular)."},
+  "registroCelularTitulo": "¿Cuál es tu correo?",
+  "@registroCelularTitulo": {"description": "Título del paso del registro donde se escribe el correo que recibe el código (ADR 0053)."},
 
-  "registroCelularApoyo": "Elige tu celular o tu correo. Te enviaremos un código.",
-  "@registroCelularApoyo": {"description": "Texto de apoyo de la pantalla del celular."},
+  "registroCelularApoyo": "Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.",
+  "@registroCelularApoyo": {"description": "Texto de apoyo del paso del correo del registro."},
 
   "registroCelularEtiqueta": "Celular",
   "@registroCelularEtiqueta": {"description": "Etiqueta del campo de celular del registro."},
@@ -2748,8 +2741,8 @@
   "registroCelularNoValido": "Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.",
   "@registroCelularNoValido": {"description": "Error bajo el campo de celular cuando el servidor dice que el número no es válido."},
 
-  "registroOtroContactoAyuda": "Te sirve para recuperar tu cuenta. Lo verificas después en tu perfil, en «Recuperar tu cuenta».",
-  "@registroOtroContactoAyuda": {"description": "Ayuda bajo el campo opcional del registro para el otro contacto (el correo si entró con el celular, o el celular si entró con el correo)."},
+  "registroOtroContactoAyuda": "Es tu número de contacto. No necesitas verificarlo.",
+  "@registroOtroContactoAyuda": {"description": "Ayuda bajo el campo obligatorio del celular de contacto en el registro: no se verifica (ADR 0053)."},
 
   "registroCelularEnviarCodigo": "Enviar código",
   "@registroCelularEnviarCodigo": {"description": "Botón principal de la pantalla del celular: pide el envío del código."},
@@ -2766,8 +2759,8 @@
   "codigoCelularReenvioEn": "Podrás pedir otro código en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}",
   "@codigoCelularReenvioEn": {"description": "Cuenta regresiva del reenvío; los segundos los entrega el servidor.", "placeholders": {"segundos": {"type": "int"}}},
 
-  "codigoCelularCambiarNumero": "Cambiar número",
-  "@codigoCelularCambiarNumero": {"description": "Acción siempre visible para volver al paso del celular sin perder el nombre."},
+  "codigoCelularCambiarNumero": "Cambiar correo",
+  "@codigoCelularCambiarNumero": {"description": "Acción de «Escribe el código»: vuelve a escribir el correo."},
 
   "codigoCelularEnviando": "Enviando código…",
   "@codigoCelularEnviando": {"description": "Estado de carga al pedir el envío del código."},
@@ -2791,28 +2784,28 @@
   "codigoCelularVence": "El código vence en {tiempo}.",
   "@codigoCelularVence": {"description": "Aviso de vencimiento; el tiempo restante lo formatea la pantalla.", "placeholders": {"tiempo": {"type": "String"}}},
 
-  "registroCelularTokenInvalido": "Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.",
+  "registroCelularTokenInvalido": "Tu verificación venció. Pide un código nuevo para crear tu cuenta.",
   "@registroCelularTokenInvalido": {"description": "Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de crear la cuenta."},
 
-  "entradaCelularTitulo": "Ingresa con tu celular o correo",
-  "@entradaCelularTitulo": {"description": "Título de la entrada del cliente: solo pide el celular (ADR 0045, etapa 3)."},
+  "entradaCelularTitulo": "Ingresa con tu correo",
+  "@entradaCelularTitulo": {"description": "Título de la pantalla de ingreso: el código llega solo al correo (ADR 0053)."},
 
-  "entradaCelularApoyo": "Te enviaremos un código para confirmar que es tuyo.",
+  "entradaCelularApoyo": "Te enviaremos un código a tu correo para confirmar que es tuyo.",
   "@entradaCelularApoyo": {"description": "Texto de apoyo de la entrada por celular."},
 
   "entradaCelularCrearCuenta": "¿No tienes cuenta? Crear cuenta",
   "@entradaCelularCrearCuenta": {"description": "Enlace de la entrada por celular que abre el registro (nombre, celular y código)."},
 
-  "entradaCelularTokenInvalido": "Tu verificación venció. Verifica tu celular otra vez para ingresar.",
+  "entradaCelularTokenInvalido": "Tu verificación venció. Pide un código nuevo para ingresar.",
   "@entradaCelularTokenInvalido": {"description": "Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de entrar."},
 
   "entradaCelularCuentaDeshabilitada": "Esta cuenta está deshabilitada. Escribe a soporte para revisarla.",
   "@entradaCelularCuentaDeshabilitada": {"description": "403 cuenta_deshabilitada al entrar con el celular."},
 
-  "entradaCelularTelefonoEnConflicto": "No se puede ingresar con este número. Escribe a soporte para resolverlo.",
+  "entradaCelularTelefonoEnConflicto": "No se puede ingresar con este correo. Escribe a soporte para resolverlo.",
   "@entradaCelularTelefonoEnConflicto": {"description": "409 telefono_en_conflicto al entrar con el celular."},
 
-  "entradaCelularCuentaAjena": "Este número no tiene una cuenta de cliente.",
+  "entradaCelularCuentaAjena": "Este correo no tiene una cuenta de cliente.",
   "@entradaCelularCuentaAjena": {"description": "El número tiene cuenta, pero de otra app (p. ej. operador)."},
   "registroRetomarTitulo": "¿Deseas continuar con el registro de {nombre}?",
   "@registroRetomarTitulo": {"description": "Al abrir la app con un registro a medias guardado en el teléfono.", "placeholders": {"nombre": {"type": "String"}}},

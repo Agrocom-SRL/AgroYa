@@ -1,6 +1,6 @@
 # ADR 0050 — SMS del código con Firebase Phone Auth en la app
 
-**Estado:** Propuesta · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-16 · **Decide:** el dueño · **Contraparte:** ADR 0087 de `agroya-web` y los PR #588 y #589 de `agroya-web` (`POST /api/verificacion-celular/firebase`; contrato en `docs/api/openapi.yaml`) · **Enmienda:** ADR 0049 (punto 4, «modo del envío»).
+**Estado:** Reemplazada en parte por el ADR 0053 (acceso y registro solo por correo) · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-16 · **Decide:** el dueño · **Contraparte:** ADR 0087 de `agroya-web` y los PR #588 y #589 de `agroya-web` (`POST /api/verificacion-celular/firebase`; contrato en `docs/api/openapi.yaml`) · **Enmienda:** ADR 0049 (punto 4, «modo del envío»).
 
 ## Contexto
 

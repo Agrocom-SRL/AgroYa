@@ -33,12 +33,16 @@ Future<void> escribirNombreRegistro(
   await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
 }
 
-/// Casillas legales y celular; deja la pantalla en «Escribe el código».
+/// Casillas legales, correo y celular de contacto; deja la pantalla en «Escribe el código».
 Future<void> enviarCodigoRegistro(WidgetTester tester) async {
   await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
   await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
   await tester.enterText(
-    find.byKey(const Key('paso-celular-telefono')),
+    find.byKey(const Key('paso-celular-correo')),
+    'ana@example.com',
+  );
+  await tester.enterText(
+    find.byKey(const Key('registro-otro-celular')),
     '70000000',
   );
   await tester.pump();

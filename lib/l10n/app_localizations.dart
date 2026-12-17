@@ -6365,7 +6365,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorEntradaVerificacionVencida.
   ///
   /// In es, this message translates to:
-  /// **'La verificación del número venció. Verifícalo de nuevo para ingresar.'**
+  /// **'Tu verificación venció. Pide un código nuevo para ingresar.'**
   String get proveedorEntradaVerificacionVencida;
 
   /// No description provided for @proveedorEntradaCuentaDeshabilitada.
@@ -6377,13 +6377,13 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorEntradaTelefonoEnConflicto.
   ///
   /// In es, this message translates to:
-  /// **'No es posible ingresar con este número. Escribe a soporte para resolverlo.'**
+  /// **'No es posible ingresar con este correo. Escribe a soporte para resolverlo.'**
   String get proveedorEntradaTelefonoEnConflicto;
 
   /// No description provided for @proveedorEntradaNoDisponible.
   ///
   /// In es, this message translates to:
-  /// **'El ingreso con el celular no está disponible ahora. Vuelve a intentarlo más tarde.'**
+  /// **'El ingreso con el correo no está disponible ahora. Vuelve a intentarlo más tarde.'**
   String get proveedorEntradaNoDisponible;
 
   /// No description provided for @proveedorNegociacionSinConexionPuedeQue.
@@ -8344,7 +8344,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifWaTokenVencido.
   ///
   /// In es, this message translates to:
-  /// **'La verificación de tu número venció. Verifícalo de nuevo para crear tu cuenta.'**
+  /// **'Tu verificación venció. Pide un código nuevo para crear tu cuenta.'**
   String get verifWaTokenVencido;
 
   /// No description provided for @verifWaNumeroVerificado.
@@ -8352,6 +8352,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Celular verificado'**
   String get verifWaNumeroVerificado;
+
+  /// Fila de solo lectura del registro del operador con el correo que recibió el código (ADR 0053).
+  ///
+  /// In es, this message translates to:
+  /// **'Correo verificado'**
+  String get registroCorreoVerificado;
 
   /// No description provided for @verifWaPorSms.
   ///
@@ -14104,24 +14110,6 @@ abstract class AppLocalizations {
   /// **'Es muy largo. Usa {maximo} caracteres o menos.'**
   String registroCelularDemasiadoLargo(int maximo);
 
-  /// Etiqueta accesible del selector Celular o Correo del acceso (ADR 0049).
-  ///
-  /// In es, this message translates to:
-  /// **'Dónde recibir el código'**
-  String get accesoDestinoSemantica;
-
-  /// Opción del selector: el código llega por SMS al celular.
-  ///
-  /// In es, this message translates to:
-  /// **'Celular'**
-  String get accesoDestinoCelular;
-
-  /// Opción del selector: el código llega al correo.
-  ///
-  /// In es, this message translates to:
-  /// **'Correo'**
-  String get accesoDestinoCorreo;
-
   /// Etiqueta del campo de correo del acceso.
   ///
   /// In es, this message translates to:
@@ -14146,16 +14134,16 @@ abstract class AppLocalizations {
   /// **'Revisa el correo: debe tener la forma nombre@dominio.com.'**
   String get accesoCorreoNoValido;
 
-  /// Título de la pantalla 2 del registro (celular).
+  /// Título del paso del registro donde se escribe el correo que recibe el código (ADR 0053).
   ///
   /// In es, this message translates to:
-  /// **'¿Dónde te enviamos el código?'**
+  /// **'¿Cuál es tu correo?'**
   String get registroCelularTitulo;
 
-  /// Texto de apoyo de la pantalla del celular.
+  /// Texto de apoyo del paso del correo del registro.
   ///
   /// In es, this message translates to:
-  /// **'Elige tu celular o tu correo. Te enviaremos un código.'**
+  /// **'Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.'**
   String get registroCelularApoyo;
 
   /// Etiqueta del campo de celular del registro.
@@ -14188,10 +14176,10 @@ abstract class AppLocalizations {
   /// **'Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.'**
   String get registroCelularNoValido;
 
-  /// Ayuda bajo el campo opcional del registro para el otro contacto (el correo si entró con el celular, o el celular si entró con el correo).
+  /// Ayuda bajo el campo obligatorio del celular de contacto en el registro: no se verifica (ADR 0053).
   ///
   /// In es, this message translates to:
-  /// **'Te sirve para recuperar tu cuenta. Lo verificas después en tu perfil, en «Recuperar tu cuenta».'**
+  /// **'Es tu número de contacto. No necesitas verificarlo.'**
   String get registroOtroContactoAyuda;
 
   /// Botón principal de la pantalla del celular: pide el envío del código.
@@ -14224,10 +14212,10 @@ abstract class AppLocalizations {
   /// **'Podrás pedir otro código en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}'**
   String codigoCelularReenvioEn(int segundos);
 
-  /// Acción siempre visible para volver al paso del celular sin perder el nombre.
+  /// Acción de «Escribe el código»: vuelve a escribir el correo.
   ///
   /// In es, this message translates to:
-  /// **'Cambiar número'**
+  /// **'Cambiar correo'**
   String get codigoCelularCambiarNumero;
 
   /// Estado de carga al pedir el envío del código.
@@ -14275,19 +14263,19 @@ abstract class AppLocalizations {
   /// Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de crear la cuenta.
   ///
   /// In es, this message translates to:
-  /// **'Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.'**
+  /// **'Tu verificación venció. Pide un código nuevo para crear tu cuenta.'**
   String get registroCelularTokenInvalido;
 
-  /// Título de la entrada del cliente: solo pide el celular (ADR 0045, etapa 3).
+  /// Título de la pantalla de ingreso: el código llega solo al correo (ADR 0053).
   ///
   /// In es, this message translates to:
-  /// **'Ingresa con tu celular o correo'**
+  /// **'Ingresa con tu correo'**
   String get entradaCelularTitulo;
 
   /// Texto de apoyo de la entrada por celular.
   ///
   /// In es, this message translates to:
-  /// **'Te enviaremos un código para confirmar que es tuyo.'**
+  /// **'Te enviaremos un código a tu correo para confirmar que es tuyo.'**
   String get entradaCelularApoyo;
 
   /// Enlace de la entrada por celular que abre el registro (nombre, celular y código).
@@ -14299,7 +14287,7 @@ abstract class AppLocalizations {
   /// Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de entrar.
   ///
   /// In es, this message translates to:
-  /// **'Tu verificación venció. Verifica tu celular otra vez para ingresar.'**
+  /// **'Tu verificación venció. Pide un código nuevo para ingresar.'**
   String get entradaCelularTokenInvalido;
 
   /// 403 cuenta_deshabilitada al entrar con el celular.
@@ -14311,13 +14299,13 @@ abstract class AppLocalizations {
   /// 409 telefono_en_conflicto al entrar con el celular.
   ///
   /// In es, this message translates to:
-  /// **'No se puede ingresar con este número. Escribe a soporte para resolverlo.'**
+  /// **'No se puede ingresar con este correo. Escribe a soporte para resolverlo.'**
   String get entradaCelularTelefonoEnConflicto;
 
   /// El número tiene cuenta, pero de otra app (p. ej. operador).
   ///
   /// In es, this message translates to:
-  /// **'Este número no tiene una cuenta de cliente.'**
+  /// **'Este correo no tiene una cuenta de cliente.'**
   String get entradaCelularCuentaAjena;
 
   /// Al abrir la app con un registro a medias guardado en el teléfono.

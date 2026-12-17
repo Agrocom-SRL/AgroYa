@@ -4,16 +4,17 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import 'paso_celular_vista.dart';
 
-/// El tipo del contacto opcional: el que la persona no usó para entrar.
+/// El tipo del otro contacto: el que no recibió el código. Con el acceso solo
+/// por correo (ADR 0053) es siempre el celular.
 DestinoAcceso otroDestinoDe(DestinoAcceso destino) =>
     destino == DestinoAcceso.celular
     ? DestinoAcceso.correo
     : DestinoAcceso.celular;
 
-/// Normaliza el contacto opcional del registro (ADR 0087): vacío → `null`
-/// (no se envía); con texto, igual que el campo principal del acceso. Si la
-/// forma no es válida también devuelve `null`: antes se revisa con
-/// [errorOtroContacto]. El celular se escribe sin `+591`.
+/// Normaliza el otro contacto del registro: vacío → `null`; con texto, igual
+/// que el campo principal del acceso. Si la forma no es válida también
+/// devuelve `null`: antes se revisa con [errorOtroContacto]. El celular se
+/// escribe sin `+591`.
 String? normalizarOtroContacto(DestinoAcceso tipo, String crudo) {
   if (crudo.trim().isEmpty) return null;
   return tipo == DestinoAcceso.correo
@@ -21,24 +22,28 @@ String? normalizarOtroContacto(DestinoAcceso tipo, String crudo) {
       : normalizarCelularRegistro(crudo);
 }
 
-/// Error de forma del contacto opcional, o `null` si está vacío o es válido.
-/// Solo revisa la forma: la regla final la da el servidor.
+/// Error del otro contacto, o `null` si es válido. Es obligatorio (ADR 0053):
+/// vacío también es un error. Solo revisa la forma: la regla final la da el
+/// servidor.
 String? errorOtroContacto(
   AppLocalizations l10n,
   DestinoAcceso tipo,
   String crudo,
 ) {
-  if (crudo.trim().isEmpty) return null;
+  if (crudo.trim().isEmpty) {
+    return tipo == DestinoAcceso.correo
+        ? l10n.accesoCorreoVacio
+        : l10n.registroCelularVacio;
+  }
   if (normalizarOtroContacto(tipo, crudo) != null) return null;
   return tipo == DestinoAcceso.correo
       ? l10n.accesoCorreoNoValido
       : l10n.registroCelularNoValido;
 }
 
-/// Campo opcional del registro para el otro contacto: el correo si la
-/// persona entró con el celular, o el celular si entró con el correo. No se
-/// verifica acá: se verifica después en «Recuperar tu cuenta». Compartido por
-/// las dos apps; no guarda nada.
+/// Campo obligatorio del registro para el otro contacto: el celular, porque
+/// el código llega al correo (ADR 0053). No se verifica: es el dato de
+/// contacto. Compartido por las dos apps; no guarda nada.
 class CampoOtroContacto extends StatelessWidget {
   const CampoOtroContacto({
     required this.tipo,
@@ -71,7 +76,6 @@ class CampoOtroContacto extends StatelessWidget {
       etiqueta: correo
           ? l10n.accesoCorreoEtiqueta
           : l10n.registroCelularEtiqueta,
-      opcional: true,
       icono: correo ? Icons.mail_outline : null,
       prefijo: correo ? null : l10n.registroCelularPrefijo,
       prefijoChip: !correo,

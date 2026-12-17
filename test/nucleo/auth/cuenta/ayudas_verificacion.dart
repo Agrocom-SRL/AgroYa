@@ -6,11 +6,11 @@ import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Escribe [celular], pide el código, escribe el código demo y deja correr la
+/// Escribe el correo [celular] (ADR 0053), pide el código, escribe el código demo y deja correr la
 /// confirmación hasta que la pantalla entrega el token.
 Future<void> verificarCelularEnRegistro(
   WidgetTester tester, {
-  String celular = '77123456',
+  String celular = 'operador@example.com',
 }) async {
   await tester.pump();
   // Si el registro ya pasó por la verificación (se remontó con otra escala),
@@ -18,7 +18,7 @@ Future<void> verificarCelularEnRegistro(
   if (find.byKey(const Key('verificacion-celular')).evaluate().isEmpty) return;
   await tester.enterText(
     find.descendant(
-      of: find.byKey(const Key('paso-celular-telefono')),
+      of: find.byKey(const Key('paso-celular-correo')),
       matching: find.byType(EditableText),
     ),
     celular,
