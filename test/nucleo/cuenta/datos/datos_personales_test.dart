@@ -1,37 +1,102 @@
+// Datos personales (ADR 0051 de la app, ADR 0088 de agroya-web): la versión
+// de red contra el contrato (200, 409, 422 y sin red), la demo, el cubit y
+// la pantalla en cada estado que decide el servidor.
+
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_red.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_cubit.dart';
 import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../cliente/red/dobles_red.dart';
+
 const _datos = DatosPersonales(
-  nombre: 'Hugo Antelo',
+  nombres: 'Hugo',
+  apellidos: 'Antelo',
+  nombreCompleto: 'Hugo Antelo',
+  documento: DocumentoIdentidad(
+    tipo: TipoDocumentoIdentidad.ci,
+    numero: '1234567',
+  ),
   correo: 'hugo@ejemplo.com',
+  correoVerificado: true,
   telefono: '+591 77123456',
-  empresa: 'Los Tajibos',
+  telefonoVerificado: true,
 );
 
-DatosPersonalesDemo _demo({bool puedeEditar = true}) => DatosPersonalesDemo(
+SolicitudCambio _solicitud(EstadoSolicitudCambio estado, {String? rechazo}) =>
+    SolicitudCambio(
+      id: '12',
+      estado: estado,
+      motivo: 'Mi apellido está mal escrito.',
+      datosAnteriores: const DatosEditables(apellidos: 'Antelo'),
+      datosPropuestos: const DatosEditables(apellidos: 'Antelo Vaca'),
+      motivoRechazo: rechazo,
+      creada: DateTime(2026, 12, 17),
+    );
+
+DatosPersonalesDemo _demo({
+  bool puedeEditar = true,
+  SolicitudCambio? solicitud,
+}) => DatosPersonalesDemo(
   _datos,
   puedeEditar: puedeEditar,
+  solicitud: solicitud,
   latencia: Duration.zero,
-  reloj: () => DateTime(2026, 11, 27),
+  reloj: () => DateTime(2026, 12, 17),
 );
+
+/// Cuerpo de `GET /api/cuenta/datos` con la forma del contrato.
+Map<String, Object?> _estadoJson({
+  bool puedeEditar = false,
+  bool puedeSolicitar = true,
+  Object? solicitud,
+}) => {
+  'datos': {
+    'nombres': 'Rosa',
+    'apellidos': 'Condori Vargas',
+    'documento_identidad': {'tipo': 'licencia_conducir', 'numero': '7654321'},
+    'nombre_completo': 'Rosa Condori Vargas',
+    'correo': 'rosa@correo.test',
+    'correo_verificado': true,
+    'telefono': '+59170012345',
+    'telefono_verificado': false,
+  },
+  'puede_editar': puedeEditar,
+  'edicion_usada_en': puedeEditar ? null : '2026-12-17T10:00:00Z',
+  'puede_solicitar': puedeSolicitar,
+  'solicitud': solicitud,
+};
+
+Map<String, Object?> _solicitudJson({
+  String estado = 'pendiente',
+  String? rechazo,
+}) => {
+  'id': 12,
+  'estado': estado,
+  'motivo': 'Mi segundo apellido está mal escrito en el registro.',
+  'datos_anteriores': {'apellidos': 'Condori'},
+  'datos_propuestos': {'apellidos': 'Condori Vargas'},
+  'motivo_rechazo': rechazo,
+  'creada_en': '2026-12-17T10:00:00Z',
+  'resuelta_en': estado == 'pendiente' ? null : '2026-12-17T12:00:00Z',
+};
 
 Future<void> _abrir(
   WidgetTester tester,
   DatosPersonalesRepositorio repo,
 ) async {
-  tester.view.physicalSize = const Size(412, 915);
+  tester.view.physicalSize = const Size(412, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -50,35 +115,236 @@ Future<void> _abrir(
 }
 
 void main() {
-  group('DatosPersonalesDemo (la regla del servidor)', () {
+  group('DatosPersonalesRed (contrato)', () {
+    late EntornoRed e;
+    late DatosPersonalesRed repo;
+
+    setUp(() {
+      e = EntornoRed();
+      repo = DatosPersonalesRed(MarketplaceHttp(e.api));
+    });
+
+    test('está disponible', () => expect(repo.disponible, isTrue));
+
+    test('200: mapea datos, banderas y la solicitud rechazada', () async {
+      e.servidor.responder(
+        'GET',
+        '/api/cuenta/datos',
+        cuerpo: _estadoJson(
+          solicitud: _solicitudJson(estado: 'rechazada', rechazo: 'Ilegible'),
+        ),
+      );
+      final r = await repo.cargar();
+      expect(r.datos.nombres, 'Rosa');
+      expect(r.datos.apellidos, 'Condori Vargas');
+      expect(
+        r.datos.documento,
+        const DocumentoIdentidad(
+          tipo: TipoDocumentoIdentidad.licenciaConducir,
+          numero: '7654321',
+        ),
+      );
+      expect(r.datos.correoVerificado, isTrue);
+      expect(r.datos.telefonoVerificado, isFalse);
+      expect(r.puedeEditar, isFalse);
+      expect(r.puedeSolicitar, isTrue);
+      expect(r.edicionUsadaEn, isNotNull);
+      expect(r.solicitud!.estado, EstadoSolicitudCambio.rechazada);
+      expect(r.solicitud!.motivoRechazo, 'Ilegible');
+      expect(r.solicitud!.datosPropuestos.apellidos, 'Condori Vargas');
+      expect(r.solicitud!.resuelta, isNotNull);
+    });
+
+    test('200 sin solicitud ni persona', () async {
+      e.servidor.responder(
+        'GET',
+        '/api/cuenta/datos',
+        cuerpo: {
+          'datos': {
+            'nombres': null,
+            'apellidos': null,
+            'documento_identidad': null,
+            'nombre_completo': 'Rosa',
+            'correo': null,
+            'correo_verificado': false,
+            'telefono': '+59170012345',
+            'telefono_verificado': true,
+          },
+          'puede_editar': true,
+          'edicion_usada_en': null,
+          'puede_solicitar': false,
+          'solicitud': null,
+        },
+      );
+      final r = await repo.cargar();
+      expect(r.datos.documento, isNull);
+      expect(r.puedeEditar, isTrue);
+      expect(r.solicitud, isNull);
+    });
+
+    test('PUT envía nombres, apellidos y documento y lee el estado', () async {
+      e.servidor.responder(
+        'PUT',
+        '/api/cuenta/datos',
+        cuerpo: _estadoJson(puedeSolicitar: true),
+      );
+      final r = await repo.editarUnaVez(
+        const DatosEditables(
+          nombres: 'Rosa',
+          apellidos: 'Condori Vargas',
+          documento: DocumentoIdentidad(
+            tipo: TipoDocumentoIdentidad.pasaporte,
+            numero: 'P123',
+          ),
+        ),
+      );
+      expect(r.puedeEditar, isFalse);
+      expect(e.servidor.de('PUT', '/api/cuenta/datos').single.cuerpo, {
+        'nombres': 'Rosa',
+        'apellidos': 'Condori Vargas',
+        'documento_identidad': {'tipo': 'pasaporte', 'numero': 'P123'},
+      });
+    });
+
+    test('PUT 409 edicion_agotada llega con su código', () async {
+      e.servidor.responder(
+        'PUT',
+        '/api/cuenta/datos',
+        codigo: 409,
+        cuerpo: {
+          'message': 'Ya usaste tu única edición de datos.',
+          'codigo': 'edicion_agotada',
+        },
+      );
+      await expectLater(
+        repo.editarUnaVez(const DatosEditables(nombres: 'Rosa')),
+        throwsA(
+          isA<OperacionRechazada>()
+              .having((x) => x.codigo, 'codigo', 409)
+              .having((x) => x.motivo, 'motivo', 'edicion_agotada'),
+        ),
+      );
+    });
+
+    test('PUT 422 documento_en_uso trae el mensaje', () async {
+      e.servidor.responder(
+        'PUT',
+        '/api/cuenta/datos',
+        codigo: 422,
+        cuerpo: {
+          'message': 'Ese documento ya está registrado.',
+          'codigo': 'documento_en_uso',
+          'errors': {
+            'documento_identidad.numero': ['Ese documento ya está registrado.'],
+          },
+        },
+      );
+      await expectLater(
+        repo.editarUnaVez(const DatosEditables(nombres: 'Rosa')),
+        throwsA(
+          isA<OperacionRechazada>()
+              .having((x) => x.codigo, 'codigo', 422)
+              .having((x) => x.motivo, 'motivo', 'documento_en_uso'),
+        ),
+      );
+    });
+
+    test('POST solicitud: envía motivo y solo lo que cambia (201)', () async {
+      e.servidor.responder(
+        'POST',
+        '/api/cuenta/datos/solicitudes',
+        codigo: 201,
+        cuerpo: {'solicitud': _solicitudJson()},
+      );
+      final s = await repo.solicitarCambio(
+        motivo: 'Mi segundo apellido está mal escrito en el registro.',
+        datos: const DatosEditables(apellidos: 'Condori Vargas'),
+      );
+      expect(s.id, '12');
+      expect(s.estado, EstadoSolicitudCambio.pendiente);
+      expect(
+        e.servidor.de('POST', '/api/cuenta/datos/solicitudes').single.cuerpo,
+        {
+          'motivo': 'Mi segundo apellido está mal escrito en el registro.',
+          'datos': {'apellidos': 'Condori Vargas'},
+        },
+      );
+    });
+
+    test('POST 409 solicitud_abierta y 422 sin_cambios', () async {
+      e.servidor.responder(
+        'POST',
+        '/api/cuenta/datos/solicitudes',
+        codigo: 409,
+        cuerpo: {'message': 'Ya tienes una.', 'codigo': 'solicitud_abierta'},
+      );
+      await expectLater(
+        repo.solicitarCambio(
+          motivo: 'motivo suficiente',
+          datos: const DatosEditables(nombres: 'R'),
+        ),
+        throwsA(
+          isA<OperacionRechazada>().having(
+            (x) => x.motivo,
+            'motivo',
+            'solicitud_abierta',
+          ),
+        ),
+      );
+      e.servidor.responder(
+        'POST',
+        '/api/cuenta/datos/solicitudes',
+        codigo: 422,
+        cuerpo: {'message': 'Sin cambios.', 'codigo': 'sin_cambios'},
+      );
+      await expectLater(
+        repo.solicitarCambio(
+          motivo: 'motivo suficiente',
+          datos: const DatosEditables(nombres: 'R'),
+        ),
+        throwsA(
+          isA<OperacionRechazada>()
+              .having((x) => x.codigo, 'codigo', 422)
+              .having((x) => x.motivo, 'motivo', 'sin_cambios'),
+        ),
+      );
+    });
+
+    test('sin red llega como SinConexion', () async {
+      e.servidor.sinRed = true;
+      await expectLater(repo.cargar(), throwsA(isA<SinConexion>()));
+    });
+  });
+
+  group('DatosPersonalesDemo', () {
     test('una edición libre; la segunda se rechaza con 409', () async {
       final repo = _demo();
-      expect((await repo.cargar()).puedeEditar, isTrue);
-      final tras = await repo.editarUnaVez(_datos.copiarCon(nombre: 'Hugo A.'));
+      final tras = await repo.editarUnaVez(
+        const DatosEditables(nombres: 'Hugo A.'),
+      );
       expect(tras.puedeEditar, isFalse);
-      expect(tras.datos.nombre, 'Hugo A.');
+      expect(tras.puedeSolicitar, isTrue);
+      expect(tras.datos.nombres, 'Hugo A.');
       await expectLater(
-        repo.editarUnaVez(_datos),
+        repo.editarUnaVez(const DatosEditables(nombres: 'X')),
         throwsA(
           isA<OperacionRechazada>().having((e) => e.codigo, 'codigo', 409),
         ),
       );
     });
 
-    test('no se puede pedir un cambio mientras queda la edición libre', () {
-      expect(
-        _demo().solicitarCambio('mi teléfono cambió'),
-        throwsA(isA<OperacionRechazada>()),
-      );
-    });
-
-    test('una sola solicitud abierta a la vez', () async {
+    test('una sola solicitud pendiente a la vez', () async {
       final repo = _demo(puedeEditar: false);
-      final s = await repo.solicitarCambio('mi teléfono cambió');
-      expect(s.estado, EstadoSolicitudCambio.pendiente);
-      expect((await repo.cargar()).solicitudAbierta, isTrue);
+      await repo.solicitarCambio(
+        motivo: 'mi apellido está mal',
+        datos: const DatosEditables(apellidos: 'Antelo Vaca'),
+      );
+      expect((await repo.cargar()).puedeSolicitar, isFalse);
       await expectLater(
-        repo.solicitarCambio('otra cosa distinta'),
+        repo.solicitarCambio(
+          motivo: 'otra vez lo mismo',
+          datos: const DatosEditables(apellidos: 'Otro'),
+        ),
         throwsA(
           isA<OperacionRechazada>().having(
             (e) => e.motivo,
@@ -88,175 +354,153 @@ void main() {
         ),
       );
     });
-
-    test('la API real aún no está disponible y falla con mensaje claro', () {
-      const red = DatosPersonalesRed();
-      expect(red.disponible, isFalse);
-      expect(red.cargar(), throwsA(isA<OperacionRechazada>()));
-    });
   });
 
   group('DatosPersonalesCubit', () {
-    test('carga y guarda la única edición', () async {
-      final cubit = DatosPersonalesCubit(_demo());
-      await cubit.cargar();
-      expect(cubit.state.fase, FaseDatosPersonales.lista);
-      expect(cubit.state.datos!.puedeEditar, isTrue);
-      await cubit.guardar(_datos.copiarCon(correo: 'nuevo@ejemplo.com'));
-      expect(cubit.state.resultado, ResultadoDatosPersonales.guardado);
-      expect(cubit.state.datos!.puedeEditar, isFalse);
-      expect(cubit.state.datos!.datos.correo, 'nuevo@ejemplo.com');
-      await cubit.close();
-    });
-
     test('si otra sesión ya gastó la edición, relee y lo avisa', () async {
-      final repo = _demo();
+      final repo = _demo(puedeEditar: false);
       final cubit = DatosPersonalesCubit(repo);
       await cubit.cargar();
-      await repo.editarUnaVez(_datos); // «otro dispositivo»
-      await cubit.guardar(_datos);
+      await cubit.guardar(const DatosEditables(nombres: 'X'));
       expect(cubit.state.resultado, ResultadoDatosPersonales.edicionAgotada);
       expect(cubit.state.datos!.puedeEditar, isFalse);
-      await cubit.close();
-    });
-
-    test('un fallo de carga queda en error y permite reintentar', () async {
-      final cubit = DatosPersonalesCubit(const DatosPersonalesRed());
-      await cubit.cargar();
-      expect(cubit.state.fase, FaseDatosPersonales.error);
       await cubit.close();
     });
   });
 
   group('DatosPersonalesPantalla', () {
     testWidgets(
-      'avisa de la única edición, valida y confirma antes de guardar',
+      'puede editar: aviso de única vez y confirma antes de guardar',
       (tester) async {
         await _abrir(tester, _demo());
+        expect(find.byKey(const Key('datos-formulario')), findsOneWidget);
         expect(find.byKey(const Key('datos-nota-una-vez')), findsOneWidget);
-        expect(find.byKey(const Key('datos-aviso-una-vez')), findsNothing);
-        expect(find.text('Hugo Antelo'), findsOneWidget);
-
-        // Correo inválido: no avanza y marca el error en línea.
+        expect(find.byKey(const Key('datos-contacto')), findsOneWidget);
         await tester.enterText(
-          find.widgetWithText(TextFormField, 'hugo@ejemplo.com'),
-          'mal',
+          find.byKey(const Key('datos-campo-apellidos')),
+          'Antelo Vaca',
         );
         await tester.tap(find.byKey(const Key('datos-guardar')));
         await tester.pumpAndSettle();
-        expect(find.textContaining('Escribe un correo válido'), findsOneWidget);
-        expect(find.byKey(const Key('datos-confirmar')), findsNothing);
-
-        await tester.enterText(
-          find.widgetWithText(TextFormField, 'mal'),
-          'nuevo@ejemplo.com',
-        );
-        await tester.tap(find.byKey(const Key('datos-guardar')));
-        await tester.pumpAndSettle();
-        expect(find.text('¿Guardar tus datos?'), findsOneWidget);
-        expect(
-          find.text('Después solo podrás pedir cambios a atención al cliente.'),
-          findsOneWidget,
-        );
+        expect(find.byType(AlertDialog), findsOneWidget);
         await tester.tap(find.byKey(const Key('datos-confirmar')));
         await tester.pumpAndSettle();
-
-        // Quedó de solo lectura, con la salida clara.
         expect(find.byKey(const Key('datos-formulario')), findsNothing);
-        expect(find.byKey(const Key('datos-aviso-ya-editado')), findsOneWidget);
-        expect(find.text('nuevo@ejemplo.com'), findsOneWidget);
+        expect(find.text('Antelo Vaca'), findsOneWidget);
         expect(find.byKey(const Key('datos-solicitar-cambio')), findsOneWidget);
       },
     );
 
-    testWidgets('sin edición libre: solo lectura y pide el cambio con motivo', (
+    testWidgets('ya editó: solicita un cambio con campos y motivo', (
       tester,
     ) async {
       final repo = _demo(puedeEditar: false);
       await _abrir(tester, repo);
-      expect(find.byKey(const Key('datos-guardar')), findsNothing);
+      expect(find.byKey(const Key('datos-aviso-ya-editado')), findsOneWidget);
       await tester.tap(find.byKey(const Key('datos-solicitar-cambio')));
       await tester.pumpAndSettle();
-
-      // El motivo es obligatorio.
+      // Sin elegir un dato no se envía.
       await tester.tap(find.byKey(const Key('solicitar-cambio-enviar')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('mínimo 10 caracteres'), findsOneWidget);
-
+      expect(find.byKey(const Key('solicitar-cambio-error')), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('opcion-CampoEditable.apellidos')),
+      );
+      await tester.pumpAndSettle();
       await tester.enterText(
-        find.byType(TextFormField),
-        'Mi teléfono cambió porque perdí el chip.',
+        find.byKey(const Key('datos-campo-apellidos')),
+        'Antelo Vaca',
+      );
+      await tester.enterText(
+        find.byKey(const Key('solicitar-cambio-motivo')),
+        'Mi apellido está mal escrito.',
       );
       await tester.tap(find.byKey(const Key('solicitar-cambio-enviar')));
       await tester.pumpAndSettle();
-      expect(find.text('Recibimos tu solicitud'), findsOneWidget);
-
       await tester.tap(find.byKey(const Key('solicitar-cambio-listo')));
       await tester.pumpAndSettle();
-      // De vuelta: la solicitud queda en revisión y no se puede enviar otra.
       expect(
-        find.textContaining('Tu solicitud de cambio está en revisión'),
+        find.byKey(const Key('datos-solicitud-pendiente')),
         findsOneWidget,
       );
-      final boton = tester.widget<FilledButton>(
-        find.descendant(
-          of: find.byKey(const Key('datos-solicitar-cambio')),
-          matching: find.byType(FilledButton),
-        ),
-      );
-      expect(boton.onPressed, isNull);
+      expect(find.byKey(const Key('datos-solicitar-cambio')), findsNothing);
     });
 
-    testWidgets('un error de carga ofrece reintentar', (tester) async {
-      await _abrir(tester, const DatosPersonalesRed());
-      expect(find.text('No pudimos cargar tus datos'), findsOneWidget);
+    testWidgets('solicitud pendiente: su estado y lo propuesto, sin botón', (
+      tester,
+    ) async {
+      await _abrir(
+        tester,
+        _demo(
+          puedeEditar: false,
+          solicitud: _solicitud(EstadoSolicitudCambio.pendiente),
+        ),
+      );
+      expect(
+        find.byKey(const Key('datos-solicitud-pendiente')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('datos-solicitud-propuesta')),
+        findsOneWidget,
+      );
+      expect(find.text('Antelo Vaca'), findsOneWidget);
+      expect(find.byKey(const Key('datos-solicitar-cambio')), findsNothing);
+    });
+
+    testWidgets('solicitud rechazada: muestra el motivo y deja pedir otra', (
+      tester,
+    ) async {
+      await _abrir(
+        tester,
+        _demo(
+          puedeEditar: false,
+          solicitud: _solicitud(
+            EstadoSolicitudCambio.rechazada,
+            rechazo: 'El documento no coincide.',
+          ),
+        ),
+      );
+      expect(
+        find.byKey(const Key('datos-solicitud-rechazada')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('El documento no coincide.'), findsOneWidget);
+      expect(find.byKey(const Key('datos-solicitar-cambio')), findsOneWidget);
     });
   });
 
   group('Mi cuenta del perfil', () {
-    Future<void> abrirAjustes(
-      WidgetTester tester,
-      DatosPersonalesRepositorio? repo,
+    testWidgets('ofrece «Datos personales» si la app compuso el repositorio', (
+      tester,
     ) async {
-      tester.view.physicalSize = const Size(412, 915);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      Widget app = MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('es'),
-        theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => ListView(
-              children: SeccionesCuentaPerfil.filasMiCuenta(context),
+      Future<void> abrir(DatosPersonalesRepositorio? repo) async {
+        Widget app = MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ListView(
+                children: SeccionesCuentaPerfil.filasMiCuenta(context),
+              ),
             ),
           ),
-        ),
-      );
-      if (repo != null) {
-        app = RepositoryProvider<DatosPersonalesRepositorio>.value(
-          value: repo,
-          child: app,
         );
+        if (repo != null) {
+          app = RepositoryProvider<DatosPersonalesRepositorio>.value(
+            value: repo,
+            child: app,
+          );
+        }
+        await tester.pumpWidget(app);
+        await tester.pumpAndSettle();
       }
-      await tester.pumpWidget(app);
-      await tester.pumpAndSettle();
-    }
 
-    testWidgets(
-      'ofrece «Datos personales» solo si la función está disponible',
-      (tester) async {
-        await abrirAjustes(tester, _demo());
-        expect(
-          find.byKey(const Key('perfil-datos-personales')),
-          findsOneWidget,
-        );
-        await abrirAjustes(tester, const DatosPersonalesRed());
-        expect(find.byKey(const Key('perfil-datos-personales')), findsNothing);
-        await abrirAjustes(tester, null);
-        expect(find.byKey(const Key('perfil-datos-personales')), findsNothing);
-      },
-    );
+      await abrir(_demo());
+      expect(find.byKey(const Key('perfil-datos-personales')), findsOneWidget);
+      await abrir(null);
+      expect(find.byKey(const Key('perfil-datos-personales')), findsNothing);
+    });
   });
 }

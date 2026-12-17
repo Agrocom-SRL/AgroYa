@@ -7,7 +7,14 @@ import '../domain/datos_personales_repositorio.dart';
 enum FaseDatosPersonales { cargando, lista, guardando, error }
 
 /// Por qué terminó la última acción, para que la pantalla muestre el aviso.
-enum ResultadoDatosPersonales { guardado, edicionAgotada, falloGuardar }
+enum ResultadoDatosPersonales {
+  guardado,
+  edicionAgotada,
+  falloGuardar,
+
+  /// El servidor rechazó los datos (`422`): se muestra su mensaje.
+  datosRechazados,
+}
 
 class DatosPersonalesEstado {
   const DatosPersonalesEstado({
@@ -15,9 +22,13 @@ class DatosPersonalesEstado {
     this.datos,
     this.sinConexion = false,
     this.resultado,
+    this.mensajeServidor,
   });
 
   final FaseDatosPersonales fase;
+
+  /// El mensaje del servidor de un `422` (`documento_en_uso`, validación).
+  final String? mensajeServidor;
   final EstadoDatosPersonales? datos;
   final bool sinConexion;
   final ResultadoDatosPersonales? resultado;
@@ -28,11 +39,13 @@ class DatosPersonalesEstado {
     bool? sinConexion,
     ResultadoDatosPersonales? resultado,
     bool limpiarResultado = false,
+    String? mensajeServidor,
   }) => DatosPersonalesEstado(
     fase: fase ?? this.fase,
     datos: datos ?? this.datos,
     sinConexion: sinConexion ?? this.sinConexion,
     resultado: limpiarResultado ? null : (resultado ?? this.resultado),
+    mensajeServidor: limpiarResultado ? null : mensajeServidor,
   );
 }
 
@@ -68,7 +81,7 @@ class DatosPersonalesCubit extends Cubit<DatosPersonalesEstado> {
     }
   }
 
-  Future<void> guardar(DatosPersonales nuevos) async {
+  Future<void> guardar(DatosEditables nuevos) async {
     emit(
       state.copiarCon(
         fase: FaseDatosPersonales.guardando,
@@ -87,9 +100,17 @@ class DatosPersonalesCubit extends Cubit<DatosPersonalesEstado> {
       );
     } on OperacionRechazada catch (e) {
       if (isClosed) return;
-      if (e.codigo == 409) {
+      if (e.motivo == 'edicion_agotada') {
         // Otra sesión ya gastó la edición: se vuelve a leer el estado real.
         await _recargarCon(ResultadoDatosPersonales.edicionAgotada);
+      } else if (e.codigo == 422) {
+        emit(
+          state.copiarCon(
+            fase: FaseDatosPersonales.lista,
+            resultado: ResultadoDatosPersonales.datosRechazados,
+            mensajeServidor: e.errores.values.firstOrNull ?? e.mensaje,
+          ),
+        );
       } else {
         _volverALista(ResultadoDatosPersonales.falloGuardar);
       }

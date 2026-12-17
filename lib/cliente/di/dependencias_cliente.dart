@@ -78,7 +78,6 @@ import '../../nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
 
 import 'package:agroya/cliente/demo/avatar_demo.dart';
 
-import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
 import '../calificar/domain/calificacion_repositorio.dart';
@@ -270,10 +269,17 @@ class DependenciasCliente {
       ),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
-          nombre: DatosDemo.clienteNombre,
+          nombres: 'Hugo',
+          apellidos: 'Antelo',
+          nombreCompleto: 'Hugo Antelo',
+          documento: DocumentoIdentidad(
+            tipo: TipoDocumentoIdentidad.ci,
+            numero: '6123456',
+          ),
           correo: 'hugo.antelo@ejemplo.com',
+          correoVerificado: true,
           telefono: '+591 7712 3456',
-          empresa: DatosDemo.clienteEmpresa,
+          telefonoVerificado: true,
         ),
       ),
       // La persona demo se registró con el celular ya verificado (ADR 0071).
@@ -377,7 +383,7 @@ class DependenciasCliente {
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
       ),
-      datosPersonales: const DatosPersonalesRed(),
+      datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
       bloqueo: BloqueoBiometrico(

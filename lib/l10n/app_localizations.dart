@@ -10022,14 +10022,8 @@ abstract class AppLocalizations {
   /// No description provided for @datosPersonalesAvisoUnaVez.
   ///
   /// In es, this message translates to:
-  /// **'Puedes editar tus datos una sola vez. Revísalos bien antes de guardar.'**
+  /// **'Puedes editar tus nombres, apellidos y documento una sola vez. Después, cada cambio será una solicitud que revisa atención al cliente.'**
   String get datosPersonalesAvisoUnaVez;
-
-  /// No description provided for @datosPersonalesNombre.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre completo'**
-  String get datosPersonalesNombre;
 
   /// No description provided for @datosPersonalesCorreo.
   ///
@@ -10037,47 +10031,11 @@ abstract class AppLocalizations {
   /// **'Correo electrónico'**
   String get datosPersonalesCorreo;
 
-  /// No description provided for @datosPersonalesTelefono.
-  ///
-  /// In es, this message translates to:
-  /// **'Teléfono'**
-  String get datosPersonalesTelefono;
-
-  /// No description provided for @datosPersonalesEmpresa.
-  ///
-  /// In es, this message translates to:
-  /// **'Empresa'**
-  String get datosPersonalesEmpresa;
-
   /// No description provided for @datosPersonalesDocumento.
   ///
   /// In es, this message translates to:
-  /// **'Documento'**
+  /// **'Documento de identidad'**
   String get datosPersonalesDocumento;
-
-  /// No description provided for @datosPersonalesNombreObligatorio.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu nombre.'**
-  String get datosPersonalesNombreObligatorio;
-
-  /// No description provided for @datosPersonalesEmpresaObligatoria.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe el nombre de la empresa.'**
-  String get datosPersonalesEmpresaObligatoria;
-
-  /// No description provided for @datosPersonalesCorreoInvalido.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe un correo válido, por ejemplo nombre@correo.com.'**
-  String get datosPersonalesCorreoInvalido;
-
-  /// No description provided for @datosPersonalesTelefonoInvalido.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe un teléfono válido, con al menos 8 dígitos.'**
-  String get datosPersonalesTelefonoInvalido;
 
   /// No description provided for @datosPersonalesGuardar.
   ///
@@ -10094,7 +10052,7 @@ abstract class AppLocalizations {
   /// No description provided for @datosPersonalesConfirmarAviso.
   ///
   /// In es, this message translates to:
-  /// **'Después solo podrás pedir cambios a atención al cliente.'**
+  /// **'Es tu única edición. Después, para cambiar un dato tendrás que enviar una solicitud de cambio.'**
   String get datosPersonalesConfirmarAviso;
 
   /// No description provided for @datosPersonalesRevisar.
@@ -10118,13 +10076,13 @@ abstract class AppLocalizations {
   /// No description provided for @datosPersonalesYaEditado.
   ///
   /// In es, this message translates to:
-  /// **'Ya usaste tu edición. Para cambiar un dato, pide el cambio a atención al cliente.'**
+  /// **'Ya usaste tu única edición. Para cambiar un dato, envía una solicitud de cambio.'**
   String get datosPersonalesYaEditado;
 
   /// No description provided for @datosPersonalesEdicionAgotada.
   ///
   /// In es, this message translates to:
-  /// **'Tus datos ya se editaron desde otro dispositivo. Para cambiar algo, pide el cambio a atención al cliente.'**
+  /// **'Tus datos ya se editaron desde otro dispositivo. Para cambiar algo, envía una solicitud de cambio.'**
   String get datosPersonalesEdicionAgotada;
 
   /// No description provided for @datosPersonalesSolicitar.
@@ -10136,7 +10094,7 @@ abstract class AppLocalizations {
   /// No description provided for @datosPersonalesSolicitudEnRevision.
   ///
   /// In es, this message translates to:
-  /// **'Tu solicitud de cambio está en revisión. Te avisamos cuando tengamos respuesta.'**
+  /// **'Tu solicitud de cambio está pendiente. Mientras tanto tus datos siguen igual.'**
   String get datosPersonalesSolicitudEnRevision;
 
   /// No description provided for @datosPersonalesErrorTitulo.
@@ -10166,19 +10124,19 @@ abstract class AppLocalizations {
   /// No description provided for @datosPersonalesSolicitarIntro.
   ///
   /// In es, this message translates to:
-  /// **'Cuéntanos qué dato quieres cambiar y por qué. Atención al cliente lo revisa y, si corresponde, lo corrige por ti.'**
+  /// **'Elige los datos que quieres cambiar, escribe los nuevos y cuéntanos por qué. Atención al cliente la revisa y, si la aprueba, tus datos cambian.'**
   String get datosPersonalesSolicitarIntro;
 
   /// No description provided for @datosPersonalesMotivo.
   ///
   /// In es, this message translates to:
-  /// **'¿Qué quieres cambiar y por qué?'**
+  /// **'¿Por qué quieres cambiarlos?'**
   String get datosPersonalesMotivo;
 
   /// No description provided for @datosPersonalesMotivoAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Por ejemplo: mi teléfono cambió porque perdí el chip.'**
+  /// **'Por ejemplo: mi segundo apellido está mal escrito.'**
   String get datosPersonalesMotivoAyuda;
 
   /// No description provided for @datosPersonalesMotivoCorto.
@@ -10202,7 +10160,7 @@ abstract class AppLocalizations {
   /// No description provided for @datosPersonalesEnviadaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Atención al cliente la revisará y te responderá. Mientras tanto tus datos siguen igual.'**
+  /// **'Atención al cliente la revisará. Mientras tanto tus datos siguen igual.'**
   String get datosPersonalesEnviadaDetalle;
 
   /// No description provided for @datosPersonalesListo.
@@ -10220,8 +10178,158 @@ abstract class AppLocalizations {
   /// No description provided for @datosPersonalesSolicitudAbierta.
   ///
   /// In es, this message translates to:
-  /// **'Ya tienes una solicitud en revisión.'**
+  /// **'Ya tienes una solicitud de cambio pendiente.'**
   String get datosPersonalesSolicitudAbierta;
+
+  /// No description provided for @datosPersonalesNombres.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombres'**
+  String get datosPersonalesNombres;
+
+  /// No description provided for @datosPersonalesApellidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellidos'**
+  String get datosPersonalesApellidos;
+
+  /// No description provided for @datosPersonalesNombresObligatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tus nombres.'**
+  String get datosPersonalesNombresObligatorio;
+
+  /// No description provided for @datosPersonalesApellidosObligatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tus apellidos.'**
+  String get datosPersonalesApellidosObligatorio;
+
+  /// No description provided for @datosPersonalesTipoDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de documento'**
+  String get datosPersonalesTipoDocumento;
+
+  /// No description provided for @datosPersonalesNumeroDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de documento'**
+  String get datosPersonalesNumeroDocumento;
+
+  /// No description provided for @datosPersonalesNumeroObligatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el número de tu documento.'**
+  String get datosPersonalesNumeroObligatorio;
+
+  /// No description provided for @datosPersonalesDocCi.
+  ///
+  /// In es, this message translates to:
+  /// **'Carnet de identidad'**
+  String get datosPersonalesDocCi;
+
+  /// No description provided for @datosPersonalesDocPasaporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasaporte'**
+  String get datosPersonalesDocPasaporte;
+
+  /// No description provided for @datosPersonalesDocLicencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia de conducir'**
+  String get datosPersonalesDocLicencia;
+
+  /// No description provided for @datosPersonalesSinDato.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin registrar'**
+  String get datosPersonalesSinDato;
+
+  /// No description provided for @datosPersonalesCelular.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get datosPersonalesCelular;
+
+  /// No description provided for @datosPersonalesVerificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificado'**
+  String get datosPersonalesVerificado;
+
+  /// No description provided for @datosPersonalesSinVerificar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin verificar'**
+  String get datosPersonalesSinVerificar;
+
+  /// No description provided for @datosPersonalesContactoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo y celular'**
+  String get datosPersonalesContactoTitulo;
+
+  /// No description provided for @datosPersonalesContactoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se editan aquí: se cambian verificándolos con un código.'**
+  String get datosPersonalesContactoDetalle;
+
+  /// No description provided for @datosPersonalesContactoAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Recuperar tu cuenta'**
+  String get datosPersonalesContactoAccion;
+
+  /// No description provided for @datosPersonalesSolicitudRechazada.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazamos tu última solicitud de cambio: {motivo}'**
+  String datosPersonalesSolicitudRechazada(String motivo);
+
+  /// No description provided for @datosPersonalesSolicitudRechazadaSinMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazamos tu última solicitud de cambio.'**
+  String get datosPersonalesSolicitudRechazadaSinMotivo;
+
+  /// No description provided for @datosPersonalesSolicitudAprobada.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobamos tu última solicitud de cambio.'**
+  String get datosPersonalesSolicitudAprobada;
+
+  /// No description provided for @datosPersonalesSolicitudPropuesta.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que pediste cambiar'**
+  String get datosPersonalesSolicitudPropuesta;
+
+  /// No description provided for @datosPersonalesSolicitarCampos.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué datos quieres cambiar?'**
+  String get datosPersonalesSolicitarCampos;
+
+  /// No description provided for @datosPersonalesSolicitarSinCampos.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos un dato para cambiar.'**
+  String get datosPersonalesSolicitarSinCampos;
+
+  /// No description provided for @datosPersonalesSinCambios.
+  ///
+  /// In es, this message translates to:
+  /// **'Los datos nuevos son iguales a los actuales.'**
+  String get datosPersonalesSinCambios;
+
+  /// No description provided for @datosPersonalesMotivoLargo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe como máximo 1000 caracteres.'**
+  String get datosPersonalesMotivoLargo;
 
   /// No description provided for @permisosCamaraTitulo.
   ///
@@ -13077,12 +13185,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Editar perfil'**
   String get misDatosEditarPerfil;
-
-  /// No description provided for @misDatosSinEdicion.
-  ///
-  /// In es, this message translates to:
-  /// **'Editar el perfil todavía no está disponible para tu cuenta. Si un dato está mal, escríbenos desde Ayuda y soporte.'**
-  String get misDatosSinEdicion;
 
   /// No description provided for @misDatosFilaTitulo.
   ///

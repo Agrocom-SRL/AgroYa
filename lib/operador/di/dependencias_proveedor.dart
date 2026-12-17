@@ -124,10 +124,17 @@ class DependenciasProveedor {
     estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(
-        nombre: 'Mamani Agroservicios',
+        nombres: 'Rubén',
+        apellidos: 'Mamani Quispe',
+        nombreCompleto: 'Rubén Mamani Quispe',
+        documento: DocumentoIdentidad(
+          tipo: TipoDocumentoIdentidad.ci,
+          numero: '4587123',
+        ),
         correo: 'contacto@mamani.example',
+        correoVerificado: true,
         telefono: '+591 7654 3210',
-        documento: '4587123 SC',
+        telefonoVerificado: true,
       ),
     ),
     preparadorFoto:
@@ -157,7 +164,7 @@ class DependenciasProveedor {
     fotoPerfil: FotoPerfilRed(http),
     misDatos: MisDatosProveedorRed(http),
     estadoCuenta: EstadoCuentaRed(() => http.obtener('/api/cuenta/mis-datos')),
-    datosPersonales: const DatosPersonalesRed(),
+    datosPersonales: DatosPersonalesRed(http),
     soporte: SoporteRed(http),
     reclamos: ReclamosRed(http),
     moderacion: ModeracionRed(http),

@@ -33,9 +33,9 @@ abstract final class SeccionesCuentaPerfil {
     final conDatos =
         context.read<DatosPersonalesRepositorio?>()?.disponible ?? false;
     final seguridadDisponible = conSeguridad(context);
-    void abrir(Widget pantalla) => Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
+    void abrir(Widget pantalla) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => pantalla));
     return [
       if (conDatos)
         FilaAjusteCampo(
