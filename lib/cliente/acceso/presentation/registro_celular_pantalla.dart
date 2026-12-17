@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import '../../../nucleo/auth/cuenta/presentation/campo_otro_contacto.dart';
 import '../../../nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
 import '../../../nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
 import '../../../nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
@@ -240,6 +241,17 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
       PasoRegistroCelular.nombre => PasoNombreVista(
         nombreInicial: estado.nombre,
         apellidoInicial: estado.apellido,
+        // Entrada sin cuenta: el contacto ya se verificó, así que el otro
+        // (opcional) se pide acá.
+        otroContacto: estado.sinCuenta && estado.telefono.isNotEmpty
+            ? otroDestinoDe(
+                esCorreoDestino(estado.telefono)
+                    ? DestinoAcceso.correo
+                    : DestinoAcceso.celular,
+              )
+            : null,
+        alOtroContacto: _registro.otroContacto,
+        otroContactoInicial: estado.otroContacto,
         alContinuar: _registro.confirmarNombre,
       ),
       PasoRegistroCelular.celular => _celular(context, estado),
@@ -279,6 +291,8 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     }
     return PasoCelularVista(
       telefonoInicial: estado.telefono,
+      otroContactoInicial: estado.otroContacto,
+      alOtroContacto: _registro.otroContacto,
       yaTieneCuenta: estado.yaTieneCuenta,
       errorDelServidor: estado.falla == FallaRegistroCelular.tokenInvalido
           ? l10n.registroCelularTokenInvalido

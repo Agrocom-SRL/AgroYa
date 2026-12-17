@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
-    show TokenDeVerificacion;
+    show TokenDeVerificacion, esCorreoDestino;
 import '../../../nucleo/auth/prerregistro_store.dart';
 import '../../../nucleo/legal/domain/legal.dart';
 import '../domain/acceso_repositorio.dart';
@@ -124,6 +124,12 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
         yaTieneCuenta: false,
       ),
     );
+  }
+
+  /// El otro contacto opcional del registro, ya normalizado (`null` si quedó
+  /// vacío). No se verifica acá: va sin verificar al crear la cuenta.
+  void otroContacto(String? valor) {
+    _emitir(state.copiarCon(otroContacto: valor ?? ''));
   }
 
   /// [telefono] llega normalizado. El envío del código lo hace el
@@ -299,6 +305,8 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           nombre: state.nombre,
           apellido: state.apellido,
           aceptacion: AceptacionLegal.de(vigentes),
+          telefono: _otroDeTipo(correo: false),
+          correo: _otroDeTipo(correo: true),
         ),
       );
       _token = null;
@@ -321,6 +329,14 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     } finally {
       _enVuelo = false;
     }
+  }
+
+  /// El otro contacto si es del tipo pedido y distinto del verificado.
+  String? _otroDeTipo({required bool correo}) {
+    final otro = state.otroContacto;
+    if (otro.isEmpty || esCorreoDestino(otro) != correo) return null;
+    if (esCorreoDestino(state.telefono) == correo) return null;
+    return otro;
   }
 
   RegistroCelularEstado _fallo(

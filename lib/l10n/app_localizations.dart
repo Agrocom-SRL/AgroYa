@@ -14230,6 +14230,12 @@ abstract class AppLocalizations {
   /// **'Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.'**
   String get registroCelularNoValido;
 
+  /// Ayuda bajo el campo opcional del registro para el otro contacto (el correo si entró con el celular, o el celular si entró con el correo).
+  ///
+  /// In es, this message translates to:
+  /// **'Te sirve para recuperar tu cuenta. Lo verificas después en tu perfil, en «Recuperar tu cuenta».'**
+  String get registroOtroContactoAyuda;
+
   /// Botón principal de la pantalla del celular: pide el envío del código.
   ///
   /// In es, this message translates to:

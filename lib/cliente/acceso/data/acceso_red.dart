@@ -129,6 +129,8 @@ class AccesoRed implements AccesoRepositorio {
           'token_de_verificacion': datos.token.valor,
           'nombre': datos.nombre.trim(),
           'apellido': datos.apellido.trim(),
+          if (datos.telefono != null) 'telefono': datos.telefono,
+          if (datos.correo != null) 'correo': datos.correo,
           ...datos.aceptacion.aCuerpo(),
           'uuid_dispositivo': uuid,
           'nombre_dispositivo': 'Agrocom cliente',

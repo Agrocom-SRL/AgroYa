@@ -8701,6 +8701,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.';
 
   @override
+  String get registroOtroContactoAyuda =>
+      'Te sirve para recuperar tu cuenta. Lo verificas después en tu perfil, en «Recuperar tu cuenta».';
+
+  @override
   String get registroCelularEnviarCodigo => 'Enviar código';
 
   @override

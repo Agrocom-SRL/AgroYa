@@ -49,12 +49,21 @@ class DatosRegistroConCelular {
     required this.nombre,
     required this.apellido,
     required this.aceptacion,
+    this.telefono,
+    this.correo,
   });
 
   final TokenDeVerificacion token;
   final String nombre;
   final String apellido;
   final AceptacionLegal aceptacion;
+
+  /// El otro contacto, opcional y sin verificar (ADR 0087): el celular
+  /// (E.164) si se verificó un correo, o el correo si se verificó un celular.
+  /// Se verifica después en «Recuperar tu cuenta». El servidor ignora el que
+  /// coincide con el tipo del token.
+  final String? telefono;
+  final String? correo;
 
   @override
   String toString() => 'DatosRegistroConCelular(•••)';

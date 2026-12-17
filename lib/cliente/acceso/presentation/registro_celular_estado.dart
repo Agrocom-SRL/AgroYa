@@ -49,6 +49,7 @@ class RegistroCelularEstado {
     this.nombre = '',
     this.apellido = '',
     this.telefono = '',
+    this.otroContacto = '',
     this.mayorDeEdad = false,
     this.aceptaTerminos = false,
     this.aceptaPrivacidad = false,
@@ -68,6 +69,10 @@ class RegistroCelularEstado {
 
   /// Ya normalizado; la app no lo valida.
   final String telefono;
+
+  /// El otro contacto opcional, ya normalizado (`''` si no se escribió): el
+  /// correo si [telefono] es un celular, o el celular si es un correo.
+  final String otroContacto;
 
   final bool mayorDeEdad;
   final bool aceptaTerminos;
@@ -98,6 +103,7 @@ class RegistroCelularEstado {
     String? nombre,
     String? apellido,
     String? telefono,
+    String? otroContacto,
     bool? mayorDeEdad,
     bool? aceptaTerminos,
     bool? aceptaPrivacidad,
@@ -115,6 +121,7 @@ class RegistroCelularEstado {
     nombre: nombre ?? this.nombre,
     apellido: apellido ?? this.apellido,
     telefono: telefono ?? this.telefono,
+    otroContacto: otroContacto ?? this.otroContacto,
     mayorDeEdad: mayorDeEdad ?? this.mayorDeEdad,
     aceptaTerminos: aceptaTerminos ?? this.aceptaTerminos,
     aceptaPrivacidad: aceptaPrivacidad ?? this.aceptaPrivacidad,

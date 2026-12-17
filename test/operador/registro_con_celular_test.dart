@@ -84,6 +84,26 @@ void main() {
     expect(red.tokens.token, '1|ficticio-sesion');
   });
 
+  test('envía el otro contacto opcional del registro (ADR 0087)', () async {
+    red.servidor.responder('POST', _ruta, codigo: 201, cuerpo: _ok());
+    await acceso.registrarConCelular(
+      const DatosRegistroConCelular(
+        token: TokenDeVerificacion('tok-ficticio-0001'),
+        nombre: 'Rosa',
+        apellido: 'Ejemplo',
+        aceptacion: AceptacionLegal(
+          terminosVersion: '2026-2',
+          privacidadVersion: '2026-2',
+        ),
+        correo: 'rosa@correo.com',
+      ),
+    );
+
+    final cuerpo = red.servidor.de('POST', _ruta).single.cuerpo as Map;
+    expect(cuerpo['correo'], 'rosa@correo.com');
+    expect(cuerpo.containsKey('telefono'), isFalse);
+  });
+
   test('un siguiente_paso desconocido llega como null', () async {
     red.servidor.responder(
       'POST',

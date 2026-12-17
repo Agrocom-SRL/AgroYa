@@ -10,6 +10,7 @@ import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tema_campo.dart';
 import '../../../ui/tokens_campo.dart';
+import 'campo_otro_contacto.dart';
 
 /// Prefijo de Bolivia que se antepone a un número de 8 dígitos.
 const String prefijoCelularBolivia = '+591';
@@ -127,6 +128,8 @@ class PasoCelularVista extends StatefulWidget {
     this.encabezado,
     this.titulo,
     this.apoyo,
+    this.alOtroContacto,
+    this.otroContactoInicial = '',
     super.key,
   });
 
@@ -161,6 +164,14 @@ class PasoCelularVista extends StatefulWidget {
   final String? titulo;
   final String? apoyo;
 
+  /// Con él, el registro muestra el campo opcional del otro contacto (el
+  /// correo si se elige «Celular», o el celular si se elige «Correo») y lo
+  /// entrega normalizado justo antes de [alEnviar]; `null` si quedó vacío.
+  final ValueChanged<String?>? alOtroContacto;
+
+  /// Lo ya escrito en el campo opcional, para no perderlo al volver.
+  final String otroContactoInicial;
+
   @override
   State<PasoCelularVista> createState() => _PasoCelularVistaState();
 }
@@ -177,8 +188,28 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
   late final _correo = TextEditingController(
     text: _destino == DestinoAcceso.correo ? widget.telefonoInicial : '',
   );
+
+  /// Campo opcional del otro contacto: uno por tipo, para no mezclar lo
+  /// escrito al cambiar entre «Celular» y «Correo».
+  late final _otroCorreo = TextEditingController(
+    text: widget.otroContactoInicial.contains('@')
+        ? widget.otroContactoInicial
+        : '',
+  );
+  late final _otroCelular = TextEditingController(
+    text:
+        widget.otroContactoInicial.isEmpty ||
+            widget.otroContactoInicial.contains('@')
+        ? ''
+        : celularParaCampo(widget.otroContactoInicial),
+  );
   bool _intentado = false;
   String? _ultimoAnunciado;
+
+  DestinoAcceso get _tipoOtro => otroDestinoDe(_destino);
+
+  TextEditingController get _otro =>
+      _tipoOtro == DestinoAcceso.correo ? _otroCorreo : _otroCelular;
 
   /// Anuncia el error solo al aparecer o cambiar de texto, no en cada tecla.
   void _anunciar(String? error) {
@@ -196,6 +227,8 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
   void dispose() {
     _telefono.dispose();
     _correo.dispose();
+    _otroCorreo.dispose();
+    _otroCelular.dispose();
     super.dispose();
   }
 
@@ -229,6 +262,11 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
     final l10n = AppLocalizations.of(context);
     setState(() => _intentado = true);
     if (_errorLocal(l10n) != null) return;
+    final alOtro = widget.alOtroContacto;
+    if (alOtro != null) {
+      if (errorOtroContacto(l10n, _tipoOtro, _otro.text) != null) return;
+      alOtro(normalizarOtroContacto(_tipoOtro, _otro.text));
+    }
     widget.alEnviar(_normalizado!);
   }
 
@@ -245,7 +283,10 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
     final error =
         (servidor == null || servidor.isEmpty ? null : servidor) ??
         (_intentado ? _errorLocal(l10n) : null);
-    _anunciar(error);
+    final errorOtro = widget.alOtroContacto != null && _intentado
+        ? errorOtroContacto(l10n, _tipoOtro, _otro.text)
+        : null;
+    _anunciar(error ?? errorOtro);
     return DesplazableTarjetaAcceso(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -325,6 +366,17 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
               onFieldSubmitted: (_) => _enviar(),
               errorServidor: error,
             ),
+          if (widget.alOtroContacto != null) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            CampoOtroContacto(
+              tipo: _tipoOtro,
+              controller: _otro,
+              error: errorOtro,
+              enabled: !widget.enviando,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _enviar(),
+            ),
+          ],
           if (widget.yaTieneCuenta) ...[
             const SizedBox(height: EspaciadoCampo.m),
             Semantics(
