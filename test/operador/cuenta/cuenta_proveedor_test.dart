@@ -273,6 +273,18 @@ void main() {
       await c.close();
     });
 
+    test('reenviar apaga reenviando si la lectura posterior falla', () async {
+      final repo = _CuentaQueFalla(StateError('respuesta inesperada'));
+      final c = EstadoCuentaCubit(repo);
+      await c.cargar();
+
+      repo.fallar = true;
+      await c.reenviar(mensajeSinRed: 'sin red');
+      expect(c.state, isA<EstadoCuentaListo>());
+      expect((c.state as EstadoCuentaListo).reenviando, isFalse);
+      await c.close();
+    });
+
     test('una falla inesperada al cargar muestra el error', () async {
       final repo = _CuentaQueFalla(StateError('respuesta inesperada'))
         ..fallar = true;

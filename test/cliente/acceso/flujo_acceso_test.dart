@@ -149,7 +149,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('paso-celular-telefono')),
-          matching: find.textContaining('71234567'),
+          matching: find.textContaining('712 34 567'),
         ),
         findsOneWidget,
       );
