@@ -121,7 +121,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   List<String> _apoyos(BuildContext context) => [
     l10n.proveedorAccesoAsiIdentificamosContactanLos,
     l10n.proveedorAccesoDronVehiculoRevisamosAntes,
-    l10n.proveedorAccesoFrontalLateralPlacaSerie,
+    l10n.proveedorAccesoFotosDronApoyo,
   ];
   List<String> get _etiquetasPasos => [
     l10n.proveedorRegistroPasoDatos,
@@ -136,10 +136,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _apellidos = TextEditingController();
   final _marca = TextEditingController();
   final _modelo = TextEditingController();
-  final _serie = TextEditingController();
-  final _anio = TextEditingController();
   final _capacidad = TextEditingController();
-  final _pasada = TextEditingController();
 
   /// El celular de contacto, obligatorio y sin verificar (ADR 0053).
   final _otroContacto = TextEditingController();
@@ -212,10 +209,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       _apellidos,
       _marca,
       _modelo,
-      _serie,
-      _anio,
       _capacidad,
-      _pasada,
       _otroContacto,
     ]) {
       c.dispose();
@@ -292,12 +286,9 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   DatosDron _dron() => DatosDron(
     marca: _marca.text,
     modelo: _modelo.text,
-    numeroSerie: _serie.text,
-    anio: int.tryParse(_anio.text.trim()),
     capacidadTanqueL: Decimal.parse(
       _capacidad.text.trim().replaceAll(',', '.'),
     ),
-    anchoPasadaM: Decimal.parse(_pasada.text.trim().replaceAll(',', '.')),
   );
 
   Widget _campo(
@@ -408,37 +399,19 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           l10n.proveedorAccesoMarca,
           _marca,
           icono: Icons.precision_manufacturing_outlined,
+          errorServidor: errores['marca'],
         ),
         _campo(
           l10n.proveedorAccesoModelo,
           _modelo,
           icono: Icons.category_outlined,
-        ),
-        _campo(
-          l10n.proveedorAccesoNumeroSerie,
-          _serie,
-          icono: Icons.pin_outlined,
-          errorServidor: errores['numero_serie'],
-          mayusculas: TextCapitalization.characters,
-        ),
-        _campo(
-          l10n.proveedorAccesoAnoOpcional,
-          _anio,
-          icono: Icons.event_outlined,
-          teclado: TextInputType.number,
-          validator: (_) => null,
+          errorServidor: errores['modelo'],
         ),
         _campo(
           l10n.proveedorAccesoCapacidadDelTanqueLitros,
           _capacidad,
           icono: Icons.water_drop_outlined,
-          validator: _decimal,
-          teclado: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        _campo(
-          l10n.proveedorAccesoAnchoPasadaMetros,
-          _pasada,
-          icono: Icons.straighten_outlined,
+          errorServidor: errores['capacidad_tanque_l'],
           validator: _decimal,
           teclado: const TextInputType.numberWithOptions(decimal: true),
         ),
@@ -544,7 +517,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
             if (_lista.hasClients) _lista.jumpTo(0);
           });
         }
-        final faltanFotos = paso == 2 && !estado.fotosObligatoriasListas;
+        final faltanFotos = paso == 2 && !estado.fotosListas;
         if (estado.terminado) {
           return Scaffold(body: _Listo(alTerminar: widget.alTerminar));
         }
@@ -649,7 +622,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                           : null,
                       nota: faltanFotos
                           ? Text(
-                              l10n.proveedorAccesoFaltanLasFotosObligatorias,
+                              l10n.proveedorAccesoFaltaUnaFoto,
                               style: texto.bodyMedium?.copyWith(
                                 color: paleta.textoSecundario,
                               ),
@@ -793,48 +766,47 @@ class _PasoFotos extends StatelessWidget {
           AvisoMarketplace(mensaje: estado.fotoError!, tono: TonoAviso.error),
           const SizedBox(height: EspaciadoCampo.m),
         ],
-        for (final tipo in TipoFotoDron.values.where((t) => t.obligatoria)) ...[
+        for (final (i, e) in estado.fotos.entries.indexed) ...[
           _TarjetaFoto(
-            tipo: tipo,
-            bytes: estado.fotos[tipo],
-            cargando: estado.fotoCargando == tipo,
-            alCamara: () async {
-              if (await asegurarPermiso(context, PermisoApp.camara)) {
-                cubit.elegirFoto(tipo, deGaleria: false);
-              }
-            },
-            alGaleria: () => cubit.elegirFoto(tipo, deGaleria: true),
-            alQuitar: () => cubit.quitarFoto(tipo),
+            key: Key('registro-foto-${e.key}'),
+            numero: i + 1,
+            bytes: e.value,
+            alQuitar: () => cubit.quitarFoto(e.key),
           ),
           const SizedBox(height: EspaciadoCampo.m),
         ],
+        _AgregarFoto(
+          hayFotos: estado.fotos.isNotEmpty,
+          cargando: estado.fotoCargando,
+          alCamara: () async {
+            if (await asegurarPermiso(context, PermisoApp.camara)) {
+              cubit.elegirFoto(deGaleria: false);
+            }
+          },
+          alGaleria: () => cubit.elegirFoto(deGaleria: true),
+        ),
       ],
     );
   }
 }
 
+/// Una foto elegida, lista para enviar, con «Quitar».
 class _TarjetaFoto extends StatelessWidget {
   const _TarjetaFoto({
-    required this.tipo,
+    required this.numero,
     required this.bytes,
-    required this.cargando,
-    required this.alCamara,
-    required this.alGaleria,
     required this.alQuitar,
+    super.key,
   });
 
-  final TipoFotoDron tipo;
-  final Uint8List? bytes;
-  final bool cargando;
-  final VoidCallback alCamara;
-  final VoidCallback alGaleria;
+  final int numero;
+  final Uint8List bytes;
   final VoidCallback alQuitar;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texto = Theme.of(context).textTheme;
-    final lista = bytes != null;
     return SuperficieMarketplace(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -843,17 +815,78 @@ class _TarjetaFoto extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.proveedorAccesoFoto(tipo.etiqueta.toLowerCase()),
+                  l10n.proveedorDronFotoNumero(numero),
                   style: texto.titleMedium,
                 ),
               ),
-              if (lista)
-                ChipEstadoMarketplace(
-                  etiqueta: l10n.proveedorAccesoLista,
-                  tono: TonoEstado.exito,
-                  icono: Icons.check_circle_rounded,
-                )
-              else
+              ChipEstadoMarketplace(
+                etiqueta: l10n.proveedorAccesoLista,
+                tono: TonoEstado.exito,
+                icono: Icons.check_circle_rounded,
+              ),
+            ],
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(RadioCampo.chip),
+            child: Image.memory(
+              bytes,
+              height: 120,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              semanticLabel: l10n.proveedorDronFotoNumeroDelDron(numero),
+            ),
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+          TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(
+                ObjetivoTactilCampo.guantes,
+                ObjetivoTactilCampo.guantes,
+              ),
+            ),
+            onPressed: alQuitar,
+            child: Text(l10n.proveedorAccesoQuitar),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Agrega una foto más del dron, de la cámara o de la galería.
+class _AgregarFoto extends StatelessWidget {
+  const _AgregarFoto({
+    required this.hayFotos,
+    required this.cargando,
+    required this.alCamara,
+    required this.alGaleria,
+  });
+
+  final bool hayFotos;
+  final bool cargando;
+  final VoidCallback alCamara;
+  final VoidCallback alGaleria;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final texto = Theme.of(context).textTheme;
+    return SuperficieMarketplace(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  hayFotos
+                      ? l10n.proveedorDronAgregarOtraFoto
+                      : l10n.proveedorDronAgregarFoto,
+                  style: texto.titleMedium,
+                ),
+              ),
+              if (!hayFotos)
                 ChipEstadoMarketplace(
                   etiqueta: l10n.proveedorAccesoFalta,
                   tono: TonoEstado.alerta,
@@ -861,49 +894,23 @@ class _TarjetaFoto extends StatelessWidget {
                 ),
             ],
           ),
-          if (lista) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(RadioCampo.chip),
-              child: Image.memory(
-                bytes!,
-                height: 120,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                semanticLabel: l10n.proveedorAccesoFotoDelDron(
-                  tipo.etiqueta.toLowerCase(),
-                ),
-              ),
-            ),
-          ],
           const SizedBox(height: EspaciadoCampo.s),
           Wrap(
             spacing: EspaciadoCampo.s,
             runSpacing: EspaciadoCampo.s,
             children: [
               BotonSecundarioCampo(
+                key: const Key('registro-foto-camara'),
                 icono: Icons.photo_camera_outlined,
                 onPressed: cargando ? null : alCamara,
-                texto: lista
-                    ? l10n.proveedorAccesoTomarOtra
-                    : l10n.proveedorAccesoCamara,
+                texto: l10n.proveedorAccesoCamara,
               ),
               BotonSecundarioCampo(
+                key: const Key('registro-foto-galeria'),
                 icono: Icons.photo_library_outlined,
                 onPressed: cargando ? null : alGaleria,
                 texto: l10n.proveedorAccesoGaleria,
               ),
-              if (lista)
-                TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(
-                      ObjetivoTactilCampo.guantes,
-                      ObjetivoTactilCampo.guantes,
-                    ),
-                  ),
-                  onPressed: alQuitar,
-                  child: Text(l10n.proveedorAccesoQuitar),
-                ),
             ],
           ),
           if (cargando)

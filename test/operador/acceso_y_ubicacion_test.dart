@@ -104,7 +104,7 @@ class _DronesFalso implements RegistroDronesRepositorio {
       fallaAlSubir = null;
       throw f;
     }
-    llamadas.add('foto:${foto.tipo.codigo}');
+    llamadas.add('foto:${foto.bytes.first}');
   }
 }
 
@@ -137,9 +137,7 @@ const _persona = DatosRegistroConCelular(
 final _dron = DatosDron(
   marca: 'DJI',
   modelo: 'Agras T40',
-  numeroSerie: 'SN1',
   capacidadTanqueL: Decimal.parse('40'),
-  anchoPasadaM: Decimal.parse('11'),
 );
 
 void main() {
@@ -162,7 +160,8 @@ void main() {
       expect(e.tokens.token, isNull);
     });
 
-    test('el dron y sus fotos se suben con sus tipos', () async {
+    test('el dron va sin serie, año ni ancho, y la foto solo con el '
+        'archivo', () async {
       e.servidor.responder(
         'POST',
         '/api/proveedores/drones',
@@ -184,14 +183,17 @@ void main() {
           e.servidor.de('POST', '/api/proveedores/drones').single.cuerpo!
               as Map;
       expect(cuerpo['capacidad_tanque_l'], '40');
-      await repo.subirFoto(
-        4,
-        FotoDronLista(TipoFotoDron.frontal, Uint8List.fromList([1])),
+      expect(
+        cuerpo.keys,
+        unorderedEquals(['marca', 'modelo', 'capacidad_tanque_l']),
       );
+      await repo.subirFoto(4, FotoDronLista(Uint8List.fromList([1])));
       final foto = e.servidor
           .de('POST', '/api/proveedores/drones/4/fotos')
           .single;
-      expect((foto.cuerpo! as FormData).fields.single.value, 'frontal');
+      final form = foto.cuerpo! as FormData;
+      expect(form.fields, isEmpty);
+      expect(form.files.single.key, 'archivo');
     });
   });
 
@@ -307,23 +309,25 @@ void main() {
     );
 
     Future<void> conTresFotos(RegistroCubit c) async {
-      for (final t in TipoFotoDron.values.where((t) => t.obligatoria)) {
-        await c.elegirFoto(t, deGaleria: t == TipoFotoDron.lateral);
-      }
+      await c.elegirFoto(deGaleria: false);
+      await c.elegirFoto(deGaleria: true);
+      await c.elegirFoto(deGaleria: false);
     }
 
-    test(
-      'las fotos obligatorias son frontal, lateral y placa de serie',
-      () async {
-        final c = crear(_AccesoFalso(), _DronesFalso());
-        expect(c.state.fotosObligatoriasListas, isFalse);
-        await conTresFotos(c);
-        expect(c.state.fotosObligatoriasListas, isTrue);
-        c.quitarFoto(TipoFotoDron.frontal);
-        expect(c.state.fotosObligatoriasListas, isFalse);
-        await c.close();
-      },
-    );
+    test('las fotos son libres: basta una, sin tipo', () async {
+      final c = crear(_AccesoFalso(), _DronesFalso());
+      expect(c.state.fotosListas, isFalse);
+      await c.elegirFoto(deGaleria: true);
+      expect(c.state.fotosListas, isTrue);
+      expect(c.state.fotos, hasLength(1));
+      await conTresFotos(c);
+      expect(c.state.fotos, hasLength(4));
+      for (final clave in [...c.state.fotos.keys]) {
+        c.quitarFoto(clave);
+      }
+      expect(c.state.fotosListas, isFalse);
+      await c.close();
+    });
 
     test('solo con los datos personales: crea la cuenta y llega al paso '
         'opcional del dron', () async {
@@ -358,12 +362,7 @@ void main() {
       await c.guardarDron(_dron);
       expect(c.state.paso, PasoRegistro.fotos);
       await c.guardarFotos();
-      expect(d.llamadas, [
-        'dron',
-        'foto:frontal',
-        'foto:lateral',
-        'foto:placa_serie',
-      ]);
+      expect(d.llamadas, ['dron', 'foto:1', 'foto:4', 'foto:1']);
       expect(c.state.terminado, isTrue);
       await c.close();
     });

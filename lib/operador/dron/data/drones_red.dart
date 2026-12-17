@@ -86,10 +86,10 @@ class DronesRed implements DronesRepositorio {
   Future<FotoDelDron> subirFoto(String dronId, FotoDronLista foto) async {
     final cuerpo = await _http.subir(
       '/api/proveedores/drones/$dronId/fotos',
-      campos: {'tipo': foto.tipo.codigo},
+      campos: const {},
       campoArchivo: 'archivo',
       bytes: foto.bytes,
-      nombreArchivo: '${foto.tipo.codigo}.jpg',
+      nombreArchivo: 'foto.jpg',
     );
     return _foto(Map<String, dynamic>.from(cuerpo['foto'] as Map));
   }
@@ -107,15 +107,11 @@ class DronesRed implements DronesRepositorio {
   static Map<String, Object?> _json(DatosDron d) => {
     'marca': d.marca.trim(),
     'modelo': d.modelo.trim(),
-    'numero_serie': d.numeroSerie.trim(),
-    'anio': d.anio,
     'capacidad_tanque_l': d.capacidadTanqueL.toString(),
-    'ancho_pasada_m': d.anchoPasadaM.toString(),
   };
 
   static FotoDelDron _foto(Map<String, dynamic> x) => FotoDelDron(
     id: x['id'] as int,
-    tipo: '${x['tipo']}',
     estado: switch (x['estado']) {
       'aprobada' => EstadoFotoDron.aprobada,
       'rechazada' => EstadoFotoDron.rechazada,
@@ -128,14 +124,9 @@ class DronesRed implements DronesRepositorio {
   static Dron _aDominio(Map<String, dynamic> j, List<FotoDelDron> fotos) {
     return Dron(
       id: '${j['id']}',
-      matricula: '${j['numero_serie']}',
       modelo: '${j['marca']} ${j['modelo']}',
       marca: '${j['marca']}',
       nombreModelo: '${j['modelo']}',
-      anio: (j['anio'] as num?)?.toInt(),
-      anchoPasadaM: j['ancho_pasada_m'] == null
-          ? null
-          : MapeoNegociacion.decimal(j['ancho_pasada_m']),
       motivoEstado: j['motivo_estado'] as String?,
       capacidadLitros: MapeoNegociacion.decimal(j['capacidad_tanque_l']),
       estado: EstadoDron.disponible,

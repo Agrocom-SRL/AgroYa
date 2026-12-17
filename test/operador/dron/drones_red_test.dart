@@ -24,20 +24,19 @@ Map<String, Object?> _dron({
   'operador_proveedor_id': 12,
   'marca': 'DJI',
   'modelo': 'Agras T40',
-  'numero_serie': '1WNDH2K00A0001',
-  'anio': 2024,
   'capacidad_tanque_l': '40.00',
-  'ancho_pasada_m': '11.00',
   'ciclos_bateria': 118,
   'estado': estado,
   'motivo_estado': motivo,
   'origen': 'externo',
 };
 
-Map<String, Object?> _foto(int id, String tipo, String estado) => {
+/// La foto del contrato, sin tipo (ADR 0091 de la API). [conTipo] simula a
+/// un servidor anterior que todavía lo manda: la app lo ignora.
+Map<String, Object?> _foto(int id, String estado, {bool conTipo = false}) => {
   'id': id,
   'dron_id': 9,
-  'tipo': tipo,
+  if (conTipo) 'tipo': 'frontal',
   'estado': estado,
   'motivo': estado == 'rechazada' ? 'Foto borrosa' : null,
   'url': '/api/drones/fotos/$id/archivo',
@@ -47,10 +46,7 @@ Map<String, Object?> _foto(int id, String tipo, String estado) => {
 final _datos = DatosDron(
   marca: ' DJI ',
   modelo: 'Agras T40',
-  numeroSerie: '1WNDH2K00A0001',
-  anio: 2024,
   capacidadTanqueL: Decimal.parse('40.00'),
-  anchoPasadaM: Decimal.parse('11.00'),
 );
 
 void main() {
@@ -68,14 +64,17 @@ void main() {
         'GET',
         '/api/proveedores/drones',
         cuerpo: {
-          'data': [_dron(estado: 'rechazado', motivo: 'Serie ilegible')],
+          'data': [_dron(estado: 'rechazado', motivo: 'Fotos borrosas')],
         },
       );
       e.servidor.responder(
         'GET',
         '/api/proveedores/drones/9/fotos',
         cuerpo: {
-          'fotos': [_foto(5, 'frontal', 'rechazada')],
+          'fotos': [
+            _foto(5, 'rechazada', conTipo: true),
+            _foto(6, 'en_revision'),
+          ],
         },
       );
       final d = (await repo.observar().first).single;
@@ -83,16 +82,16 @@ void main() {
       expect(d.marca, 'DJI');
       expect(d.nombreModelo, 'Agras T40');
       expect(d.modelo, 'DJI Agras T40');
-      expect(d.matricula, '1WNDH2K00A0001');
-      expect(d.anio, 2024);
       expect(d.capacidadLitros, Decimal.parse('40.00'));
-      expect(d.anchoPasadaM, Decimal.parse('11.00'));
       expect(d.aprobacion, EstadoAprobacion.rechazado);
-      expect(d.motivoEstado, 'Serie ilegible');
-      expect(d.fotos.single.estado, EstadoFotoDron.rechazada);
-      expect(d.fotos.single.motivo, 'Foto borrosa');
+      expect(d.motivoEstado, 'Fotos borrosas');
+      expect(d.fotos.map((f) => f.estado), [
+        EstadoFotoDron.rechazada,
+        EstadoFotoDron.enRevision,
+      ]);
+      expect(d.fotos.first.motivo, 'Foto borrosa');
       expect(
-        d.fotos.single.urlMiniatura,
+        d.fotos.first.urlMiniatura,
         '/api/drones/fotos/5/archivo?variante=miniatura',
       );
     });
@@ -151,7 +150,8 @@ void main() {
   });
 
   group('alta y corrección', () {
-    test('registrar manda los campos con decimales como string', () async {
+    test('registrar manda marca, modelo y capacidad, sin serie, año ni '
+        'ancho de pasada', () async {
       e.servidor.responder(
         'POST',
         '/api/proveedores/drones',
@@ -166,22 +166,19 @@ void main() {
       expect(cuerpo, {
         'marca': 'DJI',
         'modelo': 'Agras T40',
-        'numero_serie': '1WNDH2K00A0001',
-        'anio': 2024,
         'capacidad_tanque_l': '40',
-        'ancho_pasada_m': '11',
       });
     });
 
-    test('un 422 trae los errores por campo (serie repetida)', () async {
+    test('un 422 trae los errores por campo', () async {
       e.servidor.responder(
         'POST',
         '/api/proveedores/drones',
         codigo: 422,
         cuerpo: {
-          'message': 'Ese número de serie ya está registrado.',
+          'message': 'La capacidad debe ser mayor a 0.',
           'errors': {
-            'numero_serie': ['Ese número de serie ya está registrado.'],
+            'capacidad_tanque_l': ['La capacidad debe ser mayor a 0.'],
           },
         },
       );
@@ -191,9 +188,9 @@ void main() {
           isA<OperacionRechazada>()
               .having((x) => x.codigo, 'codigo', 422)
               .having(
-                (x) => x.errores['numero_serie'],
-                'numero_serie',
-                'Ese número de serie ya está registrado.',
+                (x) => x.errores['capacidad_tanque_l'],
+                'capacidad_tanque_l',
+                'La capacidad debe ser mayor a 0.',
               ),
         ),
       );
@@ -204,7 +201,7 @@ void main() {
         'POST',
         '/api/proveedores/drones',
         codigo: 409,
-        cuerpo: {'message': 'Ya hay un dron con esa serie.'},
+        cuerpo: {'message': 'El proveedor no admite altas.'},
       );
       await expectLater(
         repo.registrar(_datos),
@@ -214,7 +211,7 @@ void main() {
               .having(
                 (x) => x.mensaje,
                 'mensaje',
-                'Ya hay un dron con esa serie.',
+                'El proveedor no admite altas.',
               ),
         ),
       );
@@ -264,16 +261,17 @@ void main() {
   });
 
   group('fotos', () {
-    test('subir manda el tipo y devuelve la foto en revisión', () async {
+    test('subir manda solo el archivo, sin tipo, y devuelve la foto en '
+        'revisión', () async {
       e.servidor.responder(
         'POST',
         '/api/proveedores/drones/9/fotos',
         codigo: 201,
-        cuerpo: {'foto': _foto(7, 'placa_serie', 'en_revision')},
+        cuerpo: {'foto': _foto(7, 'en_revision')},
       );
       final f = await repo.subirFoto(
         '9',
-        FotoDronLista(TipoFotoDron.placaSerie, Uint8List.fromList([1, 2])),
+        FotoDronLista(Uint8List.fromList([1, 2])),
       );
       expect(f.id, 7);
       expect(f.estado, EstadoFotoDron.enRevision);
@@ -283,8 +281,7 @@ void main() {
                   .single
                   .cuerpo!
               as FormData;
-      expect(form.fields.single.key, 'tipo');
-      expect(form.fields.single.value, 'placa_serie');
+      expect(form.fields, isEmpty);
       expect(form.files.single.key, 'archivo');
     });
 
@@ -322,7 +319,6 @@ void main() {
       final bytes = await repo.descargarFoto(
         const FotoDelDron(
           id: 5,
-          tipo: 'frontal',
           estado: EstadoFotoDron.enRevision,
           urlMiniatura: '/api/drones/fotos/5/archivo?variante=miniatura',
         ),

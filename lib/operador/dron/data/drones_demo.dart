@@ -34,12 +34,9 @@ class DronesDemo implements DronesRepositorio {
 
   Dron _armar(String id, DatosDron d, EstadoAprobacion aprobacion) => Dron(
     id: id,
-    matricula: d.numeroSerie.trim(),
     modelo: '${d.marca.trim()} ${d.modelo.trim()}',
     marca: d.marca.trim(),
     nombreModelo: d.modelo.trim(),
-    anio: d.anio,
-    anchoPasadaM: d.anchoPasadaM,
     capacidadLitros: d.capacidadTanqueL,
     estado: EstadoDron.disponible,
     propiedad: PropiedadDron.tercero,
@@ -86,7 +83,6 @@ class DronesDemo implements DronesRepositorio {
   Future<FotoDelDron> subirFoto(String dronId, FotoDronLista foto) async {
     final nueva = FotoDelDron(
       id: _siguiente++,
-      tipo: foto.tipo.codigo,
       estado: EstadoFotoDron.enRevision,
     );
     (_fotos[dronId] ??= []).add(nueva);

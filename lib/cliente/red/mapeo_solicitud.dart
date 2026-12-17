@@ -386,7 +386,6 @@ abstract final class MapeoSolicitud {
           FotoDron(
             id: '${f['id']}',
             ruta: url,
-            tipo: f['tipo'] as String?,
             rutaMiniatura: f['url_miniatura'] is String
                 ? f['url_miniatura'] as String
                 : null,
@@ -439,7 +438,6 @@ abstract final class MapeoSolicitud {
         tasaCancelacion: double.tryParse('${p['tasa_cancelacion']}') ?? 0,
         marcaDron: d['marca'] as String?,
         modeloDron: d['modelo'] as String?,
-        anioDron: (d['anio'] as num?)?.toInt(),
         capacidadLitros: decimalOpcional(d['capacidad_tanque_l']),
         fotosDron: fotos,
         fotoUrl: p['foto_url'] as String?,

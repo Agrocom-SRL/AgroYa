@@ -132,44 +132,26 @@ final class RegistroDesconocido extends RegistroConCelularFalla {
   const RegistroDesconocido();
 }
 
-/// Datos del dron del alta o de «Agregar dron». Capacidad y ancho de pasada
-/// son decimales exactos (ADR 0002).
+/// Datos del dron del alta o de «Agregar dron»: marca, modelo y capacidad del
+/// tanque (decimal exacto, ADR 0002). Sin número de serie, año ni ancho de
+/// pasada (ADR 0054).
 class DatosDron {
   const DatosDron({
     required this.marca,
     required this.modelo,
-    required this.numeroSerie,
     required this.capacidadTanqueL,
-    required this.anchoPasadaM,
-    this.anio,
   });
 
   final String marca;
   final String modelo;
-  final String numeroSerie;
-  final int? anio;
   final Decimal capacidadTanqueL;
-  final Decimal anchoPasadaM;
 }
 
-/// Tipo de foto que el servidor pide del dron.
-enum TipoFotoDron {
-  frontal('frontal', 'Frontal', obligatoria: true),
-  lateral('lateral', 'Lateral', obligatoria: true),
-  placaSerie('placa_serie', 'Placa de serie', obligatoria: true),
-  otra('otra', 'Otra', obligatoria: false);
-
-  const TipoFotoDron(this.codigo, this.etiqueta, {required this.obligatoria});
-  final String codigo;
-  final String etiqueta;
-  final bool obligatoria;
-}
-
-/// Una foto del dron ya comprimida a menos de 300 KB.
+/// Una foto del dron ya comprimida a menos de 300 KB. Las fotos son libres:
+/// sin tipo ni etiqueta (ADR 0054).
 class FotoDronLista {
-  const FotoDronLista(this.tipo, this.bytes);
+  const FotoDronLista(this.bytes);
 
-  final TipoFotoDron tipo;
   final Uint8List bytes;
 }
 

@@ -257,7 +257,7 @@ class TarjetaDron extends StatelessWidget {
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),
                 Text(
-                  '${dron.matricula} · ${dron.propiedad.etiqueta} · '
+                  '${dron.propiedad.etiqueta} · '
                   '${FormatoMarketplace.litros(dron.capacidadLitros)}',
                   style: secundario,
                 ),
@@ -423,9 +423,9 @@ class _ResumenFotos extends StatelessWidget {
       }
     }
     final rechazadas = [
-      for (final f in fotos)
+      for (final (i, f) in fotos.indexed)
         if (f.estado == EstadoFotoDron.rechazada && f.motivo != null)
-          '${f.tipo.replaceAll('_', ' ')}: ${f.motivo}',
+          '${l10n.proveedorDronFotoNumero(i + 1)}: ${f.motivo}',
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

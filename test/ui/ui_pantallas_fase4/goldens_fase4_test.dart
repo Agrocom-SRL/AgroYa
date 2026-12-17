@@ -51,7 +51,6 @@ OfertaRecibida _oferta() => OfertaRecibida(
     tasaCancelacion: 0.02,
     marcaDron: 'DJI',
     modeloDron: 'Agras T50',
-    anioDron: 2023,
     capacidadLitros: Decimal.parse('40'),
   ),
 );

@@ -56,16 +56,12 @@ enum EstadoFotoDron {
 class FotoDelDron {
   const FotoDelDron({
     required this.id,
-    required this.tipo,
     required this.estado,
     this.motivo,
     this.urlMiniatura,
   });
 
   final int id;
-
-  /// `frontal`, `lateral`, `placa_serie` u `otra`.
-  final String tipo;
   final EstadoFotoDron estado;
   final String? motivo;
 
@@ -77,7 +73,6 @@ class FotoDelDron {
 class Dron {
   const Dron({
     required this.id,
-    required this.matricula,
     required this.modelo,
     required this.capacidadLitros,
     required this.estado,
@@ -88,13 +83,12 @@ class Dron {
     this.fotos = const [],
     this.marca = '',
     this.nombreModelo = '',
-    this.anio,
-    this.anchoPasadaM,
     this.motivoEstado,
   });
 
   final String id;
-  final String matricula;
+
+  /// El nombre que se muestra: «marca modelo».
   final String modelo;
 
   /// Capacidad del tanque, decimal exacto.
@@ -114,10 +108,6 @@ class Dron {
   /// es el nombre completo que se muestra).
   final String marca;
   final String nombreModelo;
-  final int? anio;
-
-  /// Ancho de pasada en metros, decimal exacto.
-  final Decimal? anchoPasadaM;
 
   /// Motivo con el que un administrador rechazó o suspendió el dron.
   final String? motivoEstado;
@@ -129,7 +119,6 @@ class Dron {
     String? Function()? motivoEstado,
   }) => Dron(
     id: id,
-    matricula: matricula,
     modelo: modelo,
     capacidadLitros: capacidadLitros,
     estado: estado,
@@ -140,8 +129,6 @@ class Dron {
     fotos: fotos ?? this.fotos,
     marca: marca,
     nombreModelo: nombreModelo,
-    anio: anio,
-    anchoPasadaM: anchoPasadaM,
     motivoEstado: motivoEstado != null ? motivoEstado() : this.motivoEstado,
   );
 

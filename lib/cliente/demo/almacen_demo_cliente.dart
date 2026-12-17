@@ -326,7 +326,6 @@ class AlmacenDemoCliente {
       tasaCancelacion: 0.02,
       marcaDron: 'DJI',
       modeloDron: dron.modelo.replaceFirst('DJI ', ''),
-      anioDron: 2024,
       capacidadLitros: dron.capacidadLitros,
       tipo: p.tipo,
     );

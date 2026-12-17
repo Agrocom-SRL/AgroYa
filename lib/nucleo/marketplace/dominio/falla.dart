@@ -32,7 +32,7 @@ final class OperacionRechazada extends FallaMarketplace {
   /// `solicitud_ya_adjudicada`...), si lo trae.
   final String? motivo;
 
-  /// Mensajes por campo de un `422` (`{numero_serie: «...»}`), si vienen.
+  /// Mensajes por campo de un `422` (`{marca: «...»}`), si vienen.
   final Map<String, String> errores;
 
   /// Cuerpo de la respuesta de error, si era un objeto JSON (p. ej. la

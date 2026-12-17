@@ -21,7 +21,7 @@ class RegistroEstado {
     this.paso = PasoRegistro.cuenta,
     this.mensaje,
     this.erroresPorCampo = const {},
-    this.fotoCargando,
+    this.fotoCargando = false,
     this.fotoError,
     this.cuentaExistente = false,
     this.tipoCuentaExistente,
@@ -29,8 +29,9 @@ class RegistroEstado {
     this.verificarTelefono = false,
   });
 
-  /// Fotos elegidas, ya comprimidas a menos de 300 KB, por tipo.
-  final Map<TipoFotoDron, Uint8List> fotos;
+  /// Fotos elegidas, ya comprimidas a menos de 300 KB, por una clave local
+  /// en el orden en que se agregaron. Son libres: sin tipo (ADR 0054).
+  final Map<int, Uint8List> fotos;
   final bool enviando;
 
   /// El próximo paso a hacer: si el envío falla a medias, se retoma ahí y no
@@ -38,7 +39,7 @@ class RegistroEstado {
   final PasoRegistro paso;
   final String? mensaje;
   final Map<String, String> erroresPorCampo;
-  final TipoFotoDron? fotoCargando;
+  final bool fotoCargando;
   final String? fotoError;
 
   /// `409 cuenta_ya_registrada`: ese teléfono ya tiene cuenta; la pantalla lo
@@ -54,19 +55,18 @@ class RegistroEstado {
   /// celular (ADR 0071).
   final bool verificarTelefono;
 
-  bool get fotosObligatoriasListas => TipoFotoDron.values
-      .where((t) => t.obligatoria)
-      .every((t) => fotos.containsKey(t));
+  /// Se pide al menos una foto del dron.
+  bool get fotosListas => fotos.isNotEmpty;
 
   bool get terminado => paso == PasoRegistro.listo;
 
   RegistroEstado copiarCon({
-    Map<TipoFotoDron, Uint8List>? fotos,
+    Map<int, Uint8List>? fotos,
     bool? enviando,
     PasoRegistro? paso,
     String? Function()? mensaje,
     Map<String, String>? erroresPorCampo,
-    TipoFotoDron? Function()? fotoCargando,
+    bool? fotoCargando,
     String? Function()? fotoError,
     bool? cuentaExistente,
     String? Function()? tipoCuentaExistente,
@@ -78,7 +78,7 @@ class RegistroEstado {
     paso: paso ?? this.paso,
     mensaje: mensaje != null ? mensaje() : this.mensaje,
     erroresPorCampo: erroresPorCampo ?? this.erroresPorCampo,
-    fotoCargando: fotoCargando != null ? fotoCargando() : this.fotoCargando,
+    fotoCargando: fotoCargando ?? this.fotoCargando,
     fotoError: fotoError != null ? fotoError() : this.fotoError,
     cuentaExistente: cuentaExistente ?? this.cuentaExistente,
     tipoCuentaExistente: tipoCuentaExistente != null
@@ -117,45 +117,46 @@ class RegistroCubit extends Cubit<RegistroEstado> {
   final CompresorEvidencia _compresor;
 
   int? _dronId;
-  final _subidas = <TipoFotoDron>{};
+  final _subidas = <int>{};
+  var _siguienteFoto = 0;
 
-  /// Elige o toma una foto, la comprime y la deja lista para enviar.
-  Future<void> elegirFoto(TipoFotoDron tipo, {required bool deGaleria}) async {
-    if (state.fotoCargando != null) return;
-    emit(state.copiarCon(fotoCargando: () => tipo, fotoError: () => null));
+  /// Elige o toma una foto, la comprime y la agrega a las que se enviarán.
+  Future<void> elegirFoto({required bool deGaleria}) async {
+    if (state.fotoCargando) return;
+    emit(state.copiarCon(fotoCargando: true, fotoError: () => null));
     try {
       final original = deGaleria
           ? await _selector.elegirDeGaleria()
           : await _selector.tomarFoto();
       if (original == null) {
-        emit(state.copiarCon(fotoCargando: () => null));
+        emit(state.copiarCon(fotoCargando: false));
         return;
       }
       final comprimida = await _compresor.comprimir(original);
       emit(
         state.copiarCon(
-          fotos: {...state.fotos, tipo: comprimida},
-          fotoCargando: () => null,
+          fotos: {...state.fotos, _siguienteFoto++: comprimida},
+          fotoCargando: false,
         ),
       );
     } on PermisoCamaraDenegado {
       emit(
         state.copiarCon(
-          fotoCargando: () => null,
+          fotoCargando: false,
           fotoError: () => _l10n.fotoPermisoCamaraDenegado,
         ),
       );
     } on CamaraNoDisponible {
       emit(
         state.copiarCon(
-          fotoCargando: () => null,
+          fotoCargando: false,
           fotoError: () => _l10n.documentosCamaraNoDisponible,
         ),
       );
     } on FotoDemasiadoPesada {
       emit(
         state.copiarCon(
-          fotoCargando: () => null,
+          fotoCargando: false,
           fotoError: () => _l10n.proveedorAccesoPudimosAchicarEsaFoto,
         ),
       );
@@ -167,15 +168,15 @@ class RegistroCubit extends Cubit<RegistroEstado> {
       );
       emit(
         state.copiarCon(
-          fotoCargando: () => null,
+          fotoCargando: false,
           fotoError: () => _l10n.fotoNoProcesable,
         ),
       );
     }
   }
 
-  void quitarFoto(TipoFotoDron tipo) {
-    final fotos = {...state.fotos}..remove(tipo);
+  void quitarFoto(int clave) {
+    final fotos = {...state.fotos}..remove(clave);
     emit(state.copiarCon(fotos: fotos));
   }
 
@@ -201,7 +202,7 @@ class RegistroCubit extends Cubit<RegistroEstado> {
     if (state.paso != PasoRegistro.fotos) return;
     for (final e in state.fotos.entries) {
       if (_subidas.contains(e.key)) continue;
-      await _drones.subirFoto(_dronId!, FotoDronLista(e.key, e.value));
+      await _drones.subirFoto(_dronId!, FotoDronLista(e.value));
       _subidas.add(e.key);
     }
     emit(state.copiarCon(paso: PasoRegistro.listo));

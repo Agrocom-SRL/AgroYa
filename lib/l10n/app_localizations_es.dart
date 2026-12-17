@@ -502,11 +502,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String perfilPublicoDronAnio(int anio) {
-    return 'Año $anio';
-  }
-
-  @override
   String get perfilPublicoSinDron => 'Este operador aún no muestra su dron.';
 
   @override
@@ -3031,8 +3026,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.';
 
   @override
-  String get proveedorAccesoFrontalLateralPlacaSerie =>
-      'Opcional: frontal, lateral y placa de serie.';
+  String get proveedorAccesoFotosDronApoyo =>
+      'Opcional: sube al menos una foto de tu dron, la que quieras.';
 
   @override
   String get proveedorAccesoTelefono => 'Teléfono';
@@ -3042,17 +3037,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'En revisión al terminar el registro';
 
   @override
-  String get proveedorAccesoNumeroSerie => 'Número de serie';
-
-  @override
-  String get proveedorAccesoAnoOpcional => 'Año (opcional)';
-
-  @override
   String get proveedorAccesoCapacidadDelTanqueLitros =>
       'Capacidad del tanque (litros)';
-
-  @override
-  String get proveedorAccesoAnchoPasadaMetros => 'Ancho de pasada (metros)';
 
   @override
   String get proveedorAccesoRegistroOperador => 'Registro de operador';
@@ -3067,8 +3053,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorAccesoCrearCuenta => 'Crear cuenta';
 
   @override
-  String get proveedorAccesoFaltanLasFotosObligatorias =>
-      'Faltan las fotos obligatorias: frontal, lateral y placa de serie.';
+  String get proveedorAccesoFaltaUnaFoto =>
+      'Sube al menos una foto de tu dron.';
 
   @override
   String proveedorAccesoPaso(int paso, int total, String titulo) {
@@ -3085,20 +3071,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un administrador las revisa antes de aprobar tu dron. Cada foto se comprime sola a menos de 300 KB.';
 
   @override
-  String proveedorAccesoFoto(String etiqueta) {
-    return 'Foto $etiqueta';
-  }
-
-  @override
   String get proveedorAccesoLista => 'Lista';
 
   @override
   String get proveedorAccesoFalta => 'Falta';
-
-  @override
-  String proveedorAccesoFotoDelDron(String etiqueta) {
-    return 'Foto $etiqueta del dron';
-  }
 
   @override
   String get proveedorAccesoTomarOtra => 'Tomar otra';
@@ -6958,10 +6934,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronFotosAyuda =>
-      'Sube la foto frontal, la lateral y la de la placa de serie. Un administrador las revisa antes de aprobar tu dron.';
+      'Sube al menos una foto de tu dron, la que quieras. Un administrador las revisa antes de aprobarlo.';
 
   @override
-  String get proveedorDronFotoOtra => 'Otra foto (opcional)';
+  String proveedorDronFotoNumero(int numero) {
+    return 'Foto $numero';
+  }
+
+  @override
+  String proveedorDronFotoNumeroDelDron(int numero) {
+    return 'Foto $numero del dron';
+  }
+
+  @override
+  String get proveedorDronAgregarFoto => 'Agregar una foto';
+
+  @override
+  String get proveedorDronAgregarOtraFoto => 'Agregar otra foto';
 
   @override
   String get proveedorDronEnviarRevision => 'Enviar a revisión';
@@ -6983,8 +6972,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos guardar tu dron. Vuelve a intentarlo.';
 
   @override
-  String get proveedorDronFaltanFotos =>
-      'Faltan fotos: frontal, lateral y placa de serie.';
+  String get proveedorDronFaltaUnaFoto => 'Sube al menos una foto de tu dron.';
 
   @override
   String get proveedorDronRegistradoTitulo => 'Dron en revisión';
@@ -7032,13 +7020,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorDronAgregarPrimero => 'Agregar mi dron';
 
   @override
-  String proveedorDronFotoDeServidor(String etiqueta, String estado) {
-    return 'Foto $etiqueta del dron, $estado';
+  String proveedorDronFotoDeServidor(int numero, String estado) {
+    return 'Foto $numero del dron, $estado';
   }
-
-  @override
-  String get proveedorDronPonerNumeroValido =>
-      'Escribe un año de cuatro cifras.';
 
   @override
   String get soporteTitulo => 'Ayuda y soporte';
