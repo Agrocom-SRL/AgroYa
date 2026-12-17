@@ -243,7 +243,6 @@ void main() {
     expect(find.text('0 de 3 enviados'), findsOneWidget);
     await _abrir(tester, TipoDocumentoProveedor.selfie);
     await _tocar(tester, find.byKey(_selfie));
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
     expect(repo.subidos.single.tipo, TipoDocumentoProveedor.selfie);
     expect(find.text('En revisión'), findsOneWidget);
     expect(find.text('Volver a tomar la selfie'), findsOneWidget);
@@ -324,15 +323,14 @@ void main() {
     await _montar(tester, _cuenta(), selector: selector);
     await _abrir(tester, TipoDocumentoProveedor.selfie);
     await _tocar(tester, find.byKey(_selfie));
-    // Va directo a la vista previa: no hay hoja con origen que elegir.
+    // Va directo a la cámara y se envía: no hay hoja con origen que elegir.
     expect(find.byKey(const Key('documento-origen-galeria')), findsNothing);
     expect(find.text('Elegir de la galería'), findsNothing);
-    expect(find.text('Revisa tu foto'), findsOneWidget);
     expect(selector.selfies, 1);
     expect(selector.galeria, 0);
   });
 
-  testWidgets('la vista previa deja repetir la selfie y usar la foto', (
+  testWidgets('la foto tomada se envía directo, sin hoja de confirmación', (
     tester,
   ) async {
     final repo = _cuenta();
@@ -340,17 +338,14 @@ void main() {
     await _montar(tester, repo, selector: selector);
     await _abrir(tester, TipoDocumentoProveedor.selfie);
     await _tocar(tester, find.byKey(_selfie));
-    expect(find.byKey(const Key('documento-vista-previa')), findsOneWidget);
-    await _tocar(tester, find.byKey(const Key('documento-repetir')));
-    expect(selector.selfies, 2);
-    expect(repo.subidos, isEmpty);
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
+    expect(find.text('Revisa tu foto'), findsNothing);
+    expect(selector.selfies, 1);
     expect(repo.subidos, hasLength(1));
     expect(selector.galeria, 0);
   });
 
   testWidgets('la cédula va directo a la cámara, sin galería, y pasa por la '
-      'vista previa', (tester) async {
+      'envía sin confirmar', (tester) async {
     final repo = _cuenta();
     final selector = SelectorImagenFalso();
     await _montar(tester, repo, selector: selector);
@@ -358,10 +353,9 @@ void main() {
     await _tocar(tester, find.byKey(_anverso));
     expect(find.byKey(const Key('documento-origen-galeria')), findsNothing);
     expect(find.text('Elegir de la galería'), findsNothing);
-    expect(find.text('Revisa tu foto'), findsOneWidget);
+    expect(find.text('Revisa tu foto'), findsNothing);
     expect(selector.galeria, 0);
     expect(selector.llamadas, 1);
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
     expect(repo.subidos.single.tipo, TipoDocumentoProveedor.cedulaAnverso);
   });
 
@@ -485,7 +479,6 @@ void main() {
       await _abrir(tester, TipoDocumentoProveedor.selfie);
       expect(tester.takeException(), isNull);
       await _tocar(tester, find.byKey(_selfie));
-      expect(find.text('Revisa tu foto'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

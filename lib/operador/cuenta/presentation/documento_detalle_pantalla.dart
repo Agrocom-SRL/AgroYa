@@ -222,8 +222,8 @@ class _Accion extends StatelessWidget {
 }
 
 /// Pide el permiso de cámara con el aviso del sistema (ninguna foto cae a la
-/// galería), toma la foto, la muestra para confirmarla y la envía con la capa
-/// de progreso. La foto vive solo en memoria (la maneja [DocumentosCubit]).
+/// galería), toma la foto y la envía directo con la capa de progreso (sin
+/// hoja de confirmación). La foto vive solo en memoria (la maneja [DocumentosCubit]).
 Future<void> capturarDocumento(BuildContext context, ItemDocumento item) async {
   final cubit = context.read<DocumentosCubit>();
   final gestor = context.read<GestorPermisos>();
@@ -238,40 +238,30 @@ Future<void> capturarDocumento(BuildContext context, ItemDocumento item) async {
   );
   if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
 
-  DocumentoPorSubir? foto;
-  while (true) {
-    var denegada = false;
-    foto = await cubit.tomar(
-      tipo,
-      alDenegar: () {
-        gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
-        denegada = true;
-      },
-    );
-    if (!context.mounted) return;
-    if (denegada) {
-      await pedirPermisoConExplicacion(
-        context,
-        gestor,
-        PermisoApp.camara,
-        soloCamara: tipo.esSelfie,
-      );
-      return;
-    }
-    if (foto == null) return;
-    final usar = await mostrarVistaPreviaFoto(
+  var denegada = false;
+  final foto = await cubit.tomar(
+    tipo,
+    alDenegar: () {
+      gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
+      denegada = true;
+    },
+  );
+  if (!context.mounted) return;
+  if (denegada) {
+    await pedirPermisoConExplicacion(
       context,
-      bytes: foto.bytes,
-      descripcion: tipo.etiqueta(AppLocalizations.of(context)),
+      gestor,
+      PermisoApp.camara,
+      soloCamara: tipo.esSelfie,
     );
-    if (usar == null || !context.mounted) return;
-    if (usar) break;
+    return;
   }
+  if (foto == null) return;
 
   final l10n = AppLocalizations.of(context);
   await enviarConCarga(
     context,
-    () => cubit.enviar(foto!),
+    () => cubit.enviar(foto),
     mensaje: l10n.documentosSubiendo,
   );
   final subido = cubit.state.items.where((i) => i.tipo == tipo);

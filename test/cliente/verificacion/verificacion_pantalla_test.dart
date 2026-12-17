@@ -291,16 +291,14 @@ void main() {
   });
 
   testWidgets('la selfie sale de la cámara frontal, sin galería, y pasa por '
-      'la vista previa', (tester) async {
+      'se envía sin confirmar', (tester) async {
     final repo = _Repo(inicial: _sinFotos);
     final selector = SelectorImagenFalso();
     await _montar(tester, repo, selector: selector);
     await _accion(tester, TipoFotoVerificacion.selfie);
-    expect(find.text('Revisa tu foto'), findsOneWidget);
+    expect(find.text('Revisa tu foto'), findsNothing);
     expect(selector.selfies, 1);
     expect(selector.galeria, 0);
-    expect(repo.subidas, isEmpty);
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
     expect(repo.subidas, hasLength(1));
     expect(repo.subidas.single.tipo, TipoFotoVerificacion.selfie);
     expect(repo.bytesSubidos, isNotEmpty);
@@ -320,23 +318,8 @@ void main() {
     expect(selector.llamadas, 1);
     expect(selector.selfies, 0);
     expect(selector.galeria, 0);
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
     expect(repo.subidas.single.tipo, TipoFotoVerificacion.documentoIdentidad);
     expect(repo.subidas.single.borrada, isTrue);
-  });
-
-  testWidgets('«Repetir» vuelve a abrir la cámara y no envía nada', (
-    tester,
-  ) async {
-    final repo = _Repo(inicial: _sinFotos);
-    final selector = SelectorImagenFalso();
-    await _montar(tester, repo, selector: selector);
-    await _accion(tester, TipoFotoVerificacion.selfie);
-    await _tocar(tester, find.byKey(const Key('documento-repetir')));
-    expect(selector.selfies, 2);
-    expect(repo.subidas, isEmpty);
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
-    expect(repo.subidas, hasLength(1));
   });
 
   testWidgets('si la persona cancela la cámara no se envía nada', (
@@ -409,7 +392,6 @@ void main() {
     );
     await _montar(tester, repo);
     await _accion(tester, TipoFotoVerificacion.selfie);
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
     expect(find.text('No se envió'), findsOneWidget);
     expect(find.text('Toma la selfie ahora mismo.'), findsOneWidget);
     expect(repo.subidas.single.borrada, isTrue);
@@ -417,7 +399,6 @@ void main() {
     expect(find.text('Volver a tomar la selfie'), findsOneWidget);
     repo.fallaAlSubir = null;
     await _accion(tester, TipoFotoVerificacion.selfie);
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
     expect(find.text('En revisión'), findsOneWidget);
     expect(find.text('Toma la selfie ahora mismo.'), findsNothing);
   });
@@ -426,7 +407,6 @@ void main() {
     final repo = _Repo(inicial: _sinFotos, fallaAlSubir: const SinConexion());
     await _montar(tester, repo);
     await _accion(tester, TipoFotoVerificacion.documentoIdentidad);
-    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
     expect(find.text('No se envió'), findsOneWidget);
     expect(find.textContaining('no se envió ni se guardó'), findsOneWidget);
     expect(repo.subidas.single.borrada, isTrue);
@@ -595,7 +575,6 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     await _accion(tester, TipoFotoVerificacion.selfie);
-    expect(find.text('Revisa tu foto'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
