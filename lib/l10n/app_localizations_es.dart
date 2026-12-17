@@ -4278,6 +4278,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentosAccionCedulaCambiar => 'Cambiar foto';
 
   @override
+  String get documentosFilaPista => 'Abre el documento para verlo o enviarlo';
+
+  @override
+  String get documentosDetallePrivacidad =>
+      'Se envía por conexión segura y no se guarda en tu teléfono.';
+
+  @override
+  String get documentosDetalleTocaParaAmpliar =>
+      'Toca la foto para verla en grande.';
+
+  @override
   String documentosVerEnviado(String documento) {
     return 'Ver en grande la foto enviada de $documento';
   }

@@ -18,7 +18,10 @@ import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/operador/cuenta/data/versiones_documentos_demo.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart';
+import 'package:agroya/operador/cuenta/presentation/documento_detalle_pantalla.dart';
+import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart';
 import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
@@ -142,6 +145,29 @@ VersionesDocumentosDemo _versionesConVistas() {
     ..vistas['/vista/2'] = bytes;
 }
 
+/// La pantalla de un documento con su propio cubit, sobre la cuenta con
+/// documentos ([_cuentaConDocumentos]).
+class _Documento extends StatelessWidget {
+  const _Documento(this.tipo);
+
+  final TipoDocumentoProveedor tipo;
+
+  @override
+  Widget build(BuildContext context) {
+    final versiones = _versionesConVistas();
+    final l10n = AppLocalizations.of(context);
+    return BlocProvider(
+      create: (context) => DocumentosCubit(
+        _cuentaConDocumentos(),
+        context.read<PreparadorFoto>(),
+        l10n,
+        versiones: versiones,
+      )..cargar(),
+      child: DocumentoDetallePantalla(tipo: tipo),
+    );
+  }
+}
+
 /// Abre [pantalla] encima de una ruta vacía, como la abre el Perfil: así la
 /// cabecera muestra la flecha de volver.
 class _Anfitrion extends StatefulWidget {
@@ -238,6 +264,14 @@ void main() {
         child: const DocumentosPantalla(),
       ),
     ),
+    // La pantalla de cada documento: falta (reverso), en revisión con su
+    // vista previa (selfie) y rechazado con su motivo (anverso).
+    for (final (estado, tipo) in const [
+      ('falta', TipoDocumentoProveedor.cedulaReverso),
+      ('en_revision', TipoDocumentoProveedor.selfie),
+      ('rechazado', TipoDocumentoProveedor.cedulaAnverso),
+    ])
+      'documento_${estado}_operador': () => _Anfitrion(_Documento(tipo)),
     'documentos_demo_operador': () => _Anfitrion(
       demo.DocumentosPantalla(
         proveedor: DatosDemo(reloj: _ahora).proveedores.first,

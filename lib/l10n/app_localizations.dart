@@ -6913,6 +6913,24 @@ abstract class AppLocalizations {
   /// **'Cambiar foto'**
   String get documentosAccionCedulaCambiar;
 
+  /// No description provided for @documentosFilaPista.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre el documento para verlo o enviarlo'**
+  String get documentosFilaPista;
+
+  /// No description provided for @documentosDetallePrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Se envía por conexión segura y no se guarda en tu teléfono.'**
+  String get documentosDetallePrivacidad;
+
+  /// No description provided for @documentosDetalleTocaParaAmpliar.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca la foto para verla en grande.'**
+  String get documentosDetalleTocaParaAmpliar;
+
   /// No description provided for @documentosVerEnviado.
   ///
   /// In es, this message translates to:

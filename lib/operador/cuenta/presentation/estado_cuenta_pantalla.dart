@@ -11,7 +11,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart';
+import 'package:agroya/operador/cuenta/presentation/documento_detalle_pantalla.dart';
 import 'package:agroya/operador/cuenta/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/textos_cuenta.dart';
 import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
@@ -316,9 +316,9 @@ class EstadoCuentaPantalla extends StatelessWidget {
                     icono: tipo.icono,
                     titulo: tipo.etiqueta(l10n),
                     detalle: l10n.cuentaFaltaDocumentoDetalle,
-                    alToque: () => abrirDocumentos(
+                    alToque: () => abrirDocumento(
                       context,
-                      enfocar: tipo,
+                      tipo,
                       alVolver: cubit.actualizar,
                     ),
                   ),
