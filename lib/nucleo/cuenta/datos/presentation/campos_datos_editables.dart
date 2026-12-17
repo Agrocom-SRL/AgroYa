@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../ui/componentes/componentes_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/datos_personales.dart';
+
+/// Largo máximo de nombres y apellidos (sin contador a la vista).
+const _largoNombre = 80;
 
 /// Los datos que se editan (nombres, apellidos y documento), con sus
 /// controladores. Lo comparten la edición única y la solicitud de cambio.
@@ -65,7 +69,7 @@ List<Widget> camposDatosEditables({
         etiqueta: t.datosPersonalesNombres,
         controller: control.nombres,
         enabled: habilitado,
-        maxLength: 80,
+        inputFormatters: [LengthLimitingTextInputFormatter(_largoNombre)],
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.next,
         autofillHints: const [AutofillHints.givenName],
@@ -81,7 +85,7 @@ List<Widget> camposDatosEditables({
         etiqueta: t.datosPersonalesApellidos,
         controller: control.apellidos,
         enabled: habilitado,
-        maxLength: 80,
+        inputFormatters: [LengthLimitingTextInputFormatter(_largoNombre)],
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.next,
         autofillHints: const [AutofillHints.familyName],
