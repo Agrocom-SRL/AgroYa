@@ -7985,9 +7985,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos enviar la foto. Tómala de nuevo.';
 
   @override
-  String get verificacionAccionArchivo => 'Elegir una imagen o un PDF';
-
-  @override
   String get verificacionAnularError =>
       'No pudimos anular el archivo. Vuelve a intentarlo.';
 

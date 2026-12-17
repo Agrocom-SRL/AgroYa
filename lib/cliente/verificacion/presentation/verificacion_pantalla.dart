@@ -52,7 +52,6 @@ class VerificacionPantalla extends StatelessWidget {
       create: (context) => VerificacionCubit(
         context.read<VerificacionRepositorio>(),
         context.read<PreparadorFoto>(),
-        selectorArchivos: context.read<SelectorArchivos>(),
       )..cargar(),
       child: const _Pagina(),
     );
@@ -135,25 +134,6 @@ Future<void> _capturar(BuildContext context, TipoFotoVerificacion tipo) async {
   }
 }
 
-/// Elige un archivo del dispositivo para el documento (imagen o PDF) y lo
-/// envía. La selfie nunca pasa por aquí: sale de la cámara.
-Future<void> _elegirArchivo(BuildContext context) async {
-  final cubit = context.read<VerificacionCubit>();
-  final captura = await cubit.elegirArchivoDocumento();
-  if (captura == null || !context.mounted) {
-    captura?.borrar();
-    return;
-  }
-  await enviarConCarga(
-    context,
-    () => cubit.enviar(captura),
-    mensaje: AppLocalizations.of(context).documentosSubiendo,
-  );
-  if (cubit.state.fallo == null && cubit.state.subiendo == null) {
-    HapticaCampo.confirmacion();
-  }
-}
-
 class _Pagina extends StatelessWidget {
   const _Pagina();
 
@@ -209,11 +189,6 @@ class _Cuerpo extends StatelessWidget {
       AvisoCaptura.camaraNoDisponible => l10n.documentosCamaraNoDisponible,
       AvisoCaptura.fotoMuyPesada => l10n.fotoMuyPesada,
       AvisoCaptura.fotoNoProcesable => l10n.fotoNoProcesable,
-      AvisoCaptura.archivoMuyPesado => l10n.versionesArchivoMuyPesado(
-        context.read<VerificacionCubit>().pesoMaximoMb,
-      ),
-      AvisoCaptura.archivoNoAdmitido => l10n.versionesFormatoNoAdmitido,
-      AvisoCaptura.archivoVacio => l10n.versionesArchivoVacio,
       null => null,
     };
     // La oficina la verificó en persona: se le pide completar lo que falta.
@@ -351,10 +326,9 @@ class _TarjetaFoto extends StatelessWidget {
       enCurso: etapa == EtapaFoto.subiendo,
       accion: !puedeCapturar
           ? null
-          : BotonSecundarioCampo(
+          : BotonPrimarioCampo(
               key: Key('verificacion-${tipo.codigo}-accion'),
               anchoCompleto: true,
-              enAcento: true,
               onPressed: () => _capturar(context, tipo),
               icono: tipo.iconoAccion,
               texto: tipo.accion(l10n, repetir: etapa != EtapaFoto.faltante),
@@ -368,25 +342,10 @@ class _TarjetaFoto extends StatelessWidget {
                 ? estado.falloAnular
                 : null,
           );
-    // El documento también admite un PDF o una imagen del dispositivo; la
-    // selfie, no (se toma en el momento).
-    final archivo =
-        tipo == TipoFotoVerificacion.documentoIdentidad && puedeCapturar
-        ? Padding(
-            padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
-            child: BotonSecundarioCampo(
-              key: Key('verificacion-${tipo.codigo}-archivo'),
-              anchoCompleto: true,
-              onPressed: () => _elegirArchivo(context),
-              icono: Icons.upload_file_rounded,
-              texto: l10n.verificacionAccionArchivo,
-            ),
-          )
-        : null;
-    if (versiones == null && archivo == null) return tarjeta;
+    if (versiones == null) return tarjeta;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [tarjeta, ?archivo, ?versiones],
+      children: [tarjeta, versiones],
     );
   }
 
