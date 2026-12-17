@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5002,19 +5003,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaCerrarSesion => 'Cerrar sesión';
 
   @override
-  String get cuentaVerificaTelefono => 'Verifica tu teléfono';
-
-  @override
-  String get cuentaVerificarDetalle =>
-      'Así sabemos que el número es tuyo y podemos ayudarte a recuperar tu cuenta.';
-
-  @override
-  String get cuentaVerificar => 'Verificar';
-
-  @override
-  String get cuentaTelefonoQuedoVerificado => 'Tu teléfono quedó verificado';
-
-  @override
   String get cuentaAjustesTelefonoPendienteDetalle =>
       'Confirma con un código que el número es tuyo. Toma menos de un minuto.';
 
@@ -5229,12 +5217,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verifWaPorSms => 'Recibir un código por SMS';
-
-  @override
-  String get verifWaCuentaTitulo => 'Verifica tu celular';
-
-  @override
-  String get verifWaCuentaListo => 'Listo';
 
   @override
   String get verifWaAvisoAccion => 'Verificar';

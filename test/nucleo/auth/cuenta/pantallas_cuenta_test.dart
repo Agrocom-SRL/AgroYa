@@ -1,5 +1,5 @@
-// Pantallas de seguridad de la cuenta (cliente y operador): verificar
-// teléfono, ajustes, eliminar la cuenta, cuenta en eliminación y
+// Pantallas de seguridad de la cuenta (cliente y operador): la fila
+// «Teléfono» (lleva al paso del celular de «Recuperar tu cuenta»), ajustes, eliminar la cuenta, cuenta en eliminación y
 // «Ya tienes una cuenta». Con el repositorio en memoria (código 000000).
 
 import 'package:agroya/l10n/app_localizations.dart';
@@ -8,7 +8,6 @@ import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/verificar_celular_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -69,34 +68,6 @@ Future<void> _tocar(WidgetTester tester, Finder f) async {
 
 void main() {
   group('Verificar teléfono y ajustes de seguridad', () {
-    testWidgets('la verificación ofrece SMS (no correo) y es '
-        'opcional', (tester) async {
-      final repo = CuentaSeguridadDemo();
-      bool? resultado;
-      await _montar(
-        tester,
-        Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              key: const Key('abrir'),
-              onPressed: () async =>
-                  resultado = await abrirVerificarCelularCuenta(context),
-              child: const Text('abrir'),
-            ),
-          ),
-        ),
-        repo,
-      );
-      await _tocar(tester, find.byKey(const Key('abrir')));
-      expect(find.byKey(const Key('canal-sms')), findsOneWidget);
-      expect(find.byKey(const Key('canal-correo')), findsNothing);
-
-      tester.state<NavigatorState>(find.byType(Navigator)).pop();
-      await _asentar(tester);
-      expect(resultado, isFalse);
-      expect(repo.telefonoVerificado, isFalse);
-    });
-
     testWidgets('verificar desde Mi cuenta deja el teléfono confirmado', (
       tester,
     ) async {
@@ -114,16 +85,17 @@ void main() {
       expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
 
       await _tocar(tester, find.byKey(const Key('perfil-telefono')));
-      // El servidor envía el código y la persona lo escribe; la demo acepta
-      // siempre `000000`.
-      expect(find.text('Verifica tu celular'), findsOneWidget);
+      // Lleva al paso del celular de «Recuperar tu cuenta» con el número de
+      // la cuenta ya escrito: Firebase envía el SMS (ADR 0050) y la demo
+      // acepta siempre `000000`.
+      expect(find.byKey(const Key('contacto-celular')), findsOneWidget);
       await _tocar(tester, find.byKey(const Key('canal-sms')));
       await tester.enterText(
         find.byKey(const Key('campo-codigo')),
         CuentaSeguridadDemo.codigoValido,
       );
       await _tocar(tester, find.byKey(const Key('confirmar-codigo')).first);
-      await _tocar(tester, find.byKey(const Key('verificacion-listo')));
+      await _tocar(tester, find.byKey(const Key('contacto-listo')));
 
       expect(repo.telefonoVerificado, isTrue);
       expect(find.text('Confirmaste que el número es tuyo'), findsOneWidget);

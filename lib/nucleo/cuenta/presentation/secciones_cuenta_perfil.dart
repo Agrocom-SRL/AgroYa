@@ -7,7 +7,6 @@ import '../../auth/cuenta/presentation/ajustes_seguridad_cubit.dart';
 import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/recuperar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
-import '../../auth/cuenta/presentation/verificar_celular_cuenta_pantalla.dart';
 import '../../ui/componentes/componentes_campo.dart';
 import '../../moderacion/domain/moderacion.dart';
 import '../../moderacion/presentation/bloqueos_pantalla.dart';
@@ -58,8 +57,9 @@ abstract final class SeccionesCuentaPerfil {
   }
 }
 
-/// «Teléfono»: si falta confirmarlo, lo confirma con un código (hoja
-/// inferior). Lee el estado del servidor; sin red ofrece reintentar.
+/// «Teléfono»: si falta confirmarlo, abre el paso del celular de «Recuperar
+/// tu cuenta» (SMS de Firebase, ADR 0050). Lee el estado del servidor; sin
+/// red ofrece reintentar.
 class FilaTelefonoPerfil extends StatelessWidget {
   const FilaTelefonoPerfil({super.key});
 
@@ -113,7 +113,11 @@ class _FilaTelefono extends StatelessWidget {
           alToque: perfil.telefonoVerificado
               ? null
               : () async {
-                  final ok = await abrirVerificarCelularCuenta(context);
+                  final ok = await abrirVerificarContacto(
+                    context,
+                    canal: CanalCodigo.sms,
+                    actual: perfil.telefono,
+                  );
                   if (ok) await cubit.cargar();
                 },
         ),

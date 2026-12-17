@@ -248,12 +248,6 @@ final class CuentaErrorDesconocido extends CuentaFalla {
 /// Operaciones de seguridad de la cuenta. Las pantallas solo conocen esta
 /// interfaz. Todas lanzan una [CuentaFalla].
 abstract interface class CuentaSeguridadRepositorio {
-  /// `POST /api/cuenta/telefono/verificacion` (solo SMS).
-  Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal);
-
-  /// `POST /api/cuenta/telefono/verificacion/confirmar`.
-  Future<void> confirmarTelefono(String codigo);
-
   /// `POST /api/cuenta/correo/verificacion`: código al [correo] que la cuenta
   /// quiere agregar, cambiar o verificar.
   Future<CodigoEnviado> pedirCodigoCorreo(String correo);

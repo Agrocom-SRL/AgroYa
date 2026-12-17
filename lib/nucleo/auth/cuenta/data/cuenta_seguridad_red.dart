@@ -116,28 +116,6 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   };
 
   @override
-  Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal) async {
-    final c = await _llamar(
-      () => _api.post(
-        '/api/cuenta/telefono/verificacion',
-        data: {'canal': canal.codigo},
-      ),
-      canal: canal,
-    );
-    return CodigoEnviado(destino: c['destino'] as String?);
-  }
-
-  @override
-  Future<void> confirmarTelefono(String codigo) async {
-    await _llamar(
-      () => _api.post(
-        '/api/cuenta/telefono/verificacion/confirmar',
-        data: {'codigo': codigo.trim()},
-      ),
-    );
-  }
-
-  @override
   Future<PerfilSeguridad> perfil() async {
     final c = await _llamar(() => _api.get('/api/auth/sesion'));
     return _perfilDe(c);

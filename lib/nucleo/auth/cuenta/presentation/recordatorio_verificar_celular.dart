@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../domain/cuenta_seguridad.dart';
-import 'verificar_celular_cuenta_pantalla.dart';
+import 'recuperar_cuenta_pantalla.dart';
 
 /// Un recordatorio único tras iniciar sesión (ADR 0071): si el celular de la
 /// cuenta aún no está verificado, un aviso breve con «Verificar». No bloquea
 /// nada ni vuelve a aparecer mientras dure esta sesión; en Mi cuenta queda la
-/// fila para hacerlo cuando la persona quiera. Si la app no tiene el
+/// fila para hacerlo cuando la persona quiera. «Verificar» abre el paso del
+/// celular de «Recuperar tu cuenta» (SMS de Firebase, ADR 0050). Si la app no tiene el
 /// repositorio de seguridad (pruebas y demos mínimas) o no hay red, no hace
 /// nada.
 class RecordatorioVerificarCelular extends StatefulWidget {
@@ -54,7 +55,12 @@ class _RecordatorioVerificarCelularState
         action: SnackBarAction(
           label: l10n.verifWaAvisoAccion,
           onPressed: () {
-            if (contexto.mounted) abrirVerificarCelularCuenta(contexto);
+            if (!contexto.mounted) return;
+            abrirVerificarContacto(
+              contexto,
+              canal: CanalCodigo.sms,
+              actual: perfil.telefono,
+            );
           },
         ),
       ),
