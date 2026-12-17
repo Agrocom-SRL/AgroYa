@@ -229,10 +229,11 @@ Future<void> llevarAPropiedades(WidgetTester tester, Finder objetivo) async {
   await tester.pump();
 }
 
-/// Marca un punto en el mapa de «Agregar propiedad» (paso 1) como lo haría un
-/// toque. Bajo `flutter test` el mapa es la tarjeta «Mapa no disponible» y no
-/// recibe toques: se llama a su `alMarcar`, el mismo camino que toma el toque
-/// sobre Google Maps. Sin marcarlo, «Usar este punto» sigue desactivado.
+/// Deja [punto] bajo el pin central del mapa de «Agregar propiedad» (paso 1)
+/// como lo haría mover el mapa. Bajo `flutter test` el mapa es la tarjeta
+/// «Mapa no disponible» y no se mueve: se llama a su `alMover`, el mismo
+/// camino que toma la cámara de Google Maps. Sin mapa ni punto, «Usar este
+/// punto» sigue desactivado.
 Future<void> marcarPuntoPropiedad(
   WidgetTester tester, {
   GeoPunto punto = const GeoPunto(-17.2, -62.65),
@@ -240,7 +241,7 @@ Future<void> marcarPuntoPropiedad(
   final mapa = tester.widget<MapaPuntoCentralCampo>(
     find.byKey(const ValueKey('nueva-propiedad-mapa')),
   );
-  mapa.alMarcar!(punto);
+  mapa.alMover!(punto);
   await tester.pump(const Duration(milliseconds: 400));
 }
 

@@ -79,8 +79,8 @@ final _selectorCultivo = find.descendant(
 );
 
 void main() {
-  testWidgets('tocar el mapa marca el punto en el cubit y lo mueve al tocar '
-      'otro lugar', (tester) async {
+  testWidgets('el punto es el del pin central: mover el mapa lo cambia y '
+      '«Usar este punto» lo marca en el cubit', (tester) async {
     await _abrir(tester);
     final cubit = BlocProvider.of<NuevaPropiedadCubit>(
       tester.element(find.byKey(const ValueKey('nueva-propiedad-mapa'))),
@@ -88,52 +88,22 @@ void main() {
     expect(cubit.state.puntoMarcado, isFalse);
     final mapa = find.byKey(const ValueKey('nueva-propiedad-mapa'));
     await marcarPuntoPropiedad(tester);
-    final primero = cubit.state.ubicacion;
-    expect(cubit.state.puntoMarcado, isTrue);
-    expect(tester.widget<MapaPuntoCentralCampo>(mapa).marcado, isNotNull);
-    expect(find.byKey(const ValueKey('nueva-propiedad-coordenadas')), findsOne);
-    expect(
-      tester
-          .widget<BotonPrimarioCampo>(
-            find.byKey(const ValueKey('nueva-propiedad-usar-punto')),
-          )
-          .onPressed,
-      isNotNull,
-    );
     await marcarPuntoPropiedad(tester, punto: const GeoPunto(-17.5, -62.9));
-    expect(cubit.state.ubicacion, isNot(primero));
-    expect(tester.widget<MapaPuntoCentralCampo>(mapa).marcado, isNotNull);
+    // Un solo punto: el mapa no dibuja otro marcador además del pin.
+    expect(tester.widget<MapaPuntoCentralCampo>(mapa).marcado, isNull);
+    expect(find.byKey(const ValueKey('nueva-propiedad-coordenadas')), findsOne);
+    final usar = find.byKey(const ValueKey('nueva-propiedad-usar-punto'));
+    expect(tester.widget<BotonPrimarioCampo>(usar).onPressed, isNotNull);
+    await tester.tap(usar);
+    await tester.pumpAndSettle();
+    expect(cubit.state.puntoMarcado, isTrue);
+    expect(cubit.state.ubicacion, const GeoPunto(-17.5, -62.9));
   });
 
-  testWidgets('el botón «Marcar aquí» marca el centro del mapa en el cubit', (
-    tester,
-  ) async {
+  testWidgets('no hay botón «Marcar aquí»', (tester) async {
     await _abrir(tester);
-    final cubit = BlocProvider.of<NuevaPropiedadCubit>(
-      tester.element(find.byKey(const ValueKey('nueva-propiedad-mapa'))),
-    );
-    expect(cubit.state.puntoMarcado, isFalse);
-    // Sin Google Maps la tarjeta no ofrece «Marcar aquí»; el control se monta
-    // aparte, conectado a la misma salida del mapa.
-    final alMarcar = tester
-        .widget<MapaPuntoCentralCampo>(
-          find.byKey(const ValueKey('nueva-propiedad-mapa')),
-        )
-        .alMarcar!;
+    expect(find.text('Marcar aquí'), findsNothing);
     expect(find.byKey(const ValueKey('mapa-marcar-aqui')), findsNothing);
-    Overlay.of(
-      tester.element(find.byKey(const ValueKey('nueva-propiedad-mapa'))),
-    ).insert(
-      OverlayEntry(
-        builder: (_) => ControlMarcarCentroCampo(
-          alMarcar: () => alMarcar(const GeoPunto(-17.8, -63.2)),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('mapa-marcar-aqui')));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(cubit.state.puntoMarcado, isTrue);
   });
 
   testWidgets('paso 1: mapa completo con buscador, pin, zoom y la acción', (
@@ -142,7 +112,7 @@ void main() {
     await _abrir(tester);
     expect(find.text('Paso 1 de 2'), findsOneWidget);
     expect(find.text('Ubica tu propiedad'), findsOneWidget);
-    // Sin tocar el mapa no hay marcador ni coordenadas, y no se avanza.
+    // Sin mapa ni punto no hay marcador ni coordenadas, y no se avanza.
     expect(
       tester
           .widget<MapaPuntoCentralCampo>(
@@ -165,8 +135,7 @@ void main() {
     );
     expect(
       find.text(
-        'Toca el mapa sobre la entrada del campo para marcar tu propiedad. '
-        'Puedes tocar otro lugar para moverla.',
+        'Mueve el mapa hasta que el pin quede sobre la entrada del campo.',
       ),
       findsOneWidget,
     );

@@ -283,12 +283,10 @@ void main() {
               modo: modo,
               flavor: Flavor.cliente,
             ),
-            home: Scaffold(body: ControlMarcarCentroCampo(alMarcar: () {})),
+            home: const Scaffold(body: PinCentralMapaCampo()),
           ),
         );
-        final paleta = tester
-            .element(find.byType(ControlMarcarCentroCampo))
-            .paleta;
+        final paleta = tester.element(find.byType(PinCentralMapaCampo)).paleta;
         final icono = tester.widget<Icon>(
           find.byIcon(Icons.location_on_rounded),
         );
