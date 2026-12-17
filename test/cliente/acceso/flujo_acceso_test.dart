@@ -120,7 +120,7 @@ void main() {
       () => SharedPreferences.setMockInitialValues({
         PrerregistroStore.claveNombre: 'Ana',
         PrerregistroStore.claveApellido: 'Roca',
-        PrerregistroStore.claveTelefono: '+59171234567',
+        PrerregistroStore.claveTelefono: 'ana@example.com',
       }),
     );
 
@@ -136,20 +136,20 @@ void main() {
         find.text('¿Deseas continuar con el registro de Ana Roca?'),
         findsOneWidget,
       );
-      expect(find.text('Ingresa con tu celular o correo'), findsNothing);
+      expect(find.text('Ingresa con tu correo'), findsNothing);
     });
 
-    testWidgets('Continuar va al celular guardado', (tester) async {
+    testWidgets('Continuar va al correo guardado', (tester) async {
       await abrirConPrerregistro(tester);
       await tester.tap(find.byKey(const Key('retomar-registro-continuar')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+      expect(find.byKey(const Key('paso-celular-correo')), findsOneWidget);
       // Es el registro (con las casillas legales), no la entrada.
       expect(find.byKey(const Key('registro-mayor-de-edad')), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byKey(const Key('paso-celular-telefono')),
-          matching: find.textContaining('712 34 567'),
+          of: find.byKey(const Key('paso-celular-correo')),
+          matching: find.text('ana@example.com'),
         ),
         findsOneWidget,
       );
@@ -170,7 +170,7 @@ void main() {
       await abrirConPrerregistro(tester);
       await tester.tap(find.byKey(const Key('retomar-registro-no-soy-yo')));
       await tester.pumpAndSettle();
-      expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
+      expect(find.text('Ingresa con tu correo'), findsOneWidget);
       expect(await const PrerregistroStore().leer(), isNull);
     });
   });
@@ -179,30 +179,30 @@ void main() {
     prepararTelefono(tester);
     await _abrir(tester);
     await _saltarPresentacion(tester);
-    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
+    expect(find.text('Ingresa con tu correo'), findsOneWidget);
     expect(find.byKey(const Key('retomar-registro-continuar')), findsNothing);
   });
 
-  testWidgets('Ya tengo cuenta abre la entrada por celular', (tester) async {
+  testWidgets('Ya tengo cuenta abre la entrada por correo', (tester) async {
     prepararTelefono(tester);
     await _abrir(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('onboarding-tengo-cuenta')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
+    expect(find.text('Ingresa con tu correo'), findsOneWidget);
     // Ya no hay ingreso con usuario y contraseña (ADR 0045, etapa 3).
     expect(find.bySemanticsLabel('Contraseña'), findsNothing);
   });
 
-  testWidgets('entrar con el celular abre la sesión y entra al inicio', (
+  testWidgets('entrar con el correo abre la sesión y entra al inicio', (
     tester,
   ) async {
     prepararTelefono(tester);
     await _abrir(tester, nota: 'Nota de entorno');
     await _saltarPresentacion(tester);
     await tester.enterText(
-      find.byKey(const Key('paso-celular-telefono')),
-      '70000000',
+      find.byKey(const Key('paso-celular-correo')),
+      'hugo@example.com',
     );
     await tester.pump();
     await tester.tap(find.byKey(const Key('paso-celular-enviar')));
@@ -229,12 +229,23 @@ void main() {
     // Volver regresa a la entrada sin apilar rutas.
     await tester.tap(find.byKey(const Key('acceso-volver')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
+    expect(find.text('Ingresa con tu correo'), findsOneWidget);
     await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
     await tester.pumpAndSettle();
 
     await escribirNombreRegistro(tester);
-    // Sin las casillas no se envía el código.
+    // Sin las casillas no se envía el código, aunque el correo y el celular
+    // estén escritos.
+    await tester.enterText(
+      find.byKey(const Key('paso-celular-correo')),
+      'ana@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registro-otro-celular')),
+      '70000000',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('paso-celular-enviar')));
     await tester.tap(find.byKey(const Key('paso-celular-enviar')));
     await asentarRegistro(tester);
     expect(find.byKey(const Key('campo-codigo-celular')), findsNothing);
@@ -273,7 +284,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('perfil-confirmar-salida')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
+    expect(find.text('Ingresa con tu correo'), findsOneWidget);
     expect(find.byType(BarraInferiorCampo), findsNothing);
   });
 
@@ -291,7 +302,7 @@ void main() {
     // Sin sesión, la portada compartida con el operador (ADR 0047).
     await tester.tap(find.byKey(const Key('portada-cliente-entrar')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
+    expect(find.text('Ingresa con tu correo'), findsOneWidget);
 
     // Como en el operador, «atrás» desde la entrada vuelve a la portada.
     await tester.tap(find.byTooltip('Atrás').first);
@@ -306,12 +317,12 @@ void main() {
       prepararIpad(tester);
       await _abrir(tester);
       await _saltarPresentacion(tester);
-      expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
+      expect(find.text('Ingresa con tu correo'), findsOneWidget);
       expect(find.byType(EncabezadoDeMarca), findsOneWidget);
       final ancho = tester
-          .getSize(find.byKey(const Key('paso-celular-telefono')))
+          .getSize(find.byKey(const Key('paso-celular-correo')))
           .width;
-      // La página limita el ancho; el paso del celular suma su propio margen.
+      // La página limita el ancho; el paso del correo suma su propio margen.
       expect(
         ancho,
         lessThanOrEqualTo(
@@ -324,7 +335,7 @@ void main() {
         ),
       );
       final centro = tester.getCenter(
-        find.byKey(const Key('paso-celular-telefono')),
+        find.byKey(const Key('paso-celular-correo')),
       );
       expect(
         centro.dx,

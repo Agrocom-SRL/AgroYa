@@ -199,7 +199,11 @@ void main() {
     await alNombre(tester);
     if (aceptar) await marcar(tester);
     await tester.enterText(
-      find.byKey(const Key('paso-celular-telefono')),
+      find.byKey(const Key('paso-celular-correo')),
+      'ana@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registro-otro-celular')),
       '70000000',
     );
     await tester.pump();
@@ -214,7 +218,7 @@ void main() {
     await asentar(tester);
   }
 
-  testWidgets('flujo feliz: nombre, celular, código y cuenta creada', (
+  testWidgets('flujo feliz: nombre, correo, código y cuenta creada', (
     tester,
   ) async {
     await montar(tester);
@@ -228,17 +232,19 @@ void main() {
     await cerrar(tester);
   });
 
-  testWidgets('«Cambiar el número» precarga el celular sin el +591', (
-    tester,
-  ) async {
-    await montar(tester);
-    await alCodigo(tester);
-    await tocar(tester, find.byKey(const Key('cambiar-numero')));
-    expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
-    expect(find.text('700 00 000'), findsOneWidget);
-    expect(find.textContaining('+591700'), findsNothing);
-    await cerrar(tester);
-  });
+  testWidgets(
+    '«Cambiar el correo» precarga el correo y el celular sin el +591',
+    (tester) async {
+      await montar(tester);
+      await alCodigo(tester);
+      await tocar(tester, find.byKey(const Key('cambiar-numero')));
+      expect(find.byKey(const Key('paso-celular-correo')), findsOneWidget);
+      expect(find.text('ana@example.com'), findsOneWidget);
+      expect(find.text('700 00 000'), findsOneWidget);
+      expect(find.textContaining('+591700'), findsNothing);
+      await cerrar(tester);
+    },
+  );
 
   testWidgets('sin las casillas no se envía el código y se avisa', (
     tester,
@@ -307,7 +313,7 @@ void main() {
     });
   }
 
-  testWidgets('token inválido vuelve al celular con su aviso', (tester) async {
+  testWidgets('token inválido vuelve al correo con su aviso', (tester) async {
     acceso.falla = const RegistroTokenInvalido();
     await montar(tester);
     await alCodigo(tester);

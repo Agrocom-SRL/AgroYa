@@ -1,5 +1,5 @@
-// Entrada del cliente solo con el celular (ADR 0045, etapa 3): pide el
-// celular, verifica el código y abre la sesión; sin cuenta sigue al nombre y
+// Entrada del cliente solo con el correo (ADR 0045, etapa 3; ADR 0053): pide
+// el correo, verifica el código y abre la sesión; sin cuenta sigue al nombre y
 // crea la cuenta con el mismo token; una falla muestra su motivo.
 
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
@@ -146,8 +146,8 @@ void main() {
 
   Future<void> verificar(WidgetTester tester) async {
     await tester.enterText(
-      find.byKey(const Key('paso-celular-telefono')),
-      '70000000',
+      find.byKey(const Key('paso-celular-correo')),
+      'ana@example.com',
     );
     await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-celular-enviar')));
@@ -165,13 +165,13 @@ void main() {
     );
   }
 
-  testWidgets('empieza por el celular, sin usuario ni contraseña', (
+  testWidgets('empieza por el correo, sin usuario ni contraseña', (
     tester,
   ) async {
     await montar(tester, nota: l10n.accesoSesionVencioEntraNuevo);
     expect(find.text(l10n.entradaCelularTitulo), findsOneWidget);
     expect(find.text(l10n.accesoSesionVencioEntraNuevo), findsOneWidget);
-    expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+    expect(find.byKey(const Key('paso-celular-correo')), findsOneWidget);
     expect(find.textContaining('ontraseña'), findsNothing);
     // La entrada no pide las casillas legales: son del registro.
     expect(find.byKey(const Key('registro-mayor-de-edad')), findsNothing);
@@ -180,12 +180,12 @@ void main() {
     await cerrar(tester);
   });
 
-  testWidgets('el campo del celular conserva el foco al abrirse el teclado', (
+  testWidgets('el campo del correo conserva el foco al abrirse el teclado', (
     tester,
   ) async {
     await montar(tester);
     final campo = find.descendant(
-      of: find.byKey(const Key('paso-celular-telefono')),
+      of: find.byKey(const Key('paso-celular-correo')),
       matching: find.byType(EditableText),
     );
     await tester.tap(campo);
@@ -198,9 +198,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(campo, findsOneWidget);
     expect(tester.widget<EditableText>(campo).focusNode.hasFocus, isTrue);
-    await tester.enterText(campo, '70000000');
+    await tester.enterText(campo, 'ana@example.com');
     await tester.pump();
-    expect(find.text('700 00 000'), findsOneWidget);
+    expect(find.text('ana@example.com'), findsOneWidget);
     await cerrar(tester);
   });
 
@@ -227,10 +227,16 @@ void main() {
       find.byKey(const Key('paso-nombre-apellido')),
       'Roca',
     );
+    // El correo ya se verificó: el celular de contacto se pide junto al
+    // nombre (ADR 0053).
+    await tester.enterText(
+      find.byKey(const Key('registro-otro-celular')),
+      '70000000',
+    );
     await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
-    // No vuelve a pedir el celular: faltan solo las casillas legales.
-    expect(find.byKey(const Key('paso-celular-telefono')), findsNothing);
+    // No vuelve a pedir el correo: faltan solo las casillas legales.
+    expect(find.byKey(const Key('paso-celular-correo')), findsNothing);
     await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
     await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
     await tocar(tester, find.byKey(const Key('registro-celular-continuar')));
@@ -238,6 +244,7 @@ void main() {
     expect(acceso.registros, hasLength(1));
     expect(acceso.registros.single.token.valor, acceso.tokensDeEntrada.single);
     expect(acceso.registros.single.nombre, 'Ana');
+    expect(acceso.registros.single.telefono, '+59170000000');
     expect(entro?.nombre, 'Ana Roca');
     await cerrar(tester);
   });
@@ -267,6 +274,11 @@ void main() {
       ),
     );
     expect(nombre.controller?.text, 'Ana');
+    await tester.enterText(
+      find.byKey(const Key('registro-otro-celular')),
+      '70000000',
+    );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
     await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
@@ -289,14 +301,14 @@ void main() {
     await cerrar(tester);
   });
 
-  testWidgets('un token vencido vuelve a pedir el celular', (tester) async {
+  testWidgets('un token vencido vuelve a pedir el correo', (tester) async {
     acceso.entrada = const EntradaConCelularFallida(
       MotivoFallaEntradaConCelular.tokenInvalido,
     );
     await montar(tester);
     await verificar(tester);
     expect(find.text(l10n.entradaCelularTokenInvalido), findsOneWidget);
-    expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+    expect(find.byKey(const Key('paso-celular-correo')), findsOneWidget);
     await cerrar(tester);
   });
 }
