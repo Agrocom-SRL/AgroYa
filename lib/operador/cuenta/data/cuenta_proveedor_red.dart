@@ -56,6 +56,12 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
         for (final d in (mi['documentos_faltantes'] as List? ?? const []))
           ?TipoDocumentoProveedor.deCodigo('$d'),
       ],
+      documentosPorSubir: mi['documentos_por_subir'] is List
+          ? [
+              for (final d in mi['documentos_por_subir'] as List)
+                ?TipoDocumentoProveedor.deCodigo('$d'),
+            ]
+          : null,
       siguientePaso: SiguientePasoProveedor.deCodigo(mi['siguiente_paso']),
       aptoParaOfertas: mi['apto_para_ofertas'] == true,
       disponibilidad: disponibilidad(mi['disponibilidad']),
