@@ -446,14 +446,15 @@ void main() {
       tester,
       find.byKey(const ValueKey('solicitar-agregar-propiedad')),
     );
-    // Agregar propiedad (1e), paso 1: el mapa sin marcador hasta tocarlo.
+    // Agregar propiedad (1e), paso 1: un solo punto, el pin central; el mapa
+    // no dibuja otro marcador.
     expect(find.text('Ubica tu propiedad'), findsOneWidget);
     MapaPuntoCentralCampo mapaDePunto() => tester.widget<MapaPuntoCentralCampo>(
       find.byType(MapaPuntoCentralCampo),
     );
     expect(mapaDePunto().marcado, isNull);
     await marcarPuntoPropiedad(tester);
-    expect(mapaDePunto().marcado, isNotNull);
+    expect(mapaDePunto().marcado, isNull);
     await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
     await tester.pumpAndSettle();
     // Paso 2: sin nombre, hectáreas ni cultivo no se guarda y se marcan.

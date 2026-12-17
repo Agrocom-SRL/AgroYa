@@ -1,8 +1,9 @@
 part of 'mapa_punto_central_campo.dart';
 
 /// El mapa de [MapaPuntoCentralCampo] sobre Google Maps: abre en [inicial],
-/// cada movimiento de la cámara informa el centro nuevo, tocar el mapa
-/// marca el punto y el marcador ámbar de acento se dibuja en [marcado]. Se
+/// cada movimiento de la cámara informa el centro nuevo y tocar el mapa lo
+/// centra ahí (el punto queda bajo el pin central); el marcador ámbar de
+/// acento se dibuja en [marcado] solo en la miniatura. Se
 /// conecta al `AmbitoMapaCampo` que lo contiene (zoom y buscador de lugares).
 class _MapaPuntoCentralGoogle extends StatefulWidget {
   const _MapaPuntoCentralGoogle({
@@ -10,14 +11,12 @@ class _MapaPuntoCentralGoogle extends StatefulWidget {
     required this.zoomInicial,
     required this.alMover,
     required this.marcado,
-    required this.alMarcar,
   });
 
   final GeoPunto inicial;
   final double zoomInicial;
-  final ValueChanged<GeoPunto> alMover;
+  final ValueChanged<GeoPunto>? alMover;
   final GeoPunto? marcado;
-  final ValueChanged<GeoPunto>? alMarcar;
 
   @override
   State<_MapaPuntoCentralGoogle> createState() =>
@@ -40,15 +39,20 @@ class _MapaPuntoCentralGoogleState extends State<_MapaPuntoCentralGoogle>
 
   void _alMover(gm.CameraPosition posicion) {
     alMoverCamaraGoogle(posicion);
-    widget.alMover(
+    widget.alMover?.call(
       GeoPunto(posicion.target.latitude, posicion.target.longitude),
     );
   }
 
-  void _alTocar(gm.LatLng p) =>
-      widget.alMarcar?.call(GeoPunto(p.latitude, p.longitude));
+  /// Tocar el mapa lo centra en el punto tocado: no pone otro marcador.
+  void _alTocar(gm.LatLng p) => moverA(
+    GeoPunto(p.latitude, p.longitude),
+    zoomGoogle,
+    animado: !MovimientoCampo.reducido(context),
+  );
 
-  /// El marcador ámbar de acento (`paleta.ambar`, con halo de superficie), con la punta sobre el punto marcado.
+  /// El marcador ámbar de acento de la miniatura (`paleta.ambar`, con halo
+  /// de superficie), con la punta sobre el punto marcado.
   gm.Marker? _marcador(PaletaCampo paleta, double dpr) {
     final punto = widget.marcado;
     if (punto == null) return null;
@@ -91,7 +95,7 @@ class _MapaPuntoCentralGoogleState extends State<_MapaPuntoCentralGoogle>
         interactivo: true,
         alCrear: alCrearGoogle,
         alMoverCamara: _alMover,
-        alTocar: widget.alMarcar == null ? null : _alTocar,
+        alTocar: widget.alMover == null ? null : _alTocar,
         marcadores: {?punto, ?_marcador(paleta, dpr)},
       );
     });
