@@ -126,7 +126,7 @@ class _SolicitarCambioPantallaState extends State<SolicitarCambioPantalla> {
             const SizedBox(height: PaginaPerfilCampo.separacion),
             Text(
               t.datosPersonalesSolicitarCampos,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: EscalaPaginaCampo.tituloSeccion(context),
             ),
             const SizedBox(height: EspaciadoCampo.s),
             GrupoOpcionesCampo<CampoEditable>.chips(

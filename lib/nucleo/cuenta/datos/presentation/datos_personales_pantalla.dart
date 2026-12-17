@@ -304,7 +304,7 @@ class _Propuesta extends StatelessWidget {
           header: true,
           child: Text(
             t.datosPersonalesSolicitudPropuesta,
-            style: Theme.of(context).textTheme.titleMedium,
+            style: EscalaPaginaCampo.tituloSeccion(context),
           ),
         ),
         const SizedBox(height: EspaciadoCampo.s),
@@ -355,7 +355,7 @@ class _Contacto extends StatelessWidget {
             header: true,
             child: Text(
               t.datosPersonalesContactoTitulo,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: EscalaPaginaCampo.tituloSeccion(context),
             ),
           ),
           const SizedBox(height: EspaciadoCampo.xs),
