@@ -312,10 +312,9 @@ class _TarjetaDocumento extends StatelessWidget {
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BotonSecundarioCampo(
+              BotonPrimarioCampo(
                 key: Key('documento-${item.tipo.codigo}-accion'),
                 anchoCompleto: true,
-                enAcento: true,
                 onPressed: () => cubit.reintentar(item.tipo),
                 icono: Icons.refresh_rounded,
                 texto: l10n.documentosReintentar,
@@ -334,10 +333,9 @@ class _TarjetaDocumento extends StatelessWidget {
               ),
             ],
           )
-        : BotonSecundarioCampo(
+        : BotonPrimarioCampo(
             key: Key('documento-${item.tipo.codigo}-accion'),
             anchoCompleto: true,
-            enAcento: true,
             onPressed: () => _capturar(context, item),
             icono: item.tipo.esSelfie
                 ? Icons.photo_camera_front_outlined

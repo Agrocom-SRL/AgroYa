@@ -11,7 +11,6 @@ import 'package:agroya/cliente/verificacion/domain/verificacion.dart';
 import 'package:agroya/cliente/verificacion/domain/verificacion_repositorio.dart';
 import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/documentos/versiones_archivo.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
@@ -133,7 +132,6 @@ Future<void> _montar(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<VerificacionRepositorio>.value(value: repo),
-        RepositoryProvider<SelectorArchivos>.value(value: _SinArchivos()),
         RepositoryProvider<PreparadorFoto>.value(value: preparadorDePrueba()),
         RepositoryProvider<GestorPermisos>.value(
           value: GestorPermisosEnMemoria(),
@@ -162,12 +160,6 @@ Future<void> _montar(
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
-}
-
-class _SinArchivos implements SelectorArchivos {
-  @override
-  Future<List<ArchivoPorSubir>> elegirVarios({bool varios = true}) async =>
-      const [];
 }
 
 void main() {

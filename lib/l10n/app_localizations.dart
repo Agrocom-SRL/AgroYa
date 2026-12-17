@@ -13006,12 +13006,6 @@ abstract class AppLocalizations {
   /// **'No pudimos enviar la foto. Tómala de nuevo.'**
   String get verificacionEnvioError;
 
-  /// No description provided for @verificacionAccionArchivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Elegir una imagen o un PDF'**
-  String get verificacionAccionArchivo;
-
   /// No description provided for @verificacionAnularError.
   ///
   /// In es, this message translates to:
