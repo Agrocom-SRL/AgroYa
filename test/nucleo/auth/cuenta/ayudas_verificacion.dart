@@ -1,12 +1,12 @@
-// Ayuda de pruebas: pasa el paso «celular → código» del acceso y el registro
-// (ADR 0047) con la verificación demo, cuyo código válido es `000000`, sin
-// WhatsApp real.
+// Ayuda de pruebas: pasa el paso «correo → código» del acceso y el registro
+// (ADR 0053) con la verificación demo, cuyo código válido es `000000`.
 
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Escribe el correo [celular] (ADR 0053), pide el código, escribe el código demo y deja correr la
+/// Escribe el correo [celular] (ADR 0053) y, en el registro, el celular de
+/// contacto obligatorio; pide el código, escribe el código demo y deja correr la
 /// confirmación hasta que la pantalla entrega el token.
 Future<void> verificarCelularEnRegistro(
   WidgetTester tester, {
@@ -23,6 +23,14 @@ Future<void> verificarCelularEnRegistro(
     ),
     celular,
   );
+  // En el registro el celular de contacto es obligatorio (sin verificar).
+  final otroCelular = find.descendant(
+    of: find.byKey(const Key('registro-otro-celular')),
+    matching: find.byType(EditableText),
+  );
+  if (otroCelular.evaluate().isNotEmpty) {
+    await tester.enterText(otroCelular, '70000000');
+  }
   final enviar = find.byKey(const Key('paso-celular-enviar'));
   await tester.ensureVisible(enviar);
   await tester.pump();

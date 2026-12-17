@@ -1,5 +1,5 @@
-// Vistas «¿Cómo te llamas?» y «¿Dónde te enviamos el código?» del registro por celular o correo
-// (T08, ADR 0045): validación local, normalización, estados, semántica y
+// Vistas «¿Cómo te llamas?» y «¿Cuál es tu correo?» del registro (T08, ADR
+// 0045; solo correo desde ADR 0053): validación local, normalización, estados, semántica y
 // goldens en claro y oscuro.
 //
 // Regenerar: flutter test --update-goldens test/nucleo/auth/cuenta/pasos_registro_vista_test.dart
@@ -320,36 +320,32 @@ void main() {
       expect(r.selection.baseOffset, 6);
     });
 
-    testWidgets('vacío y 7 dígitos dejan el botón deshabilitado y no envían', (
+    testWidgets('vacío y correo incompleto dejan el botón deshabilitado', (
       tester,
     ) async {
       final envios = <String>[];
       await _montar(tester, PasoCelularVista(alEnviar: envios.add));
+      // Solo el correo (ADR 0053): no hay campo de celular ni selector.
+      expect(find.byKey(const Key('paso-celular-telefono')), findsNothing);
       expect(_activo(tester, 'paso-celular-enviar'), isFalse);
-      await _escribir(tester, 'paso-celular-telefono', '7123456');
+      await _escribir(tester, 'paso-celular-correo', 'ana@');
       expect(_activo(tester, 'paso-celular-enviar'), isFalse);
       // Confirmar desde el teclado explica qué falta.
       await _confirmarTeclado(tester, TextInputAction.done);
       expect(
-        find.text(
-          'Revisa el número: escribe los 8 dígitos o empieza con + y el '
-          'código del país.',
-        ),
+        find.text('Revisa el correo: debe tener la forma nombre@dominio.com.'),
         findsOneWidget,
       );
       expect(envios, isEmpty);
     });
 
-    testWidgets('8 dígitos, con espacios o guiones, y con «+»', (tester) async {
+    testWidgets('entrega el correo sin espacios (ADR 0053)', (tester) async {
       final envios = <String>[];
       await _montar(tester, PasoCelularVista(alEnviar: envios.add));
-      await _escribir(tester, 'paso-celular-telefono', '7123 45-67');
-      expect(find.text('712 34 567'), findsOneWidget);
+      await _escribir(tester, 'paso-celular-correo', ' ana@example.com ');
       expect(_activo(tester, 'paso-celular-enviar'), isTrue);
       await _tocar(tester, 'paso-celular-enviar');
-      await _escribir(tester, 'paso-celular-telefono', '+54 11 2345-6789');
-      await _tocar(tester, 'paso-celular-enviar');
-      expect(envios, ['+59171234567', '+541123456789']);
+      expect(envios, ['ana@example.com']);
     });
 
     test('normaliza el correo (ADR 0049)', () {
@@ -357,22 +353,6 @@ void main() {
       expect(normalizarCorreoAcceso('ana@example'), isNull);
       expect(normalizarCorreoAcceso('ana example.com'), isNull);
       expect(normalizarCorreoAcceso(''), isNull);
-    });
-
-    testWidgets('«Correo» cambia el campo y entrega el correo (ADR 0049)', (
-      tester,
-    ) async {
-      final envios = <String>[];
-      await _montar(tester, PasoCelularVista(alEnviar: envios.add));
-      await _tocar(tester, 'paso-celular-destino-correo');
-      expect(find.byKey(const Key('paso-celular-telefono')), findsNothing);
-      await _escribir(tester, 'paso-celular-correo', 'ana@');
-      expect(_activo(tester, 'paso-celular-enviar'), isFalse);
-      await _escribir(tester, 'paso-celular-correo', ' ana@example.com ');
-      await _tocar(tester, 'paso-celular-enviar');
-      expect(envios, ['ana@example.com']);
-      await _tocar(tester, 'paso-celular-destino-celular');
-      expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
     });
 
     test('normaliza el otro contacto opcional (ADR 0087)', () {
@@ -397,7 +377,7 @@ void main() {
       expect(find.byKey(const Key('registro-otro-celular')), findsNothing);
     });
 
-    testWidgets('el otro contacto es opcional, se valida y cambia de tipo', (
+    testWidgets('el celular de contacto es obligatorio y se valida', (
       tester,
     ) async {
       final envios = <String>[];
@@ -406,33 +386,35 @@ void main() {
         tester,
         PasoCelularVista(alEnviar: envios.add, alOtroContacto: otros.add),
       );
-      // Con «Celular», el opcional es el correo.
-      expect(find.byKey(const Key('registro-otro-correo')), findsOneWidget);
-      expect(find.text('Correo (opcional)'), findsOneWidget);
-      await _escribir(tester, 'paso-celular-telefono', '71234567');
-      // Vacío no bloquea.
+      // El código va al correo; el celular es el contacto, sin verificar.
+      expect(find.byKey(const Key('registro-otro-celular')), findsOneWidget);
+      expect(find.byKey(const Key('registro-otro-correo')), findsNothing);
+      await _escribir(tester, 'paso-celular-correo', 'ana@example.com');
+      // Vacío bloquea y lo dice.
       await _tocar(tester, 'paso-celular-enviar');
-      expect(envios, ['+59171234567']);
-      expect(otros, [null]);
+      expect(envios, isEmpty);
+      expect(find.text('Escribe tu número de celular.'), findsOneWidget);
       // Mal escrito, no envía y lo dice.
-      await _escribir(tester, 'registro-otro-correo', 'ana@');
+      await _escribir(tester, 'registro-otro-celular', '7123');
       await _tocar(tester, 'paso-celular-enviar');
-      expect(envios, hasLength(1));
+      expect(envios, isEmpty);
       expect(
-        find.text('Revisa el correo: debe tener la forma nombre@dominio.com.'),
+        find.text(
+          'Revisa el número: escribe los 8 dígitos o empieza con + y el '
+          'código del país.',
+        ),
         findsOneWidget,
       );
-      await _escribir(tester, 'registro-otro-correo', ' ana@example.com ');
+      // Con espacios o guiones, sin +591 y normalizado.
+      await _escribir(tester, 'registro-otro-celular', '7123 45-67');
+      expect(find.text('712 34 567'), findsOneWidget);
       await _tocar(tester, 'paso-celular-enviar');
-      expect(otros.last, 'ana@example.com');
-      // Con «Correo», el opcional es el celular, sin +591 y normalizado.
-      await _tocar(tester, 'paso-celular-destino-correo');
-      expect(find.byKey(const Key('registro-otro-celular')), findsOneWidget);
-      await _escribir(tester, 'paso-celular-correo', 'ana@example.com');
-      await _escribir(tester, 'registro-otro-celular', '7123 4567');
+      expect(envios, ['ana@example.com']);
+      expect(otros, ['+59171234567']);
+      // Con «+», otro país.
+      await _escribir(tester, 'registro-otro-celular', '+54 11 2345-6789');
       await _tocar(tester, 'paso-celular-enviar');
-      expect(envios.last, 'ana@example.com');
-      expect(otros.last, '+59171234567');
+      expect(otros.last, '+541123456789');
     });
 
     testWidgets('el paso nombre pide el otro contacto si ya se verificó', (
@@ -459,11 +441,19 @@ void main() {
       expect(otros, ['ana@example.com']);
     });
 
-    testWidgets('muestra el prefijo +591 y el valor inicial', (tester) async {
+    testWidgets('muestra el prefijo +591 y los valores iniciales', (
+      tester,
+    ) async {
       await _montar(
         tester,
-        PasoCelularVista(alEnviar: (_) {}, telefonoInicial: '71234567'),
+        PasoCelularVista(
+          alEnviar: (_) {},
+          alOtroContacto: (_) {},
+          telefonoInicial: 'ana@example.com',
+          otroContactoInicial: '71234567',
+        ),
       );
+      expect(find.text('ana@example.com'), findsOneWidget);
       expect(find.text('+591'), findsOneWidget);
       expect(find.byKey(const Key('campo-prefijo-chip')), findsOneWidget);
       expect(find.text('712 34 567'), findsOneWidget);
@@ -482,18 +472,25 @@ void main() {
       );
     });
 
-    testWidgets('al volver a «Cambiar número» precarga sin el +591', (
+    testWidgets('al volver precarga el correo y el celular sin el +591', (
       tester,
     ) async {
       final envios = <String>[];
+      final otros = <String?>[];
       await _montar(
         tester,
-        PasoCelularVista(alEnviar: envios.add, telefonoInicial: '+59171234567'),
+        PasoCelularVista(
+          alEnviar: envios.add,
+          alOtroContacto: otros.add,
+          telefonoInicial: 'ana@example.com',
+          otroContactoInicial: '+59171234567',
+        ),
       );
       expect(find.text('712 34 567'), findsOneWidget);
       expect(find.textContaining('+591712'), findsNothing);
       await _tocar(tester, 'paso-celular-enviar');
-      expect(envios, ['+59171234567']);
+      expect(envios, ['ana@example.com']);
+      expect(otros, ['+59171234567']);
     });
 
     testWidgets('enviando bloquea el campo y el botón', (tester) async {
@@ -504,11 +501,11 @@ void main() {
           alEnviar: envios.add,
           alVolver: () {},
           enviando: true,
-          telefonoInicial: '71234567',
+          telefonoInicial: 'ana@example.com',
         ),
       );
       expect(
-        tester.widget<TextField>(_campo('paso-celular-telefono')).enabled,
+        tester.widget<TextField>(_campo('paso-celular-correo')).enabled,
         isFalse,
       );
       await tester.tap(find.byKey(const Key('paso-celular-enviar')));
@@ -554,13 +551,10 @@ void main() {
       final h = tester.ensureSemantics();
       await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
       expect(
-        tester.getSemantics(find.text('¿Dónde te enviamos el código?')),
-        matchesSemantics(
-          isHeader: true,
-          label: '¿Dónde te enviamos el código?',
-        ),
+        tester.getSemantics(find.text('¿Cuál es tu correo?')),
+        matchesSemantics(isHeader: true, label: '¿Cuál es tu correo?'),
       );
-      expect(find.bySemanticsLabel(RegExp('^Celular')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('^Correo')), findsWidgets);
       h.dispose();
     });
 
@@ -569,12 +563,12 @@ void main() {
       final anuncios = _interceptarAnuncios(tester);
       await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
       expect(anuncios, isEmpty);
-      await _escribir(tester, 'paso-celular-telefono', '');
+      await _escribir(tester, 'paso-celular-correo', '');
       await _confirmarTeclado(tester, TextInputAction.done);
-      expect(anuncios, ['Escribe tu número de celular.']);
-      await _escribir(tester, 'paso-celular-telefono', '7');
+      expect(anuncios, ['Escribe tu correo.']);
+      await _escribir(tester, 'paso-celular-correo', 'a');
       expect(anuncios.length, 2);
-      await _escribir(tester, 'paso-celular-telefono', '71');
+      await _escribir(tester, 'paso-celular-correo', 'an');
       expect(anuncios.length, 2);
       expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
       h.dispose();
@@ -610,7 +604,7 @@ void main() {
             tamano: t,
           );
           await _golden(tester, 'paso_celular_vacio_$sufijo');
-          await _escribir(tester, 'paso-celular-telefono', '');
+          await _escribir(tester, 'paso-celular-correo', '');
           await _confirmarTeclado(tester, TextInputAction.done);
           await _golden(tester, 'paso_celular_error_$sufijo');
           await _montar(
@@ -620,7 +614,7 @@ void main() {
               alVolver: () {},
               alIniciarSesion: () {},
               yaTieneCuenta: true,
-              telefonoInicial: '71234567',
+              telefonoInicial: 'ana@example.com',
             ),
             modo: modo,
             tamano: t,

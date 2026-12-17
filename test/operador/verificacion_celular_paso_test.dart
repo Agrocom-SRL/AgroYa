@@ -1,4 +1,4 @@
-// El paso «celular → código» compartido por las dos apps (ADR 0047), con la
+// El paso «correo → código» compartido por las dos apps (ADR 0047, 0053), con la
 // verificación demo en memoria (código válido `000000`).
 
 import 'package:agroya/l10n/app_localizations.dart';
@@ -54,13 +54,13 @@ Future<void> _montar(
   await tester.pump();
 }
 
-Future<void> _pedirCodigo(WidgetTester tester, String celular) async {
+Future<void> _pedirCodigo(WidgetTester tester, String correo) async {
   await tester.enterText(
     find.descendant(
-      of: find.byKey(const Key('paso-celular-telefono')),
+      of: find.byKey(const Key('paso-celular-correo')),
       matching: find.byType(EditableText),
     ),
-    celular,
+    correo,
   );
   await tester.pump();
   await tester.tap(find.byKey(const Key('paso-celular-enviar')));
@@ -91,7 +91,7 @@ void main() {
           },
         ),
       );
-      await _pedirCodigo(tester, '70012345');
+      await _pedirCodigo(tester, 'ana@example.com');
       expect(repo.app, app);
       expect(find.byKey(const Key('verificacion-codigo')), findsOneWidget);
 
@@ -104,16 +104,14 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(telefono, '+59170012345');
+      expect(telefono, 'ana@example.com');
       expect(token, isNotNull);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 2));
     });
   }
 
-  testWidgets('«Cambiar el número» vuelve al celular y «atrás» sale', (
-    tester,
-  ) async {
+  testWidgets('«Cambiar» vuelve al correo y «atrás» sale', (tester) async {
     var volvio = 0;
     await _montar(
       tester,
@@ -124,14 +122,13 @@ void main() {
         alVerificado: (_, _) {},
       ),
     );
-    await _pedirCodigo(tester, '70012345');
+    await _pedirCodigo(tester, 'ana@example.com');
     await tester.tap(find.byKey(const Key('cambiar-numero')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
-    // Precarga el número sin el +591, que el campo ya muestra aparte.
-    expect(find.text('700 12 345'), findsOneWidget);
-    expect(find.textContaining('+591700'), findsNothing);
+    // Precarga el correo ya escrito.
+    expect(find.text('ana@example.com'), findsOneWidget);
     expect(volvio, 0);
 
     await tester.tap(find.byTooltip('Atrás').first);
