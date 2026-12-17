@@ -7063,30 +7063,6 @@ abstract class AppLocalizations {
   /// **'Ver en grande la foto enviada de {documento}'**
   String documentosVerEnviado(String documento);
 
-  /// No description provided for @documentosVistaPreviaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisa tu foto'**
-  String get documentosVistaPreviaTitulo;
-
-  /// No description provided for @documentosVistaPreviaSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'Vista previa de la foto: {documento}'**
-  String documentosVistaPreviaSemantica(String documento);
-
-  /// No description provided for @documentosRepetir.
-  ///
-  /// In es, this message translates to:
-  /// **'Repetir'**
-  String get documentosRepetir;
-
-  /// No description provided for @documentosUsarFoto.
-  ///
-  /// In es, this message translates to:
-  /// **'Usar foto'**
-  String get documentosUsarFoto;
-
   /// No description provided for @documentosSubiendo.
   ///
   /// In es, this message translates to:

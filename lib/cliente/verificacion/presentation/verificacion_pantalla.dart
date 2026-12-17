@@ -41,7 +41,7 @@ Future<void> abrirVerificacion(
 ///   ([VerificacionFotoPantalla]) con el motivo, las versiones y la acción.
 /// - Toda foto sale de la cámara, nunca de la galería: la selfie, de la
 ///   frontal, tomada en el momento. Antes de la cámara se explica el permiso;
-///   después se ve una vista previa («Repetir» / «Usar foto»).
+///   la foto tomada se envía directo, sin hoja de confirmación.
 ///
 /// Las fotos no se muestran después ni se guardan: solo su estado. La
 /// captura y el envío los hace [VerificacionCubit]; la app no decide nada.
@@ -74,9 +74,9 @@ EtapaFoto etapaDeFoto(VerificacionEstado estado, TipoFotoVerificacion tipo) {
   };
 }
 
-/// Pide el permiso de cámara explicando el motivo, toma la foto, la muestra
-/// para confirmarla y la envía con la capa de progreso. La foto vive solo en
-/// memoria y [VerificacionCubit.enviar] la borra al terminar.
+/// Pide el permiso de cámara explicando el motivo, toma la foto y la envía
+/// directo con la capa de progreso (sin hoja de confirmación). La foto vive
+/// solo en memoria y [VerificacionCubit.enviar] la borra al terminar.
 Future<void> _capturar(BuildContext context, TipoFotoVerificacion tipo) async {
   final cubit = context.read<VerificacionCubit>();
   final gestor = context.read<GestorPermisos>();
@@ -91,44 +91,32 @@ Future<void> _capturar(BuildContext context, TipoFotoVerificacion tipo) async {
   );
   if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
 
-  CapturaVerificacion? captura;
-  while (true) {
-    var denegada = false;
-    captura = await cubit.tomar(
-      tipo,
-      alDenegar: () {
-        gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
-        denegada = true;
-      },
-    );
-    if (!context.mounted) {
-      captura?.borrar();
-      return;
-    }
-    if (denegada) {
-      await pedirPermisoConExplicacion(
-        context,
-        gestor,
-        PermisoApp.camara,
-        soloCamara: esSelfie,
-      );
-      return;
-    }
-    if (captura == null) return;
-    final usar = await mostrarVistaPreviaFoto(
-      context,
-      bytes: captura.bytes,
-      descripcion: tipo.etiqueta(AppLocalizations.of(context)),
-    );
-    if (usar == true && context.mounted) break;
-    // «Repetir» o cerrar la hoja: esta foto no se envía y no queda en memoria.
-    captura.borrar();
-    if (usar == null || !context.mounted) return;
+  var denegada = false;
+  final captura = await cubit.tomar(
+    tipo,
+    alDenegar: () {
+      gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
+      denegada = true;
+    },
+  );
+  if (!context.mounted) {
+    captura?.borrar();
+    return;
   }
+  if (denegada) {
+    await pedirPermisoConExplicacion(
+      context,
+      gestor,
+      PermisoApp.camara,
+      soloCamara: esSelfie,
+    );
+    return;
+  }
+  if (captura == null) return;
 
   await enviarConCarga(
     context,
-    () => cubit.enviar(captura!),
+    () => cubit.enviar(captura),
     mensaje: AppLocalizations.of(context).documentosSubiendo,
   );
   if (cubit.state.fallo == null && cubit.state.subiendo == null) {

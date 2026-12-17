@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4363,20 +4364,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String documentosVerEnviado(String documento) {
     return 'Ver en grande la foto enviada de $documento';
   }
-
-  @override
-  String get documentosVistaPreviaTitulo => 'Revisa tu foto';
-
-  @override
-  String documentosVistaPreviaSemantica(String documento) {
-    return 'Vista previa de la foto: $documento';
-  }
-
-  @override
-  String get documentosRepetir => 'Repetir';
-
-  @override
-  String get documentosUsarFoto => 'Usar foto';
 
   @override
   String get documentosSubiendo => 'Enviando tu foto…';
