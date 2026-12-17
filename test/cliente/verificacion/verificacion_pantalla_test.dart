@@ -328,7 +328,7 @@ void main() {
     expect(repo.subidas, isEmpty);
   });
 
-  testWidgets('el permiso de cámara se explica antes del aviso del sistema', (
+  testWidgets('el permiso de cámara va directo al aviso del sistema', (
     tester,
   ) async {
     final repo = _Repo(inicial: _sinFotos);
@@ -336,28 +336,10 @@ void main() {
     final permisos = GestorPermisosEnMemoria();
     await _montar(tester, repo, selector: selector, permisos: permisos);
     await _tocar(tester, find.byKey(_selfie));
-    // Primero la explicación: todavía no se pidió nada ni se abrió la cámara.
-    expect(find.text('Usar la cámara'), findsOneWidget);
-    expect(permisos.pedidos, isEmpty);
-    expect(selector.llamadas, 0);
-    await _tocar(tester, find.byKey(const Key('permiso-continuar')));
+    // Sin hoja previa: el aviso del sistema y la cámara.
+    expect(find.text('Usar la cámara'), findsNothing);
     expect(permisos.pedidos, [PermisoApp.camara]);
     expect(selector.selfies, 1);
-  });
-
-  testWidgets('«Ahora no» en la explicación no abre la cámara', (tester) async {
-    final selector = SelectorImagenFalso();
-    final permisos = GestorPermisosEnMemoria();
-    await _montar(
-      tester,
-      _Repo(inicial: _sinFotos),
-      selector: selector,
-      permisos: permisos,
-    );
-    await _tocar(tester, find.byKey(_selfie));
-    await _tocar(tester, find.byKey(const Key('permiso-ahora-no')));
-    expect(permisos.pedidos, isEmpty);
-    expect(selector.llamadas, 0);
   });
 
   testWidgets('con la cámara bloqueada la selfie no cae a la galería y guía '

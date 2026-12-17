@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/documentos/ui/fila_version.dart';
+import 'fila_version.dart';
 import '../../../nucleo/documentos/versiones_archivo.dart';
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';

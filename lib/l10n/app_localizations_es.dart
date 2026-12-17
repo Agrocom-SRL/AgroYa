@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4202,13 +4203,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'No te falta ningún documento. Te avisamos cuando te aprueben.';
 
   @override
-  String get cuentaSubirDocumentos => 'Subir documentos';
+  String get cuentaFaltaDocumentoDetalle => 'Falta. Tócalo para tomar la foto.';
+
+  @override
+  String get cuentaFaltaDron => 'Tu dron';
+
+  @override
+  String get cuentaFaltaDronDetalle => 'Falta. Tócalo para registrar tu dron.';
+
+  @override
+  String get cuentaFaltanFotosDron => 'Fotos de tu dron';
+
+  @override
+  String get cuentaFaltanFotosDronDetalle =>
+      'Faltan. Tócalo para agregar las fotos.';
 
   @override
   String get cuentaReenviar => 'Volver a enviar a revisión';
-
-  @override
-  String get cuentaActualizar => 'Actualizar';
 
   @override
   String get cuentaErrorCarga => 'No pudimos revisar el estado de tu cuenta';
@@ -4219,10 +4230,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaSinRed =>
       'Sin conexión. Necesitamos señal para revisar tu cuenta.';
-
-  @override
-  String get cuentaActualizandoSemantica =>
-      'Actualizando el estado de tu cuenta';
 
   @override
   String get cuentaEstadoTitulo => 'Estado de tu cuenta';
@@ -4269,6 +4276,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documentosAccionCedulaCambiar => 'Cambiar foto';
+
+  @override
+  String documentosVerEnviado(String documento) {
+    return 'Ver en grande la foto enviada de $documento';
+  }
 
   @override
   String get documentosVistaPreviaTitulo => 'Revisa tu foto';
@@ -8479,13 +8491,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bloqueadosQueNoCargo => 'los usuarios bloqueados';
 
   @override
-  String get versionesTitulo => 'Versiones de tus documentos';
-
-  @override
-  String get versionesIntro =>
-      'Sube uno o varios archivos. Antes de la aprobación puedes cambiarlos o anularlos; después, el nuevo archivo espera la verificación de la oficina y el actual sigue valiendo.';
-
-  @override
   String get versionesVigente => 'Vigente';
 
   @override
@@ -8501,9 +8506,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionesVencido => 'Vencido';
 
   @override
-  String get versionesSinSubir => 'Sin subir';
-
-  @override
   String get versionesVigenteSigue =>
       'Tu documento vigente sigue siendo válido hasta que la oficina verifique el nuevo.';
 
@@ -8513,56 +8515,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get versionesSubir => 'Subir archivos';
-
-  @override
-  String get versionesReemplazar => 'Subir un reemplazo';
-
-  @override
   String get versionesAnular => 'Anular';
-
-  @override
-  String versionesAnularSemantica(String documento) {
-    return 'Anular $documento';
-  }
 
   @override
   String get versionesPdf => 'Archivo PDF';
 
   @override
   String get versionesImagen => 'Imagen';
-
-  @override
-  String get versionesColaTitulo => 'Archivos en envío';
-
-  @override
-  String get versionesSubiendo => 'Subiendo…';
-
-  @override
-  String get versionesVuelveAIntentar => 'Vuelve a intentarlo';
-
-  @override
-  String get versionesQuitar => 'Quitar';
-
-  @override
-  String versionesArchivoMuyPesado(int maximo) {
-    return 'El archivo pesa más de $maximo MB. Elige uno más liviano.';
-  }
-
-  @override
-  String get versionesFormatoNoAdmitido =>
-      'Ese formato no se admite. Sube una imagen o un PDF.';
-
-  @override
-  String get versionesArchivoVacio => 'El archivo está vacío. Elige otro.';
-
-  @override
-  String versionesSemantica(String documento, String estado) {
-    return '$documento: $estado';
-  }
-
-  @override
-  String get versionesAbrir => 'Ver versiones de tus documentos';
 
   @override
   String versionesMotivo(String motivo) {

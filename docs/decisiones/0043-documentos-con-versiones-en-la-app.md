@@ -27,7 +27,7 @@ La API guarda cada archivo subido como una versión de un requisito (tipo y pág
 ## Consecuencias
 
 - `lib/nucleo/documentos/`: `versiones_archivo.dart` (dominio, límites y `SelectorArchivos`), `mapeo_versiones.dart`, `selector_archivos_file_picker.dart` y `ui/fila_version.dart`.
-- `lib/operador/cuenta/`: requisitos del proveedor, datos (red y demo), `VersionesCubit` y `VersionesPantalla`, con acceso desde «Mis documentos».
+- `lib/operador/cuenta/`: requisitos del proveedor, datos (red y demo), y «Mis documentos», la única pantalla de documentos (ADR 0055 retiró «Versiones de tus documentos»).
 - `lib/cliente/verificacion/`: `requisitos` en el dominio, `anular` en el repositorio, `elegirArchivoDocumento` y `anular` en el cubit, y las versiones bajo cada tarjeta.
 - `DependenciasProveedor` y `DependenciasCliente` suman `selectorArchivos`.
 - Dependencia nueva: `file_picker` (^13.6.1). Se revisa su efecto en las tiendas al publicar: el selector del sistema no declara permisos.

@@ -33,6 +33,8 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
     this.descripcion,
     this.vigencia,
     this.motivo,
+    this.vistaPrevia,
+    this.nota,
     this.enCurso = false,
     this.accion,
     super.key,
@@ -59,6 +61,13 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
 
   /// El documento se está enviando.
   final bool enCurso;
+
+  /// La miniatura de lo enviado, bajo el encabezado.
+  final Widget? vistaPrevia;
+
+  /// Una aclaración del estado (la aprobada sigue valiendo mientras se
+  /// verifica el reemplazo).
+  final String? nota;
 
   /// La acción del documento (tomar la foto, reintentar).
   final Widget? accion;
@@ -156,6 +165,10 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
               ],
             ),
           ),
+          if (vistaPrevia != null) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            vistaPrevia!,
+          ],
           if (vigencia != null) ...[
             const SizedBox(height: EspaciadoCampo.m),
             _Linea(
@@ -170,6 +183,14 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
               icono: Icons.info_outline_rounded,
               texto: motivo,
               color: paleta.error,
+            ),
+          ],
+          if (nota != null) ...[
+            const SizedBox(height: EspaciadoCampo.s),
+            _Linea(
+              icono: Icons.verified_outlined,
+              texto: nota!,
+              color: paleta.textoSecundario,
             ),
           ],
           if (accion != null) ...[

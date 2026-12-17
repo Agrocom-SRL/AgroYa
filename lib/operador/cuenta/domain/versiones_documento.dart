@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:agroya/nucleo/documentos/versiones_archivo.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart'
     show TipoDocumentoProveedor;
@@ -31,7 +33,8 @@ class RequisitoDocumento {
   bool get tieneReemplazoEnEspera => reemplazoPendiente != null;
 }
 
-/// Documentos con versiones (ADR 0073 de la API, ADR 0043 de la app).
+/// Documentos por requisito con su versión y su vista previa (ADR 0073 de la
+/// API, ADR 0043 de la app). Lo consume «Mis documentos».
 abstract interface class VersionesDocumentosRepositorio {
   Future<List<RequisitoDocumento>> resumen(int proveedorId);
 
@@ -46,4 +49,8 @@ abstract interface class VersionesDocumentosRepositorio {
   Future<List<RequisitoDocumento>> anular(int versionId);
 
   Future<LimitesDocumento> limites();
+
+  /// Descarga la vista previa de una versión (la miniatura o la media) por
+  /// su URL firmada. Vive solo en memoria; `null` si no hay vista previa.
+  Future<Uint8List?> vistaPrevia(String url);
 }

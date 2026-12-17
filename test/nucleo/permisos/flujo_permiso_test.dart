@@ -52,8 +52,26 @@ void main() {
   test('«Ahora no»: no se pregunta al sistema', () async {
     respuestaExplicar = false;
     final gestor = GestorPermisosEnMemoria();
-    expect(await correr(gestor, PermisoApp.camara), ResultadoPermiso.pospuesto);
+    expect(
+      await correr(gestor, PermisoApp.ubicacion),
+      ResultadoPermiso.pospuesto,
+    );
     expect(gestor.pedidos, isEmpty);
+  });
+
+  test('la cámara va directo al aviso del sistema, sin hoja previa', () async {
+    final gestor = GestorPermisosEnMemoria();
+    expect(await correr(gestor, PermisoApp.camara), ResultadoPermiso.concedido);
+    expect(pasos, isEmpty);
+    expect(gestor.pedidos, [PermisoApp.camara]);
+  });
+
+  test('la cámara negada una vez no interpone otra hoja', () async {
+    final gestor = GestorPermisosEnMemoria(
+      respuestas: {PermisoApp.camara: EstadoPermiso.denegado},
+    );
+    expect(await correr(gestor, PermisoApp.camara), ResultadoPermiso.denegado);
+    expect(pasos, isEmpty);
   });
 
   test('el sistema dice no, pero se puede reintentar', () async {

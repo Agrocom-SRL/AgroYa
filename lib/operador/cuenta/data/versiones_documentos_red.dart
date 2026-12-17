@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/documentos/mapeo_versiones.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
@@ -64,6 +66,10 @@ class VersionesDocumentosRed implements VersionesDocumentosRepositorio {
     // por el sujeto desde el cubit.
     return const [];
   }
+
+  @override
+  Future<Uint8List?> vistaPrevia(String url) async =>
+      Uint8List.fromList(await _http.descargar(url));
 
   @override
   Future<LimitesDocumento> limites() async {

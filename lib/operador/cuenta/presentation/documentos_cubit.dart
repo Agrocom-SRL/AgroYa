@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
@@ -6,6 +8,7 @@ import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 
 /// En qué punto está cada documento de la lista.
 enum EtapaDocumento {
@@ -27,6 +30,9 @@ class ItemDocumento {
     required this.etapa,
     this.venceEn,
     this.mensaje,
+    this.version,
+    this.puedeReemplazar = false,
+    this.reemplazoEnEspera = false,
   });
 
   final TipoDocumentoProveedor tipo;
@@ -36,12 +42,28 @@ class ItemDocumento {
   /// Motivo del rechazo o del fallo de envío.
   final String? mensaje;
 
+  /// Lo último que se envió, con su vista previa (`url_miniatura`): el
+  /// reemplazo que espera o, sin él, la versión que se muestra.
+  final VersionDocumento? version;
+
+  /// El servidor deja subir otra foto (`puede_subir` del requisito): antes
+  /// de la revisión reemplaza a la anterior; con una aprobada, queda como
+  /// reemplazo pendiente y la aprobada sigue valiendo (ADR 0073 de la API).
+  final bool puedeReemplazar;
+
+  /// Hay una aprobada vigente y un reemplazo que espera la verificación.
+  final bool reemplazoEnEspera;
+
   /// Se puede tomar la foto (o volver a tomarla).
   bool get puedeCapturar =>
       etapa == EtapaDocumento.faltante ||
       etapa == EtapaDocumento.rechazado ||
       etapa == EtapaDocumento.vencido ||
-      etapa == EtapaDocumento.errorEnvio;
+      etapa == EtapaDocumento.errorEnvio ||
+      // Sin revisar, la nueva reemplaza a la pendiente (el `POST` lo hace
+      // siempre); aprobada, solo si el servidor deja subir un reemplazo.
+      etapa == EtapaDocumento.enRevision ||
+      (puedeReemplazar && etapa == EtapaDocumento.aprobado);
 
   /// Ya llegó al servidor: en revisión o aprobado.
   bool get enviado =>
@@ -87,16 +109,32 @@ class DocumentosEstado {
 }
 
 /// La lista fija de documentos del operador (selfie, cédula anverso y cédula
-/// reverso, las tres obligatorias) con lo ya enviado al servidor. La foto se
+/// reverso, las tres obligatorias) con lo ya enviado al servidor, su vista
+/// previa y si el servidor deja reemplazarlo ([VersionesDocumentosRepositorio],
+/// `GET /api/proveedores/documentos/resumen`). La foto se
 /// comprime a menos de 300 KB y vive solo en memoria hasta que se sube: no se
 /// guarda en disco ni en `drift`, ni se escribe en logs (ADR 0024, punto 7).
 class DocumentosCubit extends Cubit<DocumentosEstado> {
-  DocumentosCubit(this._repositorio, this._preparador, this._l10n)
-    : super(const DocumentosEstado());
+  DocumentosCubit(
+    this._repositorio,
+    this._preparador,
+    this._l10n, {
+    VersionesDocumentosRepositorio? versiones,
+  }) : _versiones = versiones,
+       super(const DocumentosEstado());
 
   final CuentaProveedorRepositorio _repositorio;
   final PreparadorFoto _preparador;
   final AppLocalizations _l10n;
+  final VersionesDocumentosRepositorio? _versiones;
+
+  /// El requisito de cada tipo (página 1), con su versión y sus acciones.
+  Map<TipoDocumentoProveedor, RequisitoDocumento> _requisitos = const {};
+
+  /// Descarga la vista previa de una versión; `null` sin repositorio o sin
+  /// imagen. Vive solo en memoria.
+  Future<Uint8List?> vistaPrevia(String url) async =>
+      _versiones?.vistaPrevia(url);
 
   int? _proveedorId;
   List<DocumentoEnviado> _enviados = const [];
@@ -112,6 +150,7 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
       final cuenta = await _repositorio.estado();
       _proveedorId = cuenta.proveedorId;
       _enviados = await _repositorio.documentos(cuenta.proveedorId);
+      await _leerRequisitos();
       _publicar(cargando: false);
     } on SinConexion {
       if (!isClosed) {
@@ -121,6 +160,23 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
       if (!isClosed) {
         emit(state.copiarCon(cargando: false, error: true, sinRed: false));
       }
+    }
+  }
+
+  /// Relee el resumen por requisito. Si falla, se queda sin vista previa ni
+  /// reemplazo: la lista de documentos sigue valiendo.
+  Future<void> _leerRequisitos() async {
+    final versiones = _versiones;
+    final id = _proveedorId;
+    if (versiones == null || id == null) return;
+    try {
+      final lista = await versiones.resumen(id);
+      _requisitos = {
+        for (final r in lista.reversed)
+          if (r.pagina == 1) r.tipo: r,
+      };
+    } on Object {
+      // Sin resumen: sin miniaturas; el estado sigue.
     }
   }
 
@@ -149,6 +205,7 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
         mensaje: _errores[tipo],
       );
     }
+    final requisito = _requisitos[tipo];
     if (enviado == null) {
       return ItemDocumento(tipo: tipo, etapa: EtapaDocumento.faltante);
     }
@@ -156,6 +213,9 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
       tipo: tipo,
       venceEn: enviado.venceEn,
       mensaje: enviado.motivoRechazo,
+      version: requisito?.reemplazoPendiente ?? requisito?.versionActual,
+      puedeReemplazar: requisito?.puedeSubir ?? false,
+      reemplazoEnEspera: requisito?.tieneReemplazoEnEspera ?? false,
       etapa: switch (enviado.estado) {
         EstadoDocumentoEnviado.enRevision => EtapaDocumento.enRevision,
         EstadoDocumentoEnviado.aprobado => EtapaDocumento.aprobado,
@@ -232,6 +292,7 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
     } finally {
       _subiendo.remove(tipo);
     }
+    await _leerRequisitos();
     _publicar();
   }
 

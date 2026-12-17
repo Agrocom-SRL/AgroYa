@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -11,19 +13,23 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/textos_cuenta.dart';
-import 'package:agroya/operador/cuenta/presentation/versiones_pantalla.dart';
 
-/// Abre «Mis documentos». [alVolver] corre al cerrarla (para releer el estado
-/// de la cuenta).
+/// Abre «Mis documentos», con [enfocar] a la vista si viene de tocar ese
+/// documento en «Qué falta». [alVolver] corre al cerrarla (para releer el
+/// estado de la cuenta).
 Future<void> abrirDocumentos(
   BuildContext context, {
+  TipoDocumentoProveedor? enfocar,
   VoidCallback? alVolver,
 }) async {
-  await Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const DocumentosPantalla()));
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => DocumentosPantalla(enfocar: enfocar),
+    ),
+  );
   alVolver?.call();
 }
 
@@ -38,11 +44,20 @@ Future<void> abrirDocumentos(
 /// - Toda foto sale de la cámara, sin galería: la selfie, de la frontal; la
 ///   cédula, de la trasera. Toda foto pasa por una vista previa («Repetir» /
 ///   «Usar foto») y se envía con la capa de progreso.
+/// - Lo enviado se ve en una miniatura (la vista previa firmada del servidor)
+///   que se toca para verla en grande. Si el servidor deja reemplazarlo
+///   (`puede_subir`), la acción toma otra foto: antes de la revisión
+///   reemplaza a la anterior; con una aprobada, espera la verificación y la
+///   aprobada sigue valiendo.
 ///
-/// Las fotos no se muestran después ni se guardan: solo su estado. La
+/// Es la única pantalla de documentos del operador. Las fotos no se guardan
+/// en el teléfono: la miniatura se descarga y vive solo en memoria. La
 /// captura, la compresión y el envío los hace [DocumentosCubit].
 class DocumentosPantalla extends StatelessWidget {
-  const DocumentosPantalla({super.key});
+  const DocumentosPantalla({this.enfocar, super.key});
+
+  /// Documento que se lleva a la vista al abrir.
+  final TipoDocumentoProveedor? enfocar;
 
   @override
   Widget build(BuildContext context) {
@@ -52,13 +67,14 @@ class DocumentosPantalla extends StatelessWidget {
         context.read<CuentaProveedorRepositorio>(),
         context.read<PreparadorFoto>(),
         l10n,
+        versiones: context.read<VersionesDocumentosRepositorio?>(),
       )..cargar(),
-      child: const _Pagina(),
+      child: _Pagina(enfocar: enfocar),
     );
   }
 }
 
-/// Pide el permiso de cámara explicando el motivo (ninguna foto cae a la
+/// Pide el permiso de cámara con el aviso del sistema (ninguna foto cae a la
 /// galería), toma la foto, la muestra para confirmarla
 /// y la envía con la capa de progreso. La foto vive solo en memoria (la
 /// maneja [DocumentosCubit]).
@@ -67,7 +83,7 @@ Future<void> _capturar(BuildContext context, ItemDocumento item) async {
   final gestor = context.read<GestorPermisos>();
   final tipo = item.tipo;
 
-  // Primero se explica para qué; solo entonces sale el aviso del sistema.
+  // Directo al aviso del sistema (ADR 0055); bloqueado, ofrece los ajustes.
   final permiso = await pedirPermisoConExplicacion(
     context,
     gestor,
@@ -118,28 +134,63 @@ Future<void> _capturar(BuildContext context, ItemDocumento item) async {
   }
 }
 
-class _Pagina extends StatelessWidget {
-  const _Pagina();
+class _Pagina extends StatefulWidget {
+  const _Pagina({this.enfocar});
+
+  final TipoDocumentoProveedor? enfocar;
+
+  @override
+  State<_Pagina> createState() => _PaginaState();
+}
+
+class _PaginaState extends State<_Pagina> {
+  final _claves = {
+    for (final t in TipoDocumentoProveedor.values) t: GlobalKey(),
+  };
+
+  /// Al terminar la carga, lleva a la vista el documento pedido.
+  void _enfocar() {
+    final tipo = widget.enfocar;
+    if (tipo == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final destino = _claves[tipo]?.currentContext;
+      if (destino == null || !destino.mounted) return;
+      Scrollable.ensureVisible(
+        destino,
+        alignment: 0.1,
+        duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     // `inicio` (ADR 0066): no queda nada por subir, se vuelve al Inicio.
     return BlocConsumer<DocumentosCubit, DocumentosEstado>(
-      listenWhen: (antes, ahora) => ahora.terminado && !antes.terminado,
-      listener: (context, _) => Navigator.of(context).maybePop(),
+      listenWhen: (antes, ahora) =>
+          (ahora.terminado && !antes.terminado) ||
+          (antes.cargando && !ahora.cargando),
+      listener: (context, estado) {
+        if (estado.terminado) {
+          Navigator.of(context).maybePop();
+        } else {
+          _enfocar();
+        }
+      },
       builder: (context, estado) => PaginaPerfilCampo(
         titulo: l10n.documentosTitulo,
-        cuerpo: _Cuerpo(estado: estado),
+        cuerpo: _Cuerpo(estado: estado, claves: _claves),
       ),
     );
   }
 }
 
 class _Cuerpo extends StatelessWidget {
-  const _Cuerpo({required this.estado});
+  const _Cuerpo({required this.estado, required this.claves});
 
   final DocumentosEstado estado;
+  final Map<TipoDocumentoProveedor, GlobalKey> claves;
 
   @override
   Widget build(BuildContext context) {
@@ -205,14 +256,12 @@ class _Cuerpo extends StatelessWidget {
         ],
         const SizedBox(height: PaginaPerfilCampo.separacion),
         for (final item in estado.items) ...[
-          _TarjetaDocumento(item: item),
+          KeyedSubtree(
+            key: claves[item.tipo],
+            child: _TarjetaDocumento(item: item),
+          ),
           const SizedBox(height: EspaciadoCampo.s),
         ],
-        TextButton(
-          key: const Key('documentos-versiones'),
-          onPressed: () => abrirVersionesDocumentos(context),
-          child: Text(l10n.versionesAbrir),
-        ),
       ],
     );
   }
@@ -304,6 +353,13 @@ class _TarjetaDocumento extends StatelessWidget {
       EtapaDocumento.errorEnvio => mensaje,
       _ => null,
     };
+    final version = item.version;
+    final vistaPrevia =
+        version == null ||
+            version.urlMiniatura == null ||
+            item.etapa == EtapaDocumento.subiendo
+        ? null
+        : _VistaPrevia(tipo: item.tipo, version: version);
     final lado = ladoTactilDocumentos(context);
     final cubit = context.read<DocumentosCubit>();
     final Widget? accion = !item.puedeCapturar
@@ -333,23 +389,7 @@ class _TarjetaDocumento extends StatelessWidget {
               ),
             ],
           )
-        : BotonPrimarioCampo(
-            key: Key('documento-${item.tipo.codigo}-accion'),
-            anchoCompleto: true,
-            onPressed: () => _capturar(context, item),
-            icono: item.tipo.esSelfie
-                ? Icons.photo_camera_front_outlined
-                : Icons.add_a_photo_outlined,
-            texto: switch ((
-              item.tipo.esSelfie,
-              item.etapa == EtapaDocumento.faltante,
-            )) {
-              (true, true) => l10n.documentosAccionSelfie,
-              (true, false) => l10n.documentosAccionSelfieRepetir,
-              (false, true) => l10n.documentosAccionCedula,
-              (false, false) => l10n.documentosAccionCedulaCambiar,
-            },
-          );
+        : _accionCaptura(context, item);
     return TarjetaDocumentoMarketplace(
       key: Key('documento-${item.tipo.codigo}'),
       icono: item.tipo.icono,
@@ -361,8 +401,148 @@ class _TarjetaDocumento extends StatelessWidget {
       etiquetaSemantica: l10n.documentosSemantica(nombre, etapa),
       vigencia: vigencia,
       motivo: motivo,
+      vistaPrevia: vistaPrevia,
+      nota: item.reemplazoEnEspera ? l10n.versionesVigenteSigue : null,
       enCurso: item.etapa == EtapaDocumento.subiendo,
       accion: accion,
+    );
+  }
+}
+
+/// Tomar la foto: el primario ámbar cuando falta o hay que rehacerla
+/// (rechazada, vencida); con algo enviado que espera o vale, un secundario
+/// «Cambiar», para que la tarjeta no compita con lo que sí falta.
+Widget _accionCaptura(BuildContext context, ItemDocumento item) {
+  final l10n = AppLocalizations.of(context);
+  final selfie = item.tipo.esSelfie;
+  final faltante = item.etapa == EtapaDocumento.faltante;
+  final texto = switch ((selfie, faltante)) {
+    (true, true) => l10n.documentosAccionSelfie,
+    (true, false) => l10n.documentosAccionSelfieRepetir,
+    (false, true) => l10n.documentosAccionCedula,
+    (false, false) => l10n.documentosAccionCedulaCambiar,
+  };
+  final icono = selfie
+      ? Icons.photo_camera_front_outlined
+      : Icons.add_a_photo_outlined;
+  final clave = Key('documento-${item.tipo.codigo}-accion');
+  final secundaria =
+      item.etapa == EtapaDocumento.enRevision ||
+      item.etapa == EtapaDocumento.aprobado;
+  if (secundaria) {
+    return BotonSecundarioCampo(
+      key: clave,
+      texto: texto,
+      icono: icono,
+      anchoCompleto: true,
+      enAcento: true,
+      onPressed: () => _capturar(context, item),
+    );
+  }
+  return BotonPrimarioCampo(
+    key: clave,
+    anchoCompleto: true,
+    onPressed: () => _capturar(context, item),
+    icono: icono,
+    texto: texto,
+  );
+}
+
+/// La miniatura de lo enviado (`url_miniatura`, firmada y de corta vida):
+/// se descarga a memoria y, al tocarla, se ve en grande (`url_media`). Sin
+/// imagen (un PDF o una vista previa que aún no existe), un ícono.
+class _VistaPrevia extends StatefulWidget {
+  const _VistaPrevia({required this.tipo, required this.version});
+
+  final TipoDocumentoProveedor tipo;
+  final VersionDocumento version;
+
+  @override
+  State<_VistaPrevia> createState() => _VistaPreviaState();
+}
+
+class _VistaPreviaState extends State<_VistaPrevia> {
+  late Future<Uint8List?> _miniatura = _cargar();
+
+  Future<Uint8List?> _cargar() async {
+    final url = widget.version.urlMiniatura;
+    if (url == null) return null;
+    try {
+      return await context.read<DocumentosCubit>().vistaPrevia(url);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  void didUpdateWidget(_VistaPrevia antes) {
+    super.didUpdateWidget(antes);
+    if (antes.version.id != widget.version.id) _miniatura = _cargar();
+  }
+
+  void _ampliar(Uint8List miniatura, String descripcion) {
+    final cubit = context.read<DocumentosCubit>();
+    final url = widget.version.urlMedia;
+    final media = url == null
+        ? Future<Uint8List?>.value(miniatura)
+        : cubit.vistaPrevia(url).catchError((Object _) => miniatura);
+    abrirVisorFotosCampo(
+      context,
+      fotos: [
+        FotoGaleriaCampo(
+          descripcion: descripcion,
+          imagen: (ajuste) => FutureBuilder<Uint8List?>(
+            future: media,
+            builder: (_, s) => Image.memory(
+              s.data ?? miniatura,
+              fit: ajuste,
+              gaplessPlayback: true,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final nombre = widget.tipo.etiqueta(l10n);
+    const lado = 96.0;
+    return FutureBuilder<Uint8List?>(
+      future: _miniatura,
+      builder: (context, s) {
+        final bytes = s.data;
+        final cargando = s.connectionState != ConnectionState.done;
+        final Widget contenido = bytes != null
+            ? Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true)
+            : Center(
+                child: cargando
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      )
+                    : Icon(Icons.image_outlined, color: paleta.textoSecundario),
+              );
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: Semantics(
+            button: bytes != null,
+            label: l10n.documentosVerEnviado(nombre),
+            child: Material(
+              color: paleta.acentoContenedor,
+              borderRadius: BorderRadius.circular(RadioCampo.chip),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: Key('documento-${widget.tipo.codigo}-vista'),
+                onTap: bytes == null ? null : () => _ampliar(bytes, nombre),
+                child: SizedBox.square(dimension: lado, child: contenido),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
