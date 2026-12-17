@@ -11,6 +11,7 @@ import 'package:agroya/nucleo/marketplace/ui/mapa_no_disponible_campo.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/colores_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -270,29 +271,41 @@ void main() {
       );
     });
 
-    testWidgets('el pin central es ámbar del tema, claro y oscuro', (
-      tester,
-    ) async {
-      for (final modo in [ModoVisualCampo.claro, ModoVisualCampo.oscuro]) {
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('es'),
-            theme: AgrocomThemeCampo.construir(
-              modo: modo,
-              flavor: Flavor.cliente,
+    testWidgets(
+      'el pin central es ámbar del tema con borde blanco, claro y oscuro',
+      (tester) async {
+        for (final modo in [ModoVisualCampo.claro, ModoVisualCampo.oscuro]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('es'),
+              theme: AgrocomThemeCampo.construir(
+                modo: modo,
+                flavor: Flavor.cliente,
+              ),
+              home: const Scaffold(body: PinCentralMapaCampo()),
             ),
-            home: const Scaffold(body: PinCentralMapaCampo()),
-          ),
-        );
-        final paleta = tester.element(find.byType(PinCentralMapaCampo)).paleta;
-        final icono = tester.widget<Icon>(
-          find.byIcon(Icons.location_on_rounded),
-        );
-        expect(icono.color, paleta.ambar);
-        expect(icono.shadows, isNotEmpty);
-      }
-    });
+          );
+          final paleta = tester
+              .element(find.byType(PinCentralMapaCampo))
+              .paleta;
+          final icono = tester.widget<Icon>(
+            find.byIcon(Icons.location_on_rounded),
+          );
+          expect(icono.color, paleta.ambar);
+          // Contorno blanco con sombra sutil para resaltar sobre el satélite.
+          final borde = tester
+              .widget<Text>(
+                find.byKey(const ValueKey('mapa-punto-central-borde')),
+              )
+              .style!;
+          expect(borde.foreground!.color, ColoresCampo.textoPrincipal);
+          expect(borde.foreground!.style, PaintingStyle.stroke);
+          expect(borde.foreground!.strokeWidth, PinCentralMapaCampo.borde * 2);
+          expect(borde.shadows, isNotEmpty);
+        }
+      },
+    );
   });
 }

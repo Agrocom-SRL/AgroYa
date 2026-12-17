@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 
+import 'package:agroya/nucleo/ui/colores_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
@@ -90,31 +91,63 @@ class MapaPuntoCentralCampo extends StatelessWidget {
 }
 
 /// El pin fijo al centro del mapa: el mapa se mueve debajo y la punta queda
-/// sobre el centro exacto, el punto que se elige. Público solo para probarlo
-/// sin Google Maps.
+/// sobre el centro exacto, el punto que se elige. La gota ámbar
+/// (`paleta.ambar`) lleva un contorno blanco de [PinCentralMapaCampo.borde]
+/// y una sombra sutil para resaltar sobre el satélite. Público solo para
+/// probarlo sin Google Maps.
 @visibleForTesting
 class PinCentralMapaCampo extends StatelessWidget {
   const PinCentralMapaCampo({super.key});
 
+  /// Ancho del contorno blanco por fuera de la gota.
+  static const double borde = 2.5;
+
   @override
   Widget build(BuildContext context) {
+    const icono = Icons.location_on_rounded;
+    final glifo = String.fromCharCode(icono.codePoint);
+    const estilo = TextStyle(
+      fontFamily: 'MaterialIcons',
+      fontSize: MapaPuntoCentralCampo.altoPin,
+      height: 1,
+    );
     return IgnorePointer(
       child: ExcludeSemantics(
         child: Center(
           child: Transform.translate(
             offset: const Offset(0, -MapaPuntoCentralCampo.altoPin / 2),
-            child: Icon(
-              Icons.location_on_rounded,
-              key: const ValueKey('mapa-punto-central-pin'),
-              size: MapaPuntoCentralCampo.altoPin,
-              color: context.paleta.ambar,
-              // Contorno de superficie y sombra alta: «flota» sobre el mapa.
-              shadows: [
-                Shadow(color: context.paleta.superficie, blurRadius: 2),
-                Shadow(
-                  color: context.paleta.texto.withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 6),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // El contorno: el mismo glifo con trazo blanco (la mitad del
+                // trazo cae por fuera de la gota) y la sombra que lo hace
+                // «flotar» sobre el mapa.
+                Text(
+                  glifo,
+                  key: const ValueKey('mapa-punto-central-borde'),
+                  textScaler: TextScaler.noScaling,
+                  style: estilo.copyWith(
+                    fontFamily: icono.fontFamily,
+                    package: icono.fontPackage,
+                    foreground: Paint()
+                      ..style = PaintingStyle.stroke
+                      ..strokeWidth = borde * 2
+                      ..strokeJoin = StrokeJoin.round
+                      ..color = ColoresCampo.textoPrincipal,
+                    shadows: [
+                      Shadow(
+                        color: context.paleta.texto.withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  icono,
+                  key: const ValueKey('mapa-punto-central-pin'),
+                  size: MapaPuntoCentralCampo.altoPin,
+                  color: context.paleta.ambar,
                 ),
               ],
             ),
