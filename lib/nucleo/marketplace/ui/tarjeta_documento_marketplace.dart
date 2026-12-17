@@ -69,6 +69,13 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
     final descripcion = this.descripcion;
     final vigencia = this.vigencia;
     final motivo = this.motivo;
+    final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final titulo = Text(nombre, style: EscalaPaginaCampo.tituloFila(context));
+    final estado = ChipEstadoMarketplace(
+      etiqueta: etiquetaEstado,
+      tono: tonoEstado,
+      icono: iconoEstado,
+    );
     return TarjetaPaginaCampo(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,24 +126,21 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
                     children: [
                       // El estado va arriba a la derecha, alineado con el
                       // título; un nombre largo se ajusta en varias líneas
-                      // sin empujar la pastilla.
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              nombre,
-                              style: EscalaPaginaCampo.tituloFila(context),
-                            ),
-                          ),
-                          const SizedBox(width: EspaciadoCampo.s),
-                          ChipEstadoMarketplace(
-                            etiqueta: etiquetaEstado,
-                            tono: tonoEstado,
-                            icono: iconoEstado,
-                          ),
-                        ],
-                      ),
+                      // sin empujar la pastilla. Con el texto muy ampliado
+                      // no cabe al lado y baja bajo el título.
+                      if (ampliado) ...[
+                        titulo,
+                        const SizedBox(height: EspaciadoCampo.xs),
+                        estado,
+                      ] else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: titulo),
+                            const SizedBox(width: EspaciadoCampo.s),
+                            estado,
+                          ],
+                        ),
                       if (descripcion != null) ...[
                         const SizedBox(height: EspaciadoCampo.xs),
                         Text(
