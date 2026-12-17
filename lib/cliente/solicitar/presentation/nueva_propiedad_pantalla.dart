@@ -9,8 +9,10 @@ import '../../../nucleo/marketplace/ui/boton_mi_ubicacion_campo.dart';
 import '../../../nucleo/marketplace/ui/capa_mapa_campo.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
+
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
+
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ubicacion/presentation/buscador_lugares_mapa_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -644,9 +646,10 @@ class _Coordenadas extends StatelessWidget {
 
 /// Paso 1: el mapa a pantalla completa con volver y el buscador arriba,
 /// «Usar mi ubicación», el zoom y las coordenadas sobre él, y el panel
-/// inferior con «Usar este punto», que se activa al marcar el punto tocando
-/// el mapa.
-class _PasoUbicar extends StatelessWidget {
+/// inferior con «Usar este punto». Un solo punto: el pin fijo del centro.
+/// La persona mueve el mapa hasta dejarlo sobre la entrada del campo; las
+/// coordenadas siguen al pin y «Usar este punto» marca el centro del mapa.
+class _PasoUbicar extends StatefulWidget {
   const _PasoUbicar({
     required this.ubicacion,
     required this.marcado,
@@ -664,10 +667,38 @@ class _PasoUbicar extends StatelessWidget {
   final VoidCallback alUsar;
 
   @override
+  State<_PasoUbicar> createState() => _PasoUbicarState();
+}
+
+class _PasoUbicarState extends State<_PasoUbicar> {
+  /// El punto bajo el pin central: el centro del mapa. Con Google Maps hay
+  /// pin desde que abre; sin mapa (sin clave, en pruebas) solo si ya había
+  /// un punto marcado.
+  late final ValueNotifier<GeoPunto?> _centro = ValueNotifier(
+    ConfiguracionMapa.usaGoogle() || widget.marcado ? widget.ubicacion : null,
+  );
+
+  @override
+  void dispose() {
+    _centro.dispose();
+    super.dispose();
+  }
+
+  void _usar() {
+    final centro = _centro.value;
+    if (centro == null) return;
+    context.read<NuevaPropiedadCubit>().marcarPunto(centro);
+    widget.alUsar();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final cubit = context.read<NuevaPropiedadCubit>();
+    final marcado = widget.marcado;
+    final editando = widget.editando;
+    final alVolver = widget.alVolver;
     // El buscador y el zoom mueven el mapa de su mismo ámbito.
     return AmbitoMapaCampo(
       child: Column(
@@ -679,24 +710,30 @@ class _PasoUbicar extends StatelessWidget {
                 MapaPuntoCentralCampo(
                   key: const ValueKey('nueva-propiedad-mapa'),
                   inicial: cubit.state.ubicacion,
-                  marcado: marcado ? ubicacion : null,
                   zoomInicial: marcado ? 16 : 14,
-                  alMarcar: cubit.marcarPunto,
+                  alMover: (centro) => _centro.value = centro,
                   etiqueta: l10n.nuevaPropiedadMapaAccesible,
                 ),
-                if (marcado)
-                  Positioned(
-                    left: EspaciadoCampo.m,
-                    bottom: EspaciadoCampo.m,
-                    child: IgnorePointer(
-                      child: _Coordenadas(
-                        ubicacion: ubicacion,
-                        clave: const ValueKey('nueva-propiedad-coordenadas'),
-                      ),
+                // Las coordenadas son siempre las del pin central.
+                Positioned(
+                  left: EspaciadoCampo.m,
+                  bottom: EspaciadoCampo.m,
+                  child: IgnorePointer(
+                    child: ValueListenableBuilder<GeoPunto?>(
+                      valueListenable: _centro,
+                      builder: (context, centro, _) => centro == null
+                          ? const SizedBox.shrink()
+                          : _Coordenadas(
+                              ubicacion: centro,
+                              clave: const ValueKey(
+                                'nueva-propiedad-coordenadas',
+                              ),
+                            ),
                     ),
                   ),
-                // «Usar mi ubicación» sobre el zoom: centra el mapa en el
-                // teléfono; el punto lo marca la persona tocando el mapa.
+                ),
+                // «Usar mi ubicación» sobre el zoom: centra el mapa (y el
+                // pin) en el teléfono.
                 const Positioned(
                   right: EspaciadoCampo.s,
                   bottom: EspaciadoCampo.s,
@@ -725,9 +762,8 @@ class _PasoUbicar extends StatelessWidget {
                           ControlMapaCampo(
                             key: const ValueKey('nueva-propiedad-volver'),
                             icono: Icons.arrow_back_rounded,
-                            tooltip: MaterialLocalizations.of(
-                              context,
-                            ).backButtonTooltip,
+                            tooltip: MaterialLocalizations.of(context)
+                                .backButtonTooltip,
                             onPressed: alVolver,
                             sombra: true,
                           ),
@@ -780,14 +816,17 @@ class _PasoUbicar extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: EspaciadoCampo.m),
-                    BotonPrimarioCampo(
-                      key: const ValueKey('nueva-propiedad-usar-punto'),
-                      texto: editando
-                          ? l10n.nuevaPropiedadSiguiente
-                          : l10n.nuevaPropiedadUsarPunto,
-                      iconoDespues: Icons.arrow_forward_rounded,
-                      anchoCompleto: true,
-                      onPressed: marcado ? alUsar : null,
+                    ValueListenableBuilder<GeoPunto?>(
+                      valueListenable: _centro,
+                      builder: (context, centro, _) => BotonPrimarioCampo(
+                        key: const ValueKey('nueva-propiedad-usar-punto'),
+                        texto: editando
+                            ? l10n.nuevaPropiedadSiguiente
+                            : l10n.nuevaPropiedadUsarPunto,
+                        iconoDespues: Icons.arrow_forward_rounded,
+                        anchoCompleto: true,
+                        onPressed: centro == null ? null : _usar,
+                      ),
                     ),
                   ],
                 ),
@@ -864,9 +903,8 @@ class _PasoDatos extends StatelessWidget {
                               key: const ValueKey(
                                 'nueva-propiedad-volver-datos',
                               ),
-                              tooltip: MaterialLocalizations.of(
-                                context,
-                              ).backButtonTooltip,
+                              tooltip: MaterialLocalizations.of(context)
+                                  .backButtonTooltip,
                               icon: const Icon(Icons.arrow_back_rounded),
                               onPressed: alVolver,
                             ),
