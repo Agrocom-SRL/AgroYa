@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../nucleo/camara/diagnostico_foto.dart';
@@ -86,6 +88,9 @@ class VerificacionCubit extends Cubit<VerificacionEstado> {
        super(const VerificacionEstado());
 
   final VerificacionRepositorio _repositorio;
+
+  /// Descarga en memoria la vista previa de lo enviado (URL firmada).
+  Future<Uint8List?> vistaPrevia(String url) => _repositorio.vistaPrevia(url);
   final PreparadorFoto _preparador;
   final DateTime Function() _reloj;
 

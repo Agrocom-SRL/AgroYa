@@ -392,6 +392,12 @@ class _TarjetaFoto extends StatelessWidget {
         estado.subiendo == null &&
         etapa != EtapaFoto.subiendo &&
         (requisito?.puedeSubir ?? etapa != EtapaFoto.aprobada);
+    // Lo último enviado: el reemplazo en espera o, sin él, la versión actual.
+    final version = requisito?.reemplazoPendiente ?? requisito?.versionActual;
+    final conVista =
+        version != null &&
+        version.urlMiniatura != null &&
+        etapa != EtapaFoto.subiendo;
     final aviso = switch (estado.aviso) {
       AvisoCaptura.camaraNoDisponible => l10n.documentosCamaraNoDisponible,
       AvisoCaptura.fotoMuyPesada => l10n.fotoMuyPesada,
@@ -407,6 +413,14 @@ class _TarjetaFoto extends StatelessWidget {
       tonoEstado: etapa.tono,
       instrucciones: tipo.descripcion(l10n),
       enCurso: etapa == EtapaFoto.subiendo,
+      vistaPrevia: conVista
+          ? VistaPreviaDocumentoCampo(
+              codigo: tipo.codigo,
+              nombre: nombre,
+              version: version,
+              descargar: context.read<VerificacionCubit>().vistaPrevia,
+            )
+          : null,
       motivo: motivo,
       aviso: aviso,
       extra: [

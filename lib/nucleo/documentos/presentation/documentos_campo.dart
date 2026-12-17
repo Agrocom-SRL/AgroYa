@@ -1,11 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../versiones_archivo.dart';
 import '../../marketplace/ui/aviso_marketplace.dart';
 import '../../marketplace/ui/chip_estado_marketplace.dart';
 import '../../marketplace/ui/tarjeta_documento_marketplace.dart';
 import '../../ui/componentes/componentes_campo.dart';
 import '../../ui/paleta_campo.dart';
+import '../../ui/tema_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 
@@ -299,6 +303,136 @@ class _IconoGrande extends StatelessWidget {
               : Icon(icono, size: 56, color: paleta.sobreAcentoContenedor),
         ),
       ),
+    );
+  }
+}
+
+/// Lo enviado, en grande (`url_miniatura`, firmada y de corta vida): se
+/// descarga a memoria y, al tocarlo, se ve a pantalla completa (`url_media`).
+/// Sin imagen (un PDF o una vista previa que aún no existe), un ícono.
+class VistaPreviaDocumentoCampo extends StatefulWidget {
+  const VistaPreviaDocumentoCampo({
+    required this.codigo,
+    required this.nombre,
+    required this.version,
+    required this.descargar,
+    super.key,
+  });
+
+  final String codigo;
+  final String nombre;
+  final VersionDocumento version;
+
+  /// Descarga a memoria una URL firmada (`vistaPrevia` del repositorio).
+  final Future<Uint8List?> Function(String url) descargar;
+
+  @override
+  State<VistaPreviaDocumentoCampo> createState() =>
+      _VistaPreviaDocumentoCampoState();
+}
+
+class _VistaPreviaDocumentoCampoState extends State<VistaPreviaDocumentoCampo> {
+  late Future<Uint8List?> _miniatura = _cargar();
+
+  Future<Uint8List?> _cargar() async {
+    final url = widget.version.urlMiniatura;
+    if (url == null) return null;
+    try {
+      return await widget.descargar(url);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  void didUpdateWidget(VistaPreviaDocumentoCampo antes) {
+    super.didUpdateWidget(antes);
+    if (antes.version.id != widget.version.id) _miniatura = _cargar();
+  }
+
+  void _ampliar(Uint8List miniatura, String descripcion) {
+    final url = widget.version.urlMedia;
+    final media = url == null
+        ? Future<Uint8List?>.value(miniatura)
+        : widget.descargar(url).catchError((Object _) => miniatura);
+    abrirVisorFotosCampo(
+      context,
+      fotos: [
+        FotoGaleriaCampo(
+          descripcion: descripcion,
+          imagen: (ajuste) => FutureBuilder<Uint8List?>(
+            future: media,
+            builder: (_, s) => Image.memory(
+              s.data ?? miniatura,
+              fit: ajuste,
+              gaplessPlayback: true,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final nombre = widget.nombre;
+    return FutureBuilder<Uint8List?>(
+      future: _miniatura,
+      builder: (context, s) {
+        final bytes = s.data;
+        final cargando = s.connectionState != ConnectionState.done;
+        final Widget contenido = bytes != null
+            ? Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true)
+            : Center(
+                child: cargando
+                    ? const SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      )
+                    : Icon(
+                        Icons.image_outlined,
+                        size: 48,
+                        color: paleta.sobreAcentoContenedor,
+                      ),
+              );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              button: bytes != null,
+              label: l10n.documentosVerEnviado(nombre),
+              excludeSemantics: true,
+              child: Material(
+                color: paleta.acentoContenedor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+                  side: context.bordePerfil,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: Key('documento-${widget.codigo}-vista'),
+                  onTap: bytes == null ? null : () => _ampliar(bytes, nombre),
+                  child: AspectRatio(aspectRatio: 4 / 3, child: contenido),
+                ),
+              ),
+            ),
+            if (bytes != null) ...[
+              const SizedBox(height: EspaciadoCampo.xs),
+              ExcludeSemantics(
+                child: Text(
+                  l10n.documentosDetalleTocaParaAmpliar,
+                  textAlign: TextAlign.center,
+                  style: TipografiaCampo.metadato.copyWith(
+                    color: paleta.textoSecundario,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

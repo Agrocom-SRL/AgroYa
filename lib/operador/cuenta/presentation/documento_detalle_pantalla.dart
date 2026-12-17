@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,8 +7,6 @@ import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:agroya/nucleo/permisos/presentation/hoja_permiso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
-import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
@@ -145,7 +141,12 @@ class DocumentoDetallePantalla extends StatelessWidget {
       instrucciones: tipo.descripcion(l10n),
       enCurso: etapaVista == EtapaDocumento.subiendo,
       vistaPrevia: conVista
-          ? VistaPreviaDocumento(tipo: tipo, version: version)
+          ? VistaPreviaDocumentoCampo(
+              codigo: tipo.codigo,
+              nombre: tipo.etiqueta(l10n),
+              version: version,
+              descargar: context.read<DocumentosCubit>().vistaPrevia,
+            )
           : null,
       motivo: motivo,
       nota: item?.reemplazoEnEspera ?? false
@@ -274,129 +275,5 @@ Future<void> capturarDocumento(BuildContext context, ItemDocumento item) async {
   final subido = cubit.state.items.where((i) => i.tipo == tipo);
   if (subido.isNotEmpty && subido.first.etapa == EtapaDocumento.enRevision) {
     HapticaCampo.confirmacion();
-  }
-}
-
-/// Lo enviado, en grande (`url_miniatura`, firmada y de corta vida): se
-/// descarga a memoria y, al tocarlo, se ve a pantalla completa (`url_media`).
-/// Sin imagen (un PDF o una vista previa que aún no existe), un ícono.
-class VistaPreviaDocumento extends StatefulWidget {
-  const VistaPreviaDocumento({
-    required this.tipo,
-    required this.version,
-    super.key,
-  });
-
-  final TipoDocumentoProveedor tipo;
-  final VersionDocumento version;
-
-  @override
-  State<VistaPreviaDocumento> createState() => _VistaPreviaDocumentoState();
-}
-
-class _VistaPreviaDocumentoState extends State<VistaPreviaDocumento> {
-  late Future<Uint8List?> _miniatura = _cargar();
-
-  Future<Uint8List?> _cargar() async {
-    final url = widget.version.urlMiniatura;
-    if (url == null) return null;
-    try {
-      return await context.read<DocumentosCubit>().vistaPrevia(url);
-    } on Object {
-      return null;
-    }
-  }
-
-  @override
-  void didUpdateWidget(VistaPreviaDocumento antes) {
-    super.didUpdateWidget(antes);
-    if (antes.version.id != widget.version.id) _miniatura = _cargar();
-  }
-
-  void _ampliar(Uint8List miniatura, String descripcion) {
-    final cubit = context.read<DocumentosCubit>();
-    final url = widget.version.urlMedia;
-    final media = url == null
-        ? Future<Uint8List?>.value(miniatura)
-        : cubit.vistaPrevia(url).catchError((Object _) => miniatura);
-    abrirVisorFotosCampo(
-      context,
-      fotos: [
-        FotoGaleriaCampo(
-          descripcion: descripcion,
-          imagen: (ajuste) => FutureBuilder<Uint8List?>(
-            future: media,
-            builder: (_, s) => Image.memory(
-              s.data ?? miniatura,
-              fit: ajuste,
-              gaplessPlayback: true,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final nombre = widget.tipo.etiqueta(l10n);
-    return FutureBuilder<Uint8List?>(
-      future: _miniatura,
-      builder: (context, s) {
-        final bytes = s.data;
-        final cargando = s.connectionState != ConnectionState.done;
-        final Widget contenido = bytes != null
-            ? Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true)
-            : Center(
-                child: cargando
-                    ? const SizedBox.square(
-                        dimension: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : Icon(
-                        Icons.image_outlined,
-                        size: 48,
-                        color: paleta.sobreAcentoContenedor,
-                      ),
-              );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              button: bytes != null,
-              label: l10n.documentosVerEnviado(nombre),
-              excludeSemantics: true,
-              child: Material(
-                color: paleta.acentoContenedor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(RadioCampo.cuadro),
-                  side: context.bordePerfil,
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  key: Key('documento-${widget.tipo.codigo}-vista'),
-                  onTap: bytes == null ? null : () => _ampliar(bytes, nombre),
-                  child: AspectRatio(aspectRatio: 4 / 3, child: contenido),
-                ),
-              ),
-            ),
-            if (bytes != null) ...[
-              const SizedBox(height: EspaciadoCampo.xs),
-              ExcludeSemantics(
-                child: Text(
-                  l10n.documentosDetalleTocaParaAmpliar,
-                  textAlign: TextAlign.center,
-                  style: TipografiaCampo.metadato.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        );
-      },
-    );
   }
 }
