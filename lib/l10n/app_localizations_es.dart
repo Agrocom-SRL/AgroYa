@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4200,50 +4199,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permisosCerrar => 'Cerrar';
 
   @override
-  String get biometriaBloqueadaTitulo => 'Sesión bloqueada';
-
-  @override
-  String get biometriaBloqueadaDetalle =>
-      'Usa tu huella o tu rostro para ingresar. Lo que hayas guardado en el teléfono sigue a salvo.';
-
-  @override
-  String get biometriaDesbloquear => 'Desbloquear';
-
-  @override
-  String get biometriaEntrarConCelular => 'Ingresar con mi celular';
-
-  @override
-  String get biometriaMotivoDesbloqueo =>
-      'Confirma que eres tú para abrir AgroYa';
-
-  @override
-  String get biometriaMotivoActivar =>
-      'Confirma tu huella o rostro para activar el desbloqueo';
-
-  @override
-  String get biometriaEntraConCelular =>
-      'No pudimos usar la huella o el rostro. Ingresa con tu celular.';
-
-  @override
-  String get biometriaAjusteTitulo => 'Desbloquear con huella o rostro';
-
-  @override
-  String get biometriaAjusteDetalle =>
-      'Al abrir la app te pedimos tu huella o rostro en vez de ingresar directo. No se envía a AgroYa.';
-
-  @override
-  String get biometriaAjusteSinRegistrar =>
-      'Registra una huella o un rostro en los ajustes del teléfono para activarlo.';
-
-  @override
-  String get biometriaAjusteSinHardware =>
-      'Este teléfono no tiene lector de huella ni de rostro.';
-
-  @override
-  String get biometriaNoConfirmada =>
-      'No pudimos confirmar tu huella o rostro. El desbloqueo sigue desactivado.';
-
-  @override
   String get cuentaEnRevisionTitulo => 'Tu cuenta está en revisión';
 
   @override
@@ -6575,12 +6530,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ajustesNotificaciones => 'Notificaciones';
 
   @override
-  String get ajustesBiometria => 'Huella o rostro';
-
-  @override
-  String get ajustesPermisos => 'Permisos del teléfono';
-
-  @override
   String get ajustesAcercaDe => 'Acerca de AgroYa';
 
   @override
@@ -6987,9 +6936,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get envioSincronizando => 'Sincronizando…';
-
-  @override
-  String get envioDesbloqueando => 'Desbloqueando…';
 
   @override
   String get envioAceptando => 'Aceptando…';

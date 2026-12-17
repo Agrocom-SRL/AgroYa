@@ -117,12 +117,9 @@ import '../verificacion/domain/verificacion_repositorio.dart';
 import '../solicitar/data/solicitud_demo.dart';
 import '../solicitar/data/solicitud_red.dart';
 import '../solicitar/domain/solicitud_repositorio.dart';
-import '../../nucleo/auth/biometria.dart';
 import '../../nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import '../../nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
 import '../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import '../../nucleo/auth/bloqueo_biometrico.dart';
-import '../../nucleo/auth/bloqueo_biometrico_store.dart';
 import '../solicitudes/data/solicitudes_demo.dart';
 import '../solicitudes/data/solicitudes_red.dart';
 import '../solicitudes/domain/solicitudes_repositorio.dart';
@@ -159,7 +156,6 @@ class DependenciasCliente {
     this.moderacion,
     this.notaAcceso,
     this.sesionExpirada,
-    this.bloqueo,
     PropiedadesRepositorio? propiedades,
     CultivosRepositorio? cultivos,
     ConectividadServicio? conectividad,
@@ -386,10 +382,6 @@ class DependenciasCliente {
       datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
-      bloqueo: BloqueoBiometrico(
-        BiometriaLocalAuth(),
-        BloqueoBiometricoStoreSeguro(),
-      ),
       conectividad: ConectividadReal(),
       seguridad: CuentaSeguridadRed(
         api: api,
@@ -508,10 +500,6 @@ class DependenciasCliente {
 
   /// Elige el archivo del documento de verificación (imagen o PDF).
   final SelectorArchivos selectorArchivos;
-
-  /// Desbloqueo con huella o rostro (ADR 0026). Solo en la app real: la demo
-  /// no guarda sesión.
-  final BloqueoBiometrico? bloqueo;
 
   /// Nota que la pantalla de ingreso muestra bajo el formulario; solo la
   /// define el modo demo.

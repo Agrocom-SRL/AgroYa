@@ -57,7 +57,7 @@ Cargados al 2026-12-11: en `tiendas`, todos menos `PLAY_SERVICE_ACCOUNT_JSON_BAS
 
 ## 5. Permisos del manifest fusionado de release (2026-12-10)
 
-Tareas `:app:processClienteReleaseMainManifest` y `:app:processOperadorReleaseMainManifest` (no requieren firma). Permisos finales, iguales en los dos flavors salvo el propio de cada paquete: `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `ACCESS_NETWORK_STATE`, `CAMERA`, `INTERNET`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `USE_FINGERPRINT`, `VIBRATE`, `WAKE_LOCK`, `com.google.android.c2dm.permission.RECEIVE` y `<paquete>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. No aparecen `AD_ID`, `FOREGROUND_SERVICE*`, `ACCESS_BACKGROUND_LOCATION`, `QUERY_ALL_PACKAGES` ni `READ/WRITE_EXTERNAL_STORAGE` (solo un comentario del manifest nombra los dos primeros). Las `<queries>` son acotadas (`PROCESS_TEXT`, `VIEW https`, Google Maps).
+Tareas `:app:processClienteReleaseMainManifest` y `:app:processOperadorReleaseMainManifest` (no requieren firma). Permisos finales, iguales en los dos flavors salvo el propio de cada paquete: `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `ACCESS_NETWORK_STATE`, `CAMERA`, `INTERNET`, `POST_NOTIFICATIONS`, `VIBRATE`, `WAKE_LOCK`, `com.google.android.c2dm.permission.RECEIVE` y `<paquete>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. No aparecen `AD_ID`, `FOREGROUND_SERVICE*`, `ACCESS_BACKGROUND_LOCATION`, `QUERY_ALL_PACKAGES` ni `READ/WRITE_EXTERNAL_STORAGE` (solo un comentario del manifest nombra los dos primeros). Las `<queries>` son acotadas (`PROCESS_TEXT`, `VIEW https`, Google Maps).
 
 ## 6. Checklist pre-release y trampas conocidas (2026-12-11)
 

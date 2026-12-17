@@ -31,7 +31,6 @@ dependencies:
   get_it: ^9.2.1
   image_picker: ^1.2.1
   intl: ^0.20.3
-  local_auth: ^3.0.0
   lottie: ^3.8.2
   package_info_plus: ^10.2.1
   # Carpeta de documentos, solo para borrar el sqlite viejo (flutter/packages, BSD-3).

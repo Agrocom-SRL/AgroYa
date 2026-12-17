@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
@@ -43,14 +42,6 @@ final class AccesoSinSesion extends AccesoEstado {
   bool get enEspera => esperaSegundos > 0;
 }
 
-/// Hay sesión guardada y el bloqueo biométrico está activo: no se lee el token
-/// hasta reconocer a la persona (ADR 0026).
-final class AccesoBloqueado extends AccesoEstado {
-  const AccesoBloqueado({this.desbloqueando = false});
-
-  final bool desbloqueando;
-}
-
 /// La cuenta está en los 7 días de gracia de su eliminación: la sesión solo
 /// permite conservarla o cerrar sesión.
 final class AccesoEnEliminacion extends AccesoEstado {
@@ -80,16 +71,13 @@ class AccesoCubit extends Cubit<AccesoEstado> {
     this._acceso,
     this._l10n, {
     Stream<void>? sesionExpirada,
-    BloqueoBiometrico? bloqueo,
     RenovadorSesion? renovarSesion,
     this.pasoEspera = const Duration(seconds: 1),
     this.esperaPorDefecto = const Duration(seconds: 60),
-  }) : _bloqueo = bloqueo,
-       _renovarSesion = renovarSesion,
+  }) : _renovarSesion = renovarSesion,
        super(const AccesoVerificando()) {
     _sub = sesionExpirada?.listen((_) {
       if (state is AccesoDentro) {
-        _bloqueo?.olvidar();
         emit(
           AccesoSinSesion(
             sesionVencida: true,
@@ -102,10 +90,9 @@ class AccesoCubit extends Cubit<AccesoEstado> {
 
   final AppLocalizations _l10n;
   final AccesoProveedorRepositorio _acceso;
-  final BloqueoBiometrico? _bloqueo;
 
   /// `POST /api/auth/renovar` cuando al token le quedan pocos días; se pide
-  /// solo tras reconocer a la persona con la biometría.
+  /// al abrir con sesión guardada, ya dentro (ADR 0052).
   final RenovadorSesion? _renovarSesion;
 
   /// Cada cuánto baja un segundo la espera de un `429` (las pruebas lo acortan).
@@ -114,55 +101,8 @@ class AccesoCubit extends Cubit<AccesoEstado> {
   StreamSubscription<void>? _sub;
   Timer? _reloj;
 
-  Future<void> iniciar() async {
-    final bloqueo = _bloqueo;
-    if (bloqueo != null && await bloqueo.activo()) {
-      emit(const AccesoBloqueado());
-      await desbloquear();
-      return;
-    }
-    await _leerSesion();
-  }
-
-  /// Pide huella o rostro y, solo si coinciden, lee la sesión guardada. Si
-  /// cancela, queda bloqueado y puede reintentar; si ya no hay biometría en el
-  /// teléfono, pasa a la entrada con el celular.
-  Future<void> desbloquear() async {
-    final bloqueo = _bloqueo;
-    if (bloqueo == null) return _leerSesion();
-    emit(const AccesoBloqueado(desbloqueando: true));
-    final resultado = await bloqueo.desbloquear(
-      motivo: _l10n.biometriaMotivoDesbloqueo,
-    );
-    if (isClosed) return;
-    switch (resultado) {
-      case ResultadoDesbloqueo.noAplica:
-        await _leerSesion();
-      case ResultadoDesbloqueo.desbloqueado:
-        // La biometría nunca llega al servidor: reutiliza el token guardado
-        // y, si le quedan pocos días, lo renueva. Una falla no impide entrar.
-        try {
-          await _renovarSesion?.call();
-        } on Object {
-          // La sesión sigue con el token guardado.
-        }
-        if (isClosed) return;
-        await _leerSesion();
-      case ResultadoDesbloqueo.cancelado:
-        emit(const AccesoBloqueado());
-      case ResultadoDesbloqueo.entrarConCelular:
-        await entrarConCelularTrasBloqueo(
-          mensaje: _l10n.biometriaEntraConCelular,
-        );
-    }
-  }
-
-  /// Sale del bloqueo por la entrada normal: cierra la sesión guardada
-  /// (revoca el dispositivo si hay red) y pide el celular.
-  Future<void> entrarConCelularTrasBloqueo({String? mensaje}) async {
-    await salir();
-    if (!isClosed && mensaje != null) emit(AccesoSinSesion(mensaje: mensaje));
-  }
+  /// Con sesión guardada se entra directo, sin pedir nada más (ADR 0052).
+  Future<void> iniciar() => _leerSesion();
 
   Future<void> _leerSesion() async {
     try {
@@ -175,11 +115,22 @@ class AccesoCubit extends Cubit<AccesoEstado> {
             ? AccesoEnEliminacion(sesion)
             : AccesoDentro(sesion),
       );
+      if (sesion != null) await _renovar();
     } on Object {
       // Sin red al abrir: hay un token guardado, pero no se puede validar. La
       // sesión sigue abierta (solo un `401` la cierra): «Sin señal» con
       // reintento, sin pedir ingreso.
       if (!isClosed) emit(const AccesoSinSenal());
+    }
+  }
+
+  /// Renueva el token si le quedan pocos días. Una falla no saca a nadie: la
+  /// sesión sigue con el token guardado.
+  Future<void> _renovar() async {
+    try {
+      await _renovarSesion?.call();
+    } on Object {
+      // La sesión sigue con el token guardado.
     }
   }
 
@@ -257,7 +208,6 @@ class AccesoCubit extends Cubit<AccesoEstado> {
   Future<void> alRegistrarse() => iniciar();
 
   Future<void> salir() async {
-    await _bloqueo?.olvidar();
     await _acceso.cerrarSesion();
     if (!isClosed) emit(const AccesoSinSesion());
   }

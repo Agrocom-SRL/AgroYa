@@ -7,7 +7,6 @@ import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
 import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
@@ -87,10 +86,8 @@ class AppCliente extends StatelessWidget {
         home: PuertaAccesoCliente(
           notaAcceso: dependencias.notaAcceso,
           sesionExpirada: dependencias.sesionExpirada,
-          bloqueo: dependencias.bloqueo,
           dentro: (context) => ShellCliente(
             conectividad: dependencias.conectividad,
-            bloqueo: dependencias.bloqueo,
             alCerrarSesion: context.read<ArranqueCubit>().cerrarSesion,
           ),
         ),
@@ -104,15 +101,7 @@ class AppCliente extends StatelessWidget {
 /// «Publicar lote» no es un destino: es la acción principal del inicio y abre
 /// el flujo sobre la navegación.
 class ShellCliente extends StatefulWidget {
-  const ShellCliente({
-    this.conectividad,
-    this.alCerrarSesion,
-    this.bloqueo,
-    super.key,
-  });
-
-  /// Si está, el perfil ofrece activar el desbloqueo con huella o rostro.
-  final BloqueoBiometrico? bloqueo;
+  const ShellCliente({this.conectividad, this.alCerrarSesion, super.key});
 
   /// Estado de la red para el banner «Sin señal»; sin él, siempre hay red.
   final ConectividadServicio? conectividad;
@@ -289,10 +278,7 @@ class _ShellClienteState extends State<ShellCliente> {
             alPublicar: (p) => _publicarLote(lote: p.lote),
           ),
           2 => HistorialPantalla(alPublicar: _publicarLote),
-          _ => CuentaPantalla(
-            alCerrarSesion: widget.alCerrarSesion,
-            bloqueo: widget.bloqueo,
-          ),
+          _ => CuentaPantalla(alCerrarSesion: widget.alCerrarSesion),
         },
       ),
     );

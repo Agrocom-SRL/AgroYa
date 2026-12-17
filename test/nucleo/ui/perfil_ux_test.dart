@@ -205,16 +205,12 @@ void main() {
     );
     await t.tap(find.byKey(const Key('perfil-menu')));
     await t.pumpAndSettle();
-    for (final texto in [
-      'Apariencia',
-      'Notificaciones',
-      'Permisos del teléfono',
-      'Acerca de AgroYa',
-    ]) {
+    for (final texto in ['Apariencia', 'Notificaciones', 'Acerca de AgroYa']) {
       expect(find.text(texto), findsOneWidget, reason: texto);
     }
-    // Sin desbloqueo biométrico en la app, no se ofrece.
+    // Sin huella ni rostro y sin atajo a los permisos del sistema (ADR 0052).
     expect(find.text('Huella o rostro'), findsNothing);
+    expect(find.text('Permisos del teléfono'), findsNothing);
     expect(find.text('Cerrar sesión'), findsNothing);
     await t.tap(find.byKey(const Key('ajustes-apariencia')));
     await t.pumpAndSettle();

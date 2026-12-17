@@ -196,8 +196,6 @@ Las capturas están en `referencia/claro/` (y una selección en `oscuro/` y `cam
   |---|---|---|
   | Apariencia (tema Claro / Oscuro, con vista previa) | Menú ⋮ → página Apariencia | Igual |
   | Notificaciones (canales: silenciar y horario) | Menú ⋮ → «Canales de notificación» | Igual |
-  | Huella o rostro (ADR 0026) | Menú ⋮ → hoja inferior con el interruptor, solo si la app ofrece el desbloqueo | Igual |
-  | Permisos del teléfono | Menú ⋮ → abre los ajustes de la app en el sistema | Igual |
   | Acerca de la app (nombre y versión, licencias) | Menú ⋮ → diálogo | Igual |
   | Datos personales | Perfil · Mi cuenta (si el servidor ofrece la función) | Igual |
   | Teléfono (confirmarlo con un código) | Perfil · Mi cuenta | Igual |
