@@ -762,8 +762,9 @@ class _PasoUbicarState extends State<_PasoUbicar> {
                           ControlMapaCampo(
                             key: const ValueKey('nueva-propiedad-volver'),
                             icono: Icons.arrow_back_rounded,
-                            tooltip: MaterialLocalizations.of(context)
-                                .backButtonTooltip,
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).backButtonTooltip,
                             onPressed: alVolver,
                             sombra: true,
                           ),
@@ -903,8 +904,9 @@ class _PasoDatos extends StatelessWidget {
                               key: const ValueKey(
                                 'nueva-propiedad-volver-datos',
                               ),
-                              tooltip: MaterialLocalizations.of(context)
-                                  .backButtonTooltip,
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).backButtonTooltip,
                               icon: const Icon(Icons.arrow_back_rounded),
                               onPressed: alVolver,
                             ),
