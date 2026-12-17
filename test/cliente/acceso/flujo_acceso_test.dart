@@ -244,6 +244,10 @@ void main() {
       find.byKey(const Key('registro-otro-celular')),
       '70000000',
     );
+    await tester.enterText(
+      find.byKey(const Key('registro-cedula')),
+      '1234567 LP',
+    );
     await tester.pump();
     await tester.ensureVisible(find.byKey(const Key('paso-celular-enviar')));
     await tester.tap(find.byKey(const Key('paso-celular-enviar')));

@@ -8,7 +8,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
-import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/datos/presentation/editar_datos_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
@@ -304,8 +304,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(DatosPersonalesPantalla), findsOneWidget);
-      expect(find.byKey(const Key('datos-solicitud-aprobada')), findsOneWidget);
+      expect(find.byType(EditarDatosPantalla), findsOneWidget);
     });
   });
 }

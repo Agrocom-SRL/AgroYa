@@ -49,11 +49,9 @@ void main() {
     for (final clave in [
       'perfil-mis-datos',
       'perfil-verificacion',
-      'perfil-datos-personales',
       'perfil-telefono',
       'perfil-calificaciones',
       'perfil-ayuda-soporte',
-      'perfil-eliminar-cuenta',
       'perfil-cerrar-sesion',
       'perfil-insignia-estado',
     ]) {

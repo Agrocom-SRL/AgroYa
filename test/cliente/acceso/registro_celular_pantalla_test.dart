@@ -206,6 +206,10 @@ void main() {
       find.byKey(const Key('registro-otro-celular')),
       '70000000',
     );
+    await tester.enterText(
+      find.byKey(const Key('registro-cedula')),
+      '1234567 LP',
+    );
     await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-celular-enviar')));
   }
@@ -249,7 +253,8 @@ void main() {
   testWidgets('sin las casillas no se envía el código y se avisa', (
     tester,
   ) async {
-    await montar(tester);
+    // Alto de sobra: con la cédula el formulario es más largo.
+    await montar(tester, tamano: const Size(412, 1200));
     await alCodigo(tester, aceptar: false);
     expect(find.byKey(const Key('campo-codigo-celular')), findsNothing);
     expect(find.text(l10n(tester).registroLegalAceptoFalta), findsOneWidget);

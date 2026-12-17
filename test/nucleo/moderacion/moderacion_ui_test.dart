@@ -448,11 +448,7 @@ void main() {
     testWidgets('Privacidad y datos lleva a la lista', (t) async {
       await _pantallaAlta(t);
       await t.pumpWidget(
-        _app(
-          const SingleChildScrollView(
-            child: GrupoPrivacidadPerfil(alCerrarSesion: _nada),
-          ),
-        ),
+        _app(const SingleChildScrollView(child: GrupoPrivacidadPerfil())),
       );
       await t.tap(find.byKey(const Key('perfil-usuarios-bloqueados')));
       await t.pumpAndSettle();
@@ -460,5 +456,3 @@ void main() {
     });
   });
 }
-
-void _nada() {}
