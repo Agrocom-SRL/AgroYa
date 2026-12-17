@@ -366,7 +366,7 @@ void main() {
     }
 
     for (final (tamano, escala) in matriz) {
-      testWidgets('la entrada pide el celular en ${sufijo(tamano, escala)}', (
+      testWidgets('la entrada pide el correo en ${sufijo(tamano, escala)}', (
         tester,
       ) async {
         await montar(
@@ -532,7 +532,7 @@ void main() {
         envolverEnScaffold: false,
       );
       await esperar(tester);
-      // El registro empieza por el nombre y sigue con el celular (ADR 0047).
+      // El registro empieza por el nombre y sigue con el correo (ADR 0047, 0053).
       await escribirNombre(tester);
       await verificarCelularEnRegistro(tester);
     }
@@ -642,9 +642,9 @@ void main() {
       );
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
-      // Primero el nombre y después el celular: solo la ✕, sin flecha.
+      // Primero el nombre y después el correo: solo la ✕, sin flecha.
       await escribirNombre(tester);
-      expect(find.text('¿Dónde te enviamos el código?'), findsOneWidget);
+      expect(find.text('¿Cuál es tu correo?'), findsOneWidget);
       expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
       await verificarCelularEnRegistro(tester);
       expect(find.text('Registro de operador'), findsOneWidget);

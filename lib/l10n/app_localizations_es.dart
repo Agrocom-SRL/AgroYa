@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3910,7 +3911,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorEntradaVerificacionVencida =>
-      'La verificación del número venció. Verifícalo de nuevo para ingresar.';
+      'Tu verificación venció. Pide un código nuevo para ingresar.';
 
   @override
   String get proveedorEntradaCuentaDeshabilitada =>
@@ -3918,11 +3919,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorEntradaTelefonoEnConflicto =>
-      'No es posible ingresar con este número. Escribe a soporte para resolverlo.';
+      'No es posible ingresar con este correo. Escribe a soporte para resolverlo.';
 
   @override
   String get proveedorEntradaNoDisponible =>
-      'El ingreso con el celular no está disponible ahora. Vuelve a intentarlo más tarde.';
+      'El ingreso con el correo no está disponible ahora. Vuelve a intentarlo más tarde.';
 
   @override
   String get proveedorNegociacionSinConexionPuedeQue =>
@@ -5159,10 +5160,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verifWaTokenVencido =>
-      'La verificación de tu número venció. Verifícalo de nuevo para crear tu cuenta.';
+      'Tu verificación venció. Pide un código nuevo para crear tu cuenta.';
 
   @override
   String get verifWaNumeroVerificado => 'Celular verificado';
+
+  @override
+  String get registroCorreoVerificado => 'Correo verificado';
 
   @override
   String get verifWaPorSms => 'Recibir un código por SMS';
@@ -8630,15 +8634,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get accesoDestinoSemantica => 'Dónde recibir el código';
-
-  @override
-  String get accesoDestinoCelular => 'Celular';
-
-  @override
-  String get accesoDestinoCorreo => 'Correo';
-
-  @override
   String get accesoCorreoEtiqueta => 'Correo';
 
   @override
@@ -8652,11 +8647,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Revisa el correo: debe tener la forma nombre@dominio.com.';
 
   @override
-  String get registroCelularTitulo => '¿Dónde te enviamos el código?';
+  String get registroCelularTitulo => '¿Cuál es tu correo?';
 
   @override
   String get registroCelularApoyo =>
-      'Elige tu celular o tu correo. Te enviaremos un código.';
+      'Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.';
 
   @override
   String get registroCelularEtiqueta => 'Celular';
@@ -8677,7 +8672,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroOtroContactoAyuda =>
-      'Te sirve para recuperar tu cuenta. Lo verificas después en tu perfil, en «Recuperar tu cuenta».';
+      'Es tu número de contacto. No necesitas verificarlo.';
 
   @override
   String get registroCelularEnviarCodigo => 'Enviar código';
@@ -8705,7 +8700,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get codigoCelularCambiarNumero => 'Cambiar número';
+  String get codigoCelularCambiarNumero => 'Cambiar correo';
 
   @override
   String get codigoCelularEnviando => 'Enviando código…';
@@ -8750,21 +8745,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroCelularTokenInvalido =>
-      'Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.';
+      'Tu verificación venció. Pide un código nuevo para crear tu cuenta.';
 
   @override
-  String get entradaCelularTitulo => 'Ingresa con tu celular o correo';
+  String get entradaCelularTitulo => 'Ingresa con tu correo';
 
   @override
   String get entradaCelularApoyo =>
-      'Te enviaremos un código para confirmar que es tuyo.';
+      'Te enviaremos un código a tu correo para confirmar que es tuyo.';
 
   @override
   String get entradaCelularCrearCuenta => '¿No tienes cuenta? Crear cuenta';
 
   @override
   String get entradaCelularTokenInvalido =>
-      'Tu verificación venció. Verifica tu celular otra vez para ingresar.';
+      'Tu verificación venció. Pide un código nuevo para ingresar.';
 
   @override
   String get entradaCelularCuentaDeshabilitada =>
@@ -8772,11 +8767,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get entradaCelularTelefonoEnConflicto =>
-      'No se puede ingresar con este número. Escribe a soporte para resolverlo.';
+      'No se puede ingresar con este correo. Escribe a soporte para resolverlo.';
 
   @override
   String get entradaCelularCuentaAjena =>
-      'Este número no tiene una cuenta de cliente.';
+      'Este correo no tiene una cuenta de cliente.';
 
   @override
   String registroRetomarTitulo(String nombre) {

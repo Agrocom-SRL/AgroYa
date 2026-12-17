@@ -47,7 +47,8 @@ String? normalizarCorreoAcceso(String crudo) {
   return null;
 }
 
-/// Por dónde recibe la persona el código (ADR 0049).
+/// Tipo de un contacto: el código de acceso llega solo al correo (ADR 0053);
+/// el celular es un dato de contacto que se pide sin verificar.
 enum DestinoAcceso { celular, correo }
 
 /// Agrupa un celular de Bolivia como `7xx xx xxx` mientras se escribe: solo
@@ -109,11 +110,11 @@ class FormatoCelularBolivia extends TextInputFormatter {
   }
 }
 
-/// Cuerpo del paso «¿Cuál es tu celular?» del registro y la entrada (ADR 0045
-/// y 0049). La persona elige «Celular» o «Correo»: ahí le llega el código.
-/// Compartido por las dos apps; no llama a la red: entrega el teléfono o el
-/// correo normalizado en [alEnviar] y muestra lo que le pasen ([enviando],
-/// [errorDelServidor], [yaTieneCuenta]). El teléfono no se escribe en logs.
+/// Cuerpo del paso «¿Cuál es tu correo?» del registro y la entrada (ADR 0053):
+/// el código llega solo al correo. Compartido por las dos apps; no llama a la
+/// red: entrega el correo normalizado en [alEnviar] y muestra lo que le pasen
+/// ([enviando], [errorDelServidor], [yaTieneCuenta]). En el registro pide
+/// además el celular obligatorio, que no se verifica ([alOtroContacto]).
 class PasoCelularVista extends StatefulWidget {
   const PasoCelularVista({
     required this.alEnviar,
@@ -133,8 +134,7 @@ class PasoCelularVista extends StatefulWidget {
     super.key,
   });
 
-  /// Recibe el teléfono con `+` y código de país, sin espacios ni guiones, o
-  /// el correo sin espacios (ver `esCorreoDestino`).
+  /// Recibe el correo sin espacios.
   final ValueChanged<String> alEnviar;
 
   /// Vuelve al paso del nombre; sin él no se muestra la acción.
@@ -164,12 +164,11 @@ class PasoCelularVista extends StatefulWidget {
   final String? titulo;
   final String? apoyo;
 
-  /// Con él, el registro muestra el campo opcional del otro contacto (el
-  /// correo si se elige «Celular», o el celular si se elige «Correo») y lo
-  /// entrega normalizado justo antes de [alEnviar]; `null` si quedó vacío.
+  /// Con él, el registro muestra el campo obligatorio del celular de contacto
+  /// (sin verificar) y lo entrega normalizado justo antes de [alEnviar].
   final ValueChanged<String?>? alOtroContacto;
 
-  /// Lo ya escrito en el campo opcional, para no perderlo al volver.
+  /// Lo ya escrito en el campo del celular, para no perderlo al volver.
   final String otroContactoInicial;
 
   @override
@@ -177,26 +176,12 @@ class PasoCelularVista extends StatefulWidget {
 }
 
 class _PasoCelularVistaState extends State<PasoCelularVista> {
-  late DestinoAcceso _destino = widget.telefonoInicial.contains('@')
-      ? DestinoAcceso.correo
-      : DestinoAcceso.celular;
-  late final _telefono = TextEditingController(
-    text: _destino == DestinoAcceso.celular
-        ? celularParaCampo(widget.telefonoInicial)
-        : '',
-  );
   late final _correo = TextEditingController(
-    text: _destino == DestinoAcceso.correo ? widget.telefonoInicial : '',
+    text: widget.telefonoInicial.contains('@') ? widget.telefonoInicial : '',
   );
 
-  /// Campo opcional del otro contacto: uno por tipo, para no mezclar lo
-  /// escrito al cambiar entre «Celular» y «Correo».
-  late final _otroCorreo = TextEditingController(
-    text: widget.otroContactoInicial.contains('@')
-        ? widget.otroContactoInicial
-        : '',
-  );
-  late final _otroCelular = TextEditingController(
+  /// Celular de contacto del registro: obligatorio y sin verificar.
+  late final _celular = TextEditingController(
     text:
         widget.otroContactoInicial.isEmpty ||
             widget.otroContactoInicial.contains('@')
@@ -205,11 +190,6 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
   );
   bool _intentado = false;
   String? _ultimoAnunciado;
-
-  DestinoAcceso get _tipoOtro => otroDestinoDe(_destino);
-
-  TextEditingController get _otro =>
-      _tipoOtro == DestinoAcceso.correo ? _otroCorreo : _otroCelular;
 
   /// Anuncia el error solo al aparecer o cambiar de texto, no en cada tecla.
   void _anunciar(String? error) {
@@ -225,36 +205,17 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
 
   @override
   void dispose() {
-    _telefono.dispose();
     _correo.dispose();
-    _otroCorreo.dispose();
-    _otroCelular.dispose();
+    _celular.dispose();
     super.dispose();
   }
 
-  bool get _esCorreo => _destino == DestinoAcceso.correo;
-
-  String? get _normalizado => _esCorreo
-      ? normalizarCorreoAcceso(_correo.text)
-      : normalizarCelularRegistro(_telefono.text);
+  String? get _normalizado => normalizarCorreoAcceso(_correo.text);
 
   String? _errorLocal(AppLocalizations l10n) {
-    if (_esCorreo) {
-      if (_correo.text.trim().isEmpty) return l10n.accesoCorreoVacio;
-      if (_normalizado == null) return l10n.accesoCorreoNoValido;
-      return null;
-    }
-    if (_telefono.text.trim().isEmpty) return l10n.registroCelularVacio;
-    if (_normalizado == null) return l10n.registroCelularNoValido;
+    if (_correo.text.trim().isEmpty) return l10n.accesoCorreoVacio;
+    if (_normalizado == null) return l10n.accesoCorreoNoValido;
     return null;
-  }
-
-  void _elegir(DestinoAcceso destino) {
-    if (widget.enviando || destino == _destino) return;
-    setState(() {
-      _destino = destino;
-      _intentado = false;
-    });
   }
 
   void _enviar() {
@@ -264,8 +225,11 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
     if (_errorLocal(l10n) != null) return;
     final alOtro = widget.alOtroContacto;
     if (alOtro != null) {
-      if (errorOtroContacto(l10n, _tipoOtro, _otro.text) != null) return;
-      alOtro(normalizarOtroContacto(_tipoOtro, _otro.text));
+      if (errorOtroContacto(l10n, DestinoAcceso.celular, _celular.text) !=
+          null) {
+        return;
+      }
+      alOtro(normalizarOtroContacto(DestinoAcceso.celular, _celular.text));
     }
     widget.alEnviar(_normalizado!);
   }
@@ -284,7 +248,7 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
         (servidor == null || servidor.isEmpty ? null : servidor) ??
         (_intentado ? _errorLocal(l10n) : null);
     final errorOtro = widget.alOtroContacto != null && _intentado
-        ? errorOtroContacto(l10n, _tipoOtro, _otro.text)
+        ? errorOtroContacto(l10n, DestinoAcceso.celular, _celular.text)
         : null;
     _anunciar(error ?? errorOtro);
     return DesplazableTarjetaAcceso(
@@ -308,69 +272,27 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
           const SizedBox(height: EspaciadoCampo.l),
-          Semantics(
-            container: true,
-            label: l10n.accesoDestinoSemantica,
-            child: Wrap(
-              spacing: EspaciadoCampo.s,
-              children: [
-                for (final d in DestinoAcceso.values)
-                  ChoiceChip(
-                    key: Key('paso-celular-destino-${d.name}'),
-                    label: Text(switch (d) {
-                      DestinoAcceso.celular => l10n.accesoDestinoCelular,
-                      DestinoAcceso.correo => l10n.accesoDestinoCorreo,
-                    }),
-                    avatar: Icon(switch (d) {
-                      DestinoAcceso.celular => Icons.smartphone_outlined,
-                      DestinoAcceso.correo => Icons.mail_outline,
-                    }),
-                    showCheckmark: false,
-                    materialTapTargetSize: MaterialTapTargetSize.padded,
-                    selected: _destino == d,
-                    onSelected: widget.enviando ? null : (_) => _elegir(d),
-                  ),
-              ],
-            ),
+          CampoFormularioMarketplace(
+            key: const Key('paso-celular-correo'),
+            etiqueta: l10n.accesoCorreoEtiqueta,
+            icono: Icons.mail_outline,
+            controller: _correo,
+            ayuda: l10n.accesoCorreoAyuda,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: widget.alOtroContacto != null
+                ? TextInputAction.next
+                : TextInputAction.done,
+            autofillHints: const [AutofillHints.email],
+            enabled: !widget.enviando,
+            onChanged: (_) => setState(() {}),
+            onFieldSubmitted: (_) => _enviar(),
+            errorServidor: error,
           ),
-          const SizedBox(height: EspaciadoCampo.l),
-          if (_esCorreo)
-            CampoFormularioMarketplace(
-              key: const Key('paso-celular-correo'),
-              etiqueta: l10n.accesoCorreoEtiqueta,
-              icono: Icons.mail_outline,
-              controller: _correo,
-              ayuda: l10n.accesoCorreoAyuda,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.email],
-              enabled: !widget.enviando,
-              onChanged: (_) => setState(() {}),
-              onFieldSubmitted: (_) => _enviar(),
-              errorServidor: error,
-            )
-          else
-            CampoFormularioMarketplace(
-              key: const Key('paso-celular-telefono'),
-              etiqueta: l10n.registroCelularEtiqueta,
-              prefijo: l10n.registroCelularPrefijo,
-              prefijoChip: true,
-              controller: _telefono,
-              ayuda: l10n.registroCelularAyuda,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.telephoneNumber],
-              inputFormatters: const [FormatoCelularBolivia()],
-              enabled: !widget.enviando,
-              onChanged: (_) => setState(() {}),
-              onFieldSubmitted: (_) => _enviar(),
-              errorServidor: error,
-            ),
           if (widget.alOtroContacto != null) ...[
             const SizedBox(height: EspaciadoCampo.m),
             CampoOtroContacto(
-              tipo: _tipoOtro,
-              controller: _otro,
+              tipo: DestinoAcceso.celular,
+              controller: _celular,
               error: errorOtro,
               enabled: !widget.enviando,
               onChanged: (_) => setState(() {}),
@@ -436,7 +358,7 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             texto: l10n.registroCelularEnviarCodigo,
             alto: alto,
             enviando: widget.enviando,
-            // Solo con un dato válido: el botón no invita a un error.
+            // Solo con un correo válido: el botón no invita a un error.
             onPressed: _normalizado == null ? null : _enviar,
           ),
           if (widget.despuesDelBoton != null) ...[

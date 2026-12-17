@@ -241,8 +241,8 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
       PasoRegistroCelular.nombre => PasoNombreVista(
         nombreInicial: estado.nombre,
         apellidoInicial: estado.apellido,
-        // Entrada sin cuenta: el contacto ya se verificó, así que el otro
-        // (opcional) se pide acá.
+        // Entrada sin cuenta: el correo ya se verificó, así que el celular
+        // de contacto (obligatorio, ADR 0053) se pide acá.
         otroContacto: estado.sinCuenta && estado.telefono.isNotEmpty
             ? otroDestinoDe(
                 esCorreoDestino(estado.telefono)

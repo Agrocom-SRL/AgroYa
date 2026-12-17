@@ -166,7 +166,7 @@ void main() {
         if (!oscuro) await _comparar(tester, 'onboarding_3_$modo');
       });
 
-      testWidgets('entrada solo con el celular', skip: saltar, (tester) async {
+      testWidgets('entrada solo con el correo', skip: saltar, (tester) async {
         await _abrir(tester, sinSesion(), oscuro: oscuro);
         await _comparar(tester, 'portada_$modo');
         await _ingresar(tester);
@@ -210,7 +210,11 @@ void main() {
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
         await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
         await tester.enterText(
-          find.byKey(const Key('paso-celular-telefono')),
+          find.byKey(const Key('paso-celular-correo')),
+          'ana@example.com',
+        );
+        await tester.enterText(
+          find.byKey(const Key('registro-otro-celular')),
           '77123456',
         );
         await tester.pump();
@@ -305,8 +309,8 @@ void main() {
       await _tocar(tester, find.byKey(const Key('onboarding-saltar')));
       await _comparar(tester, 'ipad_h_entrada');
       await tester.enterText(
-        find.byKey(const Key('paso-celular-telefono')),
-        '77123456',
+        find.byKey(const Key('paso-celular-correo')),
+        'ana@example.com',
       );
       await tester.pump();
       await _tocar(tester, find.byKey(const Key('paso-celular-enviar')));

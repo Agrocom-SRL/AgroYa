@@ -137,7 +137,7 @@ Future<void> _montar(
     ),
   );
   await tester.pump(const Duration(milliseconds: 50));
-  // El registro empieza por el celular (ADR 0071): se pasa ese paso con el
+  // El registro empieza por el correo (ADR 0071, 0053): se pasa ese paso con el
   // repositorio demo para llegar a los datos.
   if (verificar) await verificarCelularEnRegistro(tester);
 }
@@ -199,7 +199,7 @@ void main() {
               l10n: AppLocalizationsEs(),
             ),
             child: RegistroProveedorPantalla(
-              telefonoVerificado: '+59170012345',
+              telefonoVerificado: 'mario@example.com',
               tokenDeVerificacion: 'tok-wa',
               alTerminar: () {},
             ),
@@ -209,6 +209,13 @@ void main() {
     Future<void> hastaElFinalDeDatos(WidgetTester tester) async {
       await _escribir(tester, 'Nombres', 'Mario');
       await _escribir(tester, 'Apellidos', 'Vaca Suárez');
+      // El celular de contacto es obligatorio y no se verifica (ADR 0053).
+      final celular = find.byKey(const Key('registro-otro-celular'));
+      await tester.ensureVisible(celular);
+      await tester.enterText(
+        find.descendant(of: celular, matching: find.byType(EditableText)),
+        '70012345',
+      );
     }
 
     testWidgets('en el paso 1 se ven las dos casillas y sin marcarlas no se '
@@ -273,6 +280,8 @@ void main() {
         expect(datos.token.valor, 'tok-wa');
         expect(datos.nombre, 'Mario');
         expect(datos.apellido, 'Vaca Suárez');
+        expect(datos.telefono, '+59170012345');
+        expect(datos.correo, isNull);
         expect(datos.aceptacion.terminosVersion, '2026-3');
       });
     }

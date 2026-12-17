@@ -141,7 +141,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _capacidad = TextEditingController();
   final _pasada = TextEditingController();
 
-  /// El otro contacto, opcional y sin verificar (ADR 0087).
+  /// El celular de contacto, obligatorio y sin verificar (ADR 0053).
   final _otroContacto = TextEditingController();
 
   /// Celular verificado y su token (ADR 0071): el registro
@@ -263,7 +263,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     }
   }
 
-  /// Tipo del campo opcional: el contacto que no se verificó.
+  /// Tipo del otro contacto: el que no se verificó (el celular, ADR 0053).
   DestinoAcceso get _tipoOtroContacto => otroDestinoDe(
     esCorreoDestino(_telefonoVerificado ?? '')
         ? DestinoAcceso.correo

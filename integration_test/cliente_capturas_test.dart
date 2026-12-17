@@ -21,14 +21,14 @@ void main() {
       await captura(t, 'cliente_04_onboarding_3');
       await tocar(t, find.byKey(const Key('onboarding-continuar')));
     });
-    await paso('entrada por celular y registro', () async {
+    await paso('entrada por correo y registro', () async {
       await captura(t, 'cliente_05_entrada');
       await tocar(t, find.byKey(const Key('entrada-crear-cuenta')));
       await captura(t, 'cliente_06_registro');
       await tocar(t, find.byKey(const Key('acceso-volver')));
       await t.enterText(
-        find.byKey(const Key('paso-celular-telefono')),
-        '77123456',
+        find.byKey(const Key('paso-celular-correo')),
+        'ana@example.com',
       );
       await tocar(t, find.byKey(const Key('paso-celular-enviar')), ms: 1200);
       await t.enterText(

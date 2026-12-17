@@ -34,12 +34,12 @@ class PasoNombreVista extends StatefulWidget {
   final String nombreInicial;
   final String apellidoInicial;
 
-  /// Tipo del campo opcional del otro contacto, cuando el contacto ya se
-  /// verificó antes del nombre (entrada sin cuenta). Sin él no se muestra.
+  /// Tipo del campo obligatorio del otro contacto (el celular, ADR 0053),
+  /// cuando el correo ya se verificó antes del nombre (entrada sin cuenta).
+  /// Sin él no se muestra.
   final DestinoAcceso? otroContacto;
 
-  /// Recibe el otro contacto normalizado justo antes de [alContinuar];
-  /// `null` si quedó vacío.
+  /// Recibe el otro contacto normalizado justo antes de [alContinuar].
   final ValueChanged<String?>? alOtroContacto;
   final String otroContactoInicial;
 

@@ -149,8 +149,8 @@ class _VerificacionCelularPasoState extends State<VerificacionCelularPaso> {
   }
 }
 
-/// El celular que se verificó en el primer paso, solo de lectura: es el de la
-/// cuenta y no se vuelve a pedir.
+/// El correo que se verificó en el primer paso (ADR 0053), solo de lectura:
+/// es el de la cuenta y no se vuelve a pedir.
 class CelularVerificadoFila extends StatelessWidget {
   const CelularVerificadoFila({required this.telefono, super.key});
 
@@ -162,7 +162,7 @@ class CelularVerificadoFila extends StatelessWidget {
     final paleta = context.paleta;
     return Semantics(
       container: true,
-      label: '${t.verifWaNumeroVerificado}: $telefono',
+      label: '${t.registroCorreoVerificado}: $telefono',
       excludeSemantics: true,
       child: Row(
         key: const Key('registro-celular-verificado'),
@@ -174,7 +174,7 @@ class CelularVerificadoFila extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t.verifWaNumeroVerificado,
+                  t.registroCorreoVerificado,
                   style: TipografiaCampo.metadato.copyWith(
                     color: paleta.textoSecundario,
                   ),
