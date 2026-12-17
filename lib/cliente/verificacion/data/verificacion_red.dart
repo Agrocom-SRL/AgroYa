@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../nucleo/api/marketplace_http.dart';
 import '../domain/verificacion.dart';
 import '../domain/verificacion_repositorio.dart';
@@ -49,4 +51,8 @@ class VerificacionRed implements VerificacionRepositorio {
     await _http.borrar('$_ruta/documentos/$versionId');
     return ver();
   }
+
+  @override
+  Future<Uint8List?> vistaPrevia(String url) async =>
+      Uint8List.fromList(await _http.descargar(url));
 }
