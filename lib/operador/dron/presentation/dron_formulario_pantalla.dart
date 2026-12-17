@@ -284,11 +284,13 @@ class _FormularioState extends State<_Formulario> {
       TextCapitalization mayusculas = TextCapitalization.words,
       String? sufijo,
       List<TextInputFormatter>? formatos,
+      IconData? icono,
     }) => Padding(
       padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
       child: CampoFormularioMarketplace(
         key: clave == null ? null : Key('dron-campo-$clave'),
         etiqueta: etiqueta,
+        icono: icono,
         controller: c,
         validator: validator ?? _obligatorio,
         keyboardType: teclado,
@@ -305,12 +307,23 @@ class _FormularioState extends State<_Formulario> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          campo(l10n.proveedorAccesoMarca, _marca, clave: 'marca'),
-          campo(l10n.proveedorAccesoModelo, _modelo, clave: 'modelo'),
+          campo(
+            l10n.proveedorAccesoMarca,
+            _marca,
+            clave: 'marca',
+            icono: Icons.precision_manufacturing_outlined,
+          ),
+          campo(
+            l10n.proveedorAccesoModelo,
+            _modelo,
+            clave: 'modelo',
+            icono: Icons.category_outlined,
+          ),
           campo(
             l10n.proveedorAccesoCapacidadDelTanqueLitros,
             _capacidad,
             clave: 'capacidad_tanque_l',
+            icono: Icons.water_drop_outlined,
             validator: _decimal,
             teclado: const TextInputType.numberWithOptions(decimal: true),
           ),
@@ -492,8 +505,8 @@ class _TarjetaFoto extends StatelessWidget {
   }
 }
 
-/// Agrega una foto más del dron, de la cámara o de la galería, con
-/// objetivos de 56 dp.
+/// Agrega una foto más del dron: un solo botón de 56 dp que abre la hoja
+/// con «Tomar una foto» y «Elegir de la galería».
 class _AgregarFoto extends StatelessWidget {
   const _AgregarFoto({
     required this.hayFotos,
@@ -507,50 +520,45 @@ class _AgregarFoto extends StatelessWidget {
   final bool bloqueada;
   final void Function(OrigenFoto) alElegir;
 
+  Future<void> _abrirHoja(BuildContext context) async {
+    final eleccion = await mostrarHojaOrigenFotoCampo(
+      context,
+      prefijoClave: 'dron-foto',
+    );
+    switch (eleccion) {
+      case EleccionHojaFoto.camara:
+        alElegir(OrigenFoto.camara);
+      case EleccionHojaFoto.galeria:
+        alElegir(OrigenFoto.galeria);
+      case EleccionHojaFoto.quitar || null:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final inactivo = cargando || bloqueada;
-    return TarjetaPaginaCampo(
-      child: Column(
-        key: const Key('dron-foto-agregar'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              hayFotos
-                  ? l10n.proveedorDronAgregarOtraFoto
-                  : l10n.proveedorDronAgregarFoto,
-              style: EscalaPaginaCampo.tituloFila(context),
-            ),
+    return Column(
+      key: const Key('dron-foto-agregar'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BotonSecundarioCampo(
+          key: const Key('dron-foto-elegir'),
+          icono: Icons.add_a_photo_outlined,
+          anchoCompleto: true,
+          enAcento: true,
+          onPressed: inactivo ? null : () => _abrirHoja(context),
+          texto: hayFotos
+              ? l10n.proveedorDronAgregarOtraFoto
+              : l10n.proveedorDronAgregarFoto,
+        ),
+        if (cargando)
+          const Padding(
+            padding: EdgeInsets.only(top: EspaciadoCampo.s),
+            child: LinearProgressIndicator(),
           ),
-          const SizedBox(height: EspaciadoCampo.m),
-          Wrap(
-            spacing: EspaciadoCampo.s,
-            runSpacing: EspaciadoCampo.s,
-            children: [
-              BotonSecundarioCampo(
-                key: const Key('dron-foto-camara'),
-                icono: Icons.photo_camera_outlined,
-                onPressed: inactivo ? null : () => alElegir(OrigenFoto.camara),
-                texto: l10n.proveedorAccesoCamara,
-              ),
-              BotonSecundarioCampo(
-                key: const Key('dron-foto-galeria'),
-                icono: Icons.photo_library_outlined,
-                onPressed: inactivo ? null : () => alElegir(OrigenFoto.galeria),
-                texto: l10n.proveedorAccesoGaleria,
-              ),
-            ],
-          ),
-          if (cargando)
-            const Padding(
-              padding: EdgeInsets.only(top: EspaciadoCampo.s),
-              child: LinearProgressIndicator(),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
