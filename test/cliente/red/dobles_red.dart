@@ -255,7 +255,6 @@ Map<String, dynamic> ofertaJson({
     'dron': {
       'marca': 'DJI',
       'modelo': 'Agras T40',
-      'anio': 2024,
       'capacidad_tanque_l': '40.00',
       'fotos': <Object>[],
     },

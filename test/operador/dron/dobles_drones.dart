@@ -18,12 +18,9 @@ Dron dronDePrueba(
   List<FotoDelDron> fotos = const [],
 }) => Dron(
   id: id,
-  matricula: 'SERIE-$id',
   modelo: '$marca $modelo',
   marca: marca,
   nombreModelo: modelo,
-  anio: 2024,
-  anchoPasadaM: Decimal.parse('11'),
   capacidadLitros: Decimal.parse('40'),
   estado: EstadoDron.disponible,
   propiedad: PropiedadDron.tercero,
@@ -99,13 +96,9 @@ class DronesFalso implements DronesRepositorio {
 
   @override
   Future<FotoDelDron> subirFoto(String dronId, FotoDronLista foto) async {
-    llamadas.add('subir:$dronId:${foto.tipo.codigo}');
+    llamadas.add('subir:$dronId');
     _fallarSiToca();
-    return FotoDelDron(
-      id: _siguiente++,
-      tipo: foto.tipo.codigo,
-      estado: EstadoFotoDron.enRevision,
-    );
+    return FotoDelDron(id: _siguiente++, estado: EstadoFotoDron.enRevision);
   }
 
   @override

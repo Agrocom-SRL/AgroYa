@@ -122,7 +122,6 @@ class _OfertasConFoto implements OfertasRepositorio {
         tasaCancelacion: p.tasaCancelacion,
         marcaDron: p.marcaDron,
         modeloDron: p.modeloDron,
-        anioDron: p.anioDron,
         capacidadLitros: p.capacidadLitros,
         fotosDron: fotosDron.isEmpty ? p.fotosDron : fotosDron,
         tipo: p.tipo,

@@ -48,7 +48,6 @@ void main() {
   group('Dron', () {
     Dron dron(int ciclos, {int maximo = 400}) => Dron(
       id: 'd',
-      matricula: 'M',
       modelo: 'X',
       capacidadLitros: Decimal.fromInt(40),
       estado: EstadoDron.disponible,

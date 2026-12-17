@@ -940,12 +940,6 @@ abstract class AppLocalizations {
   /// **'{dron} · {litros} L'**
   String perfilPublicoDron(String dron, String litros);
 
-  /// No description provided for @perfilPublicoDronAnio.
-  ///
-  /// In es, this message translates to:
-  /// **'Año {anio}'**
-  String perfilPublicoDronAnio(int anio);
-
   /// No description provided for @perfilPublicoSinDron.
   ///
   /// In es, this message translates to:
@@ -4958,11 +4952,11 @@ abstract class AppLocalizations {
   /// **'Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.'**
   String get proveedorAccesoDronVehiculoRevisamosAntes;
 
-  /// No description provided for @proveedorAccesoFrontalLateralPlacaSerie.
+  /// No description provided for @proveedorAccesoFotosDronApoyo.
   ///
   /// In es, this message translates to:
-  /// **'Opcional: frontal, lateral y placa de serie.'**
-  String get proveedorAccesoFrontalLateralPlacaSerie;
+  /// **'Sube al menos una foto de tu dron, la que quieras.'**
+  String get proveedorAccesoFotosDronApoyo;
 
   /// No description provided for @proveedorAccesoTelefono.
   ///
@@ -4976,29 +4970,11 @@ abstract class AppLocalizations {
   /// **'En revisión al terminar el registro'**
   String get proveedorAccesoRevisionTerminarRegistro;
 
-  /// No description provided for @proveedorAccesoNumeroSerie.
-  ///
-  /// In es, this message translates to:
-  /// **'Número de serie'**
-  String get proveedorAccesoNumeroSerie;
-
-  /// No description provided for @proveedorAccesoAnoOpcional.
-  ///
-  /// In es, this message translates to:
-  /// **'Año (opcional)'**
-  String get proveedorAccesoAnoOpcional;
-
   /// No description provided for @proveedorAccesoCapacidadDelTanqueLitros.
   ///
   /// In es, this message translates to:
   /// **'Capacidad del tanque (litros)'**
   String get proveedorAccesoCapacidadDelTanqueLitros;
-
-  /// No description provided for @proveedorAccesoAnchoPasadaMetros.
-  ///
-  /// In es, this message translates to:
-  /// **'Ancho de pasada (metros)'**
-  String get proveedorAccesoAnchoPasadaMetros;
 
   /// No description provided for @proveedorAccesoRegistroOperador.
   ///
@@ -5024,11 +5000,11 @@ abstract class AppLocalizations {
   /// **'Crear cuenta'**
   String get proveedorAccesoCrearCuenta;
 
-  /// No description provided for @proveedorAccesoFaltanLasFotosObligatorias.
+  /// No description provided for @proveedorAccesoFaltaUnaFoto.
   ///
   /// In es, this message translates to:
-  /// **'Faltan las fotos obligatorias: frontal, lateral y placa de serie.'**
-  String get proveedorAccesoFaltanLasFotosObligatorias;
+  /// **'Sube al menos una foto de tu dron.'**
+  String get proveedorAccesoFaltaUnaFoto;
 
   /// No description provided for @proveedorAccesoPaso.
   ///
@@ -5048,12 +5024,6 @@ abstract class AppLocalizations {
   /// **'Un administrador las revisa antes de aprobar tu dron. Cada foto se comprime sola a menos de 300 KB.'**
   String get proveedorAccesoAdministradorLasRevisaAntes;
 
-  /// No description provided for @proveedorAccesoFoto.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto {etiqueta}'**
-  String proveedorAccesoFoto(String etiqueta);
-
   /// No description provided for @proveedorAccesoLista.
   ///
   /// In es, this message translates to:
@@ -5065,12 +5035,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta'**
   String get proveedorAccesoFalta;
-
-  /// No description provided for @proveedorAccesoFotoDelDron.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto {etiqueta} del dron'**
-  String proveedorAccesoFotoDelDron(String etiqueta);
 
   /// No description provided for @proveedorAccesoTomarOtra.
   ///
@@ -11288,14 +11252,32 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronFotosAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Sube la foto frontal, la lateral y la de la placa de serie. Un administrador las revisa antes de aprobar tu dron.'**
+  /// **'Sube al menos una foto de tu dron, la que quieras. Un administrador las revisa antes de aprobarlo.'**
   String get proveedorDronFotosAyuda;
 
-  /// No description provided for @proveedorDronFotoOtra.
+  /// No description provided for @proveedorDronFotoNumero.
   ///
   /// In es, this message translates to:
-  /// **'Otra foto (opcional)'**
-  String get proveedorDronFotoOtra;
+  /// **'Foto {numero}'**
+  String proveedorDronFotoNumero(int numero);
+
+  /// No description provided for @proveedorDronFotoNumeroDelDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto {numero} del dron'**
+  String proveedorDronFotoNumeroDelDron(int numero);
+
+  /// No description provided for @proveedorDronAgregarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar una foto'**
+  String get proveedorDronAgregarFoto;
+
+  /// No description provided for @proveedorDronAgregarOtraFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar otra foto'**
+  String get proveedorDronAgregarOtraFoto;
 
   /// No description provided for @proveedorDronEnviarRevision.
   ///
@@ -11333,11 +11315,11 @@ abstract class AppLocalizations {
   /// **'No pudimos guardar tu dron. Vuelve a intentarlo.'**
   String get proveedorDronNoPudimosGuardar;
 
-  /// No description provided for @proveedorDronFaltanFotos.
+  /// No description provided for @proveedorDronFaltaUnaFoto.
   ///
   /// In es, this message translates to:
-  /// **'Faltan fotos: frontal, lateral y placa de serie.'**
-  String get proveedorDronFaltanFotos;
+  /// **'Sube al menos una foto de tu dron.'**
+  String get proveedorDronFaltaUnaFoto;
 
   /// No description provided for @proveedorDronRegistradoTitulo.
   ///
@@ -11414,14 +11396,8 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronFotoDeServidor.
   ///
   /// In es, this message translates to:
-  /// **'Foto {etiqueta} del dron, {estado}'**
-  String proveedorDronFotoDeServidor(String etiqueta, String estado);
-
-  /// No description provided for @proveedorDronPonerNumeroValido.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe un año de cuatro cifras.'**
-  String get proveedorDronPonerNumeroValido;
+  /// **'Foto {numero} del dron, {estado}'**
+  String proveedorDronFotoDeServidor(int numero, String estado);
 
   /// No description provided for @soporteTitulo.
   ///

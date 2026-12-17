@@ -326,10 +326,7 @@ class RegistroDronesRed implements RegistroDronesRepositorio {
       datos: {
         'marca': d.marca.trim(),
         'modelo': d.modelo.trim(),
-        'numero_serie': d.numeroSerie.trim(),
-        'anio': ?d.anio,
         'capacidad_tanque_l': d.capacidadTanqueL.toString(),
-        'ancho_pasada_m': d.anchoPasadaM.toString(),
       },
     );
     return (Map<String, dynamic>.from(cuerpo['dron'] as Map))['id'] as int;
@@ -339,10 +336,10 @@ class RegistroDronesRed implements RegistroDronesRepositorio {
   Future<void> subirFoto(int dronId, FotoDronLista foto) async {
     await _http.subir(
       '/api/proveedores/drones/$dronId/fotos',
-      campos: {'tipo': foto.tipo.codigo},
+      campos: const {},
       campoArchivo: 'archivo',
       bytes: foto.bytes,
-      nombreArchivo: '${foto.tipo.codigo}.jpg',
+      nombreArchivo: 'foto.jpg',
     );
   }
 }

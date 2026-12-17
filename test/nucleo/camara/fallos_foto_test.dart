@@ -169,8 +169,8 @@ void main() {
       final c = crear(
         selector: _SelectorQueFalla(const PermisoCamaraDenegado()),
       );
-      await c.elegirFoto(TipoFotoDron.values.first, deGaleria: false);
-      expect(c.state.fotoCargando, isNull);
+      await c.elegirFoto(deGaleria: false);
+      expect(c.state.fotoCargando, isFalse);
       expect(c.state.fotoError, _l10n.fotoPermisoCamaraDenegado);
       await c.close();
     });
@@ -181,16 +181,16 @@ void main() {
           FotoNoProcesable(PlatformException(code: 'boom')),
         ),
       );
-      await c.elegirFoto(TipoFotoDron.values.first, deGaleria: false);
-      expect(c.state.fotoCargando, isNull);
+      await c.elegirFoto(deGaleria: false);
+      expect(c.state.fotoCargando, isFalse);
       expect(c.state.fotoError, _l10n.fotoNoProcesable);
       await c.close();
     });
 
     test('el compresor que revienta: aviso', () async {
       final c = crear(compresor: _CompresorQueFalla());
-      await c.elegirFoto(TipoFotoDron.values.first, deGaleria: false);
-      expect(c.state.fotoCargando, isNull);
+      await c.elegirFoto(deGaleria: false);
+      expect(c.state.fotoCargando, isFalse);
       expect(c.state.fotoError, _l10n.fotoNoProcesable);
       await c.close();
     });

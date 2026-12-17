@@ -16,13 +16,11 @@ import 'dobles_drones.dart';
 final _datos = DatosDron(
   marca: 'DJI',
   modelo: 'Agras T40',
-  numeroSerie: 'S1',
   capacidadTanqueL: Decimal.parse('40'),
-  anchoPasadaM: Decimal.parse('11'),
 );
 
-FotoDelDron _foto(int id, String tipo, EstadoFotoDron estado) =>
-    FotoDelDron(id: id, tipo: tipo, estado: estado);
+FotoDelDron _foto(int id, EstadoFotoDron estado) =>
+    FotoDelDron(id: id, estado: estado);
 
 void main() {
   late DronesFalso repo;
@@ -36,12 +34,8 @@ void main() {
   );
 
   Future<void> tresFotos(DronGestionCubit c) async {
-    for (final t in [
-      TipoFotoDron.frontal,
-      TipoFotoDron.lateral,
-      TipoFotoDron.placaSerie,
-    ]) {
-      await c.elegirFoto(t, origen: OrigenFoto.galeria);
+    for (var i = 0; i < 3; i++) {
+      await c.elegirFoto(origen: OrigenFoto.galeria);
     }
   }
 
@@ -51,14 +45,18 @@ void main() {
   });
 
   group('alta', () {
-    test('sin las tres fotos obligatorias no están listas', () async {
-      final c = cubit();
-      await c.elegirFoto(TipoFotoDron.frontal, origen: OrigenFoto.galeria);
-      expect(c.state.fotosObligatoriasListas, isFalse);
-      await tresFotos(c);
-      expect(c.state.fotosObligatoriasListas, isTrue);
-      await c.close();
-    });
+    test(
+      'las fotos son libres: sin ninguna no están listas, con una sí',
+      () async {
+        final c = cubit();
+        expect(c.state.fotosListas, isFalse);
+        await c.elegirFoto(origen: OrigenFoto.galeria);
+        expect(c.state.fotosListas, isTrue);
+        await tresFotos(c);
+        expect(c.state.nuevas, hasLength(4));
+        await c.close();
+      },
+    );
 
     test('registra el dron, sube cada foto y queda registrado', () async {
       final c = cubit();
@@ -66,9 +64,9 @@ void main() {
       await c.enviar(_datos);
       expect(repo.llamadas, [
         'registrar',
-        'subir:n50:frontal',
-        'subir:n50:lateral',
-        'subir:n50:placa_serie',
+        'subir:n50',
+        'subir:n50',
+        'subir:n50',
       ]);
       expect(c.state.resultado, ResultadoGestionDron.registrado);
       expect(c.state.enviando, isFalse);
@@ -77,17 +75,17 @@ void main() {
 
     test('un 422 por campo queda en erroresPorCampo y no termina', () async {
       repo.falla = const OperacionRechazada(
-        'Serie repetida.',
+        'Datos inválidos.',
         codigo: 422,
-        errores: {'numero_serie': 'Ese número de serie ya está registrado.'},
+        errores: {'capacidad_tanque_l': 'La capacidad debe ser mayor a 0.'},
       );
       final c = cubit();
       await tresFotos(c);
       await c.enviar(_datos);
       expect(c.state.terminado, isFalse);
       expect(
-        c.state.erroresPorCampo['numero_serie'],
-        'Ese número de serie ya está registrado.',
+        c.state.erroresPorCampo['capacidad_tanque_l'],
+        'La capacidad debe ser mayor a 0.',
       );
       expect(c.state.mensaje, isNull);
       // Corrige y reintenta: ahora sí registra.
@@ -98,13 +96,13 @@ void main() {
 
     test('un 409 sale como mensaje general', () async {
       repo.falla = const OperacionRechazada(
-        'Ya hay un dron con esa serie.',
+        'El proveedor no admite altas.',
         codigo: 409,
       );
       final c = cubit();
       await tresFotos(c);
       await c.enviar(_datos);
-      expect(c.state.mensaje, 'Ya hay un dron con esa serie.');
+      expect(c.state.mensaje, 'El proveedor no admite altas.');
       expect(c.state.erroresPorCampo, isEmpty);
       await c.close();
     });
@@ -136,15 +134,8 @@ void main() {
       await c.enviar(_datos);
       expect(c.state.terminado, isTrue);
       expect(repo2.llamadas.where((l) => l == 'registrar'), hasLength(1));
-      // La frontal ya subió: no se repite.
-      expect(
-        repo2.llamadas.where((l) => l == 'subir:n50:frontal'),
-        hasLength(1),
-      );
-      expect(
-        repo2.llamadas.where((l) => l == 'subir:n50:lateral'),
-        hasLength(1),
-      );
+      // La primera ya subió: no se repite; cada foto sube una sola vez.
+      expect(repo2.llamadas.where((l) => l == 'subir:n50'), hasLength(3));
       await c.close();
     });
 
@@ -154,7 +145,7 @@ void main() {
         PreparadorFoto(selector, _Pesado()),
         AppLocalizationsEs(),
       );
-      await c.elegirFoto(TipoFotoDron.frontal, origen: OrigenFoto.galeria);
+      await c.elegirFoto(origen: OrigenFoto.galeria);
       expect(c.state.nuevas, isEmpty);
       expect(c.state.avisoFoto, contains('muy pesada'));
       await c.close();
@@ -163,9 +154,9 @@ void main() {
     test('cancelar el selector no cambia nada', () async {
       selector.cancela = true;
       final c = cubit();
-      await c.elegirFoto(TipoFotoDron.frontal, origen: OrigenFoto.camara);
+      await c.elegirFoto(origen: OrigenFoto.camara);
       expect(c.state.nuevas, isEmpty);
-      expect(c.state.fotoCargando, isNull);
+      expect(c.state.fotoCargando, isFalse);
       await c.close();
     });
   });
@@ -173,7 +164,7 @@ void main() {
   group('edición', () {
     test('un dron pendiente se actualiza sin reenviar', () async {
       final d = dronDePrueba('3', aprobacion: EstadoAprobacion.pendiente);
-      repo.fotosPorDron['3'] = [_foto(1, 'frontal', EstadoFotoDron.enRevision)];
+      repo.fotosPorDron['3'] = [_foto(1, EstadoFotoDron.enRevision)];
       repo.drones.add(d);
       final c = cubit(dron: d);
       await c.iniciar();
@@ -184,27 +175,29 @@ void main() {
       await c.close();
     });
 
-    test('uno rechazado corrige, cambia la foto rechazada y reenvía', () async {
+    test('uno rechazado corrige, quita la foto rechazada, agrega otra y '
+        'reenvía', () async {
       final d = dronDePrueba(
         '4',
         aprobacion: EstadoAprobacion.rechazado,
         motivo: 'Foto borrosa',
       );
       repo.fotosPorDron['4'] = [
-        _foto(1, 'frontal', EstadoFotoDron.rechazada),
-        _foto(2, 'lateral', EstadoFotoDron.aprobada),
-        _foto(3, 'placa_serie', EstadoFotoDron.enRevision),
+        _foto(1, EstadoFotoDron.rechazada),
+        _foto(2, EstadoFotoDron.aprobada),
+        _foto(3, EstadoFotoDron.enRevision),
       ];
       repo.drones.add(d);
       final c = cubit(dron: d);
       await c.iniciar();
-      expect(c.state.fotosObligatoriasListas, isTrue);
-      await c.elegirFoto(TipoFotoDron.frontal, origen: OrigenFoto.camara);
+      expect(c.state.fotosListas, isTrue);
+      c.quitarExistente(1);
+      await c.elegirFoto(origen: OrigenFoto.camara);
       await c.enviar(_datos);
       expect(repo.llamadas, [
         'actualizar:4',
         'borrar:4:1',
-        'subir:4:frontal',
+        'subir:4',
         'reenviar:4',
       ]);
       expect(c.state.resultado, ResultadoGestionDron.reenviado);
@@ -217,15 +210,15 @@ void main() {
         final d = dronDePrueba('5', aprobacion: EstadoAprobacion.pendiente);
         repo.drones.add(d);
         repo.fotosPorDron['5'] = [
-          _foto(1, 'otra', EstadoFotoDron.enRevision),
-          _foto(2, 'frontal', EstadoFotoDron.aprobada),
+          _foto(1, EstadoFotoDron.enRevision),
+          _foto(2, EstadoFotoDron.aprobada),
         ];
         final c = cubit(dron: d);
         await c.iniciar();
-        c.quitarFoto(TipoFotoDron.frontal);
-        expect(c.state.existente(TipoFotoDron.frontal), isNotNull);
-        c.quitarFoto(TipoFotoDron.otra);
-        expect(c.state.existente(TipoFotoDron.otra), isNull);
+        c.quitarExistente(2);
+        expect(c.state.existentes.map((f) => f.id), [1, 2]);
+        c.quitarExistente(1);
+        expect(c.state.existentes.map((f) => f.id), [2]);
         await c.enviar(_datos);
         expect(repo.llamadas, ['actualizar:5', 'borrar:5:1']);
         await c.close();
@@ -234,8 +227,8 @@ void main() {
 
     test('quitar una foto nueva solo la descarta', () async {
       final c = cubit();
-      await c.elegirFoto(TipoFotoDron.frontal, origen: OrigenFoto.galeria);
-      c.quitarFoto(TipoFotoDron.frontal);
+      await c.elegirFoto(origen: OrigenFoto.galeria);
+      c.quitarNueva(c.state.nuevas.keys.single);
       expect(c.state.nuevas, isEmpty);
       await c.close();
     });
@@ -269,10 +262,12 @@ class _Pesado extends CompresorFalso {
 
 class _FallaAlSubir extends DronesFalso {
   bool fallar = true;
+  var _intentos = 0;
 
   @override
   Future<FotoDelDron> subirFoto(String dronId, FotoDronLista foto) async {
-    if (fallar && foto.tipo == TipoFotoDron.lateral) {
+    // Falla la segunda foto mientras [fallar] siga encendido.
+    if (fallar && ++_intentos == 2) {
       llamadas.add('subir-falla');
       throw const SinConexion();
     }
