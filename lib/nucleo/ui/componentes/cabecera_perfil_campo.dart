@@ -7,6 +7,7 @@ import 'fondo_pasto_campo.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
 import '../tokens_campo.dart';
+import 'barras_sistema_campo.dart';
 
 /// Cabecera de perfil: banda verde con esquinas inferiores redondeadas, el
 /// avatar, el nombre y las líneas de apoyo, todos centrados en el eje de la
@@ -122,7 +123,7 @@ class CabeceraPerfilCampo extends StatelessWidget {
     );
     // Íconos claros de la barra de estado sobre la banda verde.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: BarrasSistemaCampo.sobreBanda(paleta.brillo),
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(color: paleta.cabecera, borderRadius: forma),

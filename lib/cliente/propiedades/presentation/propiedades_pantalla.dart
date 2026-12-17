@@ -85,9 +85,7 @@ class _Vista extends StatelessWidget {
     // El mapa llega a sangre bajo la barra de estado: sus íconos van oscuros
     // sobre el mapa claro y claros sobre el oscuro.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: paleta.brillo == Brightness.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      value: BarrasSistemaCampo.estilo(paleta.brillo),
       child: BlocBuilder<PropiedadesCubit, PropiedadesEstado>(
         builder: (context, estado) => _MapaConLista(
           key: const ValueKey('propiedades-mapa-pestana'),

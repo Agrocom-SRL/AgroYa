@@ -163,11 +163,11 @@ class _FranjaBarraEstado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final estilo = paleta.brillo == Brightness.dark
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark;
+    // La franja ya pinta el fondo: la barra queda transparente. Un color
+    // opaco aquí lo heredaban las páginas siguientes en Android < 15 y
+    // tapaba su cabecera verde.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: estilo.copyWith(statusBarColor: paleta.fondo),
+      value: BarrasSistemaCampo.estilo(paleta.brillo),
       child: ColoredBox(
         color: paleta.fondo,
         child: SizedBox(

@@ -584,7 +584,7 @@ class _Encabezado extends StatelessWidget {
       ),
     );
     final banda = AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: BarrasSistemaCampo.sobreBanda(paleta.brillo),
       child: Container(
         decoration: BoxDecoration(color: paleta.cabecera, borderRadius: forma),
         child: ClipRRect(
