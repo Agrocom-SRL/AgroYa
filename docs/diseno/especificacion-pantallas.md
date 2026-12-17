@@ -249,7 +249,7 @@ Las capturas están en `referencia/claro/` (y una selección en `oscuro/` y `cam
 Las variables mínimas son:
 - tema;
 - índice del carrusel;
-- borrador de publicación (polígono, ha, cultivo, precio);
+- borrador de publicación (propiedad marcada con un punto, ha, cultivo, precio);
 - negociación (rondas[], turno, precioPropuesto);
 - ofertas[] y orden;
 - contrato (hectáreas solicitadas, precio acordado, monto acordado, periodo);
