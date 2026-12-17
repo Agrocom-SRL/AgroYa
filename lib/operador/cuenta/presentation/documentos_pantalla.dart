@@ -389,23 +389,7 @@ class _TarjetaDocumento extends StatelessWidget {
               ),
             ],
           )
-        : BotonPrimarioCampo(
-            key: Key('documento-${item.tipo.codigo}-accion'),
-            anchoCompleto: true,
-            onPressed: () => _capturar(context, item),
-            icono: item.tipo.esSelfie
-                ? Icons.photo_camera_front_outlined
-                : Icons.add_a_photo_outlined,
-            texto: switch ((
-              item.tipo.esSelfie,
-              item.etapa == EtapaDocumento.faltante,
-            )) {
-              (true, true) => l10n.documentosAccionSelfie,
-              (true, false) => l10n.documentosAccionSelfieRepetir,
-              (false, true) => l10n.documentosAccionCedula,
-              (false, false) => l10n.documentosAccionCedulaCambiar,
-            },
-          );
+        : _accionCaptura(context, item);
     return TarjetaDocumentoMarketplace(
       key: Key('documento-${item.tipo.codigo}'),
       icono: item.tipo.icono,
@@ -423,6 +407,45 @@ class _TarjetaDocumento extends StatelessWidget {
       accion: accion,
     );
   }
+}
+
+/// Tomar la foto: el primario ámbar cuando falta o hay que rehacerla
+/// (rechazada, vencida); con algo enviado que espera o vale, un secundario
+/// «Cambiar», para que la tarjeta no compita con lo que sí falta.
+Widget _accionCaptura(BuildContext context, ItemDocumento item) {
+  final l10n = AppLocalizations.of(context);
+  final selfie = item.tipo.esSelfie;
+  final faltante = item.etapa == EtapaDocumento.faltante;
+  final texto = switch ((selfie, faltante)) {
+    (true, true) => l10n.documentosAccionSelfie,
+    (true, false) => l10n.documentosAccionSelfieRepetir,
+    (false, true) => l10n.documentosAccionCedula,
+    (false, false) => l10n.documentosAccionCedulaCambiar,
+  };
+  final icono = selfie
+      ? Icons.photo_camera_front_outlined
+      : Icons.add_a_photo_outlined;
+  final clave = Key('documento-${item.tipo.codigo}-accion');
+  final secundaria =
+      item.etapa == EtapaDocumento.enRevision ||
+      item.etapa == EtapaDocumento.aprobado;
+  if (secundaria) {
+    return BotonSecundarioCampo(
+      key: clave,
+      texto: texto,
+      icono: icono,
+      anchoCompleto: true,
+      enAcento: true,
+      onPressed: () => _capturar(context, item),
+    );
+  }
+  return BotonPrimarioCampo(
+    key: clave,
+    anchoCompleto: true,
+    onPressed: () => _capturar(context, item),
+    icono: icono,
+    texto: texto,
+  );
 }
 
 /// La miniatura de lo enviado (`url_miniatura`, firmada y de corta vida):

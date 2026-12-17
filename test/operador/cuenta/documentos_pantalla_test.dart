@@ -228,7 +228,7 @@ void main() {
     expect(find.text('Te faltan 2 documentos'), findsOneWidget);
   });
 
-  testWidgets('con las tres enviadas lo dice y no quedan acciones', (
+  testWidgets('con las tres enviadas lo dice y solo queda «Cambiar»', (
     tester,
   ) async {
     await _montar(
@@ -246,9 +246,11 @@ void main() {
     );
     expect(find.text('3 de 3 enviados'), findsOneWidget);
     expect(find.text('Enviaste todos tus documentos'), findsOneWidget);
-    expect(find.byKey(_selfie), findsNothing);
-    expect(find.byKey(_anverso), findsNothing);
-    expect(find.byKey(_reverso), findsNothing);
+    // Sin revisar se pueden reemplazar: la acción es secundaria, no el
+    // primario ámbar de lo que falta.
+    for (final clave in [_selfie, _anverso, _reverso]) {
+      expect(tester.widget(find.byKey(clave)), isA<BotonSecundarioCampo>());
+    }
   });
 
   testWidgets('la selfie es solo cámara frontal: sin galería ni archivo', (

@@ -60,9 +60,10 @@ class ItemDocumento {
       etapa == EtapaDocumento.rechazado ||
       etapa == EtapaDocumento.vencido ||
       etapa == EtapaDocumento.errorEnvio ||
-      (puedeReemplazar &&
-          (etapa == EtapaDocumento.enRevision ||
-              etapa == EtapaDocumento.aprobado));
+      // Sin revisar, la nueva reemplaza a la pendiente (el `POST` lo hace
+      // siempre); aprobada, solo si el servidor deja subir un reemplazo.
+      etapa == EtapaDocumento.enRevision ||
+      (puedeReemplazar && etapa == EtapaDocumento.aprobado);
 
   /// Ya llegó al servidor: en revisión o aprobado.
   bool get enviado =>

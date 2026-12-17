@@ -8,12 +8,16 @@
 // Se regeneran con
 // `flutter test --update-goldens test/ui/ui_perfil_operador/goldens_perfil_operador_test.dart`.
 
+import 'dart:io';
+
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
+import 'package:agroya/operador/cuenta/data/versiones_documentos_demo.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart';
 import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
@@ -64,7 +68,8 @@ final _cuentaPorCompletar = CuentaProveedorDemo(
 );
 
 /// Cuenta en revisión con la selfie en revisión, el anverso de la cédula
-/// rechazado con motivo y el reverso por subir. Ninguno trae foto: la página muestra solo su estado.
+/// rechazado con motivo y el reverso por subir. Los enviados muestran su
+/// miniatura ([_versionesConVistas]).
 CuentaProveedorDemo _cuentaConDocumentos() => CuentaProveedorDemo(
   estado: const EstadoCuentaProveedor(
     proveedorId: 1,
@@ -95,6 +100,47 @@ CuentaProveedorDemo _cuentaConDocumentos() => CuentaProveedorDemo(
     ),
   ],
 );
+
+/// Una versión enviada con su miniatura falsa.
+VersionDocumento _version(int id, EstadoVersion estado, {String? motivo}) =>
+    VersionDocumento(
+      id: id,
+      estado: estado,
+      esVigente: false,
+      esReemplazo: false,
+      bytes: 180000,
+      tipoArchivo: TipoArchivo.imagen,
+      puedeReemplazar: true,
+      puedeAnular: true,
+      motivoRechazo: motivo,
+      urlMiniatura: '/vista/$id',
+    );
+
+/// El resumen con vista previa de la selfie (en revisión) y del anverso
+/// (rechazado): la miniatura es una foto de prueba en memoria.
+VersionesDocumentosDemo _versionesConVistas() {
+  final bytes = File('assets/imagenes/cultivo_generico.jpg').readAsBytesSync();
+  return VersionesDocumentosDemo(
+      requisitos: [
+        RequisitoDocumento(
+          tipo: TipoDocumentoProveedor.selfie,
+          pagina: 1,
+          obligatorio: true,
+          puedeSubir: true,
+          versionActual: _version(2, EstadoVersion.pendienteVerificacion),
+        ),
+        RequisitoDocumento(
+          tipo: TipoDocumentoProveedor.cedulaAnverso,
+          pagina: 1,
+          obligatorio: true,
+          puedeSubir: true,
+          versionActual: _version(1, EstadoVersion.rechazado),
+        ),
+      ],
+    )
+    ..vistas['/vista/1'] = bytes
+    ..vistas['/vista/2'] = bytes;
+}
 
 /// Abre [pantalla] encima de una ruta vacía, como la abre el Perfil: así la
 /// cabecera muestra la flecha de volver.
@@ -180,8 +226,15 @@ void main() {
     'drones_operador': () => const _Anfitrion(DronesPantalla()),
     // El repositorio va dentro de la ruta: la página se apila encima.
     'documentos_operador': () => _Anfitrion(
-      RepositoryProvider<CuentaProveedorRepositorio>.value(
-        value: _cuentaConDocumentos(),
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<CuentaProveedorRepositorio>.value(
+            value: _cuentaConDocumentos(),
+          ),
+          RepositoryProvider<VersionesDocumentosRepositorio?>.value(
+            value: _versionesConVistas(),
+          ),
+        ],
         child: const DocumentosPantalla(),
       ),
     ),
