@@ -2754,6 +2754,9 @@
   "registroCelularNoValido": "Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.",
   "@registroCelularNoValido": {"description": "Error bajo el campo de celular cuando el servidor dice que el número no es válido."},
 
+  "registroOtroContactoAyuda": "Te sirve para recuperar tu cuenta. Lo verificas después en tu perfil, en «Recuperar tu cuenta».",
+  "@registroOtroContactoAyuda": {"description": "Ayuda bajo el campo opcional del registro para el otro contacto (el correo si entró con el celular, o el celular si entró con el correo)."},
+
   "registroCelularEnviarCodigo": "Enviar código",
   "@registroCelularEnviarCodigo": {"description": "Botón principal de la pantalla del celular: pide el envío del código."},
 

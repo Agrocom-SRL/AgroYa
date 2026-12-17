@@ -125,6 +125,8 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
           'token_de_verificacion': d.token.valor,
           'nombre': d.nombre.trim(),
           'apellido': d.apellido.trim(),
+          if (d.telefono != null) 'telefono': d.telefono,
+          if (d.correo != null) 'correo': d.correo,
           'uuid_dispositivo': uuid,
           'nombre_dispositivo': nombreDispositivo,
           ...d.aceptacion.aCuerpo(),

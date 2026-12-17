@@ -8,6 +8,7 @@
 import 'dart:io' show Platform;
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/campo_otro_contacto.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
 import 'package:agroya/nucleo/flavor.dart';
@@ -372,6 +373,90 @@ void main() {
       expect(envios, ['ana@example.com']);
       await _tocar(tester, 'paso-celular-destino-celular');
       expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+    });
+
+    test('normaliza el otro contacto opcional (ADR 0087)', () {
+      expect(normalizarOtroContacto(DestinoAcceso.correo, '  '), isNull);
+      expect(
+        normalizarOtroContacto(DestinoAcceso.correo, ' ana@example.com '),
+        'ana@example.com',
+      );
+      expect(
+        normalizarOtroContacto(DestinoAcceso.celular, '712 34 567'),
+        '+59171234567',
+      );
+      expect(otroDestinoDe(DestinoAcceso.celular), DestinoAcceso.correo);
+      expect(otroDestinoDe(DestinoAcceso.correo), DestinoAcceso.celular);
+    });
+
+    testWidgets('sin alOtroContacto no muestra el campo opcional', (
+      tester,
+    ) async {
+      await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
+      expect(find.byKey(const Key('registro-otro-correo')), findsNothing);
+      expect(find.byKey(const Key('registro-otro-celular')), findsNothing);
+    });
+
+    testWidgets('el otro contacto es opcional, se valida y cambia de tipo', (
+      tester,
+    ) async {
+      final envios = <String>[];
+      final otros = <String?>[];
+      await _montar(
+        tester,
+        PasoCelularVista(alEnviar: envios.add, alOtroContacto: otros.add),
+      );
+      // Con «Celular», el opcional es el correo.
+      expect(find.byKey(const Key('registro-otro-correo')), findsOneWidget);
+      expect(find.text('Correo (opcional)'), findsOneWidget);
+      await _escribir(tester, 'paso-celular-telefono', '71234567');
+      // Vacío no bloquea.
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(envios, ['+59171234567']);
+      expect(otros, [null]);
+      // Mal escrito, no envía y lo dice.
+      await _escribir(tester, 'registro-otro-correo', 'ana@');
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(envios, hasLength(1));
+      expect(
+        find.text('Revisa el correo: debe tener la forma nombre@dominio.com.'),
+        findsOneWidget,
+      );
+      await _escribir(tester, 'registro-otro-correo', ' ana@example.com ');
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(otros.last, 'ana@example.com');
+      // Con «Correo», el opcional es el celular, sin +591 y normalizado.
+      await _tocar(tester, 'paso-celular-destino-correo');
+      expect(find.byKey(const Key('registro-otro-celular')), findsOneWidget);
+      await _escribir(tester, 'paso-celular-correo', 'ana@example.com');
+      await _escribir(tester, 'registro-otro-celular', '7123 4567');
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(envios.last, 'ana@example.com');
+      expect(otros.last, '+59171234567');
+    });
+
+    testWidgets('el paso nombre pide el otro contacto si ya se verificó', (
+      tester,
+    ) async {
+      final otros = <String?>[];
+      final nombres = <String>[];
+      await _montar(
+        tester,
+        PasoNombreVista(
+          otroContacto: DestinoAcceso.correo,
+          alOtroContacto: otros.add,
+          alContinuar: (n, _) => nombres.add(n),
+        ),
+      );
+      await _escribir(tester, 'paso-nombre-nombre', 'Ana');
+      await _escribir(tester, 'paso-nombre-apellido', 'Pérez');
+      await _escribir(tester, 'registro-otro-correo', 'ana');
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(nombres, isEmpty);
+      await _escribir(tester, 'registro-otro-correo', 'ana@example.com');
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(nombres, ['Ana']);
+      expect(otros, ['ana@example.com']);
     });
 
     testWidgets('muestra el prefijo +591 y el valor inicial', (tester) async {

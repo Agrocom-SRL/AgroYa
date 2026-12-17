@@ -9,6 +9,8 @@ import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tema_campo.dart';
 import '../../../ui/tokens_campo.dart';
+import 'campo_otro_contacto.dart';
+import 'paso_celular_vista.dart' show DestinoAcceso, celularParaCampo;
 
 /// Máximo de caracteres de nombre y de apellido en el registro.
 const int largoMaximoNombreRegistro = 80;
@@ -22,12 +24,24 @@ class PasoNombreVista extends StatefulWidget {
     required this.alContinuar,
     this.nombreInicial = '',
     this.apellidoInicial = '',
+    this.otroContacto,
+    this.alOtroContacto,
+    this.otroContactoInicial = '',
     super.key,
   });
 
   final void Function(String nombre, String apellido) alContinuar;
   final String nombreInicial;
   final String apellidoInicial;
+
+  /// Tipo del campo opcional del otro contacto, cuando el contacto ya se
+  /// verificó antes del nombre (entrada sin cuenta). Sin él no se muestra.
+  final DestinoAcceso? otroContacto;
+
+  /// Recibe el otro contacto normalizado justo antes de [alContinuar];
+  /// `null` si quedó vacío.
+  final ValueChanged<String?>? alOtroContacto;
+  final String otroContactoInicial;
 
   @override
   State<PasoNombreVista> createState() => _PasoNombreVistaState();
@@ -36,6 +50,13 @@ class PasoNombreVista extends StatefulWidget {
 class _PasoNombreVistaState extends State<PasoNombreVista> {
   late final _nombre = TextEditingController(text: widget.nombreInicial);
   late final _apellido = TextEditingController(text: widget.apellidoInicial);
+  late final _otro = TextEditingController(
+    text:
+        widget.otroContacto == DestinoAcceso.celular &&
+            widget.otroContactoInicial.isNotEmpty
+        ? celularParaCampo(widget.otroContactoInicial)
+        : widget.otroContactoInicial,
+  );
   bool _intentado = false;
   String? _ultimoAnunciado;
 
@@ -57,6 +78,7 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
   void dispose() {
     _nombre.dispose();
     _apellido.dispose();
+    _otro.dispose();
     super.dispose();
   }
 
@@ -75,13 +97,25 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
   String? _errorApellido(AppLocalizations l10n) =>
       _error(_apellido.text, l10n.registroCelularApellidoVacio, l10n);
 
+  String? _errorOtro(AppLocalizations l10n) {
+    final tipo = widget.otroContacto;
+    if (tipo == null || widget.alOtroContacto == null) return null;
+    return errorOtroContacto(l10n, tipo, _otro.text);
+  }
+
   void _continuar() {
     final l10n = AppLocalizations.of(context);
     setState(() => _intentado = true);
     if (_error(_nombre.text, l10n.registroCelularNombreVacio, l10n) != null ||
         _error(_apellido.text, l10n.registroCelularApellidoVacio, l10n) !=
-            null) {
+            null ||
+        _errorOtro(l10n) != null) {
       return;
+    }
+    final tipo = widget.otroContacto;
+    final alOtro = widget.alOtroContacto;
+    if (tipo != null && alOtro != null) {
+      alOtro(normalizarOtroContacto(tipo, _otro.text));
     }
     widget.alContinuar(_nombre.text.trim(), _apellido.text.trim());
   }
@@ -94,7 +128,11 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
     final operador = context.temaCampo.flavor == Flavor.operador;
     _anunciar(
       _intentado
-          ? [_errorNombre(l10n), _errorApellido(l10n)].nonNulls.join(' ')
+          ? [
+              _errorNombre(l10n),
+              _errorApellido(l10n),
+              _errorOtro(l10n),
+            ].nonNulls.join(' ')
           : null,
     );
     return DesplazableTarjetaAcceso(
@@ -148,6 +186,16 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
                   )
                 : null,
           ),
+          if (widget.otroContacto != null && widget.alOtroContacto != null) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            CampoOtroContacto(
+              tipo: widget.otroContacto!,
+              controller: _otro,
+              error: _intentado ? _errorOtro(l10n) : null,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _continuar(),
+            ),
+          ],
           const SizedBox(height: EspaciadoCampo.xl),
           BotonPrincipalMarketplace(
             key: const Key('paso-nombre-continuar'),

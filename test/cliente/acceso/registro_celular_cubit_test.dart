@@ -121,6 +121,25 @@ void main() {
     expect(cubit.state.toString(), isNot(contains('Ana')));
   });
 
+  test('envía el otro contacto opcional según el tipo (ADR 0087)', () async {
+    await hastaCodigo();
+    cubit.otroContacto('ana@example.com');
+    await cubit.codigoVerificado(_token);
+    expect(acceso.ultimo?.correo, 'ana@example.com');
+    expect(acceso.ultimo?.telefono, isNull);
+  });
+
+  test(
+    'sin otro contacto no envía ninguno; uno del mismo tipo se descarta',
+    () async {
+      await hastaCodigo();
+      cubit.otroContacto('+59170000000');
+      await cubit.codigoVerificado(_token);
+      expect(acceso.ultimo?.correo, isNull);
+      expect(acceso.ultimo?.telefono, isNull);
+    },
+  );
+
   test('cargar retoma con el nombre guardado', () async {
     store.valor = const Prerregistro(nombre: 'Luis', apellido: 'Rojas');
     await cubit.cargar();

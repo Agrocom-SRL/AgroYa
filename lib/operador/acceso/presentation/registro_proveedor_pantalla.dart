@@ -6,6 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/campo_otro_contacto.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/paso_celular_vista.dart'
+    show DestinoAcceso;
 import 'package:agroya/nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
 import 'package:agroya/operador/acceso/presentation/verificacion_celular_paso.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
@@ -138,6 +141,9 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _capacidad = TextEditingController();
   final _pasada = TextEditingController();
 
+  /// El otro contacto, opcional y sin verificar (ADR 0087).
+  final _otroContacto = TextEditingController();
+
   /// Celular verificado y su token (ADR 0071): el registro
   /// empieza por ahí y la cuenta no se crea sin ellos. Solo en memoria.
   late String? _telefonoVerificado = widget.telefonoVerificado;
@@ -210,6 +216,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       _anio,
       _capacidad,
       _pasada,
+      _otroContacto,
     ]) {
       c.dispose();
     }
@@ -256,9 +263,18 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     }
   }
 
+  /// Tipo del campo opcional: el contacto que no se verificó.
+  DestinoAcceso get _tipoOtroContacto => otroDestinoDe(
+    esCorreoDestino(_telefonoVerificado ?? '')
+        ? DestinoAcceso.correo
+        : DestinoAcceso.celular,
+  );
+
   void _crearCuenta() {
     final token = _tokenDeVerificacion;
     if (token == null) return;
+    final tipoOtro = _tipoOtroContacto;
+    final otro = normalizarOtroContacto(tipoOtro, _otroContacto.text);
     final datos = DatosRegistroConCelular(
       token: TokenDeVerificacion(token),
       nombre: _nombres.text,
@@ -267,6 +283,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         terminosVersion: _legal.state.vigentes?.terminos.version ?? '',
         privacidadVersion: _legal.state.vigentes?.privacidad.version ?? '',
       ),
+      telefono: tipoOtro == DestinoAcceso.celular ? otro : null,
+      correo: tipoOtro == DestinoAcceso.correo ? otro : null,
     );
     context.read<RegistroCubit>().crearCuenta(datos);
   }
@@ -327,6 +345,18 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         Padding(
           padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
           child: CelularVerificadoFila(telefono: _telefonoVerificado ?? ''),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+          child: CampoOtroContacto(
+            tipo: _tipoOtroContacto,
+            controller: _otroContacto,
+            validator: (v) => errorOtroContacto(
+              AppLocalizations.of(context),
+              _tipoOtroContacto,
+              v ?? '',
+            ),
+          ),
         ),
       ],
     ),
