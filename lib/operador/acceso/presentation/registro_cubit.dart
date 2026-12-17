@@ -197,9 +197,9 @@ class RegistroCubit extends Cubit<RegistroEstado> {
     emit(state.copiarCon(paso: PasoRegistro.fotos));
   });
 
-  /// Paso opcional: sube las fotos del dron y termina.
+  /// Sube las fotos del dron (al menos una, ADR 0054) y termina.
   Future<void> guardarFotos() => _ejecutar(() async {
-    if (state.paso != PasoRegistro.fotos) return;
+    if (state.paso != PasoRegistro.fotos || !state.fotosListas) return;
     for (final e in state.fotos.entries) {
       if (_subidas.contains(e.key)) continue;
       await _drones.subirFoto(_dronId!, FotoDronLista(e.value));

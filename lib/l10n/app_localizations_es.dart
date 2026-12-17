@@ -3027,7 +3027,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoFotosDronApoyo =>
-      'Opcional: sube al menos una foto de tu dron, la que quieras.';
+      'Sube al menos una foto de tu dron, la que quieras.';
 
   @override
   String get proveedorAccesoTelefono => 'Teléfono';

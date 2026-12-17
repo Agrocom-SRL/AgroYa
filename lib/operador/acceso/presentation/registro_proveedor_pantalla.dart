@@ -229,7 +229,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   }
 
   /// El paso que se muestra sale del estado del cubit: los datos mientras la
-  /// cuenta no existe; el dron y las fotos (opcionales) después.
+  /// cuenta no existe; el dron y sus fotos (al menos una) después.
   static int _pasoDe(RegistroEstado e) => switch (e.paso) {
     PasoRegistro.cuenta => 0,
     PasoRegistro.dron => 1,

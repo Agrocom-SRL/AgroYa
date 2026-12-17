@@ -4955,7 +4955,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorAccesoFotosDronApoyo.
   ///
   /// In es, this message translates to:
-  /// **'Opcional: sube al menos una foto de tu dron, la que quieras.'**
+  /// **'Sube al menos una foto de tu dron, la que quieras.'**
   String get proveedorAccesoFotosDronApoyo;
 
   /// No description provided for @proveedorAccesoTelefono.
