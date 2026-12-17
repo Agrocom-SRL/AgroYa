@@ -28,10 +28,17 @@ import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 import '../ui_negociacion_cliente/ayudas.dart';
 
 const _datos = DatosPersonales(
-  nombre: 'Hugo Antelo',
+  nombres: 'Hugo',
+  apellidos: 'Antelo',
+  nombreCompleto: 'Hugo Antelo',
+  documento: DocumentoIdentidad(
+    tipo: TipoDocumentoIdentidad.ci,
+    numero: '1234567',
+  ),
   correo: 'hugo@ejemplo.com',
+  correoVerificado: true,
   telefono: '+591 77123456',
-  empresa: 'Los Tajibos',
+  telefonoVerificado: true,
 );
 
 /// Los repositorios de cuenta que la app del cliente compone, sin latencia.

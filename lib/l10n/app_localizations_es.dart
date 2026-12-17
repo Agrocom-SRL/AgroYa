@@ -6204,37 +6204,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get datosPersonalesAvisoUnaVez =>
-      'Puedes editar tus datos una sola vez. Revísalos bien antes de guardar.';
-
-  @override
-  String get datosPersonalesNombre => 'Nombre completo';
+      'Puedes editar tus nombres, apellidos y documento una sola vez. Después, cada cambio será una solicitud que revisa atención al cliente.';
 
   @override
   String get datosPersonalesCorreo => 'Correo electrónico';
 
   @override
-  String get datosPersonalesTelefono => 'Teléfono';
-
-  @override
-  String get datosPersonalesEmpresa => 'Empresa';
-
-  @override
-  String get datosPersonalesDocumento => 'Documento';
-
-  @override
-  String get datosPersonalesNombreObligatorio => 'Escribe tu nombre.';
-
-  @override
-  String get datosPersonalesEmpresaObligatoria =>
-      'Escribe el nombre de la empresa.';
-
-  @override
-  String get datosPersonalesCorreoInvalido =>
-      'Escribe un correo válido, por ejemplo nombre@correo.com.';
-
-  @override
-  String get datosPersonalesTelefonoInvalido =>
-      'Escribe un teléfono válido, con al menos 8 dígitos.';
+  String get datosPersonalesDocumento => 'Documento de identidad';
 
   @override
   String get datosPersonalesGuardar => 'Guardar cambios';
@@ -6244,7 +6220,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get datosPersonalesConfirmarAviso =>
-      'Después solo podrás pedir cambios a atención al cliente.';
+      'Es tu única edición. Después, para cambiar un dato tendrás que enviar una solicitud de cambio.';
 
   @override
   String get datosPersonalesRevisar => 'Revisar';
@@ -6257,18 +6233,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get datosPersonalesYaEditado =>
-      'Ya usaste tu edición. Para cambiar un dato, pide el cambio a atención al cliente.';
+      'Ya usaste tu única edición. Para cambiar un dato, envía una solicitud de cambio.';
 
   @override
   String get datosPersonalesEdicionAgotada =>
-      'Tus datos ya se editaron desde otro dispositivo. Para cambiar algo, pide el cambio a atención al cliente.';
+      'Tus datos ya se editaron desde otro dispositivo. Para cambiar algo, envía una solicitud de cambio.';
 
   @override
   String get datosPersonalesSolicitar => 'Solicitar un cambio';
 
   @override
   String get datosPersonalesSolicitudEnRevision =>
-      'Tu solicitud de cambio está en revisión. Te avisamos cuando tengamos respuesta.';
+      'Tu solicitud de cambio está pendiente. Mientras tanto tus datos siguen igual.';
 
   @override
   String get datosPersonalesErrorTitulo => 'No pudimos cargar tus datos';
@@ -6287,14 +6263,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get datosPersonalesSolicitarIntro =>
-      'Cuéntanos qué dato quieres cambiar y por qué. Atención al cliente lo revisa y, si corresponde, lo corrige por ti.';
+      'Elige los datos que quieres cambiar, escribe los nuevos y cuéntanos por qué. Atención al cliente la revisa y, si la aprueba, tus datos cambian.';
 
   @override
-  String get datosPersonalesMotivo => '¿Qué quieres cambiar y por qué?';
+  String get datosPersonalesMotivo => '¿Por qué quieres cambiarlos?';
 
   @override
   String get datosPersonalesMotivoAyuda =>
-      'Por ejemplo: mi teléfono cambió porque perdí el chip.';
+      'Por ejemplo: mi segundo apellido está mal escrito.';
 
   @override
   String get datosPersonalesMotivoCorto =>
@@ -6308,7 +6284,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get datosPersonalesEnviadaDetalle =>
-      'Atención al cliente la revisará y te responderá. Mientras tanto tus datos siguen igual.';
+      'Atención al cliente la revisará. Mientras tanto tus datos siguen igual.';
 
   @override
   String get datosPersonalesListo => 'Listo';
@@ -6319,7 +6295,91 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get datosPersonalesSolicitudAbierta =>
-      'Ya tienes una solicitud en revisión.';
+      'Ya tienes una solicitud de cambio pendiente.';
+
+  @override
+  String get datosPersonalesNombres => 'Nombres';
+
+  @override
+  String get datosPersonalesApellidos => 'Apellidos';
+
+  @override
+  String get datosPersonalesNombresObligatorio => 'Escribe tus nombres.';
+
+  @override
+  String get datosPersonalesApellidosObligatorio => 'Escribe tus apellidos.';
+
+  @override
+  String get datosPersonalesTipoDocumento => 'Tipo de documento';
+
+  @override
+  String get datosPersonalesNumeroDocumento => 'Número de documento';
+
+  @override
+  String get datosPersonalesNumeroObligatorio =>
+      'Escribe el número de tu documento.';
+
+  @override
+  String get datosPersonalesDocCi => 'Carnet de identidad';
+
+  @override
+  String get datosPersonalesDocPasaporte => 'Pasaporte';
+
+  @override
+  String get datosPersonalesDocLicencia => 'Licencia de conducir';
+
+  @override
+  String get datosPersonalesSinDato => 'Sin registrar';
+
+  @override
+  String get datosPersonalesCelular => 'Celular';
+
+  @override
+  String get datosPersonalesVerificado => 'Verificado';
+
+  @override
+  String get datosPersonalesSinVerificar => 'Sin verificar';
+
+  @override
+  String get datosPersonalesContactoTitulo => 'Correo y celular';
+
+  @override
+  String get datosPersonalesContactoDetalle =>
+      'No se editan aquí: se cambian verificándolos con un código.';
+
+  @override
+  String get datosPersonalesContactoAccion => 'Ir a Recuperar tu cuenta';
+
+  @override
+  String datosPersonalesSolicitudRechazada(String motivo) {
+    return 'Rechazamos tu última solicitud de cambio: $motivo';
+  }
+
+  @override
+  String get datosPersonalesSolicitudRechazadaSinMotivo =>
+      'Rechazamos tu última solicitud de cambio.';
+
+  @override
+  String get datosPersonalesSolicitudAprobada =>
+      'Aprobamos tu última solicitud de cambio.';
+
+  @override
+  String get datosPersonalesSolicitudPropuesta => 'Lo que pediste cambiar';
+
+  @override
+  String get datosPersonalesSolicitarCampos => '¿Qué datos quieres cambiar?';
+
+  @override
+  String get datosPersonalesSolicitarSinCampos =>
+      'Elige al menos un dato para cambiar.';
+
+  @override
+  String get datosPersonalesSinCambios =>
+      'Los datos nuevos son iguales a los actuales.';
+
+  @override
+  String get datosPersonalesMotivoLargo =>
+      'Escribe como máximo 1000 caracteres.';
 
   @override
   String get permisosCamaraTitulo => 'Usar la cámara';
@@ -8012,10 +8072,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get misDatosEditarPerfil => 'Editar perfil';
-
-  @override
-  String get misDatosSinEdicion =>
-      'Editar el perfil todavía no está disponible para tu cuenta. Si un dato está mal, escríbenos desde Ayuda y soporte.';
 
   @override
   String get misDatosFilaTitulo => 'Mis datos';

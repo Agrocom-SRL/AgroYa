@@ -13,8 +13,9 @@ import 'mis_datos_cubit.dart';
 
 /// «Mis datos»: la persona ve en solo lectura lo que la cuenta tiene
 /// registrado. Siempre abre, también con la cuenta sin aprobar. Lo que no
-/// se edita lleva candado y la forma de cambiarlo. «Editar perfil» solo se
-/// ofrece si el servidor lo permite ([DatosPersonalesRepositorio.disponible]).
+/// se edita lleva candado y la forma de cambiarlo. «Editar perfil» lleva a
+/// los datos personales (ADR 0051) si la app compuso
+/// [DatosPersonalesRepositorio].
 class MisDatosPagina extends StatelessWidget {
   const MisDatosPagina({required this.leer, super.key});
 
@@ -105,6 +106,9 @@ class _Vista extends StatelessWidget {
   }
 }
 
+/// «Editar perfil» abre los datos personales, donde el servidor decide si
+/// queda la edición única o toca pedir un cambio. Sin el repositorio
+/// compuesto no se ofrece.
 class _Edicion extends StatelessWidget {
   const _Edicion({required this.permitida});
 
@@ -112,36 +116,15 @@ class _Edicion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (permitida) {
-      return BotonPrimarioCampo(
-        key: const Key('mis-datos-editar'),
-        texto: AppLocalizations.of(context).misDatosEditarPerfil,
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const DatosPersonalesPantalla(),
-          ),
+    if (!permitida) return const SizedBox.shrink();
+    return BotonPrimarioCampo(
+      key: const Key('mis-datos-editar'),
+      texto: AppLocalizations.of(context).misDatosEditarPerfil,
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const DatosPersonalesPantalla(),
         ),
-      );
-    }
-    return Row(
-      key: const Key('mis-datos-sin-edicion'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.lock_outline_rounded,
-          size: 18,
-          color: context.paleta.textoSecundario,
-        ),
-        const SizedBox(width: EspaciadoCampo.s),
-        Expanded(
-          child: Text(
-            AppLocalizations.of(context).misDatosSinEdicion,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: context.paleta.textoSecundario,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

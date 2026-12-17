@@ -9,7 +9,8 @@ import 'package:agroya/cliente/cuenta/data/mis_datos_demo.dart';
 import 'package:agroya/cliente/cuenta/domain/mis_datos_repositorio.dart';
 import 'package:agroya/cliente/cuenta/presentation/mis_datos_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_red.dart';
+import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
@@ -84,7 +85,10 @@ List<RepositoryProvider> _repos(Object datos) => [
   if (datos is MisDatosProveedorRepositorio)
     RepositoryProvider<MisDatosProveedorRepositorio>.value(value: datos),
   RepositoryProvider<DatosPersonalesRepositorio>.value(
-    value: const DatosPersonalesRed(),
+    value: DatosPersonalesDemo(
+      const DatosPersonales(nombreCompleto: 'Hugo Antelo'),
+      latencia: Duration.zero,
+    ),
   ),
 ];
 
@@ -128,9 +132,8 @@ void main() {
       expect(find.text('+591 7712 3456'), findsOneWidget);
       expect(find.text('Aprobada: ya puedes operar'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
-      // Sin edición en el servidor: sin botón y con el motivo.
-      expect(find.byKey(const Key('mis-datos-editar')), findsNothing);
-      expect(find.byKey(const Key('mis-datos-sin-edicion')), findsOneWidget);
+      // «Editar perfil» lleva a los datos personales (ADR 0051).
+      expect(find.byKey(const Key('mis-datos-editar')), findsOneWidget);
     });
 
     testWidgets('cuenta sin aprobar: la página abre igual', (t) async {

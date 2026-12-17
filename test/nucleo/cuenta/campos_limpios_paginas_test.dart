@@ -16,11 +16,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _datos = DatosPersonales(
-  nombre: 'Hugo Antelo',
+  nombres: 'Hugo',
+  apellidos: 'Antelo',
+  nombreCompleto: 'Hugo Antelo',
+  documento: DocumentoIdentidad(
+    tipo: TipoDocumentoIdentidad.ci,
+    numero: '1234567',
+  ),
   correo: 'hugo@ejemplo.com',
+  correoVerificado: true,
   telefono: '+591 77123456',
-  empresa: 'Los Tajibos',
-  documento: '1234567',
+  telefonoVerificado: true,
 );
 
 Future<void> _montar(WidgetTester tester, Widget home) async {
@@ -75,10 +81,10 @@ void _todosLimpiosConIcono(WidgetTester tester, {required int cantidad}) {
 }
 
 void main() {
-  testWidgets('Datos personales: los cinco campos son limpios y con ícono', (
+  testWidgets('Datos personales: los tres campos son limpios y con ícono', (
     tester,
   ) async {
     await _montar(tester, const DatosPersonalesPantalla());
-    _todosLimpiosConIcono(tester, cantidad: 5);
+    _todosLimpiosConIcono(tester, cantidad: 3);
   });
 }
