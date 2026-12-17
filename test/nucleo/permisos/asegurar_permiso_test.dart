@@ -62,13 +62,36 @@ void main() {
     tester,
   ) async {
     final s = PermisosServicioFalso();
-    await _abrir(tester, s, PermisoApp.camara);
+    await _abrir(tester, s, PermisoApp.ubicacion);
     expect(find.byKey(const Key('permiso-motivo')), findsOneWidget);
-    expect(find.text('Usar la cámara'), findsOneWidget);
     expect(s.solicitados, isEmpty, reason: 'primero el motivo');
     await tester.tap(find.byKey(const Key('permiso-continuar')));
     await tester.pumpAndSettle();
+    expect(s.solicitados, [PermisoApp.ubicacion]);
+  });
+
+  testWidgets('la cámara va directo al aviso del sistema', (tester) async {
+    final s = PermisosServicioFalso();
+    await _abrir(tester, s, PermisoApp.camara);
+    expect(find.byKey(const Key('permiso-motivo')), findsNothing);
+    expect(find.text('Usar la cámara'), findsNothing);
     expect(s.solicitados, [PermisoApp.camara]);
+  });
+
+  testWidgets('la cámara negada una vez no muestra otra hoja', (tester) async {
+    final s = PermisosServicioFalso(alSolicitar: EstadoPermiso.denegado);
+    await _abrir(tester, s, PermisoApp.camara);
+    expect(find.byKey(const Key('permiso-denegado')), findsNothing);
+  });
+
+  testWidgets('la cámara bloqueada para siempre ofrece abrir los ajustes', (
+    tester,
+  ) async {
+    final s = PermisosServicioFalso(
+      alSolicitar: EstadoPermiso.denegadoParaSiempre,
+    );
+    await _abrir(tester, s, PermisoApp.camara);
+    expect(find.byKey(const Key('permiso-abrir-ajustes')), findsOneWidget);
   });
 
   testWidgets('«Ahora no» no llega a pedir al sistema', (tester) async {
@@ -83,7 +106,7 @@ void main() {
     tester,
   ) async {
     final s = PermisosServicioFalso(alSolicitar: EstadoPermiso.denegado);
-    await _abrir(tester, s, PermisoApp.camara);
+    await _abrir(tester, s, PermisoApp.ubicacion);
     await tester.tap(find.byKey(const Key('permiso-continuar')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('permiso-denegado')), findsOneWidget);

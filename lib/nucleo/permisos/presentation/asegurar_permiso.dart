@@ -10,8 +10,9 @@ import '../permisos_servicio.dart';
 /// lo usa (abrir la cámara, centrar el mapa). Devuelve si se puede seguir.
 ///
 /// Flujo: si ya está concedido (o no hace falta) sigue sin molestar. Si no,
-/// explica para qué se necesita y recién entonces muestra el aviso del
-/// sistema. Si la persona lo niega, explica qué pierde y cómo seguir; si el
+/// en la ubicación y las notificaciones explica para qué se necesita y recién
+/// entonces muestra el aviso del sistema; la cámara y las fotos van directo
+/// al aviso del sistema (ADR 0055). Si la persona lo niega, explica qué pierde y cómo seguir; si el
 /// sistema ya no deja preguntar, ofrece abrir los ajustes del teléfono.
 Future<bool> asegurarPermiso(
   BuildContext context,
@@ -29,11 +30,22 @@ Future<bool> asegurarPermiso(
     return false;
   }
 
-  final sigue = await _hojaMotivo(context, permiso);
-  if (sigue != true) return false;
+  // La cámara y las fotos van directo al aviso del sistema (ADR 0055); la
+  // ubicación y las notificaciones conservan su explicación previa.
+  final directo = permiso == PermisoApp.camara || permiso == PermisoApp.fotos;
+  if (!directo) {
+    final sigue = await _hojaMotivo(context, permiso);
+    if (sigue != true) return false;
+  }
   final resultado = await permisos.solicitar(permiso);
   if (resultado.permite) return true;
   if (!context.mounted) return false;
+  final bloqueado =
+      resultado == EstadoPermiso.denegadoParaSiempre ||
+      resultado == EstadoPermiso.restringido;
+  // Negada una vez, la cámara no interpone otra hoja: solo el bloqueo para
+  // siempre muestra cómo abrir los ajustes.
+  if (directo && !bloqueado) return false;
   await _hojaDenegado(context, permiso, permisos, resultado);
   return false;
 }

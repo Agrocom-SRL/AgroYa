@@ -11,7 +11,8 @@ import 'textos_permiso.dart';
 
 /// Pide un permiso con su explicación previa (ADR 0026): primero la hoja con
 /// el motivo y quién ve lo que se captura; solo si la persona continúa, el
-/// aviso del sistema. Un permiso denegado para siempre abre la hoja con la
+/// aviso del sistema. La cámara no lleva hoja previa: va directo al aviso del
+/// sistema (ADR 0055). Un permiso denegado para siempre abre la hoja con la
 /// salida a los ajustes. «Ahora no» devuelve [ResultadoPermiso.pospuesto] sin
 /// molestar al sistema. [motivo] reemplaza el motivo general cuando una app
 /// lo pide para otra cosa (las notificaciones del cliente no son las del
@@ -44,8 +45,8 @@ Future<ResultadoPermiso> pedirPermisoConExplicacion(
   );
 }
 
-/// La cámara se pide en el punto de uso, nunca al abrir la app: antes del
-/// aviso del sistema sale la hoja que explica para qué (ADR 0026). Devuelve
+/// La cámara se pide en el punto de uso, nunca al abrir la app, directo con
+/// el aviso del sistema (ADR 0055). Devuelve
 /// `true` si se puede abrir la cámara. Si la app no provee un
 /// [GestorPermisos] (pruebas, demos mínimas), no interpone nada.
 Future<bool> permitirCamaraConExplicacion(BuildContext context) async {

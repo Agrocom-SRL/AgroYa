@@ -1,5 +1,6 @@
-/// Los permisos del sistema que piden las apps. Cada uno se explica antes de
-/// pedirlo (ADR 0026).
+/// Los permisos del sistema que piden las apps. La ubicación y las
+/// notificaciones se explican antes de pedirlas (ADR 0026); la cámara va
+/// directo al aviso del sistema (ADR 0055).
 enum PermisoApp {
   /// Selfie, documentos y fotos de avance.
   camara,
@@ -91,7 +92,12 @@ class FlujoPermiso {
         break;
     }
 
-    if (!await explicar(permiso)) return ResultadoPermiso.pospuesto;
+    // La cámara va directo al aviso del sistema, sin hoja previa (ADR 0055):
+    // se pide al tocar «Tomar selfie» o «Agregar foto», y ese toque ya dice
+    // para qué. La ubicación y las notificaciones conservan su explicación.
+    if (permiso != PermisoApp.camara && !await explicar(permiso)) {
+      return ResultadoPermiso.pospuesto;
+    }
 
     final nuevo = await _gestor.pedir(permiso);
     switch (nuevo) {
@@ -100,7 +106,11 @@ class FlujoPermiso {
         // La cámara se concede al abrirla: se sigue y la captura avisa si no.
         return ResultadoPermiso.concedido;
       case EstadoPermiso.denegado:
-        await avisarDenegado(permiso, ajustes: false);
+        // La cámara negada una vez no interpone otra hoja: se vuelve a pedir
+        // al siguiente toque. Solo el bloqueo para siempre lleva a ajustes.
+        if (permiso != PermisoApp.camara) {
+          await avisarDenegado(permiso, ajustes: false);
+        }
         return ResultadoPermiso.denegado;
       case EstadoPermiso.denegadoParaSiempre:
       case EstadoPermiso.servicioApagado:

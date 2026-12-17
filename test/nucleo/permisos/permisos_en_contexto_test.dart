@@ -43,7 +43,7 @@ Future<void> _montar(
 
 void main() {
   group('la cámara se pide al usarla', () {
-    testWidgets('explica antes del aviso del sistema y concede al continuar', (
+    testWidgets('va directo al aviso del sistema, sin hoja previa', (
       tester,
     ) async {
       final gestor = GestorPermisosEnMemoria();
@@ -53,26 +53,25 @@ void main() {
 
       await tester.tap(find.text('tomar foto'));
       await tester.pumpAndSettle();
-      expect(find.text('Usar la cámara'), findsOneWidget);
-      expect(gestor.pedidos, isEmpty, reason: 'primero se explica');
-
-      await tester.tap(find.byKey(const Key('permiso-continuar')));
-      await tester.pumpAndSettle();
+      expect(find.text('Usar la cámara'), findsNothing);
       expect(gestor.pedidos, [PermisoApp.camara]);
       expect(resultado, isTrue);
     });
 
-    testWidgets('«Ahora no» no abre la cámara ni molesta al sistema', (
+    testWidgets('bloqueada para siempre ofrece abrir los ajustes', (
       tester,
     ) async {
-      final gestor = GestorPermisosEnMemoria();
+      final gestor = GestorPermisosEnMemoria(
+        estados: {PermisoApp.camara: EstadoPermiso.denegadoParaSiempre},
+      );
       bool? resultado;
       await _montar(tester, gestor: gestor, alResolver: (r) => resultado = r);
       await tester.tap(find.text('tomar foto'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('permiso-ahora-no')));
+      expect(find.byKey(const Key('permiso-abrir-ajustes')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('permiso-abrir-ajustes')));
       await tester.pumpAndSettle();
-      expect(gestor.pedidos, isEmpty);
+      expect(gestor.ajustesAbiertos, [PermisoApp.camara]);
       expect(resultado, isFalse);
     });
 
