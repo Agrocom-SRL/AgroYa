@@ -26,7 +26,7 @@ dependencies:
   # Ilustraciones de `assets/ilustraciones/` y avatares de avataaars: mantenido
   # por el equipo de Flutter (`flutter/packages`), BSD-3, soporta
   # Android/iOS/iPad. Ya no pinta íconos (ADR 0028, retirada).
-  flutter_svg: ^2.5.1
+  flutter_svg: ^2.6.0
   geolocator: ^14.0.1
   get_it: ^9.2.1
   image_picker: ^1.2.1
