@@ -109,6 +109,13 @@ class EstadoCuentaCubit extends Cubit<EstadoCuentaEstado> {
       if (!isClosed) {
         emit(actual.copiarCon(reenviando: false, aviso: () => e.mensaje));
       }
+    } finally {
+      // Si la relectura posterior falla, `_fallo` conserva los datos con
+      // `reenviando: true`: la marca se apaga ante cualquier salida.
+      final ahora = state;
+      if (!isClosed && ahora is EstadoCuentaListo && ahora.reenviando) {
+        emit(ahora.copiarCon(reenviando: false));
+      }
     }
   }
 }
