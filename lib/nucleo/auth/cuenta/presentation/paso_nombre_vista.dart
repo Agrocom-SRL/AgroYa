@@ -27,6 +27,8 @@ class PasoNombreVista extends StatefulWidget {
     this.otroContacto,
     this.alOtroContacto,
     this.otroContactoInicial = '',
+    this.alCedula,
+    this.cedulaInicial = '',
     super.key,
   });
 
@@ -43,6 +45,11 @@ class PasoNombreVista extends StatefulWidget {
   final ValueChanged<String?>? alOtroContacto;
   final String otroContactoInicial;
 
+  /// Con él se pide la cédula de identidad junto al celular de contacto
+  /// (obligatoria, ADR 0056) y se entrega recortada antes de continuar.
+  final ValueChanged<String>? alCedula;
+  final String cedulaInicial;
+
   @override
   State<PasoNombreVista> createState() => _PasoNombreVistaState();
 }
@@ -50,6 +57,7 @@ class PasoNombreVista extends StatefulWidget {
 class _PasoNombreVistaState extends State<PasoNombreVista> {
   late final _nombre = TextEditingController(text: widget.nombreInicial);
   late final _apellido = TextEditingController(text: widget.apellidoInicial);
+  late final _cedula = TextEditingController(text: widget.cedulaInicial);
   late final _otro = TextEditingController(
     text:
         widget.otroContacto == DestinoAcceso.celular &&
@@ -79,6 +87,7 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
     _nombre.dispose();
     _apellido.dispose();
     _otro.dispose();
+    _cedula.dispose();
     super.dispose();
   }
 
@@ -103,13 +112,22 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
     return errorOtroContacto(l10n, tipo, _otro.text);
   }
 
+  bool get _conCedula =>
+      widget.otroContacto != null &&
+      widget.alOtroContacto != null &&
+      widget.alCedula != null;
+
+  String? _errorCedula(AppLocalizations l10n) =>
+      _conCedula ? errorCedulaRegistro(l10n, _cedula.text) : null;
+
   void _continuar() {
     final l10n = AppLocalizations.of(context);
     setState(() => _intentado = true);
     if (_error(_nombre.text, l10n.registroCelularNombreVacio, l10n) != null ||
         _error(_apellido.text, l10n.registroCelularApellidoVacio, l10n) !=
             null ||
-        _errorOtro(l10n) != null) {
+        _errorOtro(l10n) != null ||
+        _errorCedula(l10n) != null) {
       return;
     }
     final tipo = widget.otroContacto;
@@ -117,6 +135,7 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
     if (tipo != null && alOtro != null) {
       alOtro(normalizarOtroContacto(tipo, _otro.text));
     }
+    if (_conCedula) widget.alCedula!(_cedula.text.trim());
     widget.alContinuar(_nombre.text.trim(), _apellido.text.trim());
   }
 
@@ -132,6 +151,7 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
               _errorNombre(l10n),
               _errorApellido(l10n),
               _errorOtro(l10n),
+              _errorCedula(l10n),
             ].nonNulls.join(' ')
           : null,
     );
@@ -192,6 +212,16 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
               tipo: widget.otroContacto!,
               controller: _otro,
               error: _intentado ? _errorOtro(l10n) : null,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _continuar(),
+            ),
+          ],
+          if (_conCedula) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            CampoCedulaRegistro(
+              key: const Key('registro-cedula'),
+              controller: _cedula,
+              error: _intentado ? _errorCedula(l10n) : null,
               onChanged: (_) => setState(() {}),
               onFieldSubmitted: (_) => _continuar(),
             ),

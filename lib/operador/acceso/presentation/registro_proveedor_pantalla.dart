@@ -140,6 +140,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
   /// El celular de contacto, obligatorio y sin verificar (ADR 0053).
   final _otroContacto = TextEditingController();
+  final _cedula = TextEditingController();
 
   /// Celular verificado y su token (ADR 0071): el registro
   /// empieza por ahí y la cuenta no se crea sin ellos. Solo en memoria.
@@ -211,6 +212,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       _modelo,
       _capacidad,
       _otroContacto,
+      _cedula,
     ]) {
       c.dispose();
     }
@@ -279,6 +281,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       ),
       telefono: tipoOtro == DestinoAcceso.celular ? otro : null,
       correo: tipoOtro == DestinoAcceso.correo ? otro : null,
+      cedula: _cedula.text.trim(),
     );
     context.read<RegistroCubit>().crearCuenta(datos);
   }
@@ -347,6 +350,18 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
               _tipoOtroContacto,
               v ?? '',
             ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+          child: CampoCedulaRegistro(
+            key: const Key('registro-cedula'),
+            controller: _cedula,
+            error:
+                errores['documento_identidad.numero'] ??
+                errores['documento_identidad'],
+            validator: (v) =>
+                errorCedulaRegistro(AppLocalizations.of(context), v ?? ''),
           ),
         ),
       ],

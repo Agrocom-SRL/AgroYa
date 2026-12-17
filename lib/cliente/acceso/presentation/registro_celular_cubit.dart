@@ -132,6 +132,11 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     _emitir(state.copiarCon(otroContacto: valor ?? ''));
   }
 
+  /// La cédula de identidad del registro, ya recortada.
+  void cedula(String valor) {
+    _emitir(state.copiarCon(cedula: valor.trim()));
+  }
+
   /// [telefono] llega normalizado. El envío del código lo hace el
   /// `CodigoCelularCubit` de la pantalla.
   void confirmarCelular(String telefono) {
@@ -307,6 +312,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           aceptacion: AceptacionLegal.de(vigentes),
           telefono: _otroDeTipo(correo: false),
           correo: _otroDeTipo(correo: true),
+          cedula: state.cedula.isEmpty ? null : state.cedula,
         ),
       );
       _token = null;
