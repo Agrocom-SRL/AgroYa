@@ -120,7 +120,11 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
         final miCuenta = [
           if (context.read<MisDatosClienteRepositorio?>() != null)
             FilaMisDatosPerfil(
-              alToque: () => abrir(const MisDatosClientePantalla()),
+              alToque: () => abrir(
+                MisDatosClientePantalla(
+                  alCerrarSesion: widget.alCerrarSesion == null ? null : _salir,
+                ),
+              ),
             ),
           if (BotonVerificarIdentidad.disponible(context))
             FilaVerificacionPerfil(
@@ -225,7 +229,7 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                           const GrupoAyudaPerfil(),
                         ],
                         const SizedBox(height: EspaciadoCampo.xl),
-                        GrupoPrivacidadPerfil(alCerrarSesion: _salir),
+                        const GrupoPrivacidadPerfil(),
                         const SizedBox(height: EspaciadoCampo.xl),
                         BotonCerrarSesionPerfil(alSalir: _salir),
                       ],

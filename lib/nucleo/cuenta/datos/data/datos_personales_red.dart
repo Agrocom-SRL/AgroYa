@@ -3,9 +3,9 @@ import '../domain/datos_personales.dart';
 import '../domain/datos_personales_repositorio.dart';
 
 /// Contra la API (`GET`/`PUT /api/cuenta/datos` y
-/// `POST /api/cuenta/datos/solicitudes`, ADR 0088 de `agroya-web`). Los
+/// `POST /api/cuenta/datos/solicitudes`, ADR 0093 de `agroya-web`). Los
 /// errores llegan como `OperacionRechazada` con el `codigo` del servidor en
-/// `motivo` (`edicion_agotada`, `solicitud_abierta`, `sin_cambios`...).
+/// `motivo` (`requiere_solicitud`, `solicitud_abierta`, `sin_cambios`...).
 class DatosPersonalesRed implements DatosPersonalesRepositorio {
   const DatosPersonalesRed(this._http);
 
@@ -21,7 +21,7 @@ class DatosPersonalesRed implements DatosPersonalesRepositorio {
       estadoDeJson(await _http.obtener(_ruta));
 
   @override
-  Future<EstadoDatosPersonales> editarUnaVez(DatosEditables datos) async =>
+  Future<EstadoDatosPersonales> guardar(DatosEditables datos) async =>
       estadoDeJson(await _http.guardar(_ruta, datos: editablesAJson(datos)));
 
   @override
@@ -44,6 +44,7 @@ class DatosPersonalesRed implements DatosPersonalesRepositorio {
         'tipo': d.documento!.tipo.api,
         'numero': d.documento!.numero,
       },
+    if (d.telefono != null) 'telefono': d.telefono,
   };
 
   static DocumentoIdentidad? _documento(Object? json) {
@@ -98,7 +99,7 @@ class DatosPersonalesRed implements DatosPersonalesRepositorio {
       ),
       puedeEditar: j['puede_editar'] == true,
       puedeSolicitar: j['puede_solicitar'] == true,
-      edicionUsadaEn: _fecha(j['edicion_usada_en']),
+      datosIncompletos: j['datos_incompletos'] == true,
       solicitud: solicitud is Map<String, dynamic>
           ? solicitudDeJson(solicitud)
           : null,

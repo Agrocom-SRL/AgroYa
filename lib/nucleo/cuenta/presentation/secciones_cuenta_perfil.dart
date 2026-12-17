@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/ajustes_seguridad_cubit.dart';
-import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
-import '../../auth/cuenta/presentation/recuperar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
 import '../../ui/componentes/componentes_campo.dart';
 import '../../moderacion/domain/moderacion.dart';
@@ -13,12 +11,11 @@ import '../../moderacion/presentation/bloqueos_pantalla.dart';
 import '../../soporte/domain/soporte.dart';
 import '../../soporte/presentation/ayuda_soporte_pantalla.dart';
 import '../../ui/paleta_campo.dart';
-import '../datos/domain/datos_personales_repositorio.dart';
-import '../datos/presentation/datos_personales_pantalla.dart';
 
 /// Las piezas de cuenta que comparten los perfiles del cliente y del operador:
-/// las filas de «Mi cuenta» (datos personales y teléfono), el
-/// grupo «Privacidad y datos» (usuarios bloqueados y eliminar la cuenta) y «Cerrar sesión». Cada
+/// la fila del teléfono de «Mi cuenta», el grupo «Privacidad y datos»
+/// (usuarios bloqueados) y «Cerrar sesión». Los datos personales, el cambio
+/// del correo y «Eliminar cuenta» viven en «Mis datos» (ADR 0056). Cada
 /// una existe una sola vez en la app: aquí. Las que dependen de un
 /// repositorio que la app no compuso no se muestran.
 abstract final class SeccionesCuentaPerfil {
@@ -26,40 +23,15 @@ abstract final class SeccionesCuentaPerfil {
   static bool conSeguridad(BuildContext context) =>
       context.read<CuentaSeguridadRepositorio?>() != null;
 
-  /// Datos personales, teléfono y «Recuperar tu cuenta», en ese orden.
-  static List<Widget> filasMiCuenta(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final conDatos =
-        context.read<DatosPersonalesRepositorio?>()?.disponible ?? false;
-    final seguridadDisponible = conSeguridad(context);
-    void abrir(Widget pantalla) => Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
-    return [
-      if (conDatos)
-        FilaAjusteCampo(
-          clave: const Key('perfil-datos-personales'),
-          icono: Icons.badge_outlined,
-          titulo: t.datosPersonalesTitulo,
-          detalle: t.datosPersonalesAjustesDetalle,
-          alToque: () => abrir(const DatosPersonalesPantalla()),
-        ),
-      if (seguridadDisponible) const FilaTelefonoPerfil(),
-      if (seguridadDisponible)
-        FilaAjusteCampo(
-          clave: const Key('perfil-recuperar-cuenta'),
-          icono: Icons.key_rounded,
-          titulo: t.recuperarCuentaTitulo,
-          detalle: t.recuperarCuentaFilaDetalle,
-          alToque: () => abrirRecuperarCuenta(context),
-        ),
-    ];
-  }
+  /// La fila del teléfono de contacto.
+  static List<Widget> filasMiCuenta(BuildContext context) => [
+    if (conSeguridad(context)) const FilaTelefonoPerfil(),
+  ];
 }
 
-/// «Teléfono»: el celular de contacto de la cuenta, de solo lectura. No se
-/// verifica ni se cambia desde la app (ADR 0089 de `agroya-web`): lo cambia
-/// la oficina. Lee el dato del servidor; sin red ofrece reintentar.
+/// «Teléfono»: el celular de contacto de la cuenta, de solo lectura aquí. No
+/// se verifica; se cambia en «Mis datos», bloque «Cédula y celular» (ADR
+/// 0056). Lee el dato del servidor; sin red ofrece reintentar.
 class FilaTelefonoPerfil extends StatelessWidget {
   const FilaTelefonoPerfil({super.key});
 
@@ -148,20 +120,15 @@ class GrupoAyudaPerfil extends StatelessWidget {
   }
 }
 
-/// «Privacidad y datos»: usuarios bloqueados y eliminar la cuenta (ADR 0025).
-/// El servidor dice si se puede eliminar y por qué no; la app no replica sus
-/// reglas.
+/// «Privacidad y datos»: usuarios bloqueados. «Eliminar cuenta» vive en «Mis
+/// datos», a un toque del perfil (ADR 0056, enmienda del ADR 0025).
 class GrupoPrivacidadPerfil extends StatelessWidget {
-  const GrupoPrivacidadPerfil({required this.alCerrarSesion, super.key});
-
-  /// Limpia la sesión local cuando la eliminación queda pedida.
-  final VoidCallback alCerrarSesion;
+  const GrupoPrivacidadPerfil({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final conSeguridad = SeccionesCuentaPerfil.conSeguridad(context);
     final conBloqueos = context.read<ModeracionRepositorio?>() != null;
-    if (!conSeguridad && !conBloqueos) return const SizedBox.shrink();
+    if (!conBloqueos) return const SizedBox.shrink();
     final t = AppLocalizations.of(context);
     return GrupoFilasCampo(
       titulo: t.cuentaAjustesPrivacidad,
@@ -174,20 +141,6 @@ class GrupoPrivacidadPerfil extends StatelessWidget {
             detalle: t.bloqueadosDetalle,
             alToque: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const BloqueosPantalla()),
-            ),
-          ),
-        if (conSeguridad)
-          FilaAjusteCampo(
-            clave: const Key('perfil-eliminar-cuenta'),
-            icono: Icons.delete_outline_rounded,
-            destructiva: true,
-            titulo: t.cuentaEliminarMiCuenta,
-            detalle: t.cuentaAjustesEliminarDetalle,
-            alToque: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    EliminarCuentaPantalla(alCerrarSesion: alCerrarSesion),
-              ),
             ),
           ),
       ],

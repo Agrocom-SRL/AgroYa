@@ -6,36 +6,79 @@ import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../ui/componentes/componentes_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
+import '../../../auth/cuenta/domain/cuenta_seguridad.dart';
+import '../../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
+import '../../../auth/cuenta/presentation/recuperar_cuenta_pantalla.dart';
 import '../../datos/domain/datos_personales_repositorio.dart';
-import '../../datos/presentation/datos_personales_pantalla.dart';
+import '../../datos/presentation/editar_datos_pantalla.dart';
 import '../domain/mis_datos.dart';
 import 'mis_datos_cubit.dart';
 
-/// «Mis datos»: la persona ve en solo lectura lo que la cuenta tiene
-/// registrado. Siempre abre, también con la cuenta sin aprobar. Lo que no
-/// se edita lleva candado y la forma de cambiarlo. «Editar perfil» lleva a
-/// los datos personales (ADR 0051) si la app compuso
-/// [DatosPersonalesRepositorio].
+/// «Mis datos»: lo que la cuenta tiene registrado, cada dato con su ícono y
+/// sin notas ni candados (ADR 0056). Siempre abre, también con la cuenta sin
+/// aprobar. Con [DatosPersonalesRepositorio], «Editar perfil» recorre los
+/// dos bloques (nombre; cédula y celular) y cada fila lleva a su bloque; el
+/// correo lleva a su cambio con código. Al pie, «Eliminar cuenta».
 class MisDatosPagina extends StatelessWidget {
-  const MisDatosPagina({required this.leer, super.key});
+  const MisDatosPagina({required this.leer, this.alCerrarSesion, super.key});
 
   /// La lectura de la app (red o demo).
   final Future<MisDatos> Function() leer;
 
+  /// Limpia la sesión local cuando la eliminación de la cuenta queda pedida.
+  /// Sin él no se ofrece «Eliminar cuenta».
+  final VoidCallback? alCerrarSesion;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => MisDatosCubit(leer)..cargar(),
-    child: const _Vista(),
+    child: _Vista(alCerrarSesion: alCerrarSesion),
   );
 }
 
+IconData _icono(ClaseDato clase) => switch (clase) {
+  ClaseDato.nombre => Icons.person_outline_rounded,
+  ClaseDato.documento => Icons.badge_outlined,
+  ClaseDato.celular => Icons.phone_android_rounded,
+  ClaseDato.correo => Icons.mail_outline_rounded,
+  ClaseDato.tipo => Icons.category_outlined,
+  ClaseDato.empresa => Icons.business_outlined,
+  ClaseDato.documentoFiscal => Icons.receipt_long_outlined,
+};
+
 class _Vista extends StatelessWidget {
-  const _Vista();
+  const _Vista({required this.alCerrarSesion});
+
+  final VoidCallback? alCerrarSesion;
 
   @override
   Widget build(BuildContext context) {
-    final edicion = context.read<DatosPersonalesRepositorio?>();
+    final edicion = context.read<DatosPersonalesRepositorio?>()?.disponible;
+    final seguridad = context.read<CuentaSeguridadRepositorio?>() != null;
     final l10n = AppLocalizations.of(context);
+    final cubit = context.read<MisDatosCubit>();
+
+    /// Lo que abre cada fila; `null` si no se toca.
+    VoidCallback? alTocar(ClaseDato clase) {
+      Future<void> bloque(BloqueDatos b) async {
+        await abrirEditarDatos(context, bloque: b);
+        if (context.mounted) await cubit.cargar();
+      }
+
+      return switch (clase) {
+        ClaseDato.nombre when edicion == true => () => bloque(
+          BloqueDatos.nombre,
+        ),
+        ClaseDato.documento || ClaseDato.celular when edicion == true =>
+          () => bloque(BloqueDatos.documento),
+        ClaseDato.correo when seguridad => () async {
+          await abrirRecuperarCuenta(context);
+          if (context.mounted) await cubit.cargar();
+        },
+        _ => null,
+      };
+    }
+
     return BlocBuilder<MisDatosCubit, EstadoMisDatos>(
       builder: (context, estado) {
         final datos = estado.datos;
@@ -85,46 +128,53 @@ class _Vista extends StatelessWidget {
                     child: Column(
                       children: [
                         for (final d in g.datos)
-                          FilaDatoBloqueadoCampo(
+                          FilaDatoCampo(
+                            key: Key('mis-datos-${d.clase.name}'),
                             etiqueta: d.etiqueta,
+                            icono: _icono(d.clase),
                             valor: d.valor,
-                            bloqueado: d.bloqueado,
-                            nota: d.nota,
+                            alToque: alTocar(d.clase),
                           ),
                       ],
                     ),
                   ),
                   const SizedBox(height: PaginaPerfilCampo.separacion),
                 ],
-                _Edicion(permitida: edicion?.disponible ?? false),
+                if (edicion == true)
+                  BotonPrimarioCampo(
+                    key: const Key('mis-datos-editar'),
+                    texto: l10n.misDatosEditarPerfil,
+                    onPressed: () async {
+                      await abrirEditarDatos(context, continuar: true);
+                      if (context.mounted) await cubit.cargar();
+                    },
+                  ),
+                if (seguridad && alCerrarSesion != null) ...[
+                  const SizedBox(height: PaginaPerfilCampo.separacion),
+                  GrupoFilasCampo(
+                    filas: [
+                      FilaAjusteCampo(
+                        clave: const Key('mis-datos-eliminar-cuenta'),
+                        icono: Icons.delete_outline_rounded,
+                        destructiva: true,
+                        titulo: l10n.cuentaEliminarMiCuenta,
+                        detalle: l10n.cuentaAjustesEliminarDetalle,
+                        alToque: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => EliminarCuentaPantalla(
+                              alCerrarSesion: alCerrarSesion!,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           },
         );
       },
-    );
-  }
-}
-
-/// «Editar perfil» abre los datos personales, donde el servidor decide si
-/// queda la edición única o toca pedir un cambio. Sin el repositorio
-/// compuesto no se ofrece.
-class _Edicion extends StatelessWidget {
-  const _Edicion({required this.permitida});
-
-  final bool permitida;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!permitida) return const SizedBox.shrink();
-    return BotonPrimarioCampo(
-      key: const Key('mis-datos-editar'),
-      texto: AppLocalizations.of(context).misDatosEditarPerfil,
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const DatosPersonalesPantalla(),
-        ),
-      ),
     );
   }
 }

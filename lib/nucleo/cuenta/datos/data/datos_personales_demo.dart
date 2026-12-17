@@ -3,8 +3,8 @@ import '../domain/datos_personales.dart';
 import '../domain/datos_personales_repositorio.dart';
 
 /// En memoria, para el modo demo y las pruebas. Imita las respuestas del
-/// servidor: una edición libre y, después, solicitudes de cambio (una
-/// pendiente a la vez).
+/// servidor: edición libre sin aprobar y, aprobada, solicitudes de cambio
+/// (una pendiente a la vez); el celular siempre directo.
 class DatosPersonalesDemo implements DatosPersonalesRepositorio {
   DatosPersonalesDemo(
     this._datos, {
@@ -17,7 +17,7 @@ class DatosPersonalesDemo implements DatosPersonalesRepositorio {
        _reloj = reloj;
 
   DatosPersonales _datos;
-  bool _puedeEditar;
+  final bool _puedeEditar;
   SolicitudCambio? _solicitud;
   final Duration latencia;
   final DateTime Function() _reloj;
@@ -43,17 +43,20 @@ class DatosPersonalesDemo implements DatosPersonalesRepositorio {
   }
 
   @override
-  Future<EstadoDatosPersonales> editarUnaVez(DatosEditables datos) async {
+  Future<EstadoDatosPersonales> guardar(DatosEditables datos) async {
     await _esperar();
-    if (!_puedeEditar) {
+    final identidad =
+        datos.nombres != null ||
+        datos.apellidos != null ||
+        datos.documento != null;
+    if (!_puedeEditar && identidad) {
       throw const OperacionRechazada(
-        'Ya usaste tu única edición de datos.',
+        'Tu cuenta ya está aprobada: pide el cambio a la oficina.',
         codigo: 409,
-        motivo: 'edicion_agotada',
+        motivo: 'requiere_solicitud',
       );
     }
     _datos = _datos.aplicar(datos);
-    _puedeEditar = false;
     return _estado;
   }
 
