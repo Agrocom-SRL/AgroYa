@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import 'fila_version.dart';
+import '../../../nucleo/documentos/presentation/documentos_campo.dart';
 import '../../../nucleo/documentos/versiones_archivo.dart';
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
@@ -35,8 +36,9 @@ Future<void> abrirVerificacion(
 ///
 /// - Arriba, un resumen con lo que sigue según el servidor (subir fotos, en
 ///   revisión, corregir, listo, suspendida o dada de baja).
-/// - Una tarjeta por foto, siempre selfie y documento, con su estado (ícono y
-///   texto), el motivo de un rechazo o de un fallo de envío y su acción.
+/// - Una lista sin botones ([FilaDocumentoCampo]), siempre selfie y
+///   documento, con su estado en texto; cada fila abre la pantalla de la foto
+///   ([VerificacionFotoPantalla]) con el motivo, las versiones y la acción.
 /// - Toda foto sale de la cámara, nunca de la galería: la selfie, de la
 ///   frontal, tomada en el momento. Antes de la cámara se explica el permiso;
 ///   después se ve una vista previa («Repetir» / «Usar foto»).
@@ -147,7 +149,15 @@ class _Pagina extends StatelessWidget {
           ahora.verificacion?.siguientePaso ==
               SiguientePasoVerificacion.inicio &&
           antes.verificacion != ahora.verificacion,
-      listener: (context, _) => Navigator.of(context).maybePop(),
+      listener: (context, _) {
+        // Si se envió desde la pantalla de una foto, se cierran las dos.
+        final propia = ModalRoute.of(context);
+        final navegador = Navigator.of(context);
+        if (propia != null && !propia.isCurrent) {
+          navegador.popUntil((ruta) => ruta == propia);
+        }
+        navegador.maybePop();
+      },
       builder: (context, estado) => PaginaPerfilCampo(
         titulo: l10n.verificacionTitulo,
         cuerpo: _Cuerpo(estado: estado),
@@ -185,15 +195,10 @@ class _Cuerpo extends StatelessWidget {
         onReintentar: context.read<VerificacionCubit>().cargar,
       );
     }
-    final aviso = switch (estado.aviso) {
-      AvisoCaptura.camaraNoDisponible => l10n.documentosCamaraNoDisponible,
-      AvisoCaptura.fotoMuyPesada => l10n.fotoMuyPesada,
-      AvisoCaptura.fotoNoProcesable => l10n.fotoNoProcesable,
-      null => null,
-    };
     // La oficina la verificó en persona: se le pide completar lo que falta.
     final pideCompletar =
         v.verificadaPorOficina && v.documentosFaltantes.isNotEmpty;
+    final cubit = context.read<VerificacionCubit>();
     return ListView(
       padding: PaginaPerfilCampo.relleno,
       children: [
@@ -206,21 +211,95 @@ class _Cuerpo extends StatelessWidget {
             icono: Icons.verified_user_outlined,
           ),
         ],
-        if (aviso != null) ...[
-          const SizedBox(height: EspaciadoCampo.m),
-          Semantics(
-            liveRegion: true,
-            child: AvisoMarketplace(mensaje: aviso, tono: TonoAviso.error),
-          ),
-        ],
         const SizedBox(height: PaginaPerfilCampo.separacion),
-        for (final tipo in TipoFotoVerificacion.values) ...[
-          _TarjetaFoto(tipo: tipo, estado: estado, verificacion: v),
-          const SizedBox(height: EspaciadoCampo.s),
-        ],
+        GrupoFilasCampo(
+          key: const Key('verificacion-lista'),
+          filas: [
+            for (final tipo in TipoFotoVerificacion.values)
+              _FilaFoto(tipo: tipo, estado: estado, cubit: cubit),
+          ],
+        ),
       ],
     );
   }
+}
+
+/// Una fila de la lista ([FilaDocumentoCampo], la misma del operador): abre
+/// la pantalla de la foto con el mismo cubit.
+class _FilaFoto extends StatelessWidget {
+  const _FilaFoto({
+    required this.tipo,
+    required this.estado,
+    required this.cubit,
+  });
+
+  final TipoFotoVerificacion tipo;
+  final VerificacionEstado estado;
+  final VerificacionCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final etapa = etapaDeFoto(estado, tipo);
+    return FilaDocumentoCampo(
+      codigo: tipo.codigo,
+      icono: tipo.icono,
+      nombre: tipo.etiqueta(l10n),
+      etiquetaEstado: etapa.etiqueta(l10n),
+      iconoEstado: etapa.icono,
+      tonoEstado: etapa.tono,
+      enCurso: etapa == EtapaFoto.subiendo,
+      alToque: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider.value(
+            value: cubit,
+            child: VerificacionFotoPantalla(tipo: tipo),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// La pantalla dedicada de una foto ([PaginaDocumentoCampo], la misma del
+/// operador): estado, motivo, versiones (ADR 0043), instrucciones y una sola
+/// acción. Lee el [VerificacionCubit] de la lista.
+class VerificacionFotoPantalla extends StatelessWidget {
+  const VerificacionFotoPantalla({required this.tipo, super.key});
+
+  final TipoFotoVerificacion tipo;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<VerificacionCubit, VerificacionEstado>(
+        builder: (context, estado) {
+          final l10n = AppLocalizations.of(context);
+          final v = estado.verificacion;
+          final etapa = etapaDeFoto(estado, tipo);
+          if (v == null) {
+            return PaginaDocumentoCampo(
+              titulo: tipo.etiqueta(l10n),
+              codigo: tipo.codigo,
+              icono: tipo.icono,
+              etiquetaEstado: etapa.etiqueta(l10n),
+              iconoEstado: etapa.icono,
+              tonoEstado: etapa.tono,
+              instrucciones: tipo.descripcion(l10n),
+              alterno: estado.cargando
+                  ? const Center(child: EsqueletoTarjetaDocumento())
+                  : EstadoErrorMarketplace(
+                      titulo: l10n.verificacionErrorCarga,
+                      detalle: estado.sinRed
+                          ? l10n.cuentaSinRed
+                          : l10n.cuentaErrorDetalle,
+                      sinConexion: estado.sinRed,
+                      onReintentar: context.read<VerificacionCubit>().cargar,
+                    ),
+            );
+          }
+          return _TarjetaFoto(tipo: tipo, estado: estado, verificacion: v);
+        },
+      );
 }
 
 /// Lo que sigue según el servidor, o que ya está todo.
@@ -313,17 +392,32 @@ class _TarjetaFoto extends StatelessWidget {
         estado.subiendo == null &&
         etapa != EtapaFoto.subiendo &&
         (requisito?.puedeSubir ?? etapa != EtapaFoto.aprobada);
-    final tarjeta = TarjetaDocumentoMarketplace(
-      key: Key('verificacion-${tipo.codigo}'),
+    final aviso = switch (estado.aviso) {
+      AvisoCaptura.camaraNoDisponible => l10n.documentosCamaraNoDisponible,
+      AvisoCaptura.fotoMuyPesada => l10n.fotoMuyPesada,
+      AvisoCaptura.fotoNoProcesable => l10n.fotoNoProcesable,
+      null => null,
+    };
+    return PaginaDocumentoCampo(
+      titulo: nombre,
+      codigo: tipo.codigo,
       icono: tipo.icono,
-      nombre: nombre,
-      descripcion: tipo.descripcion(l10n),
       etiquetaEstado: etiquetaEtapa,
       iconoEstado: etapa.icono,
       tonoEstado: etapa.tono,
-      etiquetaSemantica: l10n.documentosSemantica(nombre, etiquetaEtapa),
-      motivo: motivo,
+      instrucciones: tipo.descripcion(l10n),
       enCurso: etapa == EtapaFoto.subiendo,
+      motivo: motivo,
+      aviso: aviso,
+      extra: [
+        if (requisito != null)
+          _VersionesRequisito(
+            requisito: requisito,
+            falloAnular: estado.falloAnular?.tipo == tipo
+                ? estado.falloAnular
+                : null,
+          ),
+      ],
       accion: !puedeCapturar
           ? null
           : BotonPrimarioCampo(
@@ -333,19 +427,6 @@ class _TarjetaFoto extends StatelessWidget {
               icono: tipo.iconoAccion,
               texto: tipo.accion(l10n, repetir: etapa != EtapaFoto.faltante),
             ),
-    );
-    final versiones = requisito == null
-        ? null
-        : _VersionesRequisito(
-            requisito: requisito,
-            falloAnular: estado.falloAnular?.tipo == tipo
-                ? estado.falloAnular
-                : null,
-          );
-    if (versiones == null) return tarjeta;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [tarjeta, versiones],
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/documentos/presentation/documentos_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
@@ -207,9 +208,8 @@ class _Resumen extends StatelessWidget {
   }
 }
 
-/// Una fila de la lista: ícono del documento, estado en texto chico con su
-/// color, nombre y, a la derecha, el ícono del estado y el chevron. Toda la
-/// fila abre la pantalla del documento; no lleva botones.
+/// Una fila de la lista ([FilaDocumentoCampo], la misma del cliente): abre
+/// la pantalla del documento con el mismo cubit.
 class _FilaDocumento extends StatelessWidget {
   const _FilaDocumento({required this.item});
 
@@ -218,86 +218,20 @@ class _FilaDocumento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final nombre = item.tipo.etiqueta(l10n);
-    final etapa = item.etapa.etiqueta(l10n);
-    final color = switch (item.etapa.tono) {
-      TonoEstado.exito => paleta.acentoTexto,
-      TonoEstado.info => paleta.info,
-      TonoEstado.error => paleta.error,
-      _ => paleta.textoSecundario,
-    };
     final cubit = context.read<DocumentosCubit>();
-    void abrir() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider.value(
-          value: cubit,
-          child: DocumentoDetallePantalla(tipo: item.tipo),
-        ),
-      ),
-    );
-    return Semantics(
-      button: true,
-      onTap: abrir,
-      label: l10n.documentosSemantica(nombre, etapa),
-      hint: l10n.documentosFilaPista,
-      excludeSemantics: true,
-      child: PresionableCampo(
-        key: Key('documento-${item.tipo.codigo}'),
-        onTap: abrir,
-        forma: BorderRadius.zero,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: ladoTactilDocumentos(context)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: EspaciadoCampo.l,
-              vertical: EspaciadoCampo.m,
-            ),
-            child: Row(
-              children: [
-                item.etapa == EtapaDocumento.subiendo
-                    ? SizedBox.square(
-                        dimension: FilaAjusteCampo.ladoIcono,
-                        child: Padding(
-                          padding: const EdgeInsets.all(EspaciadoCampo.s),
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: paleta.acentoTexto,
-                          ),
-                        ),
-                      )
-                    : IconoBurbujaCampo(
-                        item.tipo.icono,
-                        tamano: FilaAjusteCampo.ladoIcono,
-                      ),
-                const SizedBox(width: EspaciadoCampo.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        etapa,
-                        key: Key('documento-${item.tipo.codigo}-etapa'),
-                        style: TipografiaCampo.metadatoFuerte.copyWith(
-                          color: color,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        nombre,
-                        style: EscalaPaginaCampo.tituloFila(context),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: EspaciadoCampo.s),
-                Icon(item.etapa.icono, color: color, size: 22),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: paleta.textoSecundario,
-                ),
-              ],
-            ),
+    return FilaDocumentoCampo(
+      codigo: item.tipo.codigo,
+      icono: item.tipo.icono,
+      nombre: item.tipo.etiqueta(l10n),
+      etiquetaEstado: item.etapa.etiqueta(l10n),
+      iconoEstado: item.etapa.icono,
+      tonoEstado: item.etapa.tono,
+      enCurso: item.etapa == EtapaDocumento.subiendo,
+      alToque: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider.value(
+            value: cubit,
+            child: DocumentoDetallePantalla(tipo: item.tipo),
           ),
         ),
       ),

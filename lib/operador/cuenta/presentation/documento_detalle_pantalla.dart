@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/documentos/presentation/documentos_campo.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:agroya/nucleo/permisos/presentation/hoja_permiso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -73,65 +74,37 @@ class DocumentoDetallePantalla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return BlocConsumer<DocumentosCubit, DocumentosEstado>(
       listenWhen: (antes, ahora) =>
           cerrarAlTerminar && ahora.terminado && !antes.terminado,
       listener: (context, _) => Navigator.of(context).maybePop(),
-      builder: (context, estado) {
-        final item = _item(estado);
-        return PaginaPerfilCampo(
-          titulo: tipo.etiqueta(l10n),
-          cuerpo: _Cuerpo(estado: estado, item: item),
-          pie: item == null || estado.cargando || !item.puedeCapturar
-              ? null
-              : ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: ladoTactilDocumentos(context),
-                  ),
-                  child: _Accion(item: item),
-                ),
-        );
-      },
+      builder: (context, estado) => _pagina(context, estado),
     );
   }
 
-  ItemDocumento? _item(DocumentosEstado estado) {
-    for (final i in estado.items) {
-      if (i.tipo == tipo) return i;
-    }
-    return null;
-  }
-}
-
-class _Cuerpo extends StatelessWidget {
-  const _Cuerpo({required this.estado, required this.item});
-
-  final DocumentosEstado estado;
-  final ItemDocumento? item;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _pagina(BuildContext context, DocumentosEstado estado) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    if (estado.cargando && this.item == null) {
-      return ListView(
+    ItemDocumento? item;
+    for (final i in estado.items) {
+      if (i.tipo == tipo) item = i;
+    }
+    final etapaVista = item?.etapa ?? EtapaDocumento.faltante;
+    Widget? alterno;
+    if (estado.cargando && item == null) {
+      alterno = ListView(
         padding: PaginaPerfilCampo.relleno,
         physics: const NeverScrollableScrollPhysics(),
         children: const [EsqueletoTarjetaDocumento()],
       );
-    }
-    if (estado.error) {
-      return EstadoErrorMarketplace(
+    } else if (estado.error) {
+      alterno = EstadoErrorMarketplace(
         titulo: l10n.documentosErrorCarga,
         detalle: estado.sinRed ? l10n.cuentaSinRed : l10n.cuentaErrorDetalle,
         sinConexion: estado.sinRed,
         onReintentar: context.read<DocumentosCubit>().cargar,
       );
-    }
-    final item = this.item;
-    if (item == null) {
-      return ListView(
+    } else if (item == null) {
+      alterno = ListView(
         padding: PaginaPerfilCampo.relleno,
         children: [
           EstadoVacioMarketplace(
@@ -143,138 +116,45 @@ class _Cuerpo extends StatelessWidget {
         ],
       );
     }
-    final nombre = item.tipo.etiqueta(l10n);
-    final etapa = item.etapa.etiqueta(l10n);
-    final vence = item.venceEn;
+    final vence = item?.venceEn;
     final vigencia = vence == null
         ? null
-        : item.etapa == EtapaDocumento.vencido
+        : etapaVista == EtapaDocumento.vencido
         ? l10n.documentosVencio(FormatoMarketplace.fechaLarga(vence))
         : l10n.documentosVence(FormatoMarketplace.fechaLarga(vence));
-    final mensaje = item.mensaje;
-    final motivo = switch (item.etapa) {
+    final mensaje = item?.mensaje;
+    final motivo = switch (etapaVista) {
       EtapaDocumento.rechazado when mensaje != null => l10n.cuentaMotivo(
         mensaje,
       ),
       EtapaDocumento.errorEnvio => mensaje,
       _ => null,
     };
-    final version = item.version;
+    final version = item?.version;
     final conVista =
         version != null &&
         version.urlMiniatura != null &&
-        item.etapa != EtapaDocumento.subiendo;
-    return ListView(
-      padding: PaginaPerfilCampo.relleno,
-      children: [
-        if (conVista)
-          VistaPreviaDocumento(tipo: item.tipo, version: version)
-        else
-          _IconoGrande(
-            icono: item.tipo.icono,
-            enCurso: item.etapa == EtapaDocumento.subiendo,
-          ),
-        const SizedBox(height: EspaciadoCampo.l),
-        Semantics(
-          liveRegion: true,
-          label: l10n.documentosSemantica(nombre, etapa),
-          excludeSemantics: true,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ChipEstadoMarketplace(
-              key: Key('documento-${item.tipo.codigo}-estado'),
-              etiqueta: etapa,
-              tono: item.etapa.tono,
-              icono: item.etapa.icono,
-            ),
-          ),
-        ),
-        if (motivo != null) ...[
-          const SizedBox(height: EspaciadoCampo.m),
-          AvisoMarketplace(
-            key: Key('documento-${item.tipo.codigo}-motivo'),
-            mensaje: motivo,
-            tono: TonoAviso.error,
-          ),
-        ],
-        if (item.reemplazoEnEspera) ...[
-          const SizedBox(height: EspaciadoCampo.m),
-          AvisoMarketplace(
-            mensaje: l10n.versionesVigenteSigue,
-            icono: Icons.verified_outlined,
-          ),
-        ],
-        if (vigencia != null) ...[
-          const SizedBox(height: EspaciadoCampo.s),
-          Text(
-            vigencia,
-            style: TipografiaCampo.metadato.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
-        ],
-        if (estado.aviso != null) ...[
-          const SizedBox(height: EspaciadoCampo.m),
-          Semantics(
-            liveRegion: true,
-            child: AvisoMarketplace(
-              mensaje: estado.aviso!,
-              tono: TonoAviso.error,
-            ),
-          ),
-        ],
-        const SizedBox(height: EspaciadoCampo.l),
-        Text(
-          item.tipo.descripcion(l10n),
-          key: Key('documento-${item.tipo.codigo}-instrucciones'),
-          style: EscalaPaginaCampo.cuerpo(context),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Text(
-          l10n.documentosDetallePrivacidad,
-          style: EscalaPaginaCampo.secundario(
-            context,
-          ).copyWith(color: paleta.textoSecundario),
-        ),
-      ],
-    );
-  }
-}
-
-/// Sin nada enviado: el ícono del documento en un círculo de la marca (o el
-/// progreso mientras se envía).
-class _IconoGrande extends StatelessWidget {
-  const _IconoGrande({required this.icono, required this.enCurso});
-
-  final IconData icono;
-  final bool enCurso;
-
-  static const double _lado = 112;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    return ExcludeSemantics(
-      child: Center(
-        child: Container(
-          width: _lado,
-          height: _lado,
-          decoration: BoxDecoration(
-            color: paleta.acentoContenedor,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: enCurso
-              ? SizedBox.square(
-                  dimension: 36,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    color: paleta.sobreAcentoContenedor,
-                  ),
-                )
-              : Icon(icono, size: 56, color: paleta.sobreAcentoContenedor),
-        ),
-      ),
+        etapaVista != EtapaDocumento.subiendo;
+    return PaginaDocumentoCampo(
+      titulo: tipo.etiqueta(l10n),
+      codigo: tipo.codigo,
+      icono: tipo.icono,
+      etiquetaEstado: etapaVista.etiqueta(l10n),
+      iconoEstado: etapaVista.icono,
+      tonoEstado: etapaVista.tono,
+      instrucciones: tipo.descripcion(l10n),
+      enCurso: etapaVista == EtapaDocumento.subiendo,
+      vistaPrevia: conVista
+          ? VistaPreviaDocumento(tipo: tipo, version: version)
+          : null,
+      motivo: motivo,
+      nota: item?.reemplazoEnEspera ?? false
+          ? l10n.versionesVigenteSigue
+          : null,
+      vigencia: vigencia,
+      aviso: estado.aviso,
+      alterno: alterno,
+      accion: item == null || !item.puedeCapturar ? null : _Accion(item: item),
     );
   }
 }

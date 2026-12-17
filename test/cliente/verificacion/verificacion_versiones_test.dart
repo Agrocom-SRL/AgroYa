@@ -262,6 +262,11 @@ void main() {
       (tester) async {
         final repo = _Repo(inicial: _conReemplazo());
         await montar(tester, repo);
+        // Las versiones viven en la pantalla de la foto.
+        await tester.tap(
+          find.byKey(const Key('documento-documento_identidad')),
+        );
+        await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('vigente-documento_identidad')), findsOne);
         expect(
