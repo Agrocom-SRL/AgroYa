@@ -45,9 +45,10 @@ Future<void> abrirDocumento(
 /// de título:
 ///
 /// - arriba, lo enviado en grande (se toca para verlo a pantalla completa) o,
-///   si aún no hay nada, el ícono del documento en un círculo de la marca;
-/// - el estado, el motivo si fue rechazado y la vigencia;
-/// - las instrucciones para tomar la foto;
+///   si aún no hay nada, la ilustración de la selfie o de la cédula;
+/// - una tarjeta con el nombre, el estado arriba a la derecha, la vigencia y
+///   las instrucciones para tomar la foto;
+/// - el motivo si fue rechazado;
 /// - abajo, una sola acción: tomar la foto si falta, cambiarla si ya hay algo.
 ///   Las reglas de `puede_subir` son las de [ItemDocumento.puedeCapturar]: en
 ///   revisión siempre se reemplaza; aprobado, solo si el servidor lo permite
@@ -135,6 +136,7 @@ class DocumentoDetallePantalla extends StatelessWidget {
       titulo: tipo.etiqueta(l10n),
       codigo: tipo.codigo,
       icono: tipo.icono,
+      ilustracion: tipo.ilustracion,
       etiquetaEstado: etapaVista.etiqueta(l10n),
       iconoEstado: etapaVista.icono,
       tonoEstado: etapaVista.tono,

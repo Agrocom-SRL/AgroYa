@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/chip_estado_marketplace.dart';
+import '../../../nucleo/ui/componentes/ilustracion_campo.dart';
 import '../domain/verificacion.dart';
 
 /// En qué punto está cada foto de la tarjeta.
@@ -34,6 +35,12 @@ extension TextosTipoFotoVerificacion on TipoFotoVerificacion {
   IconData get icono => switch (this) {
     TipoFotoVerificacion.selfie => Icons.face_retouching_natural_outlined,
     TipoFotoVerificacion.documentoIdentidad => Icons.badge_outlined,
+  };
+
+  /// Ilustración de la pantalla de la foto mientras no hay nada enviado.
+  IlustracionCampo get ilustracion => switch (this) {
+    TipoFotoVerificacion.selfie => IlustracionCampo.documentoSelfie,
+    TipoFotoVerificacion.documentoIdentidad => IlustracionCampo.documentoCedula,
   };
 
   String accion(AppLocalizations l10n, {required bool repetir}) => switch ((

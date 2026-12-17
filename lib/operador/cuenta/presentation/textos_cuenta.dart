@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/ui/chip_estado_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/ilustracion_campo.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
 
@@ -27,6 +28,13 @@ extension TextosTipoDocumento on TipoDocumentoProveedor {
     TipoDocumentoProveedor.selfie => Icons.face_retouching_natural_outlined,
     TipoDocumentoProveedor.cedulaAnverso => Icons.badge_outlined,
     TipoDocumentoProveedor.cedulaReverso => Icons.flip_outlined,
+  };
+
+  /// Ilustración de la pantalla del documento mientras no hay nada enviado.
+  IlustracionCampo get ilustracion => switch (this) {
+    TipoDocumentoProveedor.selfie => IlustracionCampo.documentoSelfie,
+    TipoDocumentoProveedor.cedulaAnverso ||
+    TipoDocumentoProveedor.cedulaReverso => IlustracionCampo.documentoCedula,
   };
 }
 
