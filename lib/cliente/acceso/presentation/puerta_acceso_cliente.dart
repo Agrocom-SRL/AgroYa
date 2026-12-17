@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/auth/cuenta/presentation/recordatorio_verificar_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import '../../../nucleo/auth/presentation/portada_acceso_pantalla.dart';
@@ -254,9 +253,7 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
               'dentro',
               CompuertaLegal(
                 alCerrarSesion: _arranque.cerrarSesion,
-                child: RecordatorioVerificarCelular(
-                  child: widget.dentro(context),
-                ),
+                child: widget.dentro(context),
               ),
             ),
           };

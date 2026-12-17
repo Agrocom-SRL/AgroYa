@@ -8,42 +8,12 @@ import 'dart:io';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
-import 'package:agroya/nucleo/auth/cuenta/data/verificador_sms_falso.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/verificador_sms.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _ApiFalso extends Mock implements ApiClient {}
-
-/// Doble de Firebase Phone Auth: anota lo que se le pide.
-class _SmsFalso implements VerificadorSms {
-  _SmsFalso({this.falla, this.automatico, this.instantaneo});
-
-  final VerificacionCodigoFalla? falla;
-  final Stream<String>? automatico;
-  final Stream<String>? instantaneo;
-  final enviados = <String>[];
-  final confirmados = <(String, String)>[];
-
-  @override
-  Future<EnvioSms> enviar(String telefono) async {
-    enviados.add(telefono);
-    return EnvioSms(
-      id: 'fb-1',
-      codigoAutomatico: automatico,
-      idTokenAutomatico: instantaneo,
-    );
-  }
-
-  @override
-  Future<String> idToken({required String id, required String codigo}) async {
-    confirmados.add((id, codigo));
-    if (falla != null) throw falla!;
-    return 'idTokenFicticioDeFirebase';
-  }
-}
 
 Map<String, dynamic> _ejemplo(String nombre) =>
     jsonDecode(
@@ -134,16 +104,18 @@ void main() {
       expect(r.verificacionId, '9d1c2b7e-4a55-4f0e-8a31-5b6c7d8e9f02');
     });
 
-    test(
-      '`modo: firebase` sin verificador de SMS es canal no disponible',
-      () async {
-        respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
-        await expectLater(
-          repo.iniciar(telefono: '+591 70012345', app: AppCuenta.cliente),
-          throwsA(isA<VerificacionCanalNoDisponible>()),
-        );
-      },
-    );
+    test('un celular lo rechaza el servidor: canal no disponible', () async {
+      fallaIniciar(
+        const ApiExcepcionServidor(422, {
+          'codigo': 'canal_no_disponible',
+          'canal': 'sms',
+        }),
+      );
+      await expectLater(
+        repo.iniciar(telefono: '+591 70012345', app: AppCuenta.cliente),
+        throwsA(isA<VerificacionCanalNoDisponible>()),
+      );
+    });
 
     test('el operador envía `proveedor`, nunca `operador`', () async {
       respondeIniciar(_respuesta('iniciar')['cuerpo']);
@@ -365,170 +337,6 @@ void main() {
         repo.confirmar(verificacionId: 'v', codigo: '1'),
         throwsA(isA<VerificacionErrorDesconocido>()),
       );
-    });
-  });
-
-  group('modo firebase (ADR 0050)', () {
-    final reloj = DateTime.utc(2026, 12, 16, 10);
-
-    VerificacionCodigoRed conSms(VerificadorSms sms) =>
-        VerificacionCodigoRed(api: api, sms: sms, ahora: () => reloj);
-
-    void respondeFirebase(Object? cuerpo) => when(
-      () => api.post(
-        '/api/verificacion-celular/firebase',
-        data: any(named: 'data'),
-      ),
-    ).thenAnswer((_) async => _ok(cuerpo));
-
-    test('envía el SMS con Firebase y canjea el ID token', () async {
-      final sms = _SmsFalso();
-      final repo = conSms(sms);
-      respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
-      respondeFirebase(_respuesta('firebase')['cuerpo']);
-
-      final r = await repo.iniciar(
-        telefono: '+59170012345',
-        app: AppCuenta.proveedor,
-      );
-      expect(sms.enviados, ['+59170012345']);
-      expect(r.expiraEn, isNull);
-      expect(r.reenviarEn, reloj.add(VerificacionCodigoRed.esperaReenvioSms));
-
-      final token = await repo.confirmar(
-        verificacionId: r.verificacionId,
-        codigo: '123456',
-      );
-      expect(sms.confirmados.single, ('fb-1', '123456'));
-      verify(
-        () => api.post(
-          '/api/verificacion-celular/firebase',
-          data: {
-            'firebase_id_token': 'idTokenFicticioDeFirebase',
-            'app': 'proveedor',
-          },
-        ),
-      ).called(1);
-      verifyNever(
-        () => api.post(
-          '/api/verificacion-celular/confirmar',
-          data: any(named: 'data'),
-        ),
-      );
-      expect(
-        token,
-        const TokenDeVerificacion(
-          'tokenFicticioDeVerificacion0000000000000000',
-        ),
-      );
-    });
-
-    test('el código que Firebase rechaza es código inválido', () async {
-      final repo = conSms(_SmsFalso(falla: const VerificacionCodigoInvalido()));
-      respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
-      final r = await repo.iniciar(
-        telefono: '+59170012345',
-        app: AppCuenta.cliente,
-      );
-      await expectLater(
-        repo.confirmar(verificacionId: r.verificacionId, codigo: '000000'),
-        throwsA(isA<VerificacionCodigoInvalido>()),
-      );
-    });
-
-    test('`422 firebase_token_invalido` se reintenta', () async {
-      final repo = conSms(_SmsFalso());
-      respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
-      when(
-        () => api.post(
-          '/api/verificacion-celular/firebase',
-          data: any(named: 'data'),
-        ),
-      ).thenThrow(_error('firebase-token-invalido'));
-      final r = await repo.iniciar(
-        telefono: '+59170012345',
-        app: AppCuenta.cliente,
-      );
-      await expectLater(
-        repo.confirmar(verificacionId: r.verificacionId, codigo: '123456'),
-        throwsA(isA<VerificacionErrorDesconocido>()),
-      );
-    });
-
-    test('el código leído por Android llega a la pantalla', () async {
-      final repo = conSms(_SmsFalso(automatico: Stream.value('654321')));
-      respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
-      final r = await repo.iniciar(
-        telefono: '+59170012345',
-        app: AppCuenta.cliente,
-      );
-      expect(await r.codigoAutomatico!.first, '654321');
-    });
-
-    test('la verificación instantánea canjea el ID token sin código', () async {
-      final sms = _SmsFalso(
-        instantaneo: Stream.value('idTokenInstantaneoDeFirebase'),
-      );
-      final repo = conSms(sms);
-      respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
-      respondeFirebase(_respuesta('firebase')['cuerpo']);
-      final r = await repo.iniciar(
-        telefono: '+59170012345',
-        app: AppCuenta.proveedor,
-      );
-      final token = await r.verificadoAutomatico!.first;
-      expect(sms.confirmados, isEmpty);
-      verify(
-        () => api.post(
-          '/api/verificacion-celular/firebase',
-          data: {
-            'firebase_id_token': 'idTokenInstantaneoDeFirebase',
-            'app': 'proveedor',
-          },
-        ),
-      ).called(1);
-      expect(
-        token,
-        const TokenDeVerificacion(
-          'tokenFicticioDeVerificacion0000000000000000',
-        ),
-      );
-    });
-
-    test('la verificación instantánea traduce el rechazo de la API', () async {
-      final repo = conSms(_SmsFalso(instantaneo: Stream.value('idToken')));
-      respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
-      when(
-        () => api.post(
-          '/api/verificacion-celular/firebase',
-          data: any(named: 'data'),
-        ),
-      ).thenThrow(_error('firebase-token-invalido'));
-      final r = await repo.iniciar(
-        telefono: '+59170012345',
-        app: AppCuenta.cliente,
-      );
-      await expectLater(
-        r.verificadoAutomatico!.first,
-        throwsA(isA<VerificacionErrorDesconocido>()),
-      );
-    });
-
-    test('el modo falso canjea `prueba:<telefono>`', () async {
-      final repo = conSms(const VerificadorSmsFalso());
-      respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
-      respondeFirebase(_respuesta('firebase')['cuerpo']);
-      final r = await repo.iniciar(
-        telefono: '+59170012345',
-        app: AppCuenta.cliente,
-      );
-      await repo.confirmar(verificacionId: r.verificacionId, codigo: '111111');
-      verify(
-        () => api.post(
-          '/api/verificacion-celular/firebase',
-          data: {'firebase_id_token': 'prueba:+59170012345', 'app': 'cliente'},
-        ),
-      ).called(1);
     });
   });
 }

@@ -46,12 +46,7 @@ class FlujoCodigoEstado {
     this.canalesCaidos = const {},
     this.falla,
     this.resultado,
-    this.codigoAutomatico,
   });
-
-  /// El código que Android leyó del SMS (autollenado); la vista lo muestra en
-  /// el campo mientras se confirma.
-  final String? codigoAutomatico;
 
   final EtapaCodigo etapa;
   final CanalCodigo? canal;
@@ -89,7 +84,6 @@ class FlujoCodigoEstado {
     Set<CanalCodigo>? canalesCaidos,
     CuentaFalla? Function()? falla,
     Object? Function()? resultado,
-    String? Function()? codigoAutomatico,
   }) => FlujoCodigoEstado(
     etapa: etapa ?? this.etapa,
     canal: canal ?? this.canal,
@@ -101,14 +95,11 @@ class FlujoCodigoEstado {
     canalesCaidos: canalesCaidos ?? this.canalesCaidos,
     falla: falla != null ? falla() : this.falla,
     resultado: resultado != null ? resultado() : this.resultado,
-    codigoAutomatico: codigoAutomatico != null
-        ? codigoAutomatico()
-        : this.codigoAutomatico,
   );
 }
 
 /// El recorrido de «elegir canal, recibir el código y confirmarlo» que
-/// comparten verificar el teléfono y eliminar la cuenta. Cada flujo inyecta qué pide y qué confirma.
+/// comparten verificar el correo y eliminar la cuenta. Cada flujo inyecta qué pide y qué confirma.
 ///
 /// - Si un canal responde `503 canal_no_disponible`, queda marcado y la
 ///   pantalla ofrece los otros sin culpar a la persona.
@@ -139,7 +130,6 @@ class FlujoCodigoCubit extends Cubit<FlujoCodigoEstado> {
   final Duration paso;
 
   Timer? _reloj;
-  StreamSubscription<String>? _autollenado;
 
   /// Canales que se pueden elegir ahora.
   List<CanalCodigo> get disponibles => [
@@ -161,7 +151,6 @@ class FlujoCodigoCubit extends Cubit<FlujoCodigoEstado> {
         ),
       );
       _cuentaRegresiva(esperaReenvio.inSeconds, limitado: false);
-      _escucharAutollenado(enviado?.codigoAutomatico);
     } on CuentaCanalNoDisponible catch (e) {
       if (isClosed) return;
       emit(
@@ -226,16 +215,6 @@ class FlujoCodigoCubit extends Cubit<FlujoCodigoEstado> {
     emit(state.copiarCon(falla: () => null));
   }
 
-  /// Android leyó el código del SMS: se escribe solo y se confirma.
-  void _escucharAutollenado(Stream<String>? codigos) {
-    unawaited(_autollenado?.cancel());
-    _autollenado = codigos?.listen((codigo) {
-      if (isClosed || state.etapa != EtapaCodigo.escribirCodigo) return;
-      emit(state.copiarCon(codigoAutomatico: () => codigo));
-      confirmarCodigo(codigo);
-    }, onError: (Object _) {});
-  }
-
   void _cuentaRegresiva(int segundos, {required bool limitado}) {
     _reloj?.cancel();
     emit(state.copiarCon(reenvioEn: segundos, limitado: limitado));
@@ -259,7 +238,6 @@ class FlujoCodigoCubit extends Cubit<FlujoCodigoEstado> {
   @override
   Future<void> close() {
     _reloj?.cancel();
-    unawaited(_autollenado?.cancel());
     return super.close();
   }
 }

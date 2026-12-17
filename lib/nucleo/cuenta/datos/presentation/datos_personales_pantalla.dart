@@ -377,7 +377,9 @@ class _Contacto extends StatelessWidget {
                 ),
                 _FilaDato(
                   t.datosPersonalesCelular,
-                  valor(datos.telefono, datos.telefonoVerificado),
+                  datos.telefono == null || datos.telefono!.isEmpty
+                      ? t.datosPersonalesSinDato
+                      : datos.telefono!,
                 ),
               ],
             ),

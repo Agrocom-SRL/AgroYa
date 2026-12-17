@@ -69,21 +69,18 @@ void main() {
     await c.close();
   });
 
-  test('ajustes de seguridad: lee si el teléfono está verificado', () async {
+  test('ajustes de seguridad: lee si el correo está verificado', () async {
     final repo = CuentaSeguridadDemo();
     final c = AjustesSeguridadCubit(repo);
     await c.cargar();
-    expect(
-      (c.state as AjustesSeguridadListo).perfil.telefonoVerificado,
-      isFalse,
+    expect((c.state as AjustesSeguridadListo).perfil.correoVerificado, isFalse);
+    await repo.pedirCodigoCorreo('luz@correo.com');
+    await repo.confirmarCorreo(
+      correo: 'luz@correo.com',
+      codigo: CuentaSeguridadDemo.codigoValido,
     );
-    await repo.enviarSmsCelular('+59171234545');
-    await repo.confirmarCelular(CuentaSeguridadDemo.codigoValido);
     await c.cargar();
-    expect(
-      (c.state as AjustesSeguridadListo).perfil.telefonoVerificado,
-      isTrue,
-    );
+    expect((c.state as AjustesSeguridadListo).perfil.correoVerificado, isTrue);
     await c.close();
   });
 

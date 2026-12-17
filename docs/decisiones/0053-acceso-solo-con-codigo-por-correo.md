@@ -18,3 +18,12 @@ El SMS de Firebase Phone Auth (ADR 0050) cuesta cerca de USD 0,22 por mensaje en
 - Compatible con la API de hoy (`telefono` opcional) y con la del ADR 0089 (`telefono` obligatorio, sin SMS).
 - Una cuenta antigua creada solo con celular no puede ingresar desde la app hasta tener un correo; lo resuelve soporte o el panel.
 - El envío depende del SMTP del servidor; si el canal falla, la pantalla del código muestra «canal no disponible» sin culpar a la persona.
+
+## Enmienda (2026-12-17)
+
+El segundo PR anunciado en el punto 4 retira el SMS por completo (ADR 0089 de `agroya-web`, que quitó `POST /api/cuenta/telefono/verificacion*`, `/api/verificacion-celular/firebase` y el `modo: firebase` de la eliminación):
+
+1. **Perfil y «Recuperar tu cuenta»:** solo el correo de acceso se agrega, cambia o verifica, con código por correo (`/api/cuenta/correo/verificacion` y `/confirmar`). El celular es un dato de contacto de solo lectura en «Mi cuenta», «Recuperar tu cuenta» y «Datos personales»: no se verifica ni se cambia desde la app; lo cambia la oficina. Se retira el recordatorio «Tu celular aún no está verificado».
+2. **Eliminar la cuenta:** solo con código por correo (`canal: correo`, `{codigo}`); se quitan la opción SMS y la rama `modo: firebase`.
+3. **Alta de operador desde la app del proveedor:** la app no tiene esa pantalla (el alta se hace desde el panel), así que no hay cambio aquí; la API exige el correo en su lado.
+4. **Sin Firebase Auth:** se borran `VerificadorSms`, `verificador_sms_*`, `firebase_auth_falso` (`FIREBASE_AUTH_FALSO`), el paquete `firebase_auth`, el autollenado del código por SMS y los textos huérfanos. Firebase Cloud Messaging (push) sigue igual. No había configuración nativa propia de Phone Auth (ni URL scheme de reCAPTCHA ni Play Integrity) que retirar.

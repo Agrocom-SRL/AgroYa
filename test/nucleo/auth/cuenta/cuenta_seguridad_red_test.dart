@@ -40,16 +40,16 @@ void main() {
         const ApiExcepcionServidor(503, {
           'message': 'x',
           'codigo': 'canal_no_disponible',
-          'canal': 'sms',
+          'canal': 'correo',
         }),
       );
       expect(
-        repo.pedirCodigoEliminacion(CanalCodigo.sms),
+        repo.pedirCodigoEliminacion(CanalCodigo.correo),
         throwsA(
           isA<CuentaCanalNoDisponible>().having(
             (f) => f.canal,
             'canal',
-            CanalCodigo.sms,
+            CanalCodigo.correo,
           ),
         ),
       );
@@ -64,7 +64,7 @@ void main() {
         ),
       );
       expect(
-        repo.pedirCodigoEliminacion(CanalCodigo.sms),
+        repo.pedirCodigoEliminacion(CanalCodigo.correo),
         throwsA(
           isA<CuentaLimiteExcedido>().having(
             (f) => f.espera,
@@ -102,22 +102,13 @@ void main() {
         () => api.post(any(), data: any(named: 'data')),
       ).thenThrow(const ApiExcepcionRed());
       expect(
-        repo.pedirCodigoEliminacion(CanalCodigo.sms),
+        repo.pedirCodigoEliminacion(CanalCodigo.correo),
         throwsA(isA<CuentaSinConexion>()),
       );
     });
   });
 
   group('con sesión', () {
-    test('409 telefono_ya_verificado', () {
-      expect(
-        CuentaSeguridadRed.traducirFalla(
-          const ApiExcepcionServidor(409, {'codigo': 'telefono_ya_verificado'}),
-        ),
-        isA<CuentaTelefonoYaVerificado>(),
-      );
-    });
-
     test('perfil lee telefono_verificado y expira_en', () async {
       when(() => api.get(any())).thenAnswer(
         (_) async => _ok({
@@ -297,9 +288,13 @@ void main() {
     expect(
       CuentaSeguridadRed.traducirFalla(
         const ApiExcepcionServidor(422, {'codigo': 'sin_destino'}),
-        canal: CanalCodigo.sms,
+        canal: CanalCodigo.correo,
       ),
-      isA<CuentaSinDestino>().having((f) => f.canal, 'canal', CanalCodigo.sms),
+      isA<CuentaSinDestino>().having(
+        (f) => f.canal,
+        'canal',
+        CanalCodigo.correo,
+      ),
     );
   });
 }

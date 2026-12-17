@@ -21,7 +21,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   bool correoVerificado;
 
   String? _correoPendiente;
-  String? _telefonoPendiente;
 
   /// Canales que responden `503 canal_no_disponible`.
   final Set<CanalCodigo> canalesCaidos;
@@ -70,22 +69,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   }
 
   @override
-  Future<CodigoEnviado> enviarSmsCelular(String telefono) async {
-    _canal(CanalCodigo.sms);
-    _telefonoPendiente = telefono.trim();
-    return CodigoEnviado(destino: telefono.trim());
-  }
-
-  @override
-  Future<void> confirmarCelular(String codigo) async {
-    _codigo(codigo);
-    final nuevo = _telefonoPendiente;
-    if (nuevo == null) throw const CuentaVerificacionInexistente();
-    telefono = nuevo;
-    telefonoVerificado = true;
-  }
-
-  @override
   Future<PerfilSeguridad> perfil() async => PerfilSeguridad(
     telefonoVerificado: telefonoVerificado,
     telefono: telefono,
@@ -108,7 +91,7 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   @override
   Future<CodigoEnviado> pedirCodigoEliminacion(CanalCodigo canal) async {
     _canal(canal);
-    return const CodigoEnviado(destino: '+591 ••••• 45');
+    return const CodigoEnviado(destino: 'a•••@correo.com');
   }
 
   @override

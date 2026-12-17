@@ -18,7 +18,6 @@ import 'flujo_codigo_cubit.dart';
 import 'textos_cuenta_seguridad.dart';
 
 IconData iconoDeCanal(CanalCodigo c) => switch (c) {
-  CanalCodigo.sms => Icons.sms_outlined,
   CanalCodigo.correo => Icons.mail_outline_rounded,
 };
 
@@ -250,12 +249,7 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<FlujoCodigoCubit>();
-    return BlocConsumer<FlujoCodigoCubit, FlujoCodigoEstado>(
-      listenWhen: (a, b) =>
-          a.codigoAutomatico != b.codigoAutomatico &&
-          b.codigoAutomatico != null,
-      listener: (context, estado) =>
-          _codigo.text = estado.codigoAutomatico ?? _codigo.text,
+    return BlocBuilder<FlujoCodigoCubit, FlujoCodigoEstado>(
       builder: (context, estado) {
         return AnimatedSwitcher(
           duration: MovimientoCampo.duracion(context, MovimientoCampo.media),

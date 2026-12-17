@@ -67,55 +67,28 @@ Future<void> _tocar(WidgetTester tester, Finder f) async {
 }
 
 void main() {
-  group('Verificar teléfono y ajustes de seguridad', () {
-    testWidgets('verificar desde Mi cuenta deja el teléfono confirmado', (
-      tester,
-    ) async {
-      final repo = CuentaSeguridadDemo();
-      await _montar(tester, const _MiCuentaYPrivacidad(), repo);
-      await _asentar(tester);
-      expect(
-        find.text(
-          'Confirma con un código que el número es tuyo. Toma menos de un '
-          'minuto.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('perfil-contrasena')), findsNothing);
-      expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
-
-      await _tocar(tester, find.byKey(const Key('perfil-telefono')));
-      // Lleva al paso del celular de «Recuperar tu cuenta» con el número de
-      // la cuenta ya escrito: Firebase envía el SMS (ADR 0050) y la demo
-      // acepta siempre `000000`.
-      expect(find.byKey(const Key('contacto-celular')), findsOneWidget);
-      await _tocar(tester, find.byKey(const Key('canal-sms')));
-      await tester.enterText(
-        find.byKey(const Key('campo-codigo')),
-        CuentaSeguridadDemo.codigoValido,
-      );
-      await _tocar(tester, find.byKey(const Key('confirmar-codigo')).first);
-      await _tocar(tester, find.byKey(const Key('contacto-listo')));
-
-      expect(repo.telefonoVerificado, isTrue);
-      expect(find.text('Confirmaste que el número es tuyo'), findsOneWidget);
-    });
-
-    testWidgets('con el teléfono ya confirmado la fila es informativa', (
+  group('Teléfono y ajustes de seguridad', () {
+    testWidgets('el teléfono es un dato de contacto de solo lectura', (
       tester,
     ) async {
       await _montar(
         tester,
         const _MiCuentaYPrivacidad(),
-        CuentaSeguridadDemo(telefonoVerificado: true),
-        modo: ModoVisualCampo.oscuro,
+        CuentaSeguridadDemo(),
       );
       await _asentar(tester);
-      expect(find.text('Confirmaste que el número es tuyo'), findsOneWidget);
+      expect(
+        find.text('+59171234545 · Para cambiarlo, comunícate con la oficina'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('perfil-contrasena')), findsNothing);
+      expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
       expect(
         tester.getSemantics(find.byKey(const Key('perfil-telefono'))),
         isNot(matchesSemantics(isButton: true)),
       );
+      await _tocar(tester, find.byKey(const Key('perfil-telefono')));
+      expect(find.byKey(const Key('contacto-correo')), findsNothing);
     });
   });
 
@@ -169,7 +142,7 @@ void main() {
       // Las cuentas no tienen contraseña: el código es el único camino.
       expect(find.textContaining('ontraseña'), findsNothing);
 
-      await _tocar(tester, find.byKey(const Key('canal-sms')));
+      await _tocar(tester, find.byKey(const Key('canal-correo')));
       await tester.enterText(_campo('campo-codigo'), '111111');
       await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
       expect(

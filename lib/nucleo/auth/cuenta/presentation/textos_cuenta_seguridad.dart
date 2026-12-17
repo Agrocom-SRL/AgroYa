@@ -6,13 +6,11 @@ import '../domain/cuenta_seguridad.dart';
 /// canal caído nunca se atribuye a la persona.
 abstract final class TextosCuentaSeguridad {
   static String canal(AppLocalizations l10n, CanalCodigo c) => switch (c) {
-    CanalCodigo.sms => l10n.cuentaCanalSms,
     CanalCodigo.correo => l10n.cuentaCanalCorreo,
   };
 
   static String detalleCanal(AppLocalizations l10n, CanalCodigo c) =>
       switch (c) {
-        CanalCodigo.sms => l10n.cuentaCanalSmsDetalle,
         CanalCodigo.correo => l10n.cuentaCanalCorreoDetalle,
       };
 
@@ -32,10 +30,7 @@ abstract final class TextosCuentaSeguridad {
   }) => switch (falla) {
     CuentaSinConexion() => l10n.cuentaFallaSinConexion,
     CuentaCodigoInvalido() => l10n.cuentaFallaCodigoInvalido,
-    CuentaSinDestino(:final canal) =>
-      canal == CanalCodigo.correo
-          ? l10n.cuentaFallaSinCorreo
-          : l10n.cuentaFallaSinTelefono,
+    CuentaSinDestino() => l10n.cuentaFallaSinCorreo,
     CuentaCanalNoDisponible(:final canal) => l10n.cuentaFallaCanalNoDisponible(
       canal == null ? l10n.cuentaFallaEseMedio : _canal(l10n, canal),
       alternativas.isEmpty
@@ -43,11 +38,7 @@ abstract final class TextosCuentaSeguridad {
           : l10n.cuentaFallaRecibirPor(_lista(l10n, alternativas)),
     ),
     CuentaLimiteExcedido() => l10n.cuentaFallaLimiteExcedido,
-    CuentaTelefonoYaVerificado() => l10n.cuentaFallaTelefonoYaVerificado,
-    CuentaContactoEnUso(:final canal) =>
-      canal == CanalCodigo.correo
-          ? l10n.cuentaFallaCorreoEnUso
-          : l10n.cuentaFallaTelefonoEnUso,
+    CuentaContactoEnUso() => l10n.cuentaFallaCorreoEnUso,
     CuentaCorreoYaVerificado() => l10n.cuentaFallaCorreoYaVerificado,
     CuentaEliminacionBloqueada() => l10n.cuentaFallaEliminacionBloqueada,
     CuentaDatosInvalidos(:final mensaje) =>

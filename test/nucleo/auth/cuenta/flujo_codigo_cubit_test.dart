@@ -17,7 +17,8 @@ void main() {
     List<CanalCodigo> canales = CanalCodigo.values,
     Duration espera = const Duration(seconds: 3),
   }) => FlujoCodigoCubit(
-    pedir: pedir ?? (_) async => const CodigoEnviado(destino: '+591 ••••• 45'),
+    pedir:
+        pedir ?? (_) async => const CodigoEnviado(destino: 'a•••@correo.com'),
     confirmar: confirmar ?? (_) async => 'ok',
     canales: canales,
     esperaReenvio: espera,
@@ -29,10 +30,10 @@ void main() {
     'enviar pasa a escribir el código y arranca la cuenta regresiva',
     () async {
       final c = crear();
-      await c.enviar(CanalCodigo.sms);
+      await c.enviar(CanalCodigo.correo);
       expect(c.state.etapa, EtapaCodigo.escribirCodigo);
-      expect(c.state.canal, CanalCodigo.sms);
-      expect(c.state.destino, '+591 ••••• 45');
+      expect(c.state.canal, CanalCodigo.correo);
+      expect(c.state.destino, 'a•••@correo.com');
       expect(c.state.reenvioEn, inInclusiveRange(1, 3));
       expect(c.state.limitado, isFalse);
       expect(c.state.puedeReenviar, isFalse);
@@ -44,26 +45,17 @@ void main() {
   );
 
   test(
-    'un canal sin red de envío (503) queda marcado y se ofrece otro',
+    'el correo sin envío (503) queda marcado y sin canal que elegir',
     () async {
       final c = crear(
-        pedir: (canal) async {
-          if (canal == CanalCodigo.sms) {
-            throw const CuentaCanalNoDisponible(CanalCodigo.sms);
-          }
-          return null;
-        },
+        pedir: (canal) async =>
+            throw const CuentaCanalNoDisponible(CanalCodigo.correo),
       );
-      await c.enviar(CanalCodigo.sms);
-      expect(c.state.etapa, EtapaCodigo.elegirCanal);
-      expect(c.state.canalesCaidos, {CanalCodigo.sms});
-      expect(c.state.falla, isA<CuentaCanalNoDisponible>());
-      expect(c.disponibles, [CanalCodigo.correo]);
-      // Sin esperar: elegir otro canal funciona de inmediato.
       await c.enviar(CanalCodigo.correo);
-      expect(c.state.etapa, EtapaCodigo.escribirCodigo);
-      expect(c.state.canal, CanalCodigo.correo);
-      expect(c.state.falla, isNull);
+      expect(c.state.etapa, EtapaCodigo.elegirCanal);
+      expect(c.state.canalesCaidos, {CanalCodigo.correo});
+      expect(c.state.falla, isA<CuentaCanalNoDisponible>());
+      expect(c.disponibles, isEmpty);
       await c.close();
     },
   );
@@ -76,7 +68,7 @@ void main() {
         throw const CuentaLimiteExcedido(espera: Duration(seconds: 5));
       },
     );
-    await c.enviar(CanalCodigo.sms);
+    await c.enviar(CanalCodigo.correo);
     expect(c.state.falla, isA<CuentaLimiteExcedido>());
     expect(c.state.limitado, isTrue);
     expect(c.state.reenvioEn, inInclusiveRange(1, 5));
@@ -90,7 +82,7 @@ void main() {
 
   test('429 sin Retry-After usa la espera por defecto', () async {
     final c = crear(pedir: (_) async => throw const CuentaLimiteExcedido());
-    await c.enviar(CanalCodigo.sms);
+    await c.enviar(CanalCodigo.correo);
     expect(c.state.reenvioEn, inInclusiveRange(1, 2));
     await c.close();
   });
@@ -104,7 +96,7 @@ void main() {
       },
       espera: const Duration(seconds: 2),
     );
-    await c.enviar(CanalCodigo.sms);
+    await c.enviar(CanalCodigo.correo);
     await c.reenviar();
     expect(llamadas, 1);
     await _esperar(2);
@@ -116,17 +108,13 @@ void main() {
   test('cambiarCanal vuelve a elegir y conserva los canales caídos', () async {
     final c = crear(
       pedir: (canal) async {
-        if (canal == CanalCodigo.sms) {
-          throw const CuentaCanalNoDisponible(CanalCodigo.sms);
-        }
-        return null;
+        throw const CuentaCanalNoDisponible(CanalCodigo.correo);
       },
     );
-    await c.enviar(CanalCodigo.sms);
-    await c.enviar(CanalCodigo.sms);
+    await c.enviar(CanalCodigo.correo);
     c.cambiarCanal();
     expect(c.state.etapa, EtapaCodigo.elegirCanal);
-    expect(c.state.canalesCaidos, {CanalCodigo.sms});
+    expect(c.state.canalesCaidos, {CanalCodigo.correo});
     await c.close();
   });
 
@@ -156,7 +144,7 @@ void main() {
         return null;
       },
     );
-    await c.enviar(CanalCodigo.sms);
+    await c.enviar(CanalCodigo.correo);
     await c.confirmarCodigo('111111');
     expect(c.state.etapa, EtapaCodigo.escribirCodigo);
     expect(c.state.falla, isA<CuentaCodigoInvalido>());
@@ -170,7 +158,7 @@ void main() {
 
   test('sin conexión al confirmar conserva la etapa', () async {
     final c = crear(confirmar: (_) async => throw const CuentaSinConexion());
-    await c.enviar(CanalCodigo.sms);
+    await c.enviar(CanalCodigo.correo);
     await c.confirmarCodigo('123456');
     expect(c.state.etapa, EtapaCodigo.escribirCodigo);
     expect(c.state.falla, isA<CuentaSinConexion>());

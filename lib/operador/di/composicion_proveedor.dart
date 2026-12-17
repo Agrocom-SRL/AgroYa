@@ -16,8 +16,6 @@ import 'package:agroya/operador/di/dependencias_proveedor.dart';
 import 'package:agroya/operador/di/retiro_base_local.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
-import 'package:agroya/nucleo/auth/cuenta/data/verificador_sms_segun_entorno.dart';
-import 'package:agroya/nucleo/entorno/config_firebase.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 
 /// Todo lo que la app real de `operador` necesita: la superficie
@@ -61,11 +59,7 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
     expiracion.add(null);
   };
 
-  final seguridad = CuentaSeguridadRed(
-    api: api,
-    tokenStore: tokenStore,
-    sms: verificadorSms(ConfigFirebase.operador),
-  );
+  final seguridad = CuentaSeguridadRed(api: api, tokenStore: tokenStore);
   final proveedor = DependenciasProveedor.red(
     http,
     negociacion: negociacion,
