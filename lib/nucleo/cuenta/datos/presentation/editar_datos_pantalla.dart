@@ -21,7 +21,7 @@ import '../domain/datos_personales.dart';
 import '../domain/datos_personales_repositorio.dart';
 import 'editar_datos_cubit.dart';
 
-/// Los dos bloques de «Editar perfil» (ADR 0056): cada uno en su pantalla,
+/// Los dos bloques de «Editar datos» (ADR 0056): cada uno en su pantalla,
 /// como el paso «¿Cómo te llamas?» del registro. El correo no se edita aquí.
 enum BloqueDatos { nombre, documento }
 

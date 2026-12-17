@@ -12799,7 +12799,7 @@ abstract class AppLocalizations {
   /// No description provided for @misDatosEditarPerfil.
   ///
   /// In es, this message translates to:
-  /// **'Editar perfil'**
+  /// **'Editar datos'**
   String get misDatosEditarPerfil;
 
   /// No description provided for @misDatosFilaTitulo.

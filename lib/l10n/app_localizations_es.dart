@@ -7870,7 +7870,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get misDatosEliminacionSalida => 'Volver';
 
   @override
-  String get misDatosEditarPerfil => 'Editar perfil';
+  String get misDatosEditarPerfil => 'Editar datos';
 
   @override
   String get misDatosFilaTitulo => 'Mis datos';

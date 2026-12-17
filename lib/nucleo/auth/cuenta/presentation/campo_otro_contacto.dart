@@ -107,7 +107,7 @@ String? errorCedulaRegistro(AppLocalizations l10n, String crudo) {
 }
 
 /// Campo de la cédula de identidad: el registro de las dos apps y el bloque
-/// «Cédula y celular» de «Editar perfil». No guarda nada.
+/// «Cédula y celular» de «Editar datos». No guarda nada.
 class CampoCedulaRegistro extends StatelessWidget {
   const CampoCedulaRegistro({
     required this.controller,
