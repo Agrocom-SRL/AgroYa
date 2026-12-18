@@ -7,7 +7,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 /// una de las partes lo rescinde.
 enum EstadoContrato {
   enCurso('Trabajo en marcha', 'Acordado con el cliente'),
-  enReclamo('Trabajo en reclamo', 'Soporte de Agrocom lo está revisando'),
+  enReclamo('Trabajo en reclamo', 'Soporte de AgroYa lo está revisando'),
   finalizado('Trabajo finalizado', 'Ya puedes calificar al cliente'),
   rescindido('Trabajo rescindido', 'El trabajo terminó antes de tiempo');
 

@@ -523,10 +523,12 @@ void main() {
         expect(enTarjeta('of-4101-a', find.text('Operador A')), findsOneWidget);
         expect(enTarjeta('of-4101-c', find.text('Operador B')), findsOneWidget);
         expect(enTarjeta('of-4101-b', find.text('Operador C')), findsOneWidget);
-        expect(
-          enTarjeta('of-4101-a', find.text('Propio de Agrocom')),
-          findsOneWidget,
-        );
+        // Un operador propio no se distingue en la app.
+        expect(find.textContaining('Propio'), findsNothing);
+        expect(find.textContaining('AgroYa'), findsNothing);
+        // Ninguna oferta muestra el tipo de proveedor.
+        expect(find.text('Independiente'), findsNothing);
+        expect(find.text('Dueño de drones'), findsNothing);
         expect(
           enTarjeta('of-4101-a', find.text('Aceptó tu precio')),
           findsOneWidget,

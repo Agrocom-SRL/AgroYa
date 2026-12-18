@@ -66,6 +66,8 @@ void main() {
         'solicitud_finalizada': CategoriaAviso.trabajo,
         'reprogramacion_propuesta': CategoriaAviso.trabajo,
         'ticket_respondido': CategoriaAviso.soporte,
+        'reclamo_respondido': CategoriaAviso.soporte,
+        'reporte_revisado': CategoriaAviso.soporte,
         'documento_aprobado': CategoriaAviso.cuenta,
         'tipo_que_no_existe': CategoriaAviso.cuenta,
       };

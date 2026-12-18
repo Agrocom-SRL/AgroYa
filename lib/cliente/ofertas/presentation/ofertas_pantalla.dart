@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 
@@ -580,20 +579,6 @@ class _Tarjeta extends StatelessWidget {
         estadoTexto,
       ),
       pastillas: [
-        if (p.tipo != null)
-          ChipEstadoMarketplace(
-            etiqueta: switch (p.tipo!) {
-              TipoProveedor.propioAgrocom => l10n.ofertasTipoPropio,
-              TipoProveedor.independiente => l10n.ofertasTipoIndependiente,
-              TipoProveedor.duenoDeDrones => l10n.ofertasTipoDuenoDrones,
-            },
-            icono: p.tipo == TipoProveedor.propioAgrocom
-                ? Icons.verified_rounded
-                : Icons.person_outline_rounded,
-            tono: p.tipo == TipoProveedor.propioAgrocom
-                ? TonoEstado.marca
-                : TonoEstado.neutro,
-          ),
         ChipEstadoMarketplace(
           etiqueta: estadoTexto,
           icono: estadoIcono,

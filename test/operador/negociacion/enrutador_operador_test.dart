@@ -119,6 +119,34 @@ void main() {
       );
     });
 
+    test('reclamo respondido: el reclamo; reporte revisado: nada', () {
+      expect(
+        EnrutadorOperador.paraAviso(_aviso('reclamo_respondido')),
+        PantallaDestino.reclamo,
+      );
+      expect(
+        EnrutadorOperador.paraCarga(
+          const DestinoAviso(
+            'solicitud',
+            7,
+            tipoDeAviso: 'reclamo_respondido',
+            estado: 'finalizada',
+          ),
+        ),
+        PantallaDestino.reclamo,
+      );
+      expect(
+        EnrutadorOperador.paraAviso(_aviso('reporte_revisado')),
+        PantallaDestino.ninguna,
+      );
+      expect(
+        EnrutadorOperador.paraCarga(
+          const DestinoAviso('solicitud', 7, tipoDeAviso: 'reporte_revisado'),
+        ),
+        PantallaDestino.ninguna,
+      );
+    });
+
     test('ticket respondido: el ticket', () {
       expect(
         EnrutadorOperador.paraAviso(

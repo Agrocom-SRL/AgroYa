@@ -166,7 +166,11 @@ enum CategoriaAviso {
     'inicio_vencido' ||
     'solicitud_finalizada' ||
     'calificacion_registrada' => trabajo,
-    'ticket_respondido' || 'ticket_creado' || 'ticket_con_respuesta' => soporte,
+    'ticket_respondido' ||
+    'ticket_creado' ||
+    'ticket_con_respuesta' ||
+    'reclamo_respondido' ||
+    'reporte_revisado' => soporte,
     final t when t.startsWith('reprogramacion_') => trabajo,
     _ => cuenta,
   };

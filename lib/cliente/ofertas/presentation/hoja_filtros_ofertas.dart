@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/dominio/proveedor.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -43,7 +42,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
   ];
 
   late Decimal? _calificacion = widget.inicial.calificacionMin;
-  late TipoProveedor? _tipo = widget.inicial.tipoProveedor;
   late final _precioMin = _controlador(widget.inicial.precioHaMin);
   late final _precioMax = _controlador(widget.inicial.precioHaMax);
   late final _montoMax = _controlador(widget.inicial.montoMax);
@@ -86,7 +84,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
         precioHaMax: LecturaFiltro.leer(_precioMax.text),
         montoMax: LecturaFiltro.leer(_montoMax.text),
         calificacionMin: _calificacion,
-        tipoProveedor: _tipo,
         capacidadTanqueMin: LecturaFiltro.leer(_tanqueMin.text),
       ),
     );
@@ -98,7 +95,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
     _montoMax.clear();
     _tanqueMin.clear();
     _calificacion = null;
-    _tipo = null;
     _intentado = false;
   });
 
@@ -214,36 +210,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
                       ),
                       selected: _calificacion == c,
                       onSelected: (_) => setState(() => _calificacion = c),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.l),
-            _grupo(
-              l10n.ofertasFiltroTipo,
-              Wrap(
-                spacing: EspaciadoCampo.s,
-                runSpacing: EspaciadoCampo.s,
-                children: [
-                  ChoiceChip(
-                    key: const ValueKey('tipo-todos'),
-                    label: Text(l10n.ofertasFiltroTipoTodos),
-                    selected: _tipo == null,
-                    onSelected: (_) => setState(() => _tipo = null),
-                  ),
-                  for (final t in TipoProveedor.values)
-                    ChoiceChip(
-                      key: ValueKey('tipo-${t.codigo}'),
-                      label: Text(switch (t) {
-                        TipoProveedor.propioAgrocom =>
-                          l10n.ofertasFiltroTipoPropio,
-                        TipoProveedor.independiente =>
-                          l10n.ofertasFiltroTipoIndependiente,
-                        TipoProveedor.duenoDeDrones =>
-                          l10n.ofertasFiltroTipoTercero,
-                      }),
-                      selected: _tipo == t,
-                      onSelected: (_) => setState(() => _tipo = t),
                     ),
                 ],
               ),

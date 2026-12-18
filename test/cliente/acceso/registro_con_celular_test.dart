@@ -100,7 +100,7 @@ void main() {
         'acepta_terminos_version': '2026-2',
         'acepta_privacidad_version': '2026-2',
         'uuid_dispositivo': '11111111-1111-4111-8111-111111111111',
-        'nombre_dispositivo': 'Agrocom cliente',
+        'nombre_dispositivo': 'AgroYa cliente',
       });
       expect(r.sesion.nombre, 'Rosa Ejemplo');
       expect(r.sesion.usuario, '');

@@ -252,16 +252,14 @@ void main() {
       );
     });
 
-    testWidgets('«Reclamo» aclara que no es el reclamo de un trabajo', (
+    testWidgets('no ofrece «Reclamo» y orienta a reportar desde el trabajo', (
       tester,
     ) async {
       await abrir(tester);
-      expect(_clave('soporte-nota-reclamo'), findsNothing);
-      await _tocar(tester, _clave('soporte-categoria-reclamo'));
+      expect(_clave('soporte-categoria-reclamo'), findsNothing);
+      expect(_clave('soporte-categoria-consulta'), findsOneWidget);
       expect(_clave('soporte-nota-reclamo'), findsOneWidget);
       expect(find.textContaining('Reportar un problema'), findsOneWidget);
-      await _tocar(tester, _clave('soporte-categoria-consulta'));
-      expect(_clave('soporte-nota-reclamo'), findsNothing);
     });
 
     testWidgets(

@@ -6281,7 +6281,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratoAcuerdoEnPersona.
   ///
   /// In es, this message translates to:
-  /// **'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra lo acordado, no acompaña el trabajo.'**
+  /// **'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. AgroYa registra lo acordado, no acompaña el trabajo.'**
   String get contratoAcuerdoEnPersona;
 
   /// No description provided for @contratoPasarEnTrabajo.
@@ -6808,7 +6808,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosCamaraQuienVe.
   ///
   /// In es, this message translates to:
-  /// **'Solo las ve el equipo de Agrocom que las revisa y, en las fotos del chat, la otra parte del servicio.'**
+  /// **'Solo las ve el equipo de AgroYa que las revisa y, en las fotos del chat, la otra parte del servicio.'**
   String get permisosCamaraQuienVe;
 
   /// No description provided for @permisosCamaraSin.
@@ -6820,7 +6820,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionQuienVe.
   ///
   /// In es, this message translates to:
-  /// **'Nadie más la ve: no sale de este teléfono ni se envía a Agrocom ni a la otra parte.'**
+  /// **'Nadie más la ve: no sale de este teléfono ni se envía a AgroYa ni a la otra parte.'**
   String get permisosUbicacionQuienVe;
 
   /// No description provided for @permisosUbicacionSin.
@@ -7948,7 +7948,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaImpedimentoOperadoresSalida.
   ///
   /// In es, this message translates to:
-  /// **'Libéralos o pide a un administrador de Agrocom el cambio de encargado.'**
+  /// **'Libéralos o pide a un administrador de AgroYa el cambio de encargado.'**
   String get cuentaImpedimentoOperadoresSalida;
 
   /// No description provided for @cuentaSeBorra1.
@@ -8593,36 +8593,6 @@ abstract class AppLocalizations {
   /// **'{minima} o más'**
   String ofertasFiltroCalificacionDesde(String minima);
 
-  /// No description provided for @ofertasFiltroTipo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tipo de proveedor'**
-  String get ofertasFiltroTipo;
-
-  /// No description provided for @ofertasFiltroTipoTodos.
-  ///
-  /// In es, this message translates to:
-  /// **'Todos'**
-  String get ofertasFiltroTipoTodos;
-
-  /// No description provided for @ofertasFiltroTipoPropio.
-  ///
-  /// In es, this message translates to:
-  /// **'Agrocom'**
-  String get ofertasFiltroTipoPropio;
-
-  /// No description provided for @ofertasFiltroTipoIndependiente.
-  ///
-  /// In es, this message translates to:
-  /// **'Independiente'**
-  String get ofertasFiltroTipoIndependiente;
-
-  /// No description provided for @ofertasFiltroTipoTercero.
-  ///
-  /// In es, this message translates to:
-  /// **'Dueño de drones'**
-  String get ofertasFiltroTipoTercero;
-
   /// No description provided for @ofertasFiltroTanqueMin.
   ///
   /// In es, this message translates to:
@@ -8722,7 +8692,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasOrdenRecomendadoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Operadores de Agrocom primero, luego por calificación'**
+  /// **'Ordenadas por calificación y otros criterios del servicio'**
   String get ofertasOrdenRecomendadoDetalle;
 
   /// No description provided for @ofertasAlias.
@@ -8730,24 +8700,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Operador {letra}'**
   String ofertasAlias(String letra);
-
-  /// No description provided for @ofertasTipoPropio.
-  ///
-  /// In es, this message translates to:
-  /// **'Propio de Agrocom'**
-  String get ofertasTipoPropio;
-
-  /// No description provided for @ofertasTipoIndependiente.
-  ///
-  /// In es, this message translates to:
-  /// **'Independiente'**
-  String get ofertasTipoIndependiente;
-
-  /// No description provided for @ofertasTipoDuenoDrones.
-  ///
-  /// In es, this message translates to:
-  /// **'Dueño de drones'**
-  String get ofertasTipoDuenoDrones;
 
   /// No description provided for @ofertasEstadoTeContraoferto.
   ///
@@ -10226,7 +10178,7 @@ abstract class AppLocalizations {
   /// No description provided for @bandejaOrigenSistema.
   ///
   /// In es, this message translates to:
-  /// **'Agrocom'**
+  /// **'AgroYa'**
   String get bandejaOrigenSistema;
 
   /// No description provided for @bandejaVacioTitulo.
@@ -11396,7 +11348,7 @@ abstract class AppLocalizations {
   /// No description provided for @soporteNotaReclamo.
   ///
   /// In es, this message translates to:
-  /// **'Esto es un reclamo a AgroYa. Si es sobre un trabajo concreto, usa «Reportar un problema» dentro de ese trabajo.'**
+  /// **'¿Tu problema es sobre un trabajo? Usa «Reportar un problema» en el detalle del trabajo.'**
   String get soporteNotaReclamo;
 
   /// No description provided for @soporteCategoriaFalta.

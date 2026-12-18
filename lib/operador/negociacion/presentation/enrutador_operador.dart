@@ -8,6 +8,8 @@ import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_por_estado.dart';
+import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
+import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
 import 'package:agroya/nucleo/soporte/domain/soporte.dart';
 import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
@@ -31,6 +33,9 @@ enum PantallaDestino {
   trabajo,
   ticket,
 
+  /// El reclamo del trabajo (`reclamo_respondido`).
+  reclamo,
+
   /// «Mis datos»: el panel resolvió una solicitud de cambio de datos.
   datosPersonales,
   ninguna,
@@ -51,6 +56,15 @@ class EnrutadorOperador {
   /// Qué abre la carga de una notificación del sistema. `solicitud` se
   /// resuelve al leer la solicitud ([paraSolicitud]).
   static PantallaDestino paraCarga(DestinoAviso destino) =>
+      switch (destino.tipoDeAviso) {
+        // `id` es el de la solicitud: el reclamo se abre por ella.
+        'reclamo_respondido' => PantallaDestino.reclamo,
+        // Solo se muestra en la campana, sin navegar.
+        'reporte_revisado' => PantallaDestino.ninguna,
+        _ => _paraRecurso(destino),
+      };
+
+  static PantallaDestino _paraRecurso(DestinoAviso destino) =>
       switch (destino.tipo) {
         'solicitud' => PantallaDestino.detalleSolicitud,
         'ticket' => PantallaDestino.ticket,
@@ -63,6 +77,8 @@ class EnrutadorOperador {
   /// Qué abre un aviso de la bandeja o de una alerta.
   static PantallaDestino paraAviso(Aviso aviso) {
     final esSolicitud = aviso.recursoTipo == 'solicitud';
+    if (aviso.tipo == 'reclamo_respondido') return PantallaDestino.reclamo;
+    if (aviso.tipo == 'reporte_revisado') return PantallaDestino.ninguna;
     if (esSolicitud && aviso.canal == CanalAviso.mensajes) {
       return PantallaDestino.chat;
     }
@@ -126,6 +142,10 @@ class EnrutadorOperador {
         }
       case PantallaDestino.ticket:
         await _abrirTicket(destino.id);
+      case PantallaDestino.reclamo:
+        await _empujar(
+          ReclamoPantalla(solicitudId: destino.id, lado: LadoReclamo.proveedor),
+        );
       case PantallaDestino.pestanaOfertas:
         irAPestana(1);
       case PantallaDestino.pestanaMapa:
@@ -142,6 +162,8 @@ class EnrutadorOperador {
   Future<void> abrirAviso(Aviso aviso) async {
     final porEstado =
         aviso.recursoTipo == 'solicitud' &&
+            aviso.tipo != 'reclamo_respondido' &&
+            aviso.tipo != 'reporte_revisado' &&
             aviso.canal != CanalAviso.mensajes &&
             aviso.estado != null
         ? paraEstado(aviso.estado)
