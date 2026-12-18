@@ -396,6 +396,29 @@ void main() {
       await cubit.close();
     });
 
+    test('marcar y desmarcar departamentos donde trabaja', () async {
+      final almacen = _almacen();
+      final cubit = AvisosCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      await cubit.cargar();
+      await cubit.alternarDepartamento('09');
+      await cubit.alternarDepartamento('07');
+      expect(almacen.preferencias.departamentosTrabajo, ['07', '09']);
+      await cubit.alternarDepartamento('09');
+      expect(almacen.preferencias.departamentosTrabajo, ['07']);
+      await cubit.close();
+    });
+
+    test('no deja quitar el último departamento y lo explica', () async {
+      final almacen = _almacen()
+        ..preferencias = const PreferenciasAviso(departamentosTrabajo: ['07']);
+      final cubit = AvisosCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      await cubit.cargar();
+      await cubit.alternarDepartamento('07');
+      expect(almacen.preferencias.departamentosTrabajo, ['07']);
+      expect(cubit.state.aviso, contains('al menos un departamento'));
+      await cubit.close();
+    });
+
     test('si no se puede guardar, vuelve atrás y dice por qué', () async {
       final almacen = _almacen();
       final cubit = AvisosCubit(AvisosDemo(almacen), AppLocalizationsEs());

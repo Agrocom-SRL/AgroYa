@@ -1,74 +1,30 @@
 import 'canal_aviso.dart';
 
 /// Cómo presenta este teléfono los avisos de un canal: encendido o
-/// silenciado y, si quiere, un horario de silencio. Es una preferencia del
-/// aparato (qué suena y cuándo); lo que el servidor avisa o no lo deciden las
-/// preferencias de `PUT /api/notificaciones/preferencias`.
+/// silenciado. Es una preferencia del aparato (qué suena); lo que el
+/// servidor avisa o no, y el horario de silencio, lo deciden las preferencias
+/// que guarda el servidor.
 class PreferenciaCanal {
-  const PreferenciaCanal({
-    this.activo = true,
-    this.silencioDesde,
-    this.silencioHasta,
-  });
+  const PreferenciaCanal({this.activo = true});
 
   final bool activo;
 
-  /// Minutos desde la medianoche en que empieza el silencio; `null` sin
-  /// horario.
-  final int? silencioDesde;
+  PreferenciaCanal copiarCon({bool? activo}) =>
+      PreferenciaCanal(activo: activo ?? this.activo);
 
-  /// Minutos desde la medianoche en que termina el silencio.
-  final int? silencioHasta;
-
-  bool get tieneHorario => silencioDesde != null && silencioHasta != null;
-
-  /// ¿[ahora] cae dentro del horario de silencio? Admite el cruce de
-  /// medianoche (22:00 a 06:00).
-  bool enSilencio(DateTime ahora) {
-    if (!tieneHorario) return false;
-    final minuto = ahora.hour * 60 + ahora.minute;
-    final desde = silencioDesde!;
-    final hasta = silencioHasta!;
-    if (desde == hasta) return false;
-    return desde < hasta
-        ? minuto >= desde && minuto < hasta
-        : minuto >= desde || minuto < hasta;
-  }
-
-  PreferenciaCanal copiarCon({
-    bool? activo,
-    int? Function()? silencioDesde,
-    int? Function()? silencioHasta,
-  }) => PreferenciaCanal(
-    activo: activo ?? this.activo,
-    silencioDesde: silencioDesde != null ? silencioDesde() : this.silencioDesde,
-    silencioHasta: silencioHasta != null ? silencioHasta() : this.silencioHasta,
-  );
-
-  Map<String, Object?> aJson() => {
-    'activo': activo,
-    'silencio_desde': silencioDesde,
-    'silencio_hasta': silencioHasta,
-  };
+  Map<String, Object?> aJson() => {'activo': activo};
 
   static PreferenciaCanal deJson(Object? json) {
     if (json is! Map) return const PreferenciaCanal();
-    return PreferenciaCanal(
-      activo: json['activo'] != false,
-      silencioDesde: (json['silencio_desde'] as num?)?.toInt(),
-      silencioHasta: (json['silencio_hasta'] as num?)?.toInt(),
-    );
+    return PreferenciaCanal(activo: json['activo'] != false);
   }
 
   @override
   bool operator ==(Object other) =>
-      other is PreferenciaCanal &&
-      other.activo == activo &&
-      other.silencioDesde == silencioDesde &&
-      other.silencioHasta == silencioHasta;
+      other is PreferenciaCanal && other.activo == activo;
 
   @override
-  int get hashCode => Object.hash(activo, silencioDesde, silencioHasta);
+  int get hashCode => activo.hashCode;
 }
 
 /// Las preferencias de todos los canales de este teléfono.
@@ -81,12 +37,11 @@ class PreferenciasCanales {
       ? const PreferenciaCanal()
       : _porCanal[canal] ?? const PreferenciaCanal();
 
-  /// ¿Se presenta ahora un aviso de [canal] en este teléfono? Un canal
-  /// obligatorio siempre se presenta.
-  bool permite(CanalAviso canal, DateTime ahora) {
+  /// ¿Se presenta un aviso de [canal] en este teléfono? Un canal obligatorio
+  /// siempre se presenta.
+  bool permite(CanalAviso canal) {
     if (canal.obligatorio) return true;
-    final p = de(canal);
-    return p.activo && !p.enSilencio(ahora);
+    return de(canal).activo;
   }
 
   PreferenciasCanales con(CanalAviso canal, PreferenciaCanal preferencia) =>

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/notificaciones/data/preferencias_de_avisos_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/ajustes_de_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_de_avisos.dart';
@@ -40,9 +41,17 @@ const _inicial = PreferenciasDeAvisos(
 class _Repo implements PreferenciasDeAvisosRepositorio {
   PreferenciasDeAvisos valor = _inicial;
   bool falla = false;
+  Object? error;
   bool fallaAlLeer = false;
   Completer<void>? espera;
-  final guardados = <({bool? general, Map<String, bool>? categorias})>[];
+  final guardados =
+      <
+        ({
+          bool? general,
+          SilencioDeAvisos? silencio,
+          Map<String, bool>? categorias,
+        })
+      >[];
 
   @override
   Future<PreferenciasDeAvisos> leer() async {
@@ -53,13 +62,20 @@ class _Repo implements PreferenciasDeAvisosRepositorio {
   @override
   Future<PreferenciasDeAvisos> guardar({
     bool? general,
+    SilencioDeAvisos? silencio,
     Map<String, bool>? categorias,
   }) async {
-    guardados.add((general: general, categorias: categorias));
+    guardados.add((
+      general: general,
+      silencio: silencio,
+      categorias: categorias,
+    ));
     await espera?.future;
+    if (error != null) throw error!;
     if (falla) throw Exception('rechazado');
     var v = valor;
     if (general != null) v = v.conGeneral(general);
+    if (silencio != null) v = v.conSilencio(silencio);
     categorias?.forEach((id, a) => v = v.conCategoria(id, activo: a));
     return valor = v;
   }
@@ -112,6 +128,31 @@ void main() {
       expect(p.categorias.last.ignoraGeneral, isTrue);
     });
 
+    test('lee el silencio con su zona y lo da por apagado si falta', () {
+      final p = PreferenciasDeAvisos.deJson({
+        'general': true,
+        'silencio': {
+          'activo': true,
+          'desde': '21:00',
+          'hasta': '05:30',
+          'zona': 'America/La_Paz',
+        },
+        'categorias': <Object>[],
+      });
+      expect(
+        p.silencio,
+        const SilencioDeAvisos(
+          activo: true,
+          desde: '21:00',
+          hasta: '05:30',
+          zona: 'America/La_Paz',
+        ),
+      );
+      final sin = PreferenciasDeAvisos.deJson({'categorias': <Object>[]});
+      expect(sin.silencio, const SilencioDeAvisos());
+      expect(sin.silencio.activo, isFalse);
+    });
+
     test('la red hace GET y PUT parcial a /api/preferencias/avisos', () async {
       final puts = <(String, Object?)>[];
       final repo = PreferenciasDeAvisosRed(
@@ -127,6 +168,21 @@ void main() {
       await repo.guardar(categorias: {'mensajes': true});
       expect(puts.map((p) => p.$1), everyElement('/api/preferencias/avisos'));
       expect(puts[0].$2, equals({'general': false}));
+      await repo.guardar(
+        silencio: const SilencioDeAvisos(
+          activo: true,
+          desde: '22:00',
+          hasta: '06:00',
+          zona: 'America/La_Paz',
+        ),
+      );
+      expect(
+        puts[2].$2,
+        equals({
+          'silencio': {'activo': true, 'desde': '22:00', 'hasta': '06:00'},
+        }),
+        reason: 'la zona es solo de lectura y no viaja',
+      );
       expect(
         puts[1].$2,
         equals({
@@ -152,6 +208,51 @@ void main() {
       await cubit.cargar();
       expect(cubit.state.carga, CargaPreferencias.lista);
       expect(cubit.state.preferencias, _inicial);
+    });
+
+    test('cambiar el silencio lo guarda en el servidor', () async {
+      await cubit.cargar();
+      await cubit.cambiarSilencio(
+        const SilencioDeAvisos(activo: true, desde: '21:30', hasta: '05:45'),
+      );
+      expect(
+        repo.guardados.single.silencio,
+        const SilencioDeAvisos(activo: true, desde: '21:30', hasta: '05:45'),
+      );
+      expect(cubit.state.preferencias!.silencio.activo, isTrue);
+    });
+
+    test('si el servidor rechaza el silencio vuelve al anterior', () async {
+      await cubit.cargar();
+      repo.falla = true;
+      await cubit.cambiarSilencio(const SilencioDeAvisos(activo: true));
+      expect(cubit.state.preferencias!.silencio.activo, isFalse);
+      expect(cubit.state.fallosAlGuardar, 1);
+    });
+
+    test('horas iguales no se envían y avisa el motivo', () async {
+      await cubit.cargar();
+      await cubit.cambiarSilencio(
+        const SilencioDeAvisos(activo: true, desde: '22:00', hasta: '22:00'),
+      );
+      expect(repo.guardados, isEmpty);
+      expect(cubit.state.fallosAlGuardar, 1);
+      expect(
+        cubit.state.mensajeError,
+        'La hora de inicio y la de fin no pueden ser iguales.',
+      );
+    });
+
+    test('un 422 del servidor muestra su mensaje', () async {
+      await cubit.cargar();
+      repo.error = const ApiExcepcionServidor(422, {
+        'message': 'El horario no es válido.',
+      });
+      await cubit.cambiarSilencio(
+        const SilencioDeAvisos(activo: true, desde: '21:00', hasta: '05:00'),
+      );
+      expect(cubit.state.mensajeError, 'El horario no es válido.');
+      expect(cubit.state.preferencias!.silencio.activo, isFalse);
     });
 
     test('si falla la carga queda en error y se puede reintentar', () async {
@@ -271,6 +372,21 @@ void main() {
       expect(find.text('Cuando se cancela una solicitud'), findsOneWidget);
       // La que ignora el general lo dice.
       expect(find.textContaining('aunque las apagues'), findsOneWidget);
+    });
+
+    testWidgets('el horario de silencio se activa y se guarda en el servidor', (
+      tester,
+    ) async {
+      await abrir(tester);
+      expect(find.textContaining('Sin horario de silencio'), findsOneWidget);
+      expect(find.byKey(const Key('silencio-desde')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pref-silencio')));
+      await tester.pumpAndSettle();
+      expect(repo.guardados.single.silencio?.activo, isTrue);
+      expect(
+        find.textContaining('No suena ningún aviso entre 22:00 y 06:00'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('apagar una categoría la guarda', (tester) async {
