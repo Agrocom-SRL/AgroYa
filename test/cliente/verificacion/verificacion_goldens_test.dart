@@ -40,7 +40,8 @@ final _estados = <String, VerificacionIdentidad>{
     siguientePaso: SiguientePasoVerificacion.subirDocumentos,
     documentosFaltantes: [
       TipoFotoVerificacion.selfie,
-      TipoFotoVerificacion.documentoIdentidad,
+      TipoFotoVerificacion.cedulaAnverso,
+      TipoFotoVerificacion.cedulaReverso,
     ],
   ),
   // Rechazada: motivo de la cuenta y de la selfie; el documento, aprobado.
@@ -58,7 +59,7 @@ final _estados = <String, VerificacionIdentidad>{
       ),
       FotoVerificacion(
         id: 1,
-        tipo: TipoFotoVerificacion.documentoIdentidad,
+        tipo: TipoFotoVerificacion.cedulaAnverso,
         estado: EstadoFotoVerificacion.aprobado,
       ),
     ],
@@ -75,7 +76,7 @@ final _estados = <String, VerificacionIdentidad>{
       ),
       FotoVerificacion(
         id: 1,
-        tipo: TipoFotoVerificacion.documentoIdentidad,
+        tipo: TipoFotoVerificacion.cedulaAnverso,
         estado: EstadoFotoVerificacion.enRevision,
       ),
     ],
@@ -87,7 +88,7 @@ final _estados = <String, VerificacionIdentidad>{
     verificadaPorOficina: true,
     documentosFaltantes: [
       TipoFotoVerificacion.selfie,
-      TipoFotoVerificacion.documentoIdentidad,
+      TipoFotoVerificacion.cedulaAnverso,
     ],
   ),
 };

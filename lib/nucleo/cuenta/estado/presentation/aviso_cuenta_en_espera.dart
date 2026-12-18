@@ -23,6 +23,8 @@ class AvisoCuentaEnEspera extends StatelessWidget {
   static String _documento(AppLocalizations l10n, String clave) =>
       switch (clave) {
         'selfie' => l10n.cuentaDocumentosSelfie,
+        'cedula_anverso' => l10n.cuentaDocumentosCedulaAnverso,
+        'cedula_reverso' => l10n.cuentaDocumentosCedulaReverso,
         'documento_identidad' => l10n.cuentaDocumentosIdentidad,
         _ => clave.replaceAll('_', ' '),
       };

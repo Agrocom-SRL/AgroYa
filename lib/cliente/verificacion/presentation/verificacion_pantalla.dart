@@ -170,7 +170,11 @@ class _Cuerpo extends StatelessWidget {
         children: const [
           EsqueletoColumnaCampo(
             separacion: PaginaPerfilCampo.separacion,
-            hijos: [EsqueletoTarjetaDocumento(), EsqueletoTarjetaDocumento()],
+            hijos: [
+              EsqueletoTarjetaDocumento(),
+              EsqueletoTarjetaDocumento(),
+              EsqueletoTarjetaDocumento(),
+            ],
           ),
         ],
       );
@@ -203,7 +207,7 @@ class _Cuerpo extends StatelessWidget {
         GrupoFilasCampo(
           key: const Key('verificacion-lista'),
           filas: [
-            for (final tipo in TipoFotoVerificacion.values)
+            for (final tipo in v.tiposAMostrar)
               _FilaFoto(tipo: tipo, estado: estado, cubit: cubit),
           ],
         ),

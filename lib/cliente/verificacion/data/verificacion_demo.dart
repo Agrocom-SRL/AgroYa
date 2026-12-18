@@ -18,7 +18,8 @@ class VerificacionDemo implements VerificacionRepositorio {
     siguientePaso: SiguientePasoVerificacion.subirDocumentos,
     documentosFaltantes: [
       TipoFotoVerificacion.selfie,
-      TipoFotoVerificacion.documentoIdentidad,
+      TipoFotoVerificacion.cedulaAnverso,
+      TipoFotoVerificacion.cedulaReverso,
     ],
   );
 
@@ -42,7 +43,7 @@ class VerificacionDemo implements VerificacionRepositorio {
 
   @override
   Future<VerificacionIdentidad> subirDocumento(CapturaVerificacion captura) =>
-      _subir(TipoFotoVerificacion.documentoIdentidad);
+      _subir(captura.tipo);
 
   Future<VerificacionIdentidad> _subir(TipoFotoVerificacion tipo) async {
     await _espera();

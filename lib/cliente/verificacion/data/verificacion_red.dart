@@ -37,7 +37,7 @@ class VerificacionRed implements VerificacionRepositorio {
   ) async {
     final cuerpo = await _http.subir(
       '$_ruta/documento',
-      campos: const {},
+      campos: {'tipo': captura.tipo.codigo},
       campoArchivo: 'archivo',
       bytes: captura.bytes,
       nombreArchivo: captura.nombreArchivo,

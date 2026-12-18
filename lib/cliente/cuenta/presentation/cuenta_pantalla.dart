@@ -17,6 +17,7 @@ import '../../contactos/domain/contactos_repositorio.dart';
 import '../../contactos/presentation/contactos_pantalla.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../../verificacion/presentation/boton_verificar_identidad.dart';
+import '../../verificacion/presentation/tarjeta_estado_cuenta.dart';
 import '../../verificacion/presentation/verificacion_pantalla.dart';
 import '../domain/cuenta_repositorio.dart';
 import '../domain/mis_datos_repositorio.dart';
@@ -192,6 +193,10 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                           ),
                         ],
                       ),
+                      if (BotonVerificarIdentidad.disponible(context)) ...[
+                        const SizedBox(height: EspaciadoCampo.xl),
+                        const EstadoCuentaClientePerfil(),
+                      ],
                       if (miCuenta.isNotEmpty) ...[
                         const SizedBox(height: EspaciadoCampo.xl),
                         GrupoFilasCampo(

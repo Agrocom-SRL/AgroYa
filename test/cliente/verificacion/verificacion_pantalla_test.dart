@@ -31,14 +31,15 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../nucleo/marketplace/dobles_foto.dart';
 
 const _selfie = Key('verificacion-selfie-accion');
-const _documento = Key('verificacion-documento_identidad-accion');
+const _documento = Key('verificacion-cedula_anverso-accion');
 
 const _sinFotos = VerificacionIdentidad(
   estado: EstadoVerificacion.pendiente,
   siguientePaso: SiguientePasoVerificacion.subirDocumentos,
   documentosFaltantes: [
     TipoFotoVerificacion.selfie,
-    TipoFotoVerificacion.documentoIdentidad,
+    TipoFotoVerificacion.cedulaAnverso,
+    TipoFotoVerificacion.cedulaReverso,
   ],
 );
 
@@ -239,18 +240,26 @@ void main() {
     expect(find.byType(PaginaPerfilCampo), findsOneWidget);
     expect(find.text('Verificación de identidad'), findsOneWidget);
     expect(find.text('Falta verificar tu identidad'), findsOneWidget);
-    expect(find.byType(FilaDocumentoCampo), findsNWidgets(2));
+    expect(find.byType(FilaDocumentoCampo), findsNWidgets(3));
     expect(find.byType(BotonPrimarioCampo), findsNothing);
     expect(find.text('Selfie'), findsOneWidget);
-    expect(find.text('Documento de identidad'), findsOneWidget);
-    expect(find.text('Falta'), findsNWidgets(2));
+    expect(find.text('Cédula, anverso'), findsOneWidget);
+    expect(find.text('Cédula, reverso'), findsOneWidget);
+    expect(find.text('Falta'), findsNWidgets(3));
     expect(find.byKey(const Key('verificacion-aviso-oficina')), findsNothing);
     await _abrir(tester, TipoFotoVerificacion.selfie);
     expect(find.text('Tomar selfie'), findsOneWidget);
     await _volver(tester);
-    await _abrir(tester, TipoFotoVerificacion.documentoIdentidad);
-    expect(find.text('Fotografiar documento'), findsOneWidget);
-    expect(find.textContaining('Carnet, licencia de conducir'), findsOneWidget);
+    await _abrir(tester, TipoFotoVerificacion.cedulaAnverso);
+    expect(find.text('Fotografiar el anverso'), findsOneWidget);
+    expect(
+      find.textContaining('El lado de la cédula con tu foto'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('licencia'), findsNothing);
+    await _volver(tester);
+    await _abrir(tester, TipoFotoVerificacion.cedulaReverso);
+    expect(find.text('Fotografiar el reverso'), findsOneWidget);
     // Nada de galería ni de «archivo»: solo cámara.
     expect(find.textContaining('Elegir de la galería'), findsNothing);
   });
@@ -272,7 +281,7 @@ void main() {
     repo.fallaAlVer = null;
     await tester.tap(find.byKey(const ValueKey('estado-reintentar')));
     await tester.pumpAndSettle();
-    expect(find.byType(FilaDocumentoCampo), findsNWidgets(2));
+    expect(find.byType(FilaDocumentoCampo), findsNWidgets(3));
   });
 
   testWidgets('un error que no es de red (403) no dice «sin conexión»', (
@@ -314,11 +323,11 @@ void main() {
     final repo = _Repo(inicial: _sinFotos);
     final selector = SelectorImagenFalso();
     await _montar(tester, repo, selector: selector);
-    await _accion(tester, TipoFotoVerificacion.documentoIdentidad);
+    await _accion(tester, TipoFotoVerificacion.cedulaAnverso);
     expect(selector.llamadas, 1);
     expect(selector.selfies, 0);
     expect(selector.galeria, 0);
-    expect(repo.subidas.single.tipo, TipoFotoVerificacion.documentoIdentidad);
+    expect(repo.subidas.single.tipo, TipoFotoVerificacion.cedulaAnverso);
     expect(repo.subidas.single.borrada, isTrue);
   });
 
@@ -406,7 +415,7 @@ void main() {
   testWidgets('el envío sin red dice que la foto no se guardó', (tester) async {
     final repo = _Repo(inicial: _sinFotos, fallaAlSubir: const SinConexion());
     await _montar(tester, repo);
-    await _accion(tester, TipoFotoVerificacion.documentoIdentidad);
+    await _accion(tester, TipoFotoVerificacion.cedulaAnverso);
     expect(find.text('No se envió'), findsOneWidget);
     expect(find.textContaining('no se envió ni se guardó'), findsOneWidget);
     expect(repo.subidas.single.borrada, isTrue);
@@ -430,7 +439,7 @@ void main() {
           ),
           const FotoVerificacion(
             id: 1,
-            tipo: TipoFotoVerificacion.documentoIdentidad,
+            tipo: TipoFotoVerificacion.cedulaAnverso,
             estado: EstadoFotoVerificacion.aprobado,
           ),
         ],
@@ -446,7 +455,7 @@ void main() {
     expect(find.text('Volver a tomar la selfie'), findsOneWidget);
     await _volver(tester);
     // El documento aprobado no se pisa: sin acción.
-    await _abrir(tester, TipoFotoVerificacion.documentoIdentidad);
+    await _abrir(tester, TipoFotoVerificacion.cedulaAnverso);
     expect(find.byKey(_documento), findsNothing);
   });
 
@@ -466,7 +475,7 @@ void main() {
             ),
             FotoVerificacion(
               id: 1,
-              tipo: TipoFotoVerificacion.documentoIdentidad,
+              tipo: TipoFotoVerificacion.cedulaAnverso,
               estado: EstadoFotoVerificacion.enRevision,
             ),
           ],
@@ -491,7 +500,7 @@ void main() {
           oficina: true,
           faltantes: const [
             TipoFotoVerificacion.selfie,
-            TipoFotoVerificacion.documentoIdentidad,
+            TipoFotoVerificacion.cedulaAnverso,
           ],
         ),
       ),
@@ -505,7 +514,7 @@ void main() {
     await _abrir(tester, TipoFotoVerificacion.selfie);
     expect(find.byKey(_selfie), findsOneWidget);
     await _volver(tester);
-    await _abrir(tester, TipoFotoVerificacion.documentoIdentidad);
+    await _abrir(tester, TipoFotoVerificacion.cedulaAnverso);
     expect(find.byKey(_documento), findsOneWidget);
   });
 
@@ -524,7 +533,7 @@ void main() {
             ),
             FotoVerificacion(
               id: 1,
-              tipo: TipoFotoVerificacion.documentoIdentidad,
+              tipo: TipoFotoVerificacion.cedulaAnverso,
               estado: EstadoFotoVerificacion.aprobado,
             ),
           ],
@@ -580,7 +589,7 @@ void main() {
 
   testWidgets('las acciones miden al menos 56', (tester) async {
     await _montar(tester, _Repo(inicial: _sinFotos));
-    for (final t in TipoFotoVerificacion.values) {
+    for (final t in TipoFotoVerificacion.pedidas) {
       expect(
         tester.getSize(find.byKey(Key('documento-${t.codigo}'))).height,
         greaterThanOrEqualTo(ObjetivoTactilCampo.guantes),
@@ -588,7 +597,7 @@ void main() {
     }
     for (final (t, k) in [
       (TipoFotoVerificacion.selfie, _selfie),
-      (TipoFotoVerificacion.documentoIdentidad, _documento),
+      (TipoFotoVerificacion.cedulaAnverso, _documento),
     ]) {
       await _abrir(tester, t);
       expect(
