@@ -2635,25 +2635,25 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos completar la operación. Vuelve a intentarlo en un momento.';
 
   @override
-  String get accesoPortadaPublicaTitulo => 'Publica tu lote en el mapa';
+  String get accesoPortadaPublicaTitulo => 'Publica tu solicitud';
 
   @override
   String get accesoPortadaPublicaDetalle =>
-      'Marca el área, define tu precio por hectárea y recibe ofertas de operadores cercanos.';
+      'Marca tu propiedad en el mapa, define tu precio por hectárea y recibe ofertas de operadores.';
 
   @override
-  String get accesoPortadaNegociaTitulo => 'Negocia hasta 5 rondas';
+  String get accesoPortadaNegociaTitulo => 'Negocia el precio';
 
   @override
   String get accesoPortadaNegociaDetalle =>
       'Cada operador acepta tu precio o contraoferta. Tú eliges con quién trabajar.';
 
   @override
-  String get accesoPortadaPagasTitulo => 'Pagas lo que se fumigó';
+  String get accesoPortadaPagasTitulo => 'Pagas lo acordado';
 
   @override
   String get accesoPortadaPagasDetalle =>
-      'Monto = hectáreas × precio acordado. El pago es directo con el operador.';
+      'El monto es las hectáreas solicitadas por el precio acordado. El pago es directo con el operador.';
 
   @override
   String get historialMesEne => 'Ene';
@@ -4719,7 +4719,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get portadaOperadorLema =>
-      'Tu trabajo como operador, también en el lote sin señal';
+      'Recibe solicitudes de fumigación y ofrece tu precio';
 
   @override
   String get portadaClienteLema =>

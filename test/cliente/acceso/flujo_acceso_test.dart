@@ -71,7 +71,7 @@ void main() {
     expect(find.byType(LogoAgroYa), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.byType(SplashPantalla), findsNothing);
-    expect(find.text('Publica tu lote en el mapa'), findsOneWidget);
+    expect(find.text('Publica tu solicitud'), findsOneWidget);
   });
 
   testWidgets('con movimiento reducido la splash no espera la animación', (
@@ -85,7 +85,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byType(SplashPantalla), findsNothing);
-    expect(find.text('Publica tu lote en el mapa'), findsOneWidget);
+    expect(find.text('Publica tu solicitud'), findsOneWidget);
   });
 
   testWidgets(
@@ -95,18 +95,18 @@ void main() {
       await _abrir(tester);
       await tester.pumpAndSettle();
 
-      expect(find.text('Publica tu lote en el mapa'), findsOneWidget);
+      expect(find.text('Publica tu solicitud'), findsOneWidget);
       await tester.tap(find.byKey(const Key('onboarding-punto-1')));
       await tester.pumpAndSettle();
-      expect(find.text('Negocia hasta 5 rondas'), findsOneWidget);
+      expect(find.text('Negocia el precio'), findsOneWidget);
 
       // También se avanza y se retrocede deslizando.
       await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
       await tester.pumpAndSettle();
-      expect(find.text('Pagas lo que se fumigó'), findsOneWidget);
+      expect(find.text('Pagas lo acordado'), findsOneWidget);
       await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
       await tester.pumpAndSettle();
-      expect(find.text('Negocia hasta 5 rondas'), findsOneWidget);
+      expect(find.text('Negocia el precio'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('onboarding-continuar')));
       await tester.pumpAndSettle();

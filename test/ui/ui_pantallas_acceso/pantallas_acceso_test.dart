@@ -37,6 +37,7 @@ import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -304,7 +305,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(cubit.state.paso, 2);
-      expect(find.text('Pagas lo que se fumigó'), findsOneWidget);
+      expect(find.text('Pagas lo acordado'), findsOneWidget);
     });
 
     testWidgets('con reducir movimiento no avanza sola', (tester) async {
@@ -356,6 +357,26 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Comenzar'), findsOneWidget);
     });
+
+    for (final tamano in [_chico, _grande]) {
+      testWidgets('el enlace de capacidades se ve completo a ${tamano.width}', (
+        tester,
+      ) async {
+        await _montar(tester, _portadas(), tamano: tamano);
+        final texto = find.descendant(
+          of: find.byKey(const Key('onboarding-capacidades')),
+          matching: find.text('Qué puedes hacer'),
+        );
+        expect(texto, findsOneWidget);
+        final render = tester.renderObject<RenderParagraph>(texto);
+        expect(render.didExceedMaxLines, isFalse);
+        // Una sola línea: sin cortar ni partir el texto.
+        expect(render.size.height, lessThan(render.text.style!.fontSize! * 2));
+        final caja = tester.getRect(texto);
+        expect(caja.left, greaterThanOrEqualTo(0));
+        expect(caja.right, lessThanOrEqualTo(tamano.width));
+      });
+    }
   });
 
   group('goldens', () {
