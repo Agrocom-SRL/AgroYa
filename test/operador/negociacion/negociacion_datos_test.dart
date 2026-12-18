@@ -262,7 +262,7 @@ void main() {
 
     test('las preferencias viajan de ida y vuelta', () {
       const p = PreferenciasAviso(
-        departamentosExcluidos: ['04', '09'],
+        departamentosTrabajo: ['07', '09'],
         tiposAplicacionExcluidos: ['desecante'],
         mensajes: false,
       );
@@ -272,11 +272,47 @@ void main() {
         isFalse,
         reason: 'el contrato vigente rechazaría la clave con 422',
       );
+      expect(
+        (json['nuevas_solicitudes'] as Map).containsKey(
+          'departamentos_excluidos',
+        ),
+        isFalse,
+        reason: 'el servidor lo rechaza con 422 filtro_desconocido',
+      );
+      expect((json['nuevas_solicitudes'] as Map)['departamentos_trabajo'], [
+        '07',
+        '09',
+      ]);
       final vuelta = MapeoNegociacion.preferencias(json);
-      expect(vuelta.departamentosExcluidos, ['04', '09']);
+      expect(vuelta.departamentosTrabajo, ['07', '09']);
       expect(vuelta.tiposAplicacionExcluidos, ['desecante']);
       expect(vuelta.mensajes, isFalse);
       expect(vuelta.nuevasSolicitudes, isTrue);
+    });
+
+    test('sin departamentos declarados el filtro viaja como null', () {
+      final json = MapeoNegociacion.preferenciasAJson(
+        const PreferenciasAviso(),
+      );
+      final nuevas = json['nuevas_solicitudes'] as Map;
+      expect(nuevas.containsKey('departamentos_trabajo'), isTrue);
+      expect(nuevas['departamentos_trabajo'], isNull);
+    });
+
+    test('la solicitud lee en_otro_departamento', () {
+      final base = {
+        'id': 1,
+        'hectareas_solicitadas': '10',
+        'precio_ha_propuesto': '100',
+      };
+      expect(MapeoNegociacion.solicitud(base).enOtroDepartamento, isFalse);
+      expect(
+        MapeoNegociacion.solicitud({
+          ...base,
+          'en_otro_departamento': true,
+        }).enOtroDepartamento,
+        isTrue,
+      );
     });
 
     test('la consulta del mapa envía solo los filtros que se pusieron', () {
@@ -455,6 +491,62 @@ void main() {
         http,
       ).guardar(const PreferenciasAviso(nuevasSolicitudes: false));
       expect(p.nuevasSolicitudes, isFalse);
+    });
+
+    test('el PUT envía el cuerpo exacto de departamentos_trabajo', () async {
+      e.servidor.responder(
+        'PUT',
+        '/api/notificaciones/preferencias',
+        cuerpo: {
+          'preferencias': {
+            'nuevas_solicitudes': {
+              'activo': true,
+              'departamentos_trabajo': ['07', '09'],
+            },
+          },
+        },
+      );
+      final p = await AvisosRed(
+        http,
+      ).guardar(const PreferenciasAviso(departamentosTrabajo: ['07', '09']));
+      expect(p.departamentosTrabajo, ['07', '09']);
+      final cuerpo =
+          e.servidor
+                  .de('PUT', '/api/notificaciones/preferencias')
+                  .single
+                  .cuerpo!
+              as Map;
+      expect(cuerpo['nuevas_solicitudes'], {
+        'activo': true,
+        'hectareas_minimas': null,
+        'departamentos_trabajo': ['07', '09'],
+        'tipos_aplicacion_excluidos': <String>[],
+      });
+    });
+
+    test('un 422 de filtro_invalido llega con su mensaje', () async {
+      e.servidor.responder(
+        'PUT',
+        '/api/notificaciones/preferencias',
+        codigo: 422,
+        cuerpo: {
+          'message': 'Elige al menos un departamento del catálogo.',
+          'codigo': 'filtro_invalido',
+        },
+      );
+      await expectLater(
+        AvisosRed(http).guardar(const PreferenciasAviso()),
+        throwsA(
+          isA<OperacionRechazada>()
+              .having((e) => e.codigo, 'codigo', 422)
+              .having((e) => e.motivo, 'motivo', 'filtro_invalido')
+              .having(
+                (e) => e.mensaje,
+                'mensaje',
+                'Elige al menos un departamento del catálogo.',
+              ),
+        ),
+      );
     });
   });
 

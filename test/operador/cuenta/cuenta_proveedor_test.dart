@@ -36,7 +36,7 @@ Map<String, dynamic> _disp(String valor, {bool? propia}) => {
 class _AvisosFalsos implements AvisosRepositorio {
   @override
   Future<PreferenciasAviso> leer() async => const PreferenciasAviso(
-    departamentosExcluidos: ['04'],
+    departamentosTrabajo: ['04'],
     tiposAplicacionExcluidos: ['desecante', 'herbicida'],
   );
 

@@ -23,12 +23,14 @@ class PreferenciasDeAvisosRed implements PreferenciasDeAvisosRepositorio {
   @override
   Future<PreferenciasDeAvisos> guardar({
     bool? general,
+    SilencioDeAvisos? silencio,
     Map<String, bool>? categorias,
   }) async => PreferenciasDeAvisos.deJson(
     await _guardar(
       ruta,
       datos: {
         'general': ?general,
+        if (silencio != null) 'silencio': silencio.aJson(),
         if (categorias != null && categorias.isNotEmpty)
           'categorias': categorias,
       },
@@ -75,10 +77,21 @@ class PreferenciasDeAvisosDemo implements PreferenciasDeAvisosRepositorio {
   @override
   Future<PreferenciasDeAvisos> guardar({
     bool? general,
+    SilencioDeAvisos? silencio,
     Map<String, bool>? categorias,
   }) async {
     var v = _valor;
     if (general != null) v = v.conGeneral(general);
+    if (silencio != null) {
+      v = v.conSilencio(
+        SilencioDeAvisos(
+          activo: silencio.activo,
+          desde: silencio.desde,
+          hasta: silencio.hasta,
+          zona: 'America/La_Paz',
+        ),
+      );
+    }
     categorias?.forEach((id, activo) => v = v.conCategoria(id, activo: activo));
     return _valor = v;
   }

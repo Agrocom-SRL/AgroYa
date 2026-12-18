@@ -5,8 +5,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/icono_burbuja_campo.dart';
 import '../../ui/componentes/pagina_perfil_campo.dart';
-import '../../ui/paleta_campo.dart';
-import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../data/almacenes_locales.dart';
 import '../domain/canal_aviso.dart';
@@ -24,7 +22,7 @@ class CanalesEstado {
 }
 
 /// Las preferencias de cada canal en este teléfono: activar o silenciar y el
-/// horario de silencio. Se guardan al momento y no necesitan red.
+/// Se guardan al momento y no necesitan red.
 class CanalesCubit extends Cubit<CanalesEstado> {
   CanalesCubit(this._store) : super(const CanalesEstado());
 
@@ -44,7 +42,7 @@ class CanalesCubit extends Cubit<CanalesEstado> {
 }
 
 /// Ajustes → Notificaciones: un canal por tarjeta, con su casilla green-100,
-/// el interruptor y el horario de silencio. Usa la plantilla de las páginas
+/// el interruptor. Usa la plantilla de las páginas
 /// del perfil ([PaginaPerfilCampo]); no tiene acción principal.
 class CanalesPantalla extends StatelessWidget {
   const CanalesPantalla({this.store, super.key});
@@ -102,38 +100,11 @@ class CanalesPantalla extends StatelessWidget {
   }
 }
 
-String _hora(int minutos) =>
-    '${(minutos ~/ 60).toString().padLeft(2, '0')}:'
-    '${(minutos % 60).toString().padLeft(2, '0')}';
-
 class _TarjetaCanal extends StatelessWidget {
   const _TarjetaCanal({required this.canal, required this.preferencia});
 
   final CanalAviso canal;
   final PreferenciaCanal preferencia;
-
-  Future<void> _elegirHora(BuildContext context, {required bool desde}) async {
-    final cubit = context.read<CanalesCubit>();
-    final actual =
-        (desde ? preferencia.silencioDesde : preferencia.silencioHasta) ??
-        (desde ? 22 * 60 : 6 * 60);
-    final hora = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: actual ~/ 60, minute: actual % 60),
-    );
-    if (hora == null) return;
-    final minutos = hora.hour * 60 + hora.minute;
-    final otro =
-        (desde ? preferencia.silencioHasta : preferencia.silencioDesde) ??
-        (desde ? 6 * 60 : 22 * 60);
-    await cubit.cambiar(
-      canal,
-      preferencia.copiarCon(
-        silencioDesde: () => desde ? minutos : otro,
-        silencioHasta: () => desde ? otro : minutos,
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -181,118 +152,7 @@ class _TarjetaCanal extends StatelessWidget {
               ),
             ],
           ),
-          if (preferencia.activo) ...[
-            const Divider(height: EspaciadoCampo.xl),
-            Text(
-              preferencia.tieneHorario
-                  ? l10n.avisosHorarioSilencioDetalle(
-                      _hora(preferencia.silencioDesde!),
-                      _hora(preferencia.silencioHasta!),
-                    )
-                  : l10n.avisosSinHorario,
-              style: EscalaPaginaCampo.secundario(context),
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            Wrap(
-              spacing: EspaciadoCampo.s,
-              runSpacing: EspaciadoCampo.s,
-              children: [
-                _CuadroHora(
-                  key: ValueKey('desde-${canal.codigo}'),
-                  onPressed: () => _elegirHora(context, desde: true),
-                  etiqueta: l10n.avisosHorarioDesde,
-                  hora: _hora(preferencia.silencioDesde ?? 22 * 60),
-                ),
-                _CuadroHora(
-                  key: ValueKey('hasta-${canal.codigo}'),
-                  onPressed: () => _elegirHora(context, desde: false),
-                  etiqueta: l10n.avisosHorarioHasta,
-                  hora: _hora(preferencia.silencioHasta ?? 6 * 60),
-                ),
-                if (preferencia.tieneHorario)
-                  TextButton(
-                    key: ValueKey('quitar-${canal.codigo}'),
-                    onPressed: () => cubit.cambiar(
-                      canal,
-                      preferencia.copiarCon(
-                        silencioDesde: () => null,
-                        silencioHasta: () => null,
-                      ),
-                    ),
-                    child: Text(l10n.avisosQuitarHorario),
-                  ),
-              ],
-            ),
-          ],
         ],
-      ),
-    );
-  }
-}
-
-/// Cuadro de una hora del horario de silencio: casi cuadrado (radio
-/// [RadioCampo.cuadro]), con fondo y borde ámbar suave y la hora en el ámbar
-/// de texto de la paleta (`alerta`, ≥ 4,5:1 sobre su contenedor), igual en
-/// las dos apps. Alto táctil de [ObjetivoTactilCampo.minimo].
-class _CuadroHora extends StatelessWidget {
-  const _CuadroHora({
-    required this.etiqueta,
-    required this.hora,
-    required this.onPressed,
-    super.key,
-  });
-
-  final String etiqueta;
-  final String hora;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.cuadro);
-    return Semantics(
-      button: true,
-      label: '$etiqueta $hora',
-      excludeSemantics: true,
-      child: Material(
-        color: paleta.ambarContenedor,
-        shape: RoundedRectangleBorder(
-          borderRadius: forma,
-          side: BorderSide(color: paleta.focoAmbar),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ObjetivoTactilCampo.minimo,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.l,
-                vertical: EspaciadoCampo.s,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    etiqueta,
-                    style: EscalaPaginaCampo.secundario(
-                      context,
-                    ).copyWith(color: paleta.alerta),
-                  ),
-                  const SizedBox(width: EspaciadoCampo.s),
-                  Text(
-                    hora,
-                    style: TipografiaCampo.cifraMedia.copyWith(
-                      color: paleta.alerta,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

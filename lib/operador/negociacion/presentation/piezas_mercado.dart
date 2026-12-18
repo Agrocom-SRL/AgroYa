@@ -58,6 +58,13 @@ List<Widget> insigniasDeSolicitud(
         tono: TonoEstado.alerta,
         icono: Icons.priority_high_rounded,
       ),
+    if (s.enOtroDepartamento)
+      ChipEstadoMarketplace(
+        key: const ValueKey('insignia-otro-departamento'),
+        etiqueta: l10n.operadorMercadoEnOtroDepartamento,
+        tono: TonoEstado.info,
+        icono: Icons.map_outlined,
+      ),
     if (venceHoy(s, ahora))
       ChipEstadoMarketplace(
         etiqueta: l10n.proveedorNegociacionVenceHoy,
