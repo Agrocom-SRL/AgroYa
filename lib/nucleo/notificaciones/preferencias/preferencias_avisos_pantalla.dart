@@ -43,9 +43,13 @@ class PreferenciasAvisosPantalla extends StatelessWidget {
       create: (_) => PreferenciasAvisosCubit(repositorio)..cargar(),
       child: BlocListener<PreferenciasAvisosCubit, PreferenciasAvisosEstado>(
         listenWhen: (a, b) => b.fallosAlGuardar > a.fallosAlGuardar,
-        listener: (context, _) => ScaffoldMessenger.of(context)
+        listener: (context, estado) => ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(l10n.prefAvisosErrorGuardar))),
+          ..showSnackBar(
+            SnackBar(
+              content: Text(estado.mensajeError ?? l10n.prefAvisosErrorGuardar),
+            ),
+          ),
         child: PaginaPerfilCampo(
           titulo: l10n.prefAvisosTitulo,
           etiquetaVolver: l10n.componentesVolver,
@@ -222,12 +226,14 @@ class _TarjetaSilencio extends StatelessWidget {
             CuadroHoraCampo(
               key: const Key('silencio-desde'),
               onPressed: () => _elegirHora(context, desde: true),
+              atenuado: !silencio.activo,
               etiqueta: l10n.avisosHorarioDesde,
               hora: silencio.desde,
             ),
             CuadroHoraCampo(
               key: const Key('silencio-hasta'),
               onPressed: () => _elegirHora(context, desde: false),
+              atenuado: !silencio.activo,
               etiqueta: l10n.avisosHorarioHasta,
               hora: silencio.hasta,
             ),
