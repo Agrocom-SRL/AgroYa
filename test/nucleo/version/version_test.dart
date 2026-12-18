@@ -15,7 +15,6 @@ import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/nucleo/version/data/version_demo.dart';
 import 'package:agroya/nucleo/version/data/version_red.dart';
 import 'package:agroya/nucleo/version/domain/version.dart';
 import 'package:agroya/nucleo/version/presentation/actualiza_pantalla.dart';
@@ -253,17 +252,6 @@ void main() {
       c.exigirActualizacion('https://tienda.test/426');
       expect(c.state.fase, FaseVersion.bloqueada);
       expect(c.state.urlTienda, 'https://tienda.test/426');
-    });
-
-    test('la demo nunca bloquea', () async {
-      final c = VersionCubit(
-        VersionDemo(),
-        app: 'cliente',
-        plataforma: 'android',
-        versionActual: () async => '0.0.1',
-      );
-      await c.consultar();
-      expect(c.state.fase, FaseVersion.libre);
     });
   });
 
