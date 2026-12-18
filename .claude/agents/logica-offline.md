@@ -9,7 +9,7 @@ Implementás las reglas de dominio y los repositorios de `AgroYa`. Las dos apps 
 
 Leé primero:
 - `CLAUDE.md` y `docs/vision.md` de este repo, y el ADR 0030.
-- `docs/especificacion/negociacion-contrato.md` y `docs/api/openapi.yaml` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`).
+- `docs/especificacion/negociacion-contrato.md` y `docs/api/openapi.yaml` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/AgroYa-web`).
 - El skill `contrato-api` antes de depender de un endpoint.
 
 Reglas de trabajo:

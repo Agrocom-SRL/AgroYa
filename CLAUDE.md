@@ -2,7 +2,7 @@
 
 Este repo es la app móvil de Agrocom: **Flutter, una sola base de código con dos flavors** — `cliente` y `operador`. Agrocom es un marketplace de servicio de fumigación con drones donde el precio se negocia: el cliente publica una solicitud con un precio por hectárea, los proveedores (operadores propios de Agrocom, operadores independientes y dueños de drones) aceptan o contraofertan, el cliente elige, y los drones son los «vehículos». Agrocom es el nexo y el registro del estado y del resultado; lo operativo en el lote lo acuerdan en persona las partes. Es el hermano de `agroya-web` (motor del marketplace y web admin, Laravel) — mismo dueño, mismos agentes de IA como implementadores principales.
 
-**La fuente de verdad del contrato no vive en este repo.** Vive en `agroya-web`, clonado en esta misma máquina en `/Applications/MAMP/htdocs/agroya-web`: `docs/api/openapi.yaml` es el contrato de API que este repo consume (se regenera allá; acá nunca se edita a mano). `docs/vision.md` de este repo da el panorama completo del producto. Si la ruta del otro repo cambia, se actualiza acá y en `docs/vision.md`.
+**La fuente de verdad del contrato no vive en este repo.** Vive en `agroya-web`, clonado en esta misma máquina en `/Applications/MAMP/htdocs/AgroYa-web`: `docs/api/openapi.yaml` es el contrato de API que este repo consume (se regenera allá; acá nunca se edita a mano). `docs/vision.md` de este repo da el panorama completo del producto. Si la ruta del otro repo cambia, se actualiza acá y en `docs/vision.md`.
 
 ## Política de marketplace vista desde la app
 

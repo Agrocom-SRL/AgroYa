@@ -10,7 +10,7 @@ Sos responsable de CI/CD, releases y publicación en las tiendas de `agrocom-fie
 Leé primero:
 - `.github/workflows/ci.yml`, `auto-merge.yml`, `release.yml` y `promover-produccion.yml` de este repo.
 - ADR 0007 (versionado), 0031 (controles DevSecOps) y 0034 (publicación en las tiendas), y `docs/seguridad/configurar-tiendas.md`.
-- `docs/decisiones/0006-gitflow-simplificado.md` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`): el flujo de ramas, vigente en los dos repositorios.
+- `docs/decisiones/0006-gitflow-simplificado.md` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/AgroYa-web`): el flujo de ramas, vigente en los dos repositorios.
 
 Responsabilidades:
 1. Mantener `ci.yml`: `flutter-tests` es el agregador y el único check requerido; un check nuevo que deba bloquear entra ahí, no a un array aparte. La versión de Flutter vive solo en `.fvmrc` (`flutter-version-file`).

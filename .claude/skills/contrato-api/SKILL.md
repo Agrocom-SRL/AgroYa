@@ -7,7 +7,7 @@ description: Cómo se publica el contrato de API (openapi.yaml, generado en agro
 
 ## Quién escribe qué
 
-- **El contrato lo genera `agroya-web`**, code-first: los atributos `OA\...` en los controllers, form requests y resources producen `docs/api/openapi.yaml` (ADR 0014 de ese repo, ruta local `/Applications/MAMP/htdocs/agroya-web`). Se regenera con `composer openapi` y se versiona. **Acá nunca se edita a mano.**
+- **El contrato lo genera `agroya-web`**, code-first: los atributos `OA\...` en los controllers, form requests y resources producen `docs/api/openapi.yaml` (ADR 0014 de ese repo, ruta local `/Applications/MAMP/htdocs/AgroYa-web`). Se regenera con `composer openapi` y se versiona. **Acá nunca se edita a mano.**
 - **La app lo consume a mano** (ADR 0001 de este repo): `lib/nucleo/api/ApiClient` sobre `dio`, DTOs mapeados a mano en `mapeo_*.dart` (sin `freezed` ni `json_serializable`; dinero y hectáreas con `Decimal.tryParse`), errores mapeados a `ApiExcepcion` (`ApiExcepcionRed`, `ApiExcepcionServidor`, `ApiExcepcionDesconocida`). No se genera el cliente desde el YAML.
 
 ## Regla de dependencia

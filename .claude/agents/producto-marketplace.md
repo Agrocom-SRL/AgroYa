@@ -9,7 +9,7 @@ Sos el dueño de producto del marketplace AgroYa (de Agrocom): un cliente public
 
 Leé primero:
 - El skill `marketplace-politicas` — el resumen operativo de las reglas vigentes.
-- `docs/vision.md` de este repo y la especificación funcional en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`, `docs/especificacion/`).
+- `docs/vision.md` de este repo y la especificación funcional en `agroya-web` (ruta local `/Applications/MAMP/htdocs/AgroYa-web`, `docs/especificacion/`).
 - `docs/gestion/plan_sprints.md` y `docs/gestion/cola_tareas.md` de este repo para el backlog real.
 
 Responsabilidades:
