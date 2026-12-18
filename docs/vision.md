@@ -1,6 +1,6 @@
 # Visión del producto — `AgroYa`
 
-Este documento orienta a quien empieza a trabajar en este repo. Describe el producto, las dos superficies móviles y lo que cada una hace. Las reglas de trabajo están en `CLAUDE.md`; las decisiones de arquitectura, en `docs/decisiones/`; el contrato de API, en `docs/api/openapi.yaml` de `agroya-web` (ruta local: `/Applications/MAMP/htdocs/agroya-web`), con los estados, reglas y recursos de la negociación en `docs/especificacion/negociacion-contrato.md` de ese repo. Si este documento y el contrato no coinciden, manda el contrato.
+Este documento orienta a quien empieza a trabajar en este repo. Describe el producto, las dos superficies móviles y lo que cada una hace. Las reglas de trabajo están en `CLAUDE.md`; las decisiones de arquitectura, en `docs/decisiones/`; el contrato de API, en `docs/api/openapi.yaml` de `agroya-web` (ruta local: `/Applications/MAMP/htdocs/AgroYa-web`), con los estados, reglas y recursos de la negociación en `docs/especificacion/negociacion-contrato.md` de ese repo. Si este documento y el contrato no coinciden, manda el contrato.
 
 ## Qué es AgroYa
 
@@ -80,7 +80,7 @@ El contrato completo está en `docs/api/openapi.yaml` de `agroya-web`, generado 
 
 ## Publicación en las tiendas y privacidad
 
-Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuenta, permisos, contenido de usuarios, edad y cuentas para los revisores, el mapa de datos que las apps recogen y el panorama de protección de datos en Latinoamérica están en `docs/politicas/tiendas-y-privacidad.md` de `agroya-web` (`/Applications/MAMP/htdocs/agroya-web`), que es la fuente de verdad, con la decisión en el ADR 0047 de ese repo y el de las apps en el ADR 0025 de este. No es asesoría legal. El dueño decidió ajustarse a lo que las tiendas exigen. Lo que toca a las apps:
+Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuenta, permisos, contenido de usuarios, edad y cuentas para los revisores, el mapa de datos que las apps recogen y el panorama de protección de datos en Latinoamérica están en `docs/politicas/tiendas-y-privacidad.md` de `agroya-web` (`/Applications/MAMP/htdocs/AgroYa-web`), que es la fuente de verdad, con la decisión en el ADR 0047 de ese repo y el de las apps en el ADR 0025 de este. No es asesoría legal. El dueño decidió ajustarse a lo que las tiendas exigen. Lo que toca a las apps:
 
 - **«Eliminar mi cuenta»** dentro de cada app (Perfil, Privacidad y datos): se confirma solo con un código de 6 dígitos que llega por el medio que la persona elige, 7 días para arrepentirse, anonimización de los datos personales en el servidor y una página web para quien no puede entrar. Se conservan, declarados, la selfie y el documento 90 días (12 meses con antecedentes), un registro mínimo antifraude y los servicios y calificaciones sin datos identificables.
 - **Reportar y bloquear en el chat.** Reportar un mensaje, la conversación o una foto abre un reclamo de conducta que soporte atiende leyendo solo lo reportado; bloquear cierra el chat y la negociación y oculta las solicitudes del otro, sin romper un servicio adjudicado.

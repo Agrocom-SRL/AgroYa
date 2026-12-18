@@ -5,8 +5,8 @@
 			"path": "."
 		},
 		{
-			"name": "agroya-web (backend + panel, Laravel)",
-			"path": "/Applications/MAMP/htdocs/agroya-web"
+			"name": "AgroYa-web (backend + panel, Laravel)",
+			"path": "/Applications/MAMP/htdocs/AgroYa-web"
 		}
 	],
 	"settings": {
