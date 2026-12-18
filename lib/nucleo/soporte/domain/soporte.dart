@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
 /// De qué trata un ticket (`categoria` del contrato). No es el reclamo de un
-/// servicio entre cliente y operador: ese vive en el servicio.
+/// servicio entre cliente y operador: ese vive en el servicio. [reclamo] ya no
+/// se puede elegir al escribir (ver [seleccionables]), pero los tickets viejos
+/// que el servidor devuelve con esa categoría se siguen mostrando.
 enum CategoriaTicket {
   reclamo('reclamo'),
   queja('queja'),
@@ -13,6 +15,12 @@ enum CategoriaTicket {
 
   /// Lo que viaja en el cuerpo de la API.
   final String valor;
+
+  /// Las categorías que la persona puede elegir al escribir a soporte.
+  static List<CategoriaTicket> get seleccionables => [
+    for (final c in values)
+      if (c != reclamo) c,
+  ];
 
   static CategoriaTicket desde(Object? valor) => values.firstWhere(
     (c) => c.valor == valor,

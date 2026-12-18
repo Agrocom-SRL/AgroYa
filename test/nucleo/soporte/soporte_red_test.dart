@@ -72,6 +72,15 @@ void main() {
   });
 
   group('mapeo del ticket', () {
+    test('un ticket viejo con categoría reclamo se sigue leyendo', () {
+      expect(CategoriaTicket.desde('reclamo'), CategoriaTicket.reclamo);
+      expect(
+        CategoriaTicket.seleccionables,
+        isNot(contains(CategoriaTicket.reclamo)),
+      );
+      expect(CategoriaTicket.seleccionables, hasLength(4));
+    });
+
     test('lee el detalle con su hilo, el autor y las capturas', () {
       final t = MapeoSoporte.ticket(_ticket())!;
       expect(t.id, 14);
