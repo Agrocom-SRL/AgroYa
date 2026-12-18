@@ -2157,6 +2157,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaDocumentosSelfie => 'tu selfie';
 
   @override
+  String get cuentaDocumentosCedulaAnverso => 'el anverso de tu cédula';
+
+  @override
+  String get cuentaDocumentosCedulaReverso => 'el reverso de tu cédula';
+
+  @override
   String get cuentaDocumentosIdentidad => 'tu documento de identidad';
 
   @override
@@ -7702,14 +7708,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verificacionTitulo => 'Verificación de identidad';
 
   @override
-  String get verificacionFilaDetalle => 'Selfie y documento de identidad';
+  String get verificacionFilaDetalle => 'Selfie y cédula por los dos lados';
+
+  @override
+  String get estadoCuentaClienteTitulo => 'Estado de la cuenta';
+
+  @override
+  String get estadoCuentaClienteFalta => 'Te falta enviar';
+
+  @override
+  String get estadoCuentaClienteAbrir => 'Completar verificación';
+
+  @override
+  String get estadoCuentaClienteSinRed =>
+      'Sin conexión. Conéctate para ver el estado de tu cuenta.';
 
   @override
   String get verificacionBoton => 'Verificar mi identidad';
 
   @override
   String get verificacionIntro =>
-      'Necesitamos tu selfie y una foto de tu documento de identidad. Se envían por conexión segura y no se guardan en tu teléfono.';
+      'Necesitamos tu selfie y tu cédula de identidad por los dos lados. Se envían por conexión segura y no se guardan en tu teléfono.';
 
   @override
   String get verificacionPasoSubirTitulo => 'Falta verificar tu identidad';
@@ -7719,7 +7738,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verificacionPasoRevisionDetalle =>
-      'Un administrador revisa tu selfie y tu documento. Te avisamos cuando termine.';
+      'Un administrador revisa tu selfie y tu cédula. Te enviamos una notificación cuando termine.';
 
   @override
   String get verificacionPasoCorregirTitulo => 'Corrige lo que observamos';
@@ -7765,7 +7784,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verificacionDescripcionDocumento =>
-      'Carnet, licencia de conducir o pasaporte. Una foto con la cámara, legible y sin reflejos.';
+      'Tu documento de identidad, ya enviado y aprobado.';
+
+  @override
+  String get verificacionTipoCedulaAnverso => 'Cédula, anverso';
+
+  @override
+  String get verificacionDescripcionCedulaAnverso =>
+      'El lado de la cédula con tu foto. Tómala con la cámara, legible y sin reflejos. No se puede elegir de la galería.';
+
+  @override
+  String get verificacionTipoCedulaReverso => 'Cédula, reverso';
+
+  @override
+  String get verificacionDescripcionCedulaReverso =>
+      'El otro lado de la cédula. Tómala con la cámara, legible y sin reflejos. No se puede elegir de la galería.';
+
+  @override
+  String get verificacionAccionCedulaAnverso => 'Fotografiar el anverso';
+
+  @override
+  String get verificacionAccionCedulaReverso => 'Fotografiar el reverso';
 
   @override
   String get verificacionAccionSelfie => 'Tomar selfie';

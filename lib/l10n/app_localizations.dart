@@ -3663,6 +3663,18 @@ abstract class AppLocalizations {
   /// **'tu selfie'**
   String get cuentaDocumentosSelfie;
 
+  /// No description provided for @cuentaDocumentosCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'el anverso de tu cédula'**
+  String get cuentaDocumentosCedulaAnverso;
+
+  /// No description provided for @cuentaDocumentosCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'el reverso de tu cédula'**
+  String get cuentaDocumentosCedulaReverso;
+
   /// No description provided for @cuentaDocumentosIdentidad.
   ///
   /// In es, this message translates to:
@@ -12517,8 +12529,32 @@ abstract class AppLocalizations {
   /// No description provided for @verificacionFilaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Selfie y documento de identidad'**
+  /// **'Selfie y cédula por los dos lados'**
   String get verificacionFilaDetalle;
+
+  /// No description provided for @estadoCuentaClienteTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de la cuenta'**
+  String get estadoCuentaClienteTitulo;
+
+  /// No description provided for @estadoCuentaClienteFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'Te falta enviar'**
+  String get estadoCuentaClienteFalta;
+
+  /// No description provided for @estadoCuentaClienteAbrir.
+  ///
+  /// In es, this message translates to:
+  /// **'Completar verificación'**
+  String get estadoCuentaClienteAbrir;
+
+  /// No description provided for @estadoCuentaClienteSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Conéctate para ver el estado de tu cuenta.'**
+  String get estadoCuentaClienteSinRed;
 
   /// No description provided for @verificacionBoton.
   ///
@@ -12529,7 +12565,7 @@ abstract class AppLocalizations {
   /// No description provided for @verificacionIntro.
   ///
   /// In es, this message translates to:
-  /// **'Necesitamos tu selfie y una foto de tu documento de identidad. Se envían por conexión segura y no se guardan en tu teléfono.'**
+  /// **'Necesitamos tu selfie y tu cédula de identidad por los dos lados. Se envían por conexión segura y no se guardan en tu teléfono.'**
   String get verificacionIntro;
 
   /// No description provided for @verificacionPasoSubirTitulo.
@@ -12547,7 +12583,7 @@ abstract class AppLocalizations {
   /// No description provided for @verificacionPasoRevisionDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Un administrador revisa tu selfie y tu documento. Te avisamos cuando termine.'**
+  /// **'Un administrador revisa tu selfie y tu cédula. Te enviamos una notificación cuando termine.'**
   String get verificacionPasoRevisionDetalle;
 
   /// No description provided for @verificacionPasoCorregirTitulo.
@@ -12625,8 +12661,44 @@ abstract class AppLocalizations {
   /// No description provided for @verificacionDescripcionDocumento.
   ///
   /// In es, this message translates to:
-  /// **'Carnet, licencia de conducir o pasaporte. Una foto con la cámara, legible y sin reflejos.'**
+  /// **'Tu documento de identidad, ya enviado y aprobado.'**
   String get verificacionDescripcionDocumento;
+
+  /// No description provided for @verificacionTipoCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula, anverso'**
+  String get verificacionTipoCedulaAnverso;
+
+  /// No description provided for @verificacionDescripcionCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'El lado de la cédula con tu foto. Tómala con la cámara, legible y sin reflejos. No se puede elegir de la galería.'**
+  String get verificacionDescripcionCedulaAnverso;
+
+  /// No description provided for @verificacionTipoCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula, reverso'**
+  String get verificacionTipoCedulaReverso;
+
+  /// No description provided for @verificacionDescripcionCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'El otro lado de la cédula. Tómala con la cámara, legible y sin reflejos. No se puede elegir de la galería.'**
+  String get verificacionDescripcionCedulaReverso;
+
+  /// No description provided for @verificacionAccionCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotografiar el anverso'**
+  String get verificacionAccionCedulaAnverso;
+
+  /// No description provided for @verificacionAccionCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotografiar el reverso'**
+  String get verificacionAccionCedulaReverso;
 
   /// No description provided for @verificacionAccionSelfie.
   ///

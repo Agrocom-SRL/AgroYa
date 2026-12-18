@@ -13,8 +13,9 @@ abstract interface class VerificacionRepositorio {
   /// 10 minutos. Devuelve la verificación actualizada.
   Future<VerificacionIdentidad> subirSelfie(CapturaVerificacion captura);
 
-  /// `PUT /api/verificacion/documento`. Devuelve la verificación
-  /// actualizada.
+  /// `PUT /api/verificacion/documento` con `tipo` (`cedula_anverso` o
+  /// `cedula_reverso`, el de la captura): una llamada por cada lado. Devuelve
+  /// la verificación actualizada.
   Future<VerificacionIdentidad> subirDocumento(CapturaVerificacion captura);
 
   /// `DELETE /api/verificacion/documentos/{id}`: anula una foto que nadie

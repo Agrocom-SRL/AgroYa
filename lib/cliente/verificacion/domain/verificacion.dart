@@ -20,19 +20,30 @@ enum SiguientePasoVerificacion {
   baja,
 }
 
-/// Las dos fotos de la verificación del cliente.
+/// Las fotos de la verificación del cliente: la selfie y la cédula por los dos
+/// lados, siempre con la cámara. [documentoIdentidad] es el documento anterior
+/// de un cliente ya aprobado (ADR 0098 de la API): solo se muestra, no se pide.
 enum TipoFotoVerificacion {
   selfie,
+  cedulaAnverso,
+  cedulaReverso,
   documentoIdentidad;
+
+  /// Lo que se le pide a un cliente nuevo, en este orden.
+  static const pedidas = [selfie, cedulaAnverso, cedulaReverso];
 
   /// El valor del contrato (`documentos_faltantes`, `documentos[].tipo`).
   String get codigo => switch (this) {
     selfie => 'selfie',
+    cedulaAnverso => 'cedula_anverso',
+    cedulaReverso => 'cedula_reverso',
     documentoIdentidad => 'documento_identidad',
   };
 
   static TipoFotoVerificacion? desdeCodigo(Object? valor) => switch (valor) {
     'selfie' => selfie,
+    'cedula_anverso' => cedulaAnverso,
+    'cedula_reverso' => cedulaReverso,
     'documento_identidad' => documentoIdentidad,
     _ => null,
   };
@@ -115,6 +126,13 @@ class VerificacionIdentidad {
   /// La selfie y el documento con sus versiones; vacío si el servidor no los
   /// informa.
   final List<RequisitoVerificacion> requisitos;
+
+  /// Qué filas mostrar: lo que informa el servidor y, sin requisitos, lo que
+  /// se pide a un cliente nuevo. Un cliente aprobado con su documento anterior
+  /// ve «Documento de identidad» en lugar de las dos caras.
+  List<TipoFotoVerificacion> get tiposAMostrar => requisitos.isEmpty
+      ? TipoFotoVerificacion.pedidas
+      : [for (final r in requisitos) r.tipo];
 
   RequisitoVerificacion? requisito(TipoFotoVerificacion tipo) {
     for (final r in requisitos) {

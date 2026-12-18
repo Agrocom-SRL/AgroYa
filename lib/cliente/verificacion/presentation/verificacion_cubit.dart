@@ -184,6 +184,8 @@ class VerificacionCubit extends Cubit<VerificacionEstado> {
     try {
       final v = switch (tipo) {
         TipoFotoVerificacion.selfie => await _repositorio.subirSelfie(captura),
+        TipoFotoVerificacion.cedulaAnverso ||
+        TipoFotoVerificacion.cedulaReverso ||
         TipoFotoVerificacion.documentoIdentidad =>
           await _repositorio.subirDocumento(captura),
       };

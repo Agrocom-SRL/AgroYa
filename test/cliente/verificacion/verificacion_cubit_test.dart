@@ -117,7 +117,7 @@ void main() {
         final selector = SelectorImagenFalso();
         final cubit = _cubit(VerificacionDemo(), selector: selector);
         final captura = await cubit.tomar(
-          TipoFotoVerificacion.documentoIdentidad,
+          TipoFotoVerificacion.cedulaAnverso,
           alDenegar: () {},
         );
         expect(captura, isNotNull);
@@ -265,7 +265,7 @@ void main() {
       );
       final (cubit, captura) = await preparar(
         repo,
-        TipoFotoVerificacion.documentoIdentidad,
+        TipoFotoVerificacion.cedulaAnverso,
       );
       await cubit.enviar(captura);
       expect(cubit.state.fallo!.mensaje, 'Documento ya aprobado.');

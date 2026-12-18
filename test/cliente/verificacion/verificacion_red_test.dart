@@ -19,7 +19,7 @@ Map<String, Object?> _cuerpo({
   String estado = 'pendiente',
   String? motivo,
   String paso = 'subir_documentos',
-  List<String> faltantes = const ['selfie', 'documento_identidad'],
+  List<String> faltantes = const ['selfie', 'cedula_anverso', 'cedula_reverso'],
   bool oficina = false,
   List<Map<String, Object?>> documentos = const [],
 }) => {
@@ -57,7 +57,8 @@ void main() {
       expect(v.siguientePaso, SiguientePasoVerificacion.subirDocumentos);
       expect(v.documentosFaltantes, [
         TipoFotoVerificacion.selfie,
-        TipoFotoVerificacion.documentoIdentidad,
+        TipoFotoVerificacion.cedulaAnverso,
+        TipoFotoVerificacion.cedulaReverso,
       ]);
       expect(v.verificadaPorOficina, isFalse);
       expect(v.fotos, isEmpty);
@@ -111,7 +112,7 @@ void main() {
       expect(v.estado, EstadoVerificacion.aprobado);
       expect(v.siguientePaso, SiguientePasoVerificacion.listo);
       expect(v.verificadaPorOficina, isTrue);
-      expect(v.documentosFaltantes, hasLength(2));
+      expect(v.documentosFaltantes, hasLength(3));
     });
 
     test('en revisión, suspendido y baja', () {
@@ -194,7 +195,7 @@ void main() {
     );
 
     test(
-      'documento: POST con _method=PUT y multipart solo con «archivo»',
+      'documento: POST con _method=PUT y multipart con «tipo» y «archivo»',
       () async {
         red.servidor.responder(
           'POST',
@@ -202,13 +203,16 @@ void main() {
           cuerpo: _cuerpo(paso: 'en_revision', faltantes: const []),
         );
         final v = await repo.subirDocumento(
-          _captura(TipoFotoVerificacion.documentoIdentidad),
+          _captura(TipoFotoVerificacion.cedulaReverso),
         );
         expect(v.siguientePaso, SiguientePasoVerificacion.enRevision);
         final form =
             red.servidor.de('POST', '/api/verificacion/documento').single.cuerpo
                 as FormData;
-        expect(form.fields.map((e) => '${e.key}=${e.value}'), ['_method=PUT']);
+        expect(form.fields.map((e) => '${e.key}=${e.value}'), [
+          'tipo=cedula_reverso',
+          '_method=PUT',
+        ]);
         expect(form.files.single.key, 'archivo');
       },
     );

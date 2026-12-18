@@ -22,11 +22,17 @@ enum EtapaFoto {
 extension TextosTipoFotoVerificacion on TipoFotoVerificacion {
   String etiqueta(AppLocalizations l10n) => switch (this) {
     TipoFotoVerificacion.selfie => l10n.verificacionTipoSelfie,
+    TipoFotoVerificacion.cedulaAnverso => l10n.verificacionTipoCedulaAnverso,
+    TipoFotoVerificacion.cedulaReverso => l10n.verificacionTipoCedulaReverso,
     TipoFotoVerificacion.documentoIdentidad => l10n.verificacionTipoDocumento,
   };
 
   String descripcion(AppLocalizations l10n) => switch (this) {
     TipoFotoVerificacion.selfie => l10n.verificacionDescripcionSelfie,
+    TipoFotoVerificacion.cedulaAnverso =>
+      l10n.verificacionDescripcionCedulaAnverso,
+    TipoFotoVerificacion.cedulaReverso =>
+      l10n.verificacionDescripcionCedulaReverso,
     TipoFotoVerificacion.documentoIdentidad =>
       l10n.verificacionDescripcionDocumento,
   };
@@ -34,12 +40,16 @@ extension TextosTipoFotoVerificacion on TipoFotoVerificacion {
   /// Ícono de la casilla del tipo (nunca la foto misma).
   IconData get icono => switch (this) {
     TipoFotoVerificacion.selfie => Icons.face_retouching_natural_outlined,
+    TipoFotoVerificacion.cedulaAnverso ||
+    TipoFotoVerificacion.cedulaReverso ||
     TipoFotoVerificacion.documentoIdentidad => Icons.badge_outlined,
   };
 
   /// Ilustración de la pantalla de la foto mientras no hay nada enviado.
   IlustracionCampo get ilustracion => switch (this) {
     TipoFotoVerificacion.selfie => IlustracionCampo.documentoSelfie,
+    TipoFotoVerificacion.cedulaAnverso ||
+    TipoFotoVerificacion.cedulaReverso ||
     TipoFotoVerificacion.documentoIdentidad => IlustracionCampo.documentoCedula,
   };
 
@@ -49,14 +59,24 @@ extension TextosTipoFotoVerificacion on TipoFotoVerificacion {
   )) {
     (TipoFotoVerificacion.selfie, false) => l10n.verificacionAccionSelfie,
     (TipoFotoVerificacion.selfie, true) => l10n.verificacionAccionSelfieRepetir,
+    (TipoFotoVerificacion.cedulaAnverso, false) =>
+      l10n.verificacionAccionCedulaAnverso,
+    (TipoFotoVerificacion.cedulaReverso, false) =>
+      l10n.verificacionAccionCedulaReverso,
     (TipoFotoVerificacion.documentoIdentidad, false) =>
       l10n.verificacionAccionDocumento,
-    (TipoFotoVerificacion.documentoIdentidad, true) =>
-      l10n.verificacionAccionDocumentoRepetir,
+    (TipoFotoVerificacion.cedulaAnverso, true) ||
+    (TipoFotoVerificacion.cedulaReverso, true) ||
+    (
+      TipoFotoVerificacion.documentoIdentidad,
+      true,
+    ) => l10n.verificacionAccionDocumentoRepetir,
   };
 
   IconData get iconoAccion => switch (this) {
     TipoFotoVerificacion.selfie => Icons.photo_camera_front_outlined,
+    TipoFotoVerificacion.cedulaAnverso ||
+    TipoFotoVerificacion.cedulaReverso ||
     TipoFotoVerificacion.documentoIdentidad => Icons.add_a_photo_outlined,
   };
 }
