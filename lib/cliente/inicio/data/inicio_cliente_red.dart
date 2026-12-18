@@ -107,6 +107,6 @@ class InicioClienteRed implements InicioClienteRepositorio {
     if (tipo.contains('expirada')) return 'Solicitud expirada';
     if (tipo.contains('cancelada')) return 'Solicitud cancelada';
     if (tipo.contains('adjudicada')) return 'Ya tienes operador';
-    return 'Notificación de Agrocom';
+    return 'Notificación de AgroYa';
   }
 }

@@ -76,7 +76,7 @@ void main() {
           'token_de_verificacion': 'tok-ficticio-0001',
           'app': 'cliente',
           'uuid_dispositivo': '11111111-1111-4111-8111-111111111111',
-          'nombre_dispositivo': 'Agrocom cliente',
+          'nombre_dispositivo': 'AgroYa cliente',
         });
         final abierta = r as EntradaConCelularAbierta<SesionCliente>;
         expect(abierta.sesion.nombre, 'Rosa Ejemplo');

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3839,7 +3838,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contratoAcuerdoEnPersona =>
-      'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra lo acordado, no acompaña el trabajo.';
+      'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. AgroYa registra lo acordado, no acompaña el trabajo.';
 
   @override
   String get contratoPasarEnTrabajo => 'Pasar a «En trabajo»';
@@ -4208,7 +4207,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosCamaraQuienVe =>
-      'Solo las ve el equipo de Agrocom que las revisa y, en las fotos del chat, la otra parte del servicio.';
+      'Solo las ve el equipo de AgroYa que las revisa y, en las fotos del chat, la otra parte del servicio.';
 
   @override
   String get permisosCamaraSin =>
@@ -4216,7 +4215,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosUbicacionQuienVe =>
-      'Nadie más la ve: no sale de este teléfono ni se envía a Agrocom ni a la otra parte.';
+      'Nadie más la ve: no sale de este teléfono ni se envía a AgroYa ni a la otra parte.';
 
   @override
   String get permisosUbicacionSin =>
@@ -4907,7 +4906,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaImpedimentoOperadoresSalida =>
-      'Libéralos o pide a un administrador de Agrocom el cambio de encargado.';
+      'Libéralos o pide a un administrador de AgroYa el cambio de encargado.';
 
   @override
   String get cuentaSeBorra1 => 'Tu nombre, usuario, teléfono y correo.';
@@ -5300,7 +5299,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ofertasFiltroTipoTodos => 'Todos';
 
   @override
-  String get ofertasFiltroTipoPropio => 'Agrocom';
+  String get ofertasFiltroTipoPropio => 'AgroYa';
 
   @override
   String get ofertasFiltroTipoIndependiente => 'Independiente';
@@ -5378,7 +5377,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ofertasOrdenRecomendadoDetalle =>
-      'Operadores de Agrocom primero, luego por calificación';
+      'Operadores de AgroYa primero, luego por calificación';
 
   @override
   String ofertasAlias(String letra) {
@@ -5386,7 +5385,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ofertasTipoPropio => 'Propio de Agrocom';
+  String get ofertasTipoPropio => 'Propio de AgroYa';
 
   @override
   String get ofertasTipoIndependiente => 'Independiente';
@@ -6330,7 +6329,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bandejaNoLeida => 'No leída';
 
   @override
-  String get bandejaOrigenSistema => 'Agrocom';
+  String get bandejaOrigenSistema => 'AgroYa';
 
   @override
   String get bandejaVacioTitulo => 'Aquí te avisamos lo importante';
@@ -7016,7 +7015,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get soporteNotaReclamo =>
-      'Esto es un reclamo a AgroYa. Si es sobre un trabajo concreto, usa «Reportar un problema» dentro de ese trabajo.';
+      '¿Tu problema es sobre un trabajo? Usa «Reportar un problema» en el detalle del trabajo.';
 
   @override
   String get soporteCategoriaFalta => 'Elige de qué se trata.';

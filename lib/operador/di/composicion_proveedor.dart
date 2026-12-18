@@ -78,7 +78,7 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
         tokenStore: tokenStore,
         dispositivoStore: DispositivoStoreSeguro(),
         rolesPreferidos: const ['proveedor', 'operador'],
-        nombreDispositivo: 'Agrocom Operador',
+        nombreDispositivo: 'AgroYa Operador',
         retirarPush: proveedor.registroPush.alCerrarSesion,
       ),
       registroDrones: RegistroDronesRed(http),

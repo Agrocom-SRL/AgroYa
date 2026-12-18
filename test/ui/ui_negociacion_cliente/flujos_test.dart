@@ -524,7 +524,7 @@ void main() {
         expect(enTarjeta('of-4101-c', find.text('Operador B')), findsOneWidget);
         expect(enTarjeta('of-4101-b', find.text('Operador C')), findsOneWidget);
         expect(
-          enTarjeta('of-4101-a', find.text('Propio de Agrocom')),
+          enTarjeta('of-4101-a', find.text('Propio de AgroYa')),
           findsOneWidget,
         );
         expect(

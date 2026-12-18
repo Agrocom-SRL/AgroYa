@@ -135,7 +135,7 @@ class AccesoRed implements AccesoRepositorio {
             'documento_identidad': {'tipo': 'ci', 'numero': datos.cedula},
           ...datos.aceptacion.aCuerpo(),
           'uuid_dispositivo': uuid,
-          'nombre_dispositivo': 'Agrocom cliente',
+          'nombre_dispositivo': 'AgroYa cliente',
         },
       );
       cuerpo = Map<String, dynamic>.from(r.data as Map);
@@ -286,7 +286,7 @@ class AccesoRed implements AccesoRepositorio {
           'token_de_verificacion': token.valor,
           'app': 'cliente',
           'uuid_dispositivo': uuid,
-          'nombre_dispositivo': 'Agrocom cliente',
+          'nombre_dispositivo': 'AgroYa cliente',
           'role_id': ?rolId,
         },
       );
