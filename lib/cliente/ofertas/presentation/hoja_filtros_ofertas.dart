@@ -43,7 +43,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
   ];
 
   late Decimal? _calificacion = widget.inicial.calificacionMin;
-  late TipoProveedor? _tipo = widget.inicial.tipoProveedor;
   late final _precioMin = _controlador(widget.inicial.precioHaMin);
   late final _precioMax = _controlador(widget.inicial.precioHaMax);
   late final _montoMax = _controlador(widget.inicial.montoMax);
@@ -86,7 +85,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
         precioHaMax: LecturaFiltro.leer(_precioMax.text),
         montoMax: LecturaFiltro.leer(_montoMax.text),
         calificacionMin: _calificacion,
-        tipoProveedor: _tipo,
         capacidadTanqueMin: LecturaFiltro.leer(_tanqueMin.text),
       ),
     );
@@ -98,7 +96,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
     _montoMax.clear();
     _tanqueMin.clear();
     _calificacion = null;
-    _tipo = null;
     _intentado = false;
   });
 
@@ -214,39 +211,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
                       ),
                       selected: _calificacion == c,
                       onSelected: (_) => setState(() => _calificacion = c),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.l),
-            _grupo(
-              l10n.ofertasFiltroTipo,
-              Wrap(
-                spacing: EspaciadoCampo.s,
-                runSpacing: EspaciadoCampo.s,
-                children: [
-                  ChoiceChip(
-                    key: const ValueKey('tipo-todos'),
-                    label: Text(l10n.ofertasFiltroTipoTodos),
-                    selected: _tipo == null,
-                    onSelected: (_) => setState(() => _tipo = null),
-                  ),
-                  // El tipo propio no se muestra: se ve como un operador más.
-                  for (final t in TipoProveedor.values.where(
-                    (t) => t != TipoProveedor.propioAgrocom,
-                  ))
-                    ChoiceChip(
-                      key: ValueKey('tipo-${t.codigo}'),
-                      label: Text(switch (t) {
-                        TipoProveedor.propioAgrocom =>
-                          l10n.ofertasFiltroTipoIndependiente,
-                        TipoProveedor.independiente =>
-                          l10n.ofertasFiltroTipoIndependiente,
-                        TipoProveedor.duenoDeDrones =>
-                          l10n.ofertasFiltroTipoTercero,
-                      }),
-                      selected: _tipo == t,
-                      onSelected: (_) => setState(() => _tipo = t),
                     ),
                 ],
               ),

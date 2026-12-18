@@ -113,15 +113,11 @@ void main() {
       ]);
     });
 
-    test('calificación mínima y tipo de proveedor', () {
+    test('calificación mínima', () {
       expect(ids(FiltrosOfertas(calificacionMin: Decimal.parse('4.5'))), [
         'b',
         'c',
       ]);
-      expect(
-        ids(const FiltrosOfertas(tipoProveedor: TipoProveedor.propioAgrocom)),
-        ['b'],
-      );
     });
 
     test('capacidad mínima del tanque', () {
@@ -137,7 +133,7 @@ void main() {
       expect(
         FiltrosOfertas(
           precioHaMin: Decimal.one,
-          tipoProveedor: TipoProveedor.independiente,
+          capacidadTanqueMin: Decimal.one,
         ).activos,
         2,
       );
@@ -150,7 +146,6 @@ void main() {
         precioHaMax: Decimal.parse('130'),
         montoMax: Decimal.parse('10000'),
         calificacionMin: Decimal.parse('4.5'),
-        tipoProveedor: TipoProveedor.duenoDeDrones,
         capacidadTanqueMin: Decimal.parse('30'),
       );
       expect(f.aConsulta(), {
@@ -159,7 +154,6 @@ void main() {
         'precio_ha_max': '130',
         'monto_max': '10000',
         'calificacion_min': '4.5',
-        'tipo_proveedor': 'tercero',
         'capacidad_tanque_min': '30',
       });
     });

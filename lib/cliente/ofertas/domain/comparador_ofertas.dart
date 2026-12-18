@@ -44,7 +44,6 @@ class FiltrosOfertas {
     this.precioHaMax,
     this.montoMax,
     this.calificacionMin,
-    this.tipoProveedor,
     this.capacidadTanqueMin,
   });
 
@@ -57,7 +56,6 @@ class FiltrosOfertas {
 
   /// Calificación promedio mínima del proveedor, de 0 a 5.
   final Decimal? calificacionMin;
-  final TipoProveedor? tipoProveedor;
 
   /// Litros mínimos del tanque del dron.
   final Decimal? capacidadTanqueMin;
@@ -68,7 +66,6 @@ class FiltrosOfertas {
     precioHaMax,
     montoMax,
     calificacionMin,
-    tipoProveedor,
     capacidadTanqueMin,
   ].where((f) => f != null).length;
 
@@ -81,7 +78,6 @@ class FiltrosOfertas {
     if (precioHaMax != null) 'precio_ha_max': '$precioHaMax',
     if (montoMax != null) 'monto_max': '$montoMax',
     if (calificacionMin != null) 'calificacion_min': '$calificacionMin',
-    if (tipoProveedor != null) 'tipo_proveedor': tipoProveedor!.codigo,
     if (capacidadTanqueMin != null)
       'capacidad_tanque_min': '$capacidadTanqueMin',
   };
@@ -92,7 +88,6 @@ class FiltrosOfertas {
     precioHaMax: precioHaMax,
     montoMax: montoMax,
     calificacionMin: calificacionMin,
-    tipoProveedor: tipoProveedor,
     capacidadTanqueMin: capacidadTanqueMin,
   );
 
@@ -107,7 +102,6 @@ class FiltrosOfertas {
       other.precioHaMax == precioHaMax &&
       other.montoMax == montoMax &&
       other.calificacionMin == calificacionMin &&
-      other.tipoProveedor == tipoProveedor &&
       other.capacidadTanqueMin == capacidadTanqueMin;
 
   @override
@@ -117,7 +111,6 @@ class FiltrosOfertas {
     precioHaMax,
     montoMax,
     calificacionMin,
-    tipoProveedor,
     capacidadTanqueMin,
   );
 }
@@ -138,7 +131,6 @@ abstract final class ComparadorOfertas {
           p.calificacion < f.calificacionMin!.toDouble()) {
         return false;
       }
-      if (f.tipoProveedor != null && p.tipo != f.tipoProveedor) return false;
       if (f.capacidadTanqueMin != null) {
         final c = p.capacidadLitros;
         if (c == null || c < f.capacidadTanqueMin!) return false;

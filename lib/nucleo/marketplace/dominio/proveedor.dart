@@ -11,7 +11,7 @@ enum TipoProveedor {
 }
 
 enum PropiedadDron {
-  agrocom('AgroYa'),
+  agrocom('Propio'),
   tercero('Tercero');
 
   const PropiedadDron(this.etiqueta);

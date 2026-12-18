@@ -580,16 +580,6 @@ class _Tarjeta extends StatelessWidget {
         estadoTexto,
       ),
       pastillas: [
-        if (p.tipo != null)
-          ChipEstadoMarketplace(
-            etiqueta: switch (p.tipo!) {
-              TipoProveedor.propioAgrocom => l10n.ofertasTipoIndependiente,
-              TipoProveedor.independiente => l10n.ofertasTipoIndependiente,
-              TipoProveedor.duenoDeDrones => l10n.ofertasTipoDuenoDrones,
-            },
-            icono: Icons.person_outline_rounded,
-            tono: TonoEstado.neutro,
-          ),
         ChipEstadoMarketplace(
           etiqueta: estadoTexto,
           icono: estadoIcono,

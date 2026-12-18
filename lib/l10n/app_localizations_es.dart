@@ -5293,18 +5293,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ofertasFiltroTipo => 'Tipo de proveedor';
-
-  @override
-  String get ofertasFiltroTipoTodos => 'Todos';
-
-  @override
-  String get ofertasFiltroTipoIndependiente => 'Independiente';
-
-  @override
-  String get ofertasFiltroTipoTercero => 'Dueño de drones';
-
-  @override
   String get ofertasFiltroTanqueMin => 'Tanque mínimo (litros)';
 
   @override
@@ -5380,12 +5368,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String ofertasAlias(String letra) {
     return 'Operador $letra';
   }
-
-  @override
-  String get ofertasTipoIndependiente => 'Independiente';
-
-  @override
-  String get ofertasTipoDuenoDrones => 'Dueño de drones';
 
   @override
   String ofertasEstadoTeContraoferto(int numero) {

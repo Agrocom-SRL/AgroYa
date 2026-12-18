@@ -8581,30 +8581,6 @@ abstract class AppLocalizations {
   /// **'{minima} o más'**
   String ofertasFiltroCalificacionDesde(String minima);
 
-  /// No description provided for @ofertasFiltroTipo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tipo de proveedor'**
-  String get ofertasFiltroTipo;
-
-  /// No description provided for @ofertasFiltroTipoTodos.
-  ///
-  /// In es, this message translates to:
-  /// **'Todos'**
-  String get ofertasFiltroTipoTodos;
-
-  /// No description provided for @ofertasFiltroTipoIndependiente.
-  ///
-  /// In es, this message translates to:
-  /// **'Independiente'**
-  String get ofertasFiltroTipoIndependiente;
-
-  /// No description provided for @ofertasFiltroTipoTercero.
-  ///
-  /// In es, this message translates to:
-  /// **'Dueño de drones'**
-  String get ofertasFiltroTipoTercero;
-
   /// No description provided for @ofertasFiltroTanqueMin.
   ///
   /// In es, this message translates to:
@@ -8712,18 +8688,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Operador {letra}'**
   String ofertasAlias(String letra);
-
-  /// No description provided for @ofertasTipoIndependiente.
-  ///
-  /// In es, this message translates to:
-  /// **'Independiente'**
-  String get ofertasTipoIndependiente;
-
-  /// No description provided for @ofertasTipoDuenoDrones.
-  ///
-  /// In es, this message translates to:
-  /// **'Dueño de drones'**
-  String get ofertasTipoDuenoDrones;
 
   /// No description provided for @ofertasEstadoTeContraoferto.
   ///
