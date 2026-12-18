@@ -1,13 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/aviso_marketplace.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
-import '../../../marketplace/ui/campo_formulario_marketplace.dart';
+import '../../../ui/componentes/campo_codigo_seis_casillas.dart';
 import '../../../ui/componentes/pagina_perfil_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/verificacion_codigo.dart';
@@ -136,24 +135,12 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
             const SizedBox(height: EspaciadoCampo.l),
             Semantics(
               liveRegion: estado.fallaCampo != null,
-              child: CampoFormularioMarketplace(
+              child: CampoCodigoSeisCasillas(
                 key: const Key('campo-codigo-celular'),
-                icono: Icons.pin_outlined,
                 etiqueta: l10n.codigoCelularCampoSemantica,
                 controller: _controlador,
                 enabled: editable,
-                cifra: true,
-                sugerencias: false,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                inputFormatters: [
-                  const FormatoCodigoPegado(),
-                  LengthLimitingTextInputFormatter(
-                    CodigoCelularCubit.longitudCodigo,
-                  ),
-                ],
-                errorServidor: switch (estado.fallaCampo) {
+                errorTexto: switch (estado.fallaCampo) {
                   FallaCampoCodigo.codigoInvalido =>
                     l10n.cuentaFallaCodigoInvalido,
                   null => null,
@@ -373,35 +360,6 @@ class _Progreso extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Deja solo los dígitos del código. Si se pega un texto completo (el SMS o el
-/// correo: «Tu código de AgroYa es 123 456»), toma el primer grupo de 6
-/// dígitos, aunque venga separado por un espacio o un guion (ADR 0049).
-class FormatoCodigoPegado extends TextInputFormatter {
-  const FormatoCodigoPegado();
-
-  static final _grupo = RegExp(r'(?<!\d)\d{3}[\s\-]?\d{3}(?!\d)');
-
-  /// El código que contiene [texto], o sus dígitos si no hay un grupo de 6.
-  static String extraer(String texto) {
-    final m = _grupo.firstMatch(texto);
-    if (m != null) return m.group(0)!.replaceAll(RegExp(r'\D'), '');
-    return texto.replaceAll(RegExp(r'\D'), '');
-  }
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final digitos = extraer(newValue.text);
-    if (digitos == newValue.text) return newValue;
-    return TextEditingValue(
-      text: digitos,
-      selection: TextSelection.collapsed(offset: digitos.length),
     );
   }
 }
