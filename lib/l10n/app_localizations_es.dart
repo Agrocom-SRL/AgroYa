@@ -4252,7 +4252,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaEnRevisionDetalle =>
-      'Un administrador revisa tus datos y documentos. Mientras tanto puedes ver tu perfil y tu dron, pero todavía no ves el mapa de solicitudes ni puedes ofertar.';
+      'Un administrador revisa tus datos y documentos. Mientras tanto puedes ver el mapa y las solicitudes, pero todavía no puedes ofertar.';
+
+  @override
+  String get cuentaEnRevisionOfertar =>
+      'Podrás ofertar cuando un administrador apruebe tu cuenta. Mientras tanto puedes ver las solicitudes y sus detalles.';
+
+  @override
+  String get cuentaVerEstado => 'Ver estado de cuenta';
 
   @override
   String get cuentaRechazadaDetalle =>

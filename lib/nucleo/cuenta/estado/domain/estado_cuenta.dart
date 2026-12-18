@@ -1,7 +1,7 @@
 /// Lo que el servidor dice de la cuenta (`GET /api/cuenta/mis-datos`: `estado`,
 /// `en_espera`, `permisos`, `documentos_faltantes`; ADR 0066 de la API). La app
-/// no deduce nada: habilita o deshabilita según [puedePublicar] y
-/// [recibeSolicitudes].
+/// no deduce nada: habilita o deshabilita según [puedePublicar],
+/// [recibeSolicitudes], [veSolicitudes] y [puedeOfertar].
 class EstadoCuenta {
   const EstadoCuenta({
     this.enEspera = false,
@@ -9,6 +9,8 @@ class EstadoCuenta {
     this.documentosFaltantes = const [],
     this.puedePublicar = true,
     this.recibeSolicitudes = true,
+    this.veSolicitudes = true,
+    this.puedeOfertar = true,
   });
 
   /// Sin dato (sin red o sin lectura): no se bloquea nada; si la cuenta no
@@ -25,6 +27,13 @@ class EstadoCuenta {
   final bool puedePublicar;
   final bool recibeSolicitudes;
 
+  /// Ve el mapa y el detalle de las solicitudes (`ve_solicitudes`): también
+  /// la cuenta en revisión (ADR 0058).
+  final bool veSolicitudes;
+
+  /// Puede ofertar (`puede_ofertar`): solo la cuenta aprobada (ADR 0058).
+  final bool puedeOfertar;
+
   bool get faltanDocumentos => documentosFaltantes.isNotEmpty;
 
   /// Hay algo que decirle a la persona en el Inicio.
@@ -37,6 +46,8 @@ class EstadoCuenta {
       other.motivoEspera == motivoEspera &&
       other.puedePublicar == puedePublicar &&
       other.recibeSolicitudes == recibeSolicitudes &&
+      other.veSolicitudes == veSolicitudes &&
+      other.puedeOfertar == puedeOfertar &&
       other.documentosFaltantes.join(',') == documentosFaltantes.join(',');
 
   @override
@@ -45,6 +56,8 @@ class EstadoCuenta {
     motivoEspera,
     puedePublicar,
     recibeSolicitudes,
+    veSolicitudes,
+    puedeOfertar,
     documentosFaltantes.join(','),
   );
 }
@@ -74,6 +87,8 @@ class EstadoCuentaDemo implements EstadoCuentaRepositorio {
           documentosFaltantes: ['selfie', 'documento_identidad'],
           puedePublicar: false,
           recibeSolicitudes: false,
+          veSolicitudes: false,
+          puedeOfertar: false,
         )
       : EstadoCuenta.sinDato;
 }

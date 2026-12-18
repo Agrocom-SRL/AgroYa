@@ -17,15 +17,20 @@ import 'package:agroya/operador/cuenta/presentation/textos_cuenta.dart';
 import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 
-/// Deja pasar al contenido (el mapa de solicitudes) solo a un proveedor
-/// aprobado. Mientras no, muestra [EstadoCuentaPantalla]: la app queda en solo
-/// lectura (CLAUDE.md, «Alta de proveedores»). Relee el estado al volver de
-/// segundo plano y cuando el servidor avisa que la cuenta cambió
-/// (`cuenta.actualizada` en el [BusDeCambios]); el servidor decide.
+/// Lleva al contenido (el mapa de solicitudes) cuando la persona ya terminó
+/// sus pendientes, aunque la cuenta siga en revisión (ADR 0058,
+/// [EstadoCuentaProveedor.puedeVerMapa]). Mientras le falte algo, muestra
+/// [EstadoCuentaPantalla]. Ofertar lo frena el servidor, no esta puerta.
+/// Relee el estado al volver de segundo plano y cuando el servidor avisa que
+/// la cuenta cambió (`cuenta.actualizada` en el [BusDeCambios]).
 class PuertaAprobacion extends StatelessWidget {
-  const PuertaAprobacion({required this.child, super.key});
+  const PuertaAprobacion({required this.child, this.siAprobada, super.key});
 
   final Widget child;
+
+  /// Envuelve al [child] solo con la cuenta aprobada (el aviso de permisos
+  /// de las alertas, ADR 0036: solo la aprobada recibe solicitudes nuevas).
+  final Widget Function(Widget child)? siAprobada;
 
   @override
   Widget build(BuildContext context) {
@@ -33,15 +38,16 @@ class PuertaAprobacion extends StatelessWidget {
       create: (_) =>
           EstadoCuentaCubit(context.read<CuentaProveedorRepositorio>())
             ..cargar(),
-      child: _Observador(child: child),
+      child: _Observador(siAprobada: siAprobada, child: child),
     );
   }
 }
 
 class _Observador extends StatefulWidget {
-  const _Observador({required this.child});
+  const _Observador({required this.child, this.siAprobada});
 
   final Widget child;
+  final Widget Function(Widget child)? siAprobada;
 
   @override
   State<_Observador> createState() => _ObservadorState();
@@ -114,7 +120,9 @@ class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
           ),
         ),
         EstadoCuentaListo(:final cuenta) when cuenta.puedeVerMapa =>
-          widget.child,
+          cuenta.aprobada && widget.siAprobada != null
+              ? widget.siAprobada!(widget.child)
+              : widget.child,
         EstadoCuentaListo() => const EstadoCuentaPantalla(),
       },
     );
@@ -139,13 +147,35 @@ class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
 /// - Al pie, solo tras un rechazo, la acción principal «Volver a enviar a
 ///   revisión». Acciones de 56 (72 en el oscuro de campo).
 class EstadoCuentaPantalla extends StatelessWidget {
-  const EstadoCuentaPantalla({super.key});
+  const EstadoCuentaPantalla({this.conVolver = false, super.key});
+
+  /// Con flecha de volver: abierta encima de otra pantalla ([abrir]).
+  final bool conVolver;
+
+  /// Abre el Estado de cuenta encima de la pantalla actual (p. ej. al
+  /// intentar ofertar con la cuenta en revisión).
+  static Future<void> abrir(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => BlocProvider(
+        create: (c) =>
+            EstadoCuentaCubit(c.read<CuentaProveedorRepositorio>())..cargar(),
+        child: const EstadoCuentaPantalla(conVolver: true),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final estado = context.watch<EstadoCuentaCubit>().state;
-    if (estado is! EstadoCuentaListo) return const SizedBox.shrink();
+    if (estado is! EstadoCuentaListo) {
+      return conVolver
+          ? PaginaPerfilCampo(
+              titulo: l10n.cuentaEstadoTitulo,
+              cuerpo: const Center(child: CircularProgressIndicator()),
+            )
+          : const SizedBox.shrink();
+    }
     final cuenta = estado.cuenta;
     final faltanDocumentos =
         cuenta.aprobacion == EstadoAprobacion.pendiente &&
@@ -227,7 +257,7 @@ class EstadoCuentaPantalla extends StatelessWidget {
           );
     return PaginaPerfilCampo(
       titulo: l10n.cuentaEstadoTitulo,
-      conVolver: false,
+      conVolver: conVolver,
       pie: pie,
       cuerpo: RefreshIndicator(
         onRefresh: cubit.actualizar,

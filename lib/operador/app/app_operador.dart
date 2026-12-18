@@ -280,17 +280,18 @@ class _ShellOperadorState extends State<ShellOperador> {
       cuerpo: ConBannerDeRed(
         servicio: _conectividad,
         child: switch (_indice) {
-          // El aviso de permisos va dentro de la puerta: solo lo ve una cuenta
-          // aprobada, que es la que recibe solicitudes.
+          // La cuenta en revisión sin pendientes ya ve el mapa (ADR 0058); el
+          // aviso de permisos solo lo ve la aprobada, que recibe solicitudes.
           0 =>
             widget.conCuenta
                 ? PuertaAprobacion(
-                    child: ConAvisoDePermisosAlarma(
+                    siAprobada: (mapa) => ConAvisoDePermisosAlarma(
                       evaluador: EvaluadorDePermisosDeAlarma(
                         PlataformaDeAlarmaReal(),
                       ),
-                      child: _mapa(),
+                      child: mapa,
                     ),
+                    child: _mapa(),
                   )
                 : _mapa(),
           1 => MisOfertasPantalla(

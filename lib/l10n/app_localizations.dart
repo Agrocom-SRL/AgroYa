@@ -6868,8 +6868,20 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaEnRevisionDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Un administrador revisa tus datos y documentos. Mientras tanto puedes ver tu perfil y tu dron, pero todavía no ves el mapa de solicitudes ni puedes ofertar.'**
+  /// **'Un administrador revisa tus datos y documentos. Mientras tanto puedes ver el mapa y las solicitudes, pero todavía no puedes ofertar.'**
   String get cuentaEnRevisionDetalle;
+
+  /// No description provided for @cuentaEnRevisionOfertar.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás ofertar cuando un administrador apruebe tu cuenta. Mientras tanto puedes ver las solicitudes y sus detalles.'**
+  String get cuentaEnRevisionOfertar;
+
+  /// No description provided for @cuentaVerEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver estado de cuenta'**
+  String get cuentaVerEstado;
 
   /// No description provided for @cuentaRechazadaDetalle.
   ///

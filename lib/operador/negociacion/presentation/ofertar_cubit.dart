@@ -79,6 +79,10 @@ class OfertarCubit extends Cubit<OfertarEstado> {
   /// `403 cuenta_en_espera`: el motivo del administrador con el texto de la
   /// app, no un error genérico.
   String _mensajeDe(OperacionRechazada e) {
+    // La cuenta en revisión ve las solicitudes pero no oferta (ADR 0058).
+    if (e.motivo == 'cuenta_no_aprobada') {
+      return '${_l10n.cuentaEnRevisionTitulo}. ${_l10n.cuentaEnRevisionOfertar}';
+    }
     if (e.motivo != 'cuenta_en_espera') return e.mensaje;
     final motivo = e.detalle?['motivo'];
     final texto = motivo is String ? motivo.trim() : '';

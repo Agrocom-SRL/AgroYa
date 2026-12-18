@@ -176,10 +176,21 @@ class EstadoCuentaProveedor {
       siguientePaso == SiguientePasoProveedor.subirDocumentos ||
       (siguientePaso == null && pendientes.isNotEmpty);
 
-  /// Solo un proveedor aprobado ve el mapa de solicitudes (CLAUDE.md,
-  /// «Alta de proveedores»): mientras no, la app queda en solo lectura. El
-  /// servidor decide; la app no replica reglas más finas.
-  bool get puedeVerMapa => aprobacion == EstadoAprobacion.aprobado;
+  /// La pestaña Mapa lleva al inicio (el mapa de solicitudes) cuando la
+  /// persona ya no tiene nada por hacer (ADR 0058): aprobada, o en revisión
+  /// con todo subido (`siguiente_paso: en_revision`). Mientras le falte algo
+  /// (documentos, dron, fotos, corregir tras un rechazo) o esté suspendida,
+  /// ve el Estado de cuenta. El servidor decide el paso; ofertar lo frena el
+  /// servidor (`puede_ofertar`, `403 cuenta_no_aprobada`).
+  bool get puedeVerMapa =>
+      aprobacion == EstadoAprobacion.aprobado ||
+      siguientePaso == SiguientePasoProveedor.enRevision ||
+      (siguientePaso == null &&
+          aprobacion == EstadoAprobacion.pendiente &&
+          pendientes.isEmpty);
+
+  /// Aprobada: recibe los avisos de solicitudes nuevas.
+  bool get aprobada => aprobacion == EstadoAprobacion.aprobado;
 }
 
 /// Un documento ya comprimido (<300 KB), solo en memoria hasta subirlo.
