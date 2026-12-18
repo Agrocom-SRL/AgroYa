@@ -6,7 +6,6 @@
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
