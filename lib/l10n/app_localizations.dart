@@ -8593,12 +8593,6 @@ abstract class AppLocalizations {
   /// **'Todos'**
   String get ofertasFiltroTipoTodos;
 
-  /// No description provided for @ofertasFiltroTipoPropio.
-  ///
-  /// In es, this message translates to:
-  /// **'AgroYa'**
-  String get ofertasFiltroTipoPropio;
-
   /// No description provided for @ofertasFiltroTipoIndependiente.
   ///
   /// In es, this message translates to:
@@ -8710,7 +8704,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasOrdenRecomendadoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Operadores de AgroYa primero, luego por calificación'**
+  /// **'Ordenadas por calificación y otros criterios del servicio'**
   String get ofertasOrdenRecomendadoDetalle;
 
   /// No description provided for @ofertasAlias.
@@ -8718,12 +8712,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Operador {letra}'**
   String ofertasAlias(String letra);
-
-  /// No description provided for @ofertasTipoPropio.
-  ///
-  /// In es, this message translates to:
-  /// **'Propio de AgroYa'**
-  String get ofertasTipoPropio;
 
   /// No description provided for @ofertasTipoIndependiente.
   ///

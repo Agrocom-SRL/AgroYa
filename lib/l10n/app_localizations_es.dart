@@ -5299,9 +5299,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ofertasFiltroTipoTodos => 'Todos';
 
   @override
-  String get ofertasFiltroTipoPropio => 'AgroYa';
-
-  @override
   String get ofertasFiltroTipoIndependiente => 'Independiente';
 
   @override
@@ -5377,15 +5374,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ofertasOrdenRecomendadoDetalle =>
-      'Operadores de AgroYa primero, luego por calificación';
+      'Ordenadas por calificación y otros criterios del servicio';
 
   @override
   String ofertasAlias(String letra) {
     return 'Operador $letra';
   }
-
-  @override
-  String get ofertasTipoPropio => 'Propio de AgroYa';
 
   @override
   String get ofertasTipoIndependiente => 'Independiente';

@@ -523,10 +523,9 @@ void main() {
         expect(enTarjeta('of-4101-a', find.text('Operador A')), findsOneWidget);
         expect(enTarjeta('of-4101-c', find.text('Operador B')), findsOneWidget);
         expect(enTarjeta('of-4101-b', find.text('Operador C')), findsOneWidget);
-        expect(
-          enTarjeta('of-4101-a', find.text('Propio de AgroYa')),
-          findsOneWidget,
-        );
+        // Un operador propio no se distingue en la app.
+        expect(find.textContaining('Propio'), findsNothing);
+        expect(find.textContaining('AgroYa'), findsNothing);
         expect(
           enTarjeta('of-4101-a', find.text('Aceptó tu precio')),
           findsOneWidget,

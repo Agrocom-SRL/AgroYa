@@ -583,16 +583,12 @@ class _Tarjeta extends StatelessWidget {
         if (p.tipo != null)
           ChipEstadoMarketplace(
             etiqueta: switch (p.tipo!) {
-              TipoProveedor.propioAgrocom => l10n.ofertasTipoPropio,
+              TipoProveedor.propioAgrocom => l10n.ofertasTipoIndependiente,
               TipoProveedor.independiente => l10n.ofertasTipoIndependiente,
               TipoProveedor.duenoDeDrones => l10n.ofertasTipoDuenoDrones,
             },
-            icono: p.tipo == TipoProveedor.propioAgrocom
-                ? Icons.verified_rounded
-                : Icons.person_outline_rounded,
-            tono: p.tipo == TipoProveedor.propioAgrocom
-                ? TonoEstado.marca
-                : TonoEstado.neutro,
+            icono: Icons.person_outline_rounded,
+            tono: TonoEstado.neutro,
           ),
         ChipEstadoMarketplace(
           etiqueta: estadoTexto,

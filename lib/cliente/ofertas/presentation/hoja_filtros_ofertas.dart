@@ -231,12 +231,15 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
                     selected: _tipo == null,
                     onSelected: (_) => setState(() => _tipo = null),
                   ),
-                  for (final t in TipoProveedor.values)
+                  // El tipo propio no se muestra: se ve como un operador más.
+                  for (final t in TipoProveedor.values.where(
+                    (t) => t != TipoProveedor.propioAgrocom,
+                  ))
                     ChoiceChip(
                       key: ValueKey('tipo-${t.codigo}'),
                       label: Text(switch (t) {
                         TipoProveedor.propioAgrocom =>
-                          l10n.ofertasFiltroTipoPropio,
+                          l10n.ofertasFiltroTipoIndependiente,
                         TipoProveedor.independiente =>
                           l10n.ofertasFiltroTipoIndependiente,
                         TipoProveedor.duenoDeDrones =>

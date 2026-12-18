@@ -55,7 +55,7 @@ abstract final class TextosMisDatos {
   static const personaTipo = 'Persona';
   static const documentoFiscal = 'Documento fiscal';
   static const tipoProveedor = 'Tipo de proveedor';
-  static const proveedorPropio = 'Operador de AgroYa';
+  static const proveedorPropio = 'Operador';
   static const proveedorIndependiente = 'Operador independiente';
   static const proveedorTercero = 'Empresa o dueño de drones';
 
