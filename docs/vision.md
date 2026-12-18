@@ -71,7 +71,7 @@ El contrato completo está en `docs/api/openapi.yaml` de `agroya-web`, generado 
 
 | Grupo | Quién lo usa | Conectividad |
 |---|---|---|
-| Autenticación sin rol (`POST /api/auth/token` con la app de origen, `GET /api/auth/sesion`, que devuelven cuenta, persona y verificación), registro de cliente y de proveedor con persona única y verificación de identidad (selfie y documento) | Los dos flavors | Con red |
+| Autenticación sin rol (ingreso con celular y código que declara la app de origen, `GET /api/auth/sesion`, que devuelven cuenta, persona y verificación), registro de cliente y de proveedor con persona única y verificación de identidad (selfie y documento) | Los dos flavors | Con red |
 | Terrenos, solicitud (publicar, precio, ajustes, relanzar, cancelar), comparador de ofertas, rescindir, finalizar, calificación | `cliente` | Con red |
 | Mapa de solicitudes abiertas, detalle, ofertar, contraofertar, aceptar, rechazar, retirar, contratos (`GET /api/proveedores/mi/servicios`), rescindir | `operador` | Con red |
 | Mensajes de la solicitud | `cliente`, `operador` | Con red |

@@ -1,3 +1,7 @@
+// DESACTUALIZADO: usa ingreso con usuario y contraseña (`POST /api/auth/token`),
+// que ya no existe; las apps entran con el celular y un código. No corre hasta
+// que se reescriba. Ver docs/gestion/recorrido-visual.md.
+
 // Recorrido visual del flavor operador contra la API real (no la demo): mapa de
 // solicitudes abiertas, detalle, contraoferta, aceptación del cliente y el
 // contrato adjudicado hasta que el cliente lo da por terminado.
