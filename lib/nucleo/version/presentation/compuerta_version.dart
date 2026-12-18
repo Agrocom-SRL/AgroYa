@@ -121,8 +121,11 @@ class _AvisoVersionNueva extends StatelessWidget {
         child: Material(
           key: const Key('version-aviso'),
           color: paleta.superficie,
-          elevation: 6,
-          borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+            side: BorderSide(color: paleta.bordeTarjeta),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(EspaciadoCampo.l),
             child: Column(
