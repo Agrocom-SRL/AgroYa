@@ -66,6 +66,19 @@ class PreferenciasAvisosCubit extends Cubit<PreferenciasAvisosEstado> {
     );
   }
 
+  /// Guarda el horario de silencio en el servidor; si lo rechaza (por
+  /// ejemplo, `desde` igual a `hasta`) vuelve al anterior.
+  Future<void> cambiarSilencio(SilencioDeAvisos nuevo) async {
+    final actual = state.preferencias;
+    if (actual == null || actual.silencio == nuevo) return;
+    final antes = actual.silencio;
+    emit(state.copiarCon(preferencias: actual.conSilencio(nuevo)));
+    await _guardar(
+      () => _repositorio.guardar(silencio: nuevo),
+      revertir: (p) => p.conSilencio(antes),
+    );
+  }
+
   Future<void> cambiarCategoria(String id, {required bool activo}) async {
     final actual = state.preferencias;
     if (actual == null) return;

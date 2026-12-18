@@ -145,8 +145,8 @@ class _Cuerpo extends StatelessWidget {
                 ),
                 FilaAjusteCampo(
                   icono: Icons.map_outlined,
-                  titulo: l10n.disponibilidadDepartamentosExcluidos(
-                    p.departamentosExcluidos.length,
+                  titulo: l10n.disponibilidadDepartamentosTrabajo(
+                    p.departamentosTrabajo.length,
                   ),
                 ),
                 FilaAjusteCampo(

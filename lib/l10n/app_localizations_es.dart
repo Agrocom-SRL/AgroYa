@@ -4549,16 +4549,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get disponibilidadCualquiera => 'cualquiera';
 
   @override
-  String disponibilidadDepartamentosExcluidos(int cantidad) {
+  String disponibilidadDepartamentosTrabajo(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
       locale: localeName,
-      other: '$cantidad departamentos excluidos',
-      one: '1 departamento excluido',
-      zero: 'Sin departamentos excluidos',
+      other: 'Trabajas en $cantidad departamentos',
+      one: 'Trabajas en 1 departamento',
+      zero: 'Sin departamentos declarados',
     );
     return '$_temp0';
   }
+
+  @override
+  String get operadorMercadoEnOtroDepartamento => 'En otro departamento';
+
+  @override
+  String get avisosDepartamentosTrabajo => 'Departamentos donde trabajo';
+
+  @override
+  String get avisosDepartamentosTrabajoAyuda =>
+      'Recibes solicitudes de estos departamentos y las que el cliente amplíe a otros.';
+
+  @override
+  String get avisosDepartamentoMinimo =>
+      'Deja al menos un departamento donde trabajas.';
 
   @override
   String disponibilidadTiposExcluidos(int cantidad) {
@@ -5621,7 +5635,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalesIntro =>
-      'Elige qué notificaciones suenan en este teléfono y a qué hora. Lo que se te avisa lo decide el servidor con tus preferencias.';
+      'Elige qué notificaciones suenan en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.';
 
   @override
   String get avisosCanalSeguridadSiempre =>
@@ -5638,20 +5652,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String avisosHorarioSilencioDetalle(String desde, String hasta) {
-    return 'No suena entre $desde y $hasta';
+    return 'No suena ningún aviso entre $desde y $hasta. Quedan en la campana.';
   }
 
   @override
-  String get avisosSinHorario => 'Sin horario de silencio';
+  String get avisosHorarioSilencioApagado =>
+      'Sin horario de silencio. Pon la hora y actívalo cuando quieras descansar.';
 
   @override
   String get avisosHorarioDesde => 'Desde';
 
   @override
   String get avisosHorarioHasta => 'Hasta';
-
-  @override
-  String get avisosQuitarHorario => 'Quitar horario';
 
   @override
   String get avisosLlegaronNuevos => 'Llegó una notificación nueva';
@@ -8013,7 +8025,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefAvisosAjustesSistema => 'Ajustes del sistema';
 
   @override
-  String get prefAvisosHorarios => 'Horarios de silencio de este teléfono';
+  String get prefAvisosHorarios => 'Canales de este teléfono';
 
   @override
   String get permisosAlarmaTitulo =>

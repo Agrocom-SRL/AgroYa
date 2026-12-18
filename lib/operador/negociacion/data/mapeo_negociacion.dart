@@ -103,6 +103,7 @@ abstract final class MapeoNegociacion {
       productoIndicado: j['producto_indicado'] as String?,
       aportaProducto: j['aporta_producto'] as String?,
       urgente: j['urgente'] == true,
+      enOtroDepartamento: j['en_otro_departamento'] == true,
       observaciones: j['observaciones'] as String?,
       terreno: lote,
       accesoDificil: terreno is Map && terreno['acceso_dificil'] == true,
@@ -203,8 +204,8 @@ abstract final class MapeoNegociacion {
           ?Macrorregion.deCodigo('$m'),
       ],
       hectareasMinimas: decimalOpcional(mapa['hectareas_minimas']),
-      departamentosExcluidos: [
-        for (final d in (mapa['departamentos_excluidos'] as List? ?? const []))
+      departamentosTrabajo: [
+        for (final d in (mapa['departamentos_trabajo'] as List? ?? const []))
           '$d',
       ],
       tiposAplicacionExcluidos: [
@@ -225,7 +226,11 @@ abstract final class MapeoNegociacion {
       // El contrato vigente no conoce `macrorregiones` (un 422 rechazaría
       // todo el guardado); los filtros son por departamento y tipo.
       'hectareas_minimas': p.hectareasMinimas?.toString(),
-      'departamentos_excluidos': p.departamentosExcluidos,
+      // Lista vacía no se envía: el servidor la rechaza (`filtro_invalido`);
+      // `null` quita el filtro.
+      'departamentos_trabajo': p.departamentosTrabajo.isEmpty
+          ? null
+          : p.departamentosTrabajo,
       'tipos_aplicacion_excluidos': p.tiposAplicacionExcluidos,
     },
     'ofertas': p.ofertas,

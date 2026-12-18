@@ -77,13 +77,11 @@ void main() {
   late _Notificador notificador;
   late PreferenciasCanalesMemoria prefs;
   late AvisosPresentadosMemoria presentados;
-  var ahora = DateTime(2026, 11, 27, 12);
 
   PresentadorAvisos crear({int maximo = 3}) => PresentadorAvisos(
     notificador: notificador,
     preferencias: prefs,
     presentados: presentados,
-    reloj: () => ahora,
     maximoPorRevision: maximo,
   );
 
@@ -91,7 +89,6 @@ void main() {
     notificador = _Notificador();
     prefs = PreferenciasCanalesMemoria();
     presentados = AvisosPresentadosMemoria();
-    ahora = DateTime(2026, 11, 27, 12);
   });
 
   test('la primera lectura solo registra lo que ya hay', () async {
@@ -161,17 +158,12 @@ void main() {
     expect(notificador.mostradas, hasLength(1));
   });
 
-  test('respeta el canal silenciado y el horario de silencio', () async {
+  test('respeta el canal silenciado', () async {
     await prefs.guardar(
-      const PreferenciasCanales()
-          .con(CanalAviso.mensajes, const PreferenciaCanal(activo: false))
-          .con(
-            CanalAviso.ofertas,
-            const PreferenciaCanal(
-              silencioDesde: 11 * 60,
-              silencioHasta: 13 * 60,
-            ),
-          ),
+      const PreferenciasCanales().con(
+        CanalAviso.mensajes,
+        const PreferenciaCanal(activo: false),
+      ),
     );
     final p = crear();
     await p.presentar(_bandeja([]));
@@ -182,7 +174,10 @@ void main() {
         _aviso(3, 'sujeto_aprobado'),
       ]),
     );
-    expect(notificador.mostradas.map((m) => m.canal), [CanalAviso.cuenta]);
+    expect(notificador.mostradas.map((m) => m.canal), [
+      CanalAviso.ofertas,
+      CanalAviso.cuenta,
+    ]);
   });
 
   test('muchos avisos a la vez salen en una sola notificación', () async {
@@ -256,7 +251,6 @@ void main() {
         notificador: notificador,
         preferencias: prefs,
         presentados: presentados,
-        reloj: () => ahora,
         categoriasDeOtroPresentador: const {CategoriaAviso.nuevasSolicitudes},
       );
       await presentarNuevo(p, 'nueva_solicitud_abierta');
