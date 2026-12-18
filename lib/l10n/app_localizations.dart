@@ -4366,19 +4366,19 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPortadaPublicaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Publica tu lote en el mapa'**
+  /// **'Publica tu solicitud'**
   String get accesoPortadaPublicaTitulo;
 
   /// No description provided for @accesoPortadaPublicaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Marca el área, define tu precio por hectárea y recibe ofertas de operadores cercanos.'**
+  /// **'Marca tu propiedad en el mapa, define tu precio por hectárea y recibe ofertas de operadores.'**
   String get accesoPortadaPublicaDetalle;
 
   /// No description provided for @accesoPortadaNegociaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Negocia hasta 5 rondas'**
+  /// **'Negocia el precio'**
   String get accesoPortadaNegociaTitulo;
 
   /// No description provided for @accesoPortadaNegociaDetalle.
@@ -4390,13 +4390,13 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPortadaPagasTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Pagas lo que se fumigó'**
+  /// **'Pagas lo acordado'**
   String get accesoPortadaPagasTitulo;
 
   /// No description provided for @accesoPortadaPagasDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Monto = hectáreas × precio acordado. El pago es directo con el operador.'**
+  /// **'El monto es las hectáreas solicitadas por el precio acordado. El pago es directo con el operador.'**
   String get accesoPortadaPagasDetalle;
 
   /// No description provided for @historialMesEne.
@@ -7630,7 +7630,7 @@ abstract class AppLocalizations {
   /// No description provided for @portadaOperadorLema.
   ///
   /// In es, this message translates to:
-  /// **'Tu trabajo como operador, también en el lote sin señal'**
+  /// **'Recibe solicitudes de fumigación y ofrece tu precio'**
   String get portadaOperadorLema;
 
   /// No description provided for @portadaClienteLema.

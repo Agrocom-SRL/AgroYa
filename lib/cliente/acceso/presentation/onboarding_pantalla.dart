@@ -274,31 +274,27 @@ class _VistaState extends State<_Vista> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: EspaciadoCampo.xs,
                     children: [
                       BlocBuilder<OnboardingCubit, OnboardingEstado>(
                         buildWhen: (a, b) => a.paso != b.paso,
                         builder: (context, estado) =>
                             _Puntos(paso: estado.paso, alElegir: _irPorPunto),
                       ),
-                      const Spacer(),
-                      Flexible(
-                        child: TextButton.icon(
-                          key: const Key('onboarding-capacidades'),
-                          onPressed: () => _verCapacidades(context),
-                          icon: const Icon(Icons.info_outline_rounded),
-                          label: Text(
-                            l10n.capacidadesVerCliente,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                      TextButton.icon(
+                        key: const Key('onboarding-capacidades'),
+                        onPressed: () => _verCapacidades(context),
+                        icon: const Icon(Icons.info_outline_rounded),
+                        label: Text(l10n.capacidadesVerCliente),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(
+                            0,
+                            ObjetivoTactilCampo.minimo,
                           ),
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(
-                              0,
-                              ObjetivoTactilCampo.minimo,
-                            ),
-                            foregroundColor: _textoSobreFoto,
-                          ),
+                          foregroundColor: _textoSobreFoto,
                         ),
                       ),
                     ],
