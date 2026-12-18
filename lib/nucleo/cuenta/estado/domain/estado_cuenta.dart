@@ -84,7 +84,7 @@ class EstadoCuentaDemo implements EstadoCuentaRepositorio {
       ? const EstadoCuenta(
           enEspera: true,
           motivoEspera: 'Faltan tus documentos de identidad.',
-          documentosFaltantes: ['selfie', 'documento_identidad'],
+          documentosFaltantes: ['selfie', 'cedula_anverso', 'cedula_reverso'],
           puedePublicar: false,
           recibeSolicitudes: false,
           veSolicitudes: false,
