@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/notificaciones/data/preferencias_de_avisos_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/ajustes_de_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_de_avisos.dart';
@@ -40,6 +41,7 @@ const _inicial = PreferenciasDeAvisos(
 class _Repo implements PreferenciasDeAvisosRepositorio {
   PreferenciasDeAvisos valor = _inicial;
   bool falla = false;
+  Object? error;
   bool fallaAlLeer = false;
   Completer<void>? espera;
   final guardados =
@@ -69,6 +71,7 @@ class _Repo implements PreferenciasDeAvisosRepositorio {
       categorias: categorias,
     ));
     await espera?.future;
+    if (error != null) throw error!;
     if (falla) throw Exception('rechazado');
     var v = valor;
     if (general != null) v = v.conGeneral(general);
@@ -225,6 +228,31 @@ void main() {
       await cubit.cambiarSilencio(const SilencioDeAvisos(activo: true));
       expect(cubit.state.preferencias!.silencio.activo, isFalse);
       expect(cubit.state.fallosAlGuardar, 1);
+    });
+
+    test('horas iguales no se envían y avisa el motivo', () async {
+      await cubit.cargar();
+      await cubit.cambiarSilencio(
+        const SilencioDeAvisos(activo: true, desde: '22:00', hasta: '22:00'),
+      );
+      expect(repo.guardados, isEmpty);
+      expect(cubit.state.fallosAlGuardar, 1);
+      expect(
+        cubit.state.mensajeError,
+        'La hora de inicio y la de fin no pueden ser iguales.',
+      );
+    });
+
+    test('un 422 del servidor muestra su mensaje', () async {
+      await cubit.cargar();
+      repo.error = const ApiExcepcionServidor(422, {
+        'message': 'El horario no es válido.',
+      });
+      await cubit.cambiarSilencio(
+        const SilencioDeAvisos(activo: true, desde: '21:00', hasta: '05:00'),
+      );
+      expect(cubit.state.mensajeError, 'El horario no es válido.');
+      expect(cubit.state.preferencias!.silencio.activo, isFalse);
     });
 
     test('si falla la carga queda en error y se puede reintentar', () async {
