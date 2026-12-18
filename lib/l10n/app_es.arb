@@ -2715,6 +2715,9 @@
   "codigoCelularCampoSemantica": "Código de 6 dígitos",
   "@codigoCelularCampoSemantica": {"description": "Etiqueta semántica (lector de pantalla) del campo de los 6 dígitos."},
 
+  "codigoCasillaSemantica": "Dígito {numero} de {total}",
+  "@codigoCasillaSemantica": {"description": "Etiqueta semántica de cada casilla del código de verificación.", "placeholders": {"numero": {"type": "int"}, "total": {"type": "int"}}},
+
   "codigoCelularEnviarOtro": "Enviar otro código",
   "@codigoCelularEnviarOtro": {"description": "Botón para pedir un código nuevo; se habilita cuando lo indica el servidor."},
 

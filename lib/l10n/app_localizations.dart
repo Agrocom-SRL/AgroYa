@@ -13870,6 +13870,12 @@ abstract class AppLocalizations {
   /// **'Código de 6 dígitos'**
   String get codigoCelularCampoSemantica;
 
+  /// Etiqueta semántica de cada casilla del código de verificación.
+  ///
+  /// In es, this message translates to:
+  /// **'Dígito {numero} de {total}'**
+  String codigoCasillaSemantica(int numero, int total);
+
   /// Botón para pedir un código nuevo; se habilita cuando lo indica el servidor.
   ///
   /// In es, this message translates to:

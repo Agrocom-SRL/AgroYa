@@ -57,7 +57,7 @@ Future<void> _asentar(WidgetTester tester) async {
 
 Finder _campo(String clave) => find.descendant(
   of: find.byKey(Key(clave)),
-  matching: find.byType(TextFormField),
+  matching: find.byType(EditableText),
 );
 
 Future<void> _tocar(WidgetTester tester, Finder f) async {

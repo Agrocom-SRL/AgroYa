@@ -74,7 +74,7 @@ Las capturas están en `referencia/claro/` (y una selección en `oscuro/` y `cam
   2. Foto a sangre con burbujas de negociación y la barra "RONDA 3/5".
   3. Foto, post-it "MONTO ACORDADO 118 ha × 64 = Bs 7.552" y foto del dron en tierra.
   - Título 28/800 y texto 15. Los puntos marcan la posición (activo de 28 px) y se pueden tocar. Botones "Comenzar" y "Ya tengo cuenta". "Saltar" arriba a la derecha.
-- **02 Login:** "Ingresa con tu celular". Campo +591 con chip "Enviado". Código de 6 casillas de 56 de alto (la activa con borde primary de 2 px) y "Reenviar en 0:42". Botones Ingresar, "o", Continuar con Google y "¿Nuevo en AgroYa? Crear cuenta".
+- **02 Login:** "Ingresa con tu celular". Campo +591 con chip "Enviado". Código de 6 casillas (`CampoCodigoSeisCasillas`: 48 dp en cliente, 56 en operador; la activa con borde primary de 2 px) y "Reenviar en 0:42". Botones Ingresar, "o", Continuar con Google y "¿Nuevo en AgroYa? Crear cuenta".
 - **03 Elige tu rol:** collage de 270 px con foto grande, foto y bloque ámbar "Agrocom · Fumigación con dron". Título "Fumigación con dron, al precio que acuerdes". Selección de rol Cliente / Operador: la opción elegida tiene fondo primaryContainer y borde primary de 2 px. Botones "Continuar como cliente" y "Ya tengo cuenta".
 - **04 Registro · datos personales:** pasos 1 de 3. Foto de perfil (cuadro punteado). Campos: Nombre, Cédula (mono), Celular (con el chip de verificado solo si el servidor lo marca `telefono_verificado`), Correo de respaldo. Botón Continuar.
 - **Registro por celular (ADR 0045, las dos apps; diseño vigente).** Cuatro pasos, una acción principal por pantalla y sin usuario ni contraseña:

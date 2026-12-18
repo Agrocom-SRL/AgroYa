@@ -1,7 +1,7 @@
 // Pegar el código (ADR 0049): del SMS o del correo completo se toma el primer
 // grupo de 6 dígitos; escribir a mano sigue dejando solo dígitos.
 
-import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
+import 'package:agroya/nucleo/ui/componentes/campo_codigo_seis_casillas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
