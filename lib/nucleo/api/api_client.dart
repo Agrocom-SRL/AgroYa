@@ -11,21 +11,41 @@ import 'package:dio/dio.dart';
 import 'api_excepcion.dart';
 import 'interceptores/auth_interceptor.dart';
 import '../auth/token_store.dart';
+import '../flavor.dart';
+import '../version/data/version_red.dart';
 
 class ApiClient {
   /// [dio] permite a las pruebas inyectar un adaptador falso.
-  ApiClient({required String baseUrl, required TokenStore tokenStore, Dio? dio})
-    : _dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: baseUrl,
-              connectTimeout: const Duration(seconds: 15),
-              receiveTimeout: const Duration(seconds: 30),
-              headers: {'Accept': 'application/json'},
-            ),
-          ) {
+  /// Con [flavor] cada petición lleva `X-App`, `X-App-Plataforma` y
+  /// `X-App-Version` (ADR 0099); [plataforma] y [version] los fijan las
+  /// pruebas.
+  ApiClient({
+    required String baseUrl,
+    required TokenStore tokenStore,
+    Dio? dio,
+    Flavor? flavor,
+    String? plataforma,
+    Future<String> Function()? version,
+  }) : _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: baseUrl,
+               connectTimeout: const Duration(seconds: 15),
+               receiveTimeout: const Duration(seconds: 30),
+               headers: {'Accept': 'application/json'},
+             ),
+           ) {
     _dio.interceptors.add(AuthInterceptor(tokenStore));
+    if (flavor != null) {
+      _dio.interceptors.add(
+        CabecerasAppInterceptor(
+          app: flavor.name,
+          plataforma: plataforma,
+          version: version,
+        ),
+      );
+    }
   }
 
   final Dio _dio;
@@ -34,6 +54,10 @@ class ApiClient {
   /// revocado). Quien lo asigna decide qué hacer: el flavor cliente borra el
   /// token y vuelve al acceso. No se invoca para `POST /api/auth/token`.
   void Function()? alSesionExpirada;
+
+  /// Se invoca con `426 actualizacion_requerida` (la app está bajo la versión
+  /// mínima), con la `url_tienda` si vino.
+  void Function(String? urlTienda)? alActualizacionRequerida;
 
   Future<Response<dynamic>> get(String path, {Map<String, dynamic>? query}) =>
       _envolver(() => _dio.get(path, queryParameters: query));
@@ -70,6 +94,12 @@ class ApiClient {
       if (e.response?.statusCode == 401 &&
           e.requestOptions.path != '/api/auth/token') {
         alSesionExpirada?.call();
+      }
+      if (e.response?.statusCode == 426 &&
+          MapeoVersion.esActualizacionRequerida(e.response?.data)) {
+        alActualizacionRequerida?.call(
+          MapeoVersion.urlTienda(e.response?.data),
+        );
       }
       throw mapearExcepcionDio(e);
     }
