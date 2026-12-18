@@ -24,6 +24,7 @@ import 'package:agroya/nucleo/version/presentation/compuerta_version.dart';
 import 'package:agroya/nucleo/version/presentation/version_cubit.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Servidor falso mínimo: una respuesta fija y las cabeceras recibidas.
@@ -108,6 +109,18 @@ VersionCubit _cubit(_Repo repo, {String version = '1.2.0'}) => VersionCubit(
 );
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    Future<void> fuente(String familia, String ruta) async {
+      final cargador = FontLoader(familia)..addFont(rootBundle.load(ruta));
+      await cargador.load();
+    }
+
+    await fuente('Manrope', 'assets/fonts/Manrope.ttf');
+    await fuente('JetBrains Mono', 'assets/fonts/JetBrainsMono.ttf');
+    await fuente('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
+  });
+
   group('VersionSemver', () {
     test('compara por mayor, menor y parche', () {
       final v = VersionSemver.tryParse;
@@ -360,6 +373,31 @@ void main() {
           matchesGoldenFile(
             'goldens/actualiza_cliente_claro_${ancho.toInt()}.png',
           ),
+        );
+      });
+    }
+    for (final ancho in [360.0, 412.0]) {
+      testWidgets('golden aviso recomendada claro ${ancho.toInt()}', (
+        tester,
+      ) async {
+        final c = _cubit(_Repo(_exigencia('1.0.0', '1.3.0')));
+        await _montar(
+          tester,
+          CompuertaVersion(
+            cubit: c,
+            rol: RolApp.cliente,
+            child: const Scaffold(body: Center(child: Text('AgroYa'))),
+          ),
+          Size(ancho, 800),
+          flavor: Flavor.cliente,
+        );
+        await tester.pump();
+        expect(find.byKey(const Key('version-aviso')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        if (!Platform.isMacOS) return;
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/aviso_version_claro_${ancho.toInt()}.png'),
         );
       });
     }
