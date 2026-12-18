@@ -16,8 +16,6 @@ import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart'
 import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/ui/componentes/cabecera_chat_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 
 import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
@@ -289,7 +287,7 @@ class _CuerpoState extends State<_Cuerpo> {
       listener: (context, estado) => _alCambiarMensajes(estado),
       builder: (context, estado) {
         final cubit = context.read<ChatCubit>();
-        if (estado.fase == FaseChat.cargando) return const _Cargando();
+        if (estado.fase == FaseChat.cargando) return const CargaChatCampo();
         if (estado.fase == FaseChat.error) {
           return EstadoFalla(
             sinConexion: estado.sinConexion,
@@ -367,14 +365,15 @@ class _CuerpoState extends State<_Cuerpo> {
                               final m = estado.mensajes[i];
                               final nuevoDia =
                                   i == 0 ||
-                                  !_mismoDia(
+                                  !SeparadorDiaCampo.mismoDia(
                                     estado.mensajes[i - 1].creadoEn,
                                     m.creadoEn,
                                   );
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  if (nuevoDia) _SeparadorDia(dia: m.creadoEn),
+                                  if (nuevoDia)
+                                    SeparadorDiaCampo(dia: m.creadoEn),
                                   _Mensaje(mensaje: m),
                                 ],
                               );
@@ -415,35 +414,6 @@ class _CuerpoState extends State<_Cuerpo> {
           ),
         );
       },
-    );
-  }
-}
-
-bool _mismoDia(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
-
-/// «HOY» o la fecha, en mono, centrada entre los mensajes de cada día.
-class _SeparadorDia extends StatelessWidget {
-  const _SeparadorDia({required this.dia});
-
-  final DateTime dia;
-
-  @override
-  Widget build(BuildContext context) {
-    final hoy = DateTime.now();
-    final texto = _mismoDia(dia, hoy)
-        ? AppLocalizations.of(context).chatHoy
-        : FormatoMarketplace.fechaCorta(dia).toUpperCase();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
-      child: Center(
-        child: Text(
-          texto,
-          style: TipografiaCampo.rotulo.copyWith(
-            color: context.paleta.textoSecundario,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -554,14 +524,4 @@ class _Mensaje extends StatelessWidget {
         );
     }
   }
-}
-
-class _Cargando extends StatelessWidget {
-  const _Cargando();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: EsqueletoBurbujasChat(),
-  );
 }

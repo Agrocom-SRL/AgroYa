@@ -17,12 +17,12 @@ import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitu
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_chat_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/carga_al_final_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/carga_chat_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/separador_dia_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/esqueleto_formas_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/galeria_fotos_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
-import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
@@ -217,7 +217,7 @@ class _ChatVistaState extends State<ChatVista> {
               ),
             Expanded(
               child: estado.cargando
-                  ? const _Cargando()
+                  ? const CargaChatCampo()
                   : mensajes.isEmpty && enVuelo == 0
                   ? VacioChatCampo(
                       titulo: l10n.proveedorNegociacionTodaviaHayMensajes,
@@ -272,11 +272,14 @@ class _ChatVistaState extends State<ChatVista> {
                           final m = mensajes[j];
                           final nuevoDia =
                               j == 0 ||
-                              !_mismoDia(mensajes[j - 1].creadoEn, m.creadoEn);
+                              !SeparadorDiaCampo.mismoDia(
+                                mensajes[j - 1].creadoEn,
+                                m.creadoEn,
+                              );
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              if (nuevoDia) _SeparadorDia(dia: m.creadoEn),
+                              if (nuevoDia) SeparadorDiaCampo(dia: m.creadoEn),
                               _Burbuja(mensaje: m),
                             ],
                           );
@@ -303,34 +306,6 @@ class _ChatVistaState extends State<ChatVista> {
           ],
         );
       },
-    );
-  }
-}
-
-bool _mismoDia(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
-
-/// «HOY» o la fecha, en mono, centrada entre los mensajes de cada día.
-class _SeparadorDia extends StatelessWidget {
-  const _SeparadorDia({required this.dia});
-
-  final DateTime dia;
-
-  @override
-  Widget build(BuildContext context) {
-    final texto = _mismoDia(dia, DateTime.now())
-        ? AppLocalizations.of(context).chatHoy
-        : FormatoMarketplace.fechaCorta(dia).toUpperCase();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
-      child: Center(
-        child: Text(
-          texto,
-          style: TipografiaCampo.rotulo.copyWith(
-            color: context.paleta.textoSecundario,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -445,14 +420,4 @@ class _FotoPendiente extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Cargando extends StatelessWidget {
-  const _Cargando();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: EsqueletoBurbujasChat(),
-  );
 }
