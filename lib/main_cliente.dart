@@ -12,6 +12,9 @@ import 'nucleo/auth/token_store.dart';
 import 'package:agroya/cliente/di/service_locator_cliente.dart';
 
 import 'nucleo/entorno/modo_demo.dart';
+import 'nucleo/flavor.dart';
+import 'nucleo/version/data/version_red.dart';
+import 'nucleo/version/presentation/version_cubit.dart';
 import 'nucleo/marketplace/ui/configuracion_mapa.dart';
 import 'nucleo/ubicacion/data/licencia_lugares.dart';
 
@@ -45,8 +48,17 @@ Future<void> main() async {
 
   await configurarDependenciasCliente();
   final getIt = GetIt.instance;
+  final api = getIt<ApiClient>();
+  final version = VersionCubit(
+    VersionRed(api),
+    app: Flavor.cliente.name,
+    plataforma: plataformaActual(),
+    versionActual: versionInstalada,
+  );
+  api.alActualizacionRequerida = version.exigirActualizacion;
   runApp(
     AppCliente(
+      version: version,
       dependencias: DependenciasCliente.red(
         api: getIt<ApiClient>(),
         tokenStore: getIt<TokenStore>(),

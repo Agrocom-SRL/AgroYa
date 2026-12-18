@@ -2819,5 +2819,12 @@
   "cuentaFallaCorreoEnUso": "Ese correo ya está en otra cuenta. Usa otro correo.",
   "@cuentaFallaCorreoEnUso": {"description": "409 correo_en_uso."},
   "cuentaFallaCorreoYaVerificado": "Ese correo ya está verificado en tu cuenta.",
-  "@cuentaFallaCorreoYaVerificado": {"description": "409 correo_ya_verificado."}
+  "@cuentaFallaCorreoYaVerificado": {"description": "409 correo_ya_verificado."},
+  "versionActualizaTitulo": "Actualiza AgroYa",
+  "@versionActualizaTitulo": {"description": "Título de la pantalla que bloquea una versión de la app más vieja que la mínima."},
+  "versionActualizaTexto": "Esta versión ya no funciona. Actualiza la app para seguir.",
+  "versionActualizaAccion": "Actualizar",
+  "versionNuevaTitulo": "Hay una versión nueva de AgroYa",
+  "@versionNuevaTitulo": {"description": "Aviso no bloqueante de versión recomendada."},
+  "versionNuevaAhoraNo": "Ahora no"
 }

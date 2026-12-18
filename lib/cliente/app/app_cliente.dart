@@ -26,6 +26,8 @@ import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambi
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/version/presentation/compuerta_version.dart';
+import 'package:agroya/nucleo/version/presentation/version_cubit.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
@@ -52,7 +54,15 @@ import 'package:agroya/cliente/propiedades/presentation/propiedades_pantalla.dar
 /// persona no elija otro tema en su perfil (sistema visual, §2); la elección
 /// se guarda en [almacenTema].
 class AppCliente extends StatelessWidget {
-  const AppCliente({required this.dependencias, this.almacenTema, super.key});
+  const AppCliente({
+    required this.dependencias,
+    this.almacenTema,
+    this.version,
+    super.key,
+  });
+
+  /// Versión mínima y recomendada (ADR 0099); nulo en demo y pruebas.
+  final VersionCubit? version;
 
   final DependenciasCliente dependencias;
 
@@ -77,9 +87,13 @@ class AppCliente extends StatelessWidget {
         // Los repositorios van por encima del `Navigator`: las rutas que se
         // apilan (detalle, seguimiento) los heredan.
         builder: (context, child) => BarrasSistemaCampo(
-          child: ProveedorBusDeCambios(
-            crearPuente: dependencias.crearPuenteSocket,
-            child: dependencias.proveer(child: child!),
+          child: CompuertaVersion(
+            cubit: version,
+            rol: RolApp.cliente,
+            child: ProveedorBusDeCambios(
+              crearPuente: dependencias.crearPuenteSocket,
+              child: dependencias.proveer(child: child!),
+            ),
           ),
         ),
         // La puerta decide entre splash, presentación, acceso y navegación.

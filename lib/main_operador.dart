@@ -46,6 +46,7 @@ Future<void> main() async {
       proveedor: c.proveedor,
       acceso: c.acceso,
       selectorImagen: c.selectorImagen,
+      version: c.version,
       construirShell: (context, alSalir) => ShellOperador(
         conectividad: ConectividadReal(),
         alSalir: alSalir,

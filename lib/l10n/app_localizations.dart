@@ -14139,6 +14139,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ese correo ya está verificado en tu cuenta.'**
   String get cuentaFallaCorreoYaVerificado;
+
+  /// Título de la pantalla que bloquea una versión de la app más vieja que la mínima.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza AgroYa'**
+  String get versionActualizaTitulo;
+
+  /// No description provided for @versionActualizaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta versión ya no funciona. Actualiza la app para seguir.'**
+  String get versionActualizaTexto;
+
+  /// No description provided for @versionActualizaAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get versionActualizaAccion;
+
+  /// Aviso no bloqueante de versión recomendada.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva de AgroYa'**
+  String get versionNuevaTitulo;
+
+  /// No description provided for @versionNuevaAhoraNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get versionNuevaAhoraNo;
 }
 
 class _AppLocalizationsDelegate

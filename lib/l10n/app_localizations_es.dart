@@ -8678,4 +8678,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaFallaCorreoYaVerificado =>
       'Ese correo ya está verificado en tu cuenta.';
+
+  @override
+  String get versionActualizaTitulo => 'Actualiza AgroYa';
+
+  @override
+  String get versionActualizaTexto =>
+      'Esta versión ya no funciona. Actualiza la app para seguir.';
+
+  @override
+  String get versionActualizaAccion => 'Actualizar';
+
+  @override
+  String get versionNuevaTitulo => 'Hay una versión nueva de AgroYa';
+
+  @override
+  String get versionNuevaAhoraNo => 'Ahora no';
 }

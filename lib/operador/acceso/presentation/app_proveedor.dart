@@ -9,6 +9,10 @@ import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambi
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
 import 'package:agroya/operador/di/dependencias_proveedor.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart'
+    show RolApp;
+import 'package:agroya/nucleo/version/presentation/compuerta_version.dart';
+import 'package:agroya/nucleo/version/presentation/version_cubit.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
@@ -23,12 +27,16 @@ class AppProveedor extends StatelessWidget {
     required this.selectorImagen,
     required this.construirShell,
     this.permiteRegistro = true,
+    this.version,
     super.key,
   });
 
   final DependenciasProveedor proveedor;
   final DependenciasAccesoProveedor acceso;
   final SelectorImagen selectorImagen;
+
+  /// Versión mínima y recomendada (ADR 0099); nulo en demo y pruebas.
+  final VersionCubit? version;
   final bool permiteRegistro;
 
   /// Arma la navegación del flavor; recibe cómo cerrar la sesión.
@@ -67,9 +75,13 @@ class AppProveedor extends StatelessWidget {
             darkTheme: tema.oscuro,
             themeMode: tema.modo,
             builder: (context, child) => BarrasSistemaCampo(
-              child: ProveedorBusDeCambios(
-                crearPuente: proveedor.crearPuenteSocket,
-                child: proveedor.proveer(child: child!),
+              child: CompuertaVersion(
+                cubit: version,
+                rol: RolApp.operador,
+                child: ProveedorBusDeCambios(
+                  crearPuente: proveedor.crearPuenteSocket,
+                  child: proveedor.proveer(child: child!),
+                ),
               ),
             ),
             home: Builder(

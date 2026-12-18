@@ -46,6 +46,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Verificación de identidad** (Perfil · Mi cuenta, o desde el aviso de cuenta sin aprobar y el aviso de foto rechazada): selfie y cédula de identidad por el anverso y el reverso, siempre tomadas con la cámara (nunca de la galería); la tarjeta «Estado de la cuenta» muestra lo que falta; estado y siguiente paso tal como los informa el servidor, rechazo con motivo y «verificada por la oficina». Nada se guarda en el teléfono.
 - Chat con reportar y bloquear, reportar un problema y, en Cuenta, datos personales, teléfono y eliminar la cuenta (con el código de seis casillas).
 - **Ayuda y soporte** (Perfil, grupo «Ayuda»): canales de contacto copiables, página web de soporte y **tickets** (escribir a soporte con capturas, ver la conversación, responder, cerrar y reabrir); la respuesta llega a la campana y abre el ticket. No hay categoría «reclamo» en soporte: un reclamo se abre desde el trabajo; el aviso `reclamo_respondido` abre el reclamo y `reporte_revisado` se ve solo en la campana.
+- **Versión mínima** (`nucleo/version/`): cada petición lleva `X-App`, `X-App-Plataforma` y `X-App-Version`; al arrancar y al volver a primer plano la app lee `GET /api/apps/version` y, bajo la mínima o con un `426`, muestra «Actualiza AgroYa» sin salida salvo «Actualizar»; bajo la recomendada, un aviso «Ahora no» una vez por arranque. Sin red no bloquea y la demo nunca bloquea.
 
 ### Funciones de AgroYa Operador
 
