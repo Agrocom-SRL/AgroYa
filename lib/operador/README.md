@@ -5,7 +5,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `app/`: raíz de la app (`ShellOperador` y su navegación).
 - `di/`: composición de dependencias del operador (`composicion_proveedor.dart`).
 - `demo/`: datos de demostración (`MODO_DEMO`).
-- `acceso/`: portada, ingreso y registro del proveedor.
+- `acceso/`: portada, ingreso y registro del proveedor; el código de verificación usa `CampoCodigoSeisCasillas` (`nucleo/ui/componentes/`).
 - `alarma/`: los permisos que hacen que la alarma de nueva solicitud suene con la app cerrada o la pantalla apagada (notificaciones, pantalla completa, sobre otras apps, batería y canal silenciado): `EvaluadorDePermisosDeAlarma` decide cuáles faltan y `ConAvisoDePermisosAlarma` pone sobre el mapa la tarjeta que explica por qué y lleva a activarlos (ADR 0036).
 - `negociacion/`: mapa de solicitudes abiertas (solo el marcador de la propiedad), ofertar y contraofertar, chat, avisos y detalle de la solicitud; «Ver las N fotos» del detalle abre `FotosSolicitudPantalla` (`PaginaFotosCampo` con las miniaturas del terreno y el visor).
   - Alarma y avisos en vivo (`alertas_en_vivo_cubit.dart`, `alertas_en_vivo_host.dart`, `alarma_pantalla.dart`): con la app al frente revisa las solicitudes nuevas (si está «Disponible» y con los avisos activados) y los avisos de la negociación; `BusDeCambios` (`domain/`) sabe qué chat o negociación está abierta para no sonar y refrescar. `enrutador_operador.dart` decide qué pantalla abre cada notificación, aviso o alarma (`solicitud`, `oferta`, `ticket`, `solicitudes`); la escucha del toque es compartida en `nucleo/notificaciones/presentation/escucha_toques_notificacion.dart`. El `BusDeCambios` lo provee `ProveedorBusDeCambios` (`nucleo/notificaciones/presentation/`) por encima del `Navigator`, para que lo vean las pantallas apiladas; la negociación abierta se refresca sin parpadeo (`NegociacionCubit.refrescar`) y, si el servidor dice «En conversación», ofrece «Preguntar por este precio» (`BotonPreguntarPrecio` de `nucleo/marketplace/ui/`).
@@ -14,7 +14,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `cuenta/`: estado de la cuenta, disponibilidad y documentos; «Mis datos» (`mis_datos_pantalla.dart`) muestra en solo lectura lo que el servidor entrega (`/api/auth/sesion` y `/api/proveedores/mi`), siempre abre aunque la cuenta no esté aprobada y ofrece «Editar perfil» solo si el servidor lo permite.
 - `dron/`: alta y gestión de los drones.
 - `perfil/`: perfil del proveedor, calificaciones y actividad.
-- Ayuda y soporte (tickets y canales de contacto): vive en `lib/nucleo/soporte/` porque lo usan las dos apps; el perfil muestra el grupo «Ayuda» y `di/dependencias_proveedor.dart` registra `SoporteRepositorio`.
+- Ayuda y soporte (tickets y canales de contacto): vive en `lib/nucleo/soporte/` porque lo usan las dos apps; el perfil muestra el grupo «Ayuda» y `di/dependencias_proveedor.dart` registra `SoporteRepositorio`. Sin la categoría «reclamo»: `enrutador_operador.dart` abre `reclamo_respondido` en el reclamo y `reporte_revisado` no abre nada (solo se ve en la campana).
 - Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_proveedor.dart` registra `ReclamosRepositorio`. No es el ticket de soporte.
 
 ## Actualización por el bus de cambios
