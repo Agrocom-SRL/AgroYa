@@ -142,7 +142,7 @@ void main() {
     }) async {
       tester.view.padding = const FakeViewPadding(top: barraEstado * 2);
       addTearDown(tester.view.resetPadding);
-      // Como en el shell: el destino Mapa no recorta la barra de estado.
+      // Como en el shell: el destino Solicitudes no recorta la barra de estado.
       await montar(
         tester,
         Scaffold(body: MapaSolicitudesPantalla(reloj: relojFijo)),

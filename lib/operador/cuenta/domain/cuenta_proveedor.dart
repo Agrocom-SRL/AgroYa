@@ -176,7 +176,7 @@ class EstadoCuentaProveedor {
       siguientePaso == SiguientePasoProveedor.subirDocumentos ||
       (siguientePaso == null && pendientes.isNotEmpty);
 
-  /// La pestaña Mapa lleva al inicio (el mapa de solicitudes) cuando la
+  /// La pestaña Solicitudes lleva al inicio (el mapa de solicitudes) cuando la
   /// persona ya no tiene nada por hacer (ADR 0058): aprobada, o en revisión
   /// con todo subido (`siguiente_paso: en_revision`). Mientras le falte algo
   /// (documentos, dron, fotos, corregir tras un rechazo) o esté suspendida,

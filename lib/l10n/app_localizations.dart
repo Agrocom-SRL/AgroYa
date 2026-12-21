@@ -430,12 +430,6 @@ abstract class AppLocalizations {
   /// **'Perfil'**
   String get navPerfil;
 
-  /// No description provided for @navMapa.
-  ///
-  /// In es, this message translates to:
-  /// **'Mapa'**
-  String get navMapa;
-
   /// No description provided for @navOfertas.
   ///
   /// In es, this message translates to:
