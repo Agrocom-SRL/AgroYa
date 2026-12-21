@@ -9140,7 +9140,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalesIntro.
   ///
   /// In es, this message translates to:
-  /// **'Elige qué notificaciones suenan en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.'**
+  /// **'Elige si tus avisos suenan y vibran, y qué notificaciones se muestran en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.'**
   String get avisosCanalesIntro;
 
   /// No description provided for @avisosCanalSeguridadSiempre.
@@ -9154,6 +9154,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activo'**
   String get avisosCanalActivo;
+
+  /// No description provided for @avisosSonidoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido'**
+  String get avisosSonidoTitulo;
+
+  /// No description provided for @avisosSonidoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos. La alarma de solicitudes nuevas sigue sonando siempre.'**
+  String get avisosSonidoDetalle;
+
+  /// No description provided for @avisosVibracionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Vibración'**
+  String get avisosVibracionTitulo;
+
+  /// No description provided for @avisosVibracionDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Los avisos vibran al llegar. Vale para tu cuenta en todos tus teléfonos.'**
+  String get avisosVibracionDetalle;
 
   /// No description provided for @avisosCanalSilenciado.
   ///

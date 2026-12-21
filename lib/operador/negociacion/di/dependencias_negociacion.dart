@@ -83,6 +83,7 @@ class DependenciasNegociacion {
         notificador: notificador,
         preferencias: PreferenciasCanalesLocal(),
         presentados: AvisosPresentadosLocal(),
+        canalesDelAviso: CanalesDelAvisoLocal(),
         // La alarma de nueva solicitud (pantalla completa, sonido repetido y
         // «Omitir») la presenta `AlertasEnVivoCubit`: aquí no se duplica.
         categoriasDeOtroPresentador: const {CategoriaAviso.nuevasSolicitudes},

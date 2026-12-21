@@ -6,6 +6,7 @@ import 'textos_canal.dart';
 import '../remotas/notificaciones_remotas.dart';
 import 'aviso.dart';
 import 'canal_aviso.dart';
+import 'canales_del_aviso.dart';
 import 'categoria_aviso.dart';
 import 'preferencias_canales.dart';
 
@@ -41,16 +42,32 @@ class PresentadorAvisos {
     required NotificadorLocal notificador,
     required PreferenciasCanalesStore preferencias,
     required AvisosPresentadosStore presentados,
+    CanalesDelAvisoStore? canalesDelAviso,
     this.maximoPorRevision = 3,
     this.categoriasConSonidoPropio = const {CategoriaAviso.mensajes},
     this.categoriasDeOtroPresentador = const {},
   }) : _notificador = notificador,
        _preferencias = preferencias,
-       _presentados = presentados;
+       _presentados = presentados,
+       _canalesDelAviso = canalesDelAviso;
 
   final NotificadorLocal _notificador;
   final PreferenciasCanalesStore _preferencias;
   final AvisosPresentadosStore _presentados;
+
+  /// La copia local de los canales de la cuenta: con el sonido apagado la
+  /// notificación sale muda (en Android, `setSilent` también calla la
+  /// vibración). La alarma de nueva solicitud no se calla nunca (ADR 0068
+  /// de `agroya-web`). Sin ella, suena como dice el canal.
+  final CanalesDelAvisoStore? _canalesDelAviso;
+
+  Future<bool> _cuentaSilenciada() async {
+    try {
+      return !((await _canalesDelAviso?.leer())?.sonido ?? true);
+    } on Object {
+      return false;
+    }
+  }
 
   /// Más avisos que esto en una revisión se agrupan en una sola notificación.
   final int maximoPorRevision;
@@ -98,6 +115,7 @@ class PresentadorAvisos {
           a,
     ];
     if (nuevos.isEmpty) return const [];
+    final muda = await _cuentaSilenciada();
     final textos = AppLocalizationsEs();
     if (nuevos.length > maximoPorRevision) {
       await _notificador.mostrar(
@@ -105,6 +123,7 @@ class PresentadorAvisos {
         titulo: textos.avisosTitulo,
         cuerpo: textos.avisosVariosNuevos(nuevos.length),
         canal: CanalAviso.cuenta,
+        silencioso: muda,
       );
       return nuevos;
     }
@@ -119,7 +138,9 @@ class PresentadorAvisos {
             : a.titulo,
         canal: a.canal,
         categoria: a.categoria,
-        silencioso: categoriasConSonidoPropio.contains(a.categoria),
+        silencioso:
+            (muda && !a.categoria.alarma) ||
+            categoriasConSonidoPropio.contains(a.categoria),
         carga: a.destino.carga,
       );
     }
@@ -142,7 +163,8 @@ class PresentadorAvisos {
       canal: c,
       categoria: categoria,
       silencioso:
-          categoria != null && categoriasConSonidoPropio.contains(categoria),
+          (await _cuentaSilenciada() && !(categoria?.alarma ?? false)) ||
+          (categoria != null && categoriasConSonidoPropio.contains(categoria)),
       carga: aviso.solicitudId == null
           ? null
           : 'solicitud:${aviso.solicitudId}',
