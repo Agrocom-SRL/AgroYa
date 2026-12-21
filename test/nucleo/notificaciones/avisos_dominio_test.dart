@@ -147,59 +147,22 @@ void main() {
     });
   });
 
-  group('PreferenciaCanal', () {
-    test('el horario cruza la medianoche', () {
-      const p = PreferenciaCanal(silencioDesde: 22 * 60, silencioHasta: 6 * 60);
-      expect(p.enSilencio(DateTime(2026, 11, 27, 23, 30)), isTrue);
-      expect(p.enSilencio(DateTime(2026, 11, 27, 5, 59)), isTrue);
-      expect(p.enSilencio(DateTime(2026, 11, 27, 6)), isFalse);
-      expect(p.enSilencio(DateTime(2026, 11, 27, 12)), isFalse);
-    });
-
-    test('el horario dentro del mismo día', () {
-      const p = PreferenciaCanal(
-        silencioDesde: 13 * 60,
-        silencioHasta: 15 * 60,
-      );
-      expect(p.enSilencio(DateTime(2026, 11, 27, 14)), isTrue);
-      expect(p.enSilencio(DateTime(2026, 11, 27, 15)), isFalse);
-    });
-
-    test('sin horario nunca hay silencio', () {
-      expect(
-        const PreferenciaCanal().enSilencio(DateTime(2026, 11, 27, 3)),
-        isFalse,
-      );
-    });
-  });
-
   group('PreferenciasCanales', () {
-    final noche = DateTime(2026, 11, 27, 23);
-
     test('por defecto todo se presenta', () {
       const p = PreferenciasCanales();
       for (final c in CanalAviso.values) {
-        expect(p.permite(c, noche), isTrue);
+        expect(p.permite(c), isTrue);
       }
     });
 
-    test('un canal silenciado o en su horario no se presenta', () {
-      final p = const PreferenciasCanales()
-          .con(CanalAviso.mensajes, const PreferenciaCanal(activo: false))
-          .con(
-            CanalAviso.ofertas,
-            const PreferenciaCanal(
-              silencioDesde: 22 * 60,
-              silencioHasta: 6 * 60,
-            ),
-          );
-      expect(
-        p.permite(CanalAviso.mensajes, DateTime(2026, 11, 27, 12)),
-        isFalse,
+    test('un canal silenciado no se presenta', () {
+      final p = const PreferenciasCanales().con(
+        CanalAviso.mensajes,
+        const PreferenciaCanal(activo: false),
       );
-      expect(p.permite(CanalAviso.ofertas, noche), isFalse);
-      expect(p.permite(CanalAviso.ofertas, DateTime(2026, 11, 27, 12)), isTrue);
-      expect(p.permite(CanalAviso.cuenta, noche), isTrue);
+      expect(p.permite(CanalAviso.mensajes), isFalse);
+      expect(p.permite(CanalAviso.ofertas), isTrue);
+      expect(p.permite(CanalAviso.cuenta), isTrue);
     });
 
     test('el canal obligatorio no se puede silenciar', () {
@@ -207,17 +170,13 @@ void main() {
         CanalAviso.cuenta,
         const PreferenciaCanal(activo: false),
       );
-      expect(p.permite(CanalAviso.cuenta, noche), isTrue);
+      expect(p.permite(CanalAviso.cuenta), isTrue);
     });
 
     test('ida y vuelta por JSON', () {
       final p = const PreferenciasCanales().con(
         CanalAviso.mensajes,
-        const PreferenciaCanal(
-          activo: false,
-          silencioDesde: 60,
-          silencioHasta: 120,
-        ),
+        const PreferenciaCanal(activo: false),
       );
       final otra = PreferenciasCanales.deJson(p.aJson());
       expect(otra.de(CanalAviso.mensajes), p.de(CanalAviso.mensajes));

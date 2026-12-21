@@ -86,11 +86,16 @@ class SolicitudAbierta {
     this.justificacionPrecio,
     this.diasRestantes,
     this.fotoPortadaUrl,
+    this.enOtroDepartamento = false,
   });
 
   final int id;
   final GeoPunto? centro;
   final Decimal hectareas;
+
+  /// El cliente la amplió a otros departamentos y este no es uno de los que
+  /// declaró el operador. Lo calcula el servidor.
+  final bool enOtroDepartamento;
 
   /// Lo que propone el cliente por hectárea, en bolivianos.
   final Decimal precioHaPropuesto;
@@ -434,7 +439,7 @@ class PreferenciasAviso {
     this.nuevasSolicitudes = true,
     this.macrorregiones = const [],
     this.hectareasMinimas,
-    this.departamentosExcluidos = const [],
+    this.departamentosTrabajo = const [],
     this.tiposAplicacionExcluidos = const [],
     this.ofertas = true,
     this.mensajes = true,
@@ -448,8 +453,10 @@ class PreferenciasAviso {
   final List<Macrorregion> macrorregiones;
   final Decimal? hectareasMinimas;
 
-  /// Códigos de departamento de los que no se avisa (contrato vigente).
-  final List<String> departamentosExcluidos;
+  /// Códigos de los departamentos donde trabaja el operador. Vacío: aún no
+  /// los declaró. El servidor avisa de lo que está en ellos y de lo que el
+  /// cliente amplió a otros.
+  final List<String> departamentosTrabajo;
 
   /// Tipos de aplicación de los que no se avisa (`herbicida`, `desecante`...).
   final List<String> tiposAplicacionExcluidos;
@@ -462,7 +469,7 @@ class PreferenciasAviso {
     bool? nuevasSolicitudes,
     List<Macrorregion>? macrorregiones,
     Decimal? Function()? hectareasMinimas,
-    List<String>? departamentosExcluidos,
+    List<String>? departamentosTrabajo,
     List<String>? tiposAplicacionExcluidos,
     bool? ofertas,
     bool? mensajes,
@@ -474,8 +481,7 @@ class PreferenciasAviso {
     hectareasMinimas: hectareasMinimas != null
         ? hectareasMinimas()
         : this.hectareasMinimas,
-    departamentosExcluidos:
-        departamentosExcluidos ?? this.departamentosExcluidos,
+    departamentosTrabajo: departamentosTrabajo ?? this.departamentosTrabajo,
     tiposAplicacionExcluidos:
         tiposAplicacionExcluidos ?? this.tiposAplicacionExcluidos,
     ofertas: ofertas ?? this.ofertas,

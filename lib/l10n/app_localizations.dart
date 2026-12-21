@@ -7363,11 +7363,35 @@ abstract class AppLocalizations {
   /// **'cualquiera'**
   String get disponibilidadCualquiera;
 
-  /// No description provided for @disponibilidadDepartamentosExcluidos.
+  /// No description provided for @disponibilidadDepartamentosTrabajo.
   ///
   /// In es, this message translates to:
-  /// **'{cantidad, plural, =0{Sin departamentos excluidos} =1{1 departamento excluido} other{{cantidad} departamentos excluidos}}'**
-  String disponibilidadDepartamentosExcluidos(int cantidad);
+  /// **'{cantidad, plural, =0{Sin departamentos declarados} =1{Trabajas en 1 departamento} other{Trabajas en {cantidad} departamentos}}'**
+  String disponibilidadDepartamentosTrabajo(int cantidad);
+
+  /// No description provided for @operadorMercadoEnOtroDepartamento.
+  ///
+  /// In es, this message translates to:
+  /// **'En otro departamento'**
+  String get operadorMercadoEnOtroDepartamento;
+
+  /// No description provided for @avisosDepartamentosTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Departamentos donde trabajo'**
+  String get avisosDepartamentosTrabajo;
+
+  /// No description provided for @avisosDepartamentosTrabajoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibes solicitudes de estos departamentos y las que el cliente amplíe a otros.'**
+  String get avisosDepartamentosTrabajoAyuda;
+
+  /// No description provided for @avisosDepartamentoMinimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deja al menos un departamento donde trabajas.'**
+  String get avisosDepartamentoMinimo;
 
   /// No description provided for @disponibilidadTiposExcluidos.
   ///
@@ -9056,7 +9080,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalesIntro.
   ///
   /// In es, this message translates to:
-  /// **'Elige qué notificaciones suenan en este teléfono y a qué hora. Lo que se te avisa lo decide el servidor con tus preferencias.'**
+  /// **'Elige qué notificaciones suenan en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.'**
   String get avisosCanalesIntro;
 
   /// No description provided for @avisosCanalSeguridadSiempre.
@@ -9086,14 +9110,14 @@ abstract class AppLocalizations {
   /// No description provided for @avisosHorarioSilencioDetalle.
   ///
   /// In es, this message translates to:
-  /// **'No suena entre {desde} y {hasta}'**
+  /// **'No suena ninguna notificación entre {desde} y {hasta}. Quedan en la campana.'**
   String avisosHorarioSilencioDetalle(String desde, String hasta);
 
-  /// No description provided for @avisosSinHorario.
+  /// No description provided for @avisosHorarioSilencioApagado.
   ///
   /// In es, this message translates to:
-  /// **'Sin horario de silencio'**
-  String get avisosSinHorario;
+  /// **'Sin horario de silencio. Pon la hora y actívalo cuando quieras descansar.'**
+  String get avisosHorarioSilencioApagado;
 
   /// No description provided for @avisosHorarioDesde.
   ///
@@ -9106,12 +9130,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hasta'**
   String get avisosHorarioHasta;
-
-  /// No description provided for @avisosQuitarHorario.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar horario'**
-  String get avisosQuitarHorario;
 
   /// No description provided for @avisosLlegaronNuevos.
   ///
@@ -13027,7 +13045,7 @@ abstract class AppLocalizations {
   /// No description provided for @prefAvisosHorarios.
   ///
   /// In es, this message translates to:
-  /// **'Horarios de silencio de este teléfono'**
+  /// **'Canales de este teléfono'**
   String get prefAvisosHorarios;
 
   /// No description provided for @permisosAlarmaTitulo.

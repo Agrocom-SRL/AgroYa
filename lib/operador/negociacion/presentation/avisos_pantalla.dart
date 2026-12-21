@@ -9,6 +9,7 @@ import 'package:agroya/nucleo/permisos/presentation/hoja_permiso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
@@ -82,6 +83,31 @@ class AvisosCubit extends Cubit<AvisosEstado> {
         );
       }
     }
+  }
+
+  /// Marca o desmarca un departamento donde trabaja. El servidor exige al
+  /// menos uno: quitar el último no se envía y se explica.
+  Future<void> alternarDepartamento(String codigo) async {
+    final actuales = state.preferencias.departamentosTrabajo;
+    if (actuales.contains(codigo)) {
+      if (actuales.length == 1) {
+        emit(state.copiarCon(aviso: () => _l10n.avisosDepartamentoMinimo));
+        return;
+      }
+      return cambiar(
+        state.preferencias.copiarCon(
+          departamentosTrabajo: [
+            for (final d in actuales)
+              if (d != codigo) d,
+          ],
+        ),
+      );
+    }
+    return cambiar(
+      state.preferencias.copiarCon(
+        departamentosTrabajo: [...actuales, codigo]..sort(),
+      ),
+    );
   }
 
   Future<void> cambiar(PreferenciasAviso nuevas) async {
@@ -345,6 +371,29 @@ class _Filtros extends StatelessWidget {
                       ),
                     );
                   },
+                ),
+            ],
+          ),
+          const SizedBox(height: EspaciadoCampo.l),
+          Text(
+            l10n.avisosDepartamentosTrabajo,
+            style: EscalaPaginaCampo.tituloFila(context),
+          ),
+          Text(
+            l10n.avisosDepartamentosTrabajoAyuda,
+            style: EscalaPaginaCampo.secundario(context),
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+          Wrap(
+            spacing: EspaciadoCampo.s,
+            children: [
+              for (final d
+                  in CatalogoUbicaciones.departamentosOficiales.entries)
+                ChipCompactoCampo(
+                  key: ValueKey('avisos-departamento-${d.key}'),
+                  etiqueta: d.value,
+                  seleccionado: p.departamentosTrabajo.contains(d.key),
+                  alTocar: () => cubit.alternarDepartamento(d.key),
                 ),
             ],
           ),

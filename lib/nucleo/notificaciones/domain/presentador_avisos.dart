@@ -42,19 +42,16 @@ class PresentadorAvisos {
     required NotificadorLocal notificador,
     required PreferenciasCanalesStore preferencias,
     required AvisosPresentadosStore presentados,
-    DateTime Function()? reloj,
     this.maximoPorRevision = 3,
     this.categoriasConSonidoPropio = const {CategoriaAviso.mensajes},
     this.categoriasDeOtroPresentador = const {},
   }) : _notificador = notificador,
        _preferencias = preferencias,
-       _presentados = presentados,
-       _reloj = reloj ?? DateTime.now;
+       _presentados = presentados;
 
   final NotificadorLocal _notificador;
   final PreferenciasCanalesStore _preferencias;
   final AvisosPresentadosStore _presentados;
-  final DateTime Function() _reloj;
 
   /// Más avisos que esto en una revisión se agrupan en una sola notificación.
   final int maximoPorRevision;
@@ -92,12 +89,11 @@ class PresentadorAvisos {
     if (anteriores == null) return const [];
 
     final prefs = await _preferencias.leer();
-    final ahora = _reloj();
     final nuevos = [
       for (final a in bandeja.avisos)
         if (!a.leida &&
             !anteriores.contains(a.id) &&
-            prefs.permite(a.canal, ahora) &&
+            prefs.permite(a.canal) &&
             !categoriasDeOtroPresentador.contains(a.categoria) &&
             !(omitir?.call(a) ?? false))
           a,
@@ -140,7 +136,7 @@ class PresentadorAvisos {
   }) async {
     final c = canal ?? CanalAviso.cuenta;
     final prefs = await _preferencias.leer();
-    if (!prefs.permite(c, _reloj())) return;
+    if (!prefs.permite(c)) return;
     await _notificador.mostrar(
       id: aviso.hashCode & 0x7fffffff,
       titulo: aviso.titulo,
