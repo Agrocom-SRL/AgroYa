@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3531,6 +3532,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionMisOfertas => 'Mis ofertas';
+
+  @override
+  String get proveedorNegociacionDisponibles => 'Disponibles';
 
   @override
   String get proveedorNegociacionActivas => 'Activas';

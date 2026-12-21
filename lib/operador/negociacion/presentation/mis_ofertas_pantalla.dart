@@ -13,45 +13,78 @@ import 'package:agroya/nucleo/ui/transiciones_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/lista_solicitudes_mercado.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_cubit.dart';
+import 'package:agroya/operador/negociacion/presentation/mercado_en_espera.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/refresco_por_bus.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 
 /// La pestaña «Ofertas» (pantalla 16): una tarjeta por negociación con lo
 /// último que pidió el cliente y lo último que ofreciste. La que espera tu
 /// respuesta lleva borde ámbar y va primero. Tocar una tarjeta abre la
 /// conversación, donde se acepta, se contraoferta o se rechaza.
+///
+/// El filtro «Disponibles» lista las solicitudes abiertas del mercado, las
+/// mismas de la hoja del mapa (el mismo [MapaSolicitudesCubit] y la misma
+/// [ListaSolicitudesMercado]): tocar una abre el detalle, donde se oferta.
 class MisOfertasPantalla extends StatelessWidget {
-  const MisOfertasPantalla({this.alIrAlMapa, super.key});
+  const MisOfertasPantalla({this.alIrAlMapa, this.estadoCuenta, super.key});
 
   /// Salida del estado vacío: llevar al mapa de solicitudes.
   final VoidCallback? alIrAlMapa;
 
+  /// Lo que el servidor dice de la cuenta (en espera, documentos), el mismo
+  /// que lee el mapa; nulo en pruebas mínimas.
+  final EstadoCuentaCubit? estadoCuenta;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocProvider(
-      create: (context) =>
-          MisOfertasCubit(context.read<NegociacionRepositorio>(), l10n)
-            ..cargar(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              MisOfertasCubit(context.read<NegociacionRepositorio>(), l10n)
+                ..cargar(),
+        ),
+        // Sin avisador: el aviso local de solicitudes nuevas es del mapa.
+        BlocProvider(
+          create: (context) =>
+              MapaSolicitudesCubit(context.read<MercadoRepositorio>())
+                ..cargar(),
+        ),
+      ],
       child: Builder(
         builder: (context) => RefrescoPorBus(
-          alRefrescar: context.read<MisOfertasCubit>().cargar,
-          child: MisOfertasVista(alIrAlMapa: alIrAlMapa),
+          alRefrescar: () async {
+            await context.read<MisOfertasCubit>().cargar();
+            if (context.mounted) {
+              await context.read<MapaSolicitudesCubit>().refrescar();
+            }
+          },
+          child: MisOfertasVista(
+            alIrAlMapa: alIrAlMapa,
+            estadoCuenta: estadoCuenta,
+          ),
         ),
       ),
     );
   }
 }
 
-enum _Pestana { activas, ganadas, cerradas }
+enum _Pestana { disponibles, activas, ganadas, cerradas }
 
 class MisOfertasVista extends StatefulWidget {
-  const MisOfertasVista({this.alIrAlMapa, super.key});
+  const MisOfertasVista({this.alIrAlMapa, this.estadoCuenta, super.key});
 
   final VoidCallback? alIrAlMapa;
+  final EstadoCuentaCubit? estadoCuenta;
 
   @override
   State<MisOfertasVista> createState() => _MisOfertasVistaState();
@@ -69,14 +102,31 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
     if (mounted) context.read<MisOfertasCubit>().cargar();
   }
 
+  /// Una solicitud disponible: el detalle, donde se oferta. Al volver se
+  /// releen el mercado y las negociaciones (la oferta nueva pasa a Activas).
+  Future<void> _abrirSolicitud(SolicitudAbierta s) async {
+    final mercado = context.read<MapaSolicitudesCubit>();
+    final ofertas = context.read<MisOfertasCubit>();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SolicitudDetallePantalla(solicitud: s),
+      ),
+    );
+    if (!mounted) return;
+    await Future.wait([mercado.cargar(), ofertas.cargar()]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<MisOfertasCubit, MisOfertasEstado>(
       builder: (context, estado) {
         final cubit = context.read<MisOfertasCubit>();
+        final mercado = context.watch<MapaSolicitudesCubit>().state;
+        final enMercado = _pestana == _Pestana.disponibles;
         final listo = estado.estado == EstadoMisOfertas.listo;
         final visibles = switch (_pestana) {
+          _Pestana.disponibles => const <ResumenNegociacion>[],
           _Pestana.activas => estado.activas,
           _Pestana.ganadas => estado.ganadas,
           _Pestana.cerradas => estado.cerradas,
@@ -108,8 +158,13 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                       ),
                     ),
             ),
-            if (estado.estado == EstadoMisOfertas.sinRed ||
-                (estado.aviso != null && estado.avisoEsError))
+            if (enMercado && mercado.estado == EstadoMapa.sinRed)
+              BannerSinSenalCampo(
+                mensaje: l10n.proveedorNegociacionLasSolicitudesLasOfertas,
+              )
+            else if (!enMercado &&
+                (estado.estado == EstadoMisOfertas.sinRed ||
+                    (estado.aviso != null && estado.avisoEsError)))
               BannerSinSenalCampo(
                 mensaje: estado.estado == EstadoMisOfertas.sinRed
                     ? l10n.proveedorNegociacionTusOfertasVenCon
@@ -117,9 +172,11 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
               ),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: cubit.cargar,
+                onRefresh: enMercado
+                    ? context.read<MapaSolicitudesCubit>().cargar
+                    : cubit.cargar,
                 child: CargaAlFinalCampo(
-                  hayMas: listo && estado.hayMas,
+                  hayMas: !enMercado && listo && estado.hayMas,
                   ocupado: estado.cargandoMas,
                   conError: estado.errorPagina != null,
                   alCargarMas: cubit.cargarMas,
@@ -131,6 +188,13 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                         spacing: EspaciadoCampo.s,
                         children: [
                           for (final (p, etiqueta, cifra) in [
+                            (
+                              _Pestana.disponibles,
+                              l10n.proveedorNegociacionDisponibles,
+                              mercado.estado == EstadoMapa.listo
+                                  ? mercado.totalSolicitudes
+                                  : null,
+                            ),
                             (
                               _Pestana.activas,
                               l10n.proveedorNegociacionActivas,
@@ -168,54 +232,65 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                         ),
                         const SizedBox(height: EspaciadoCampo.m),
                       ],
-                      switch (estado.estado) {
-                        EstadoMisOfertas.cargando =>
-                          const EsqueletoColumnaCampo(
-                            hijos: [
-                              EsqueletoTarjetaContrato(),
-                              EsqueletoTarjetaContrato(),
+                      if (enMercado)
+                        _Disponibles(
+                          mercado: mercado,
+                          estadoCuenta: widget.estadoCuenta,
+                          alAbrir: _abrirSolicitud,
+                        )
+                      else
+                        switch (estado.estado) {
+                          EstadoMisOfertas.cargando =>
+                            const EsqueletoColumnaCampo(
+                              hijos: [
+                                EsqueletoTarjetaContrato(),
+                                EsqueletoTarjetaContrato(),
+                              ],
+                            ),
+                          EstadoMisOfertas.sinRed => EstadoErrorMarketplace(
+                            sinConexion: true,
+                            tablaSinRed: true,
+                            titulo: l10n.proveedorNegociacionSinConexion,
+                            detalle:
+                                l10n.proveedorNegociacionParaVerResponderTus,
+                            onReintentar: cubit.cargar,
+                          ),
+                          EstadoMisOfertas.error => EstadoErrorMarketplace(
+                            titulo: l10n
+                                .proveedorNegociacionPudimosCargarTusOfertas,
+                            detalle:
+                                l10n.proveedorNegociacionIntentaNuevoMomento,
+                            onReintentar: cubit.cargar,
+                          ),
+                          EstadoMisOfertas.listo when visibles.isEmpty =>
+                            _Vacio(
+                              hayOfertas: estado.ofertas.isNotEmpty,
+                              pestana: _pestana,
+                              alIrAlMapa: widget.alIrAlMapa,
+                            ),
+                          EstadoMisOfertas.listo => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (estado.aviso != null &&
+                                  estado.avisoEsError) ...[
+                                AvisoMarketplace(
+                                  mensaje: estado.aviso!,
+                                  tono: TonoAviso.alerta,
+                                ),
+                                const SizedBox(height: EspaciadoCampo.m),
+                              ],
+                              for (final n in visibles) ...[
+                                TarjetaNegociacion(
+                                  negociacion: n,
+                                  alToque: () => _abrir(n),
+                                ),
+                                const SizedBox(height: EspaciadoCampo.m),
+                              ],
                             ],
                           ),
-                        EstadoMisOfertas.sinRed => EstadoErrorMarketplace(
-                          sinConexion: true,
-                          tablaSinRed: true,
-                          titulo: l10n.proveedorNegociacionSinConexion,
-                          detalle: l10n.proveedorNegociacionParaVerResponderTus,
-                          onReintentar: cubit.cargar,
-                        ),
-                        EstadoMisOfertas.error => EstadoErrorMarketplace(
-                          titulo:
-                              l10n.proveedorNegociacionPudimosCargarTusOfertas,
-                          detalle: l10n.proveedorNegociacionIntentaNuevoMomento,
-                          onReintentar: cubit.cargar,
-                        ),
-                        EstadoMisOfertas.listo when visibles.isEmpty => _Vacio(
-                          hayOfertas: estado.ofertas.isNotEmpty,
-                          pestana: _pestana,
-                          alIrAlMapa: widget.alIrAlMapa,
-                        ),
-                        EstadoMisOfertas.listo => Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (estado.aviso != null &&
-                                estado.avisoEsError) ...[
-                              AvisoMarketplace(
-                                mensaje: estado.aviso!,
-                                tono: TonoAviso.alerta,
-                              ),
-                              const SizedBox(height: EspaciadoCampo.m),
-                            ],
-                            for (final n in visibles) ...[
-                              TarjetaNegociacion(
-                                negociacion: n,
-                                alToque: () => _abrir(n),
-                              ),
-                              const SizedBox(height: EspaciadoCampo.m),
-                            ],
-                          ],
-                        ),
-                      },
-                      if (listo &&
+                        },
+                      if (!enMercado &&
+                          listo &&
                           (estado.hayMas || estado.errorPagina != null))
                         PieDePaginaCampo(
                           cargando: estado.cargandoMas,
@@ -235,6 +310,60 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
       },
     );
   }
+}
+
+/// «Disponibles»: las solicitudes abiertas del mercado, con la lista del
+/// mapa. La cuenta en espera ve el aviso y el acceso a los documentos en su
+/// lugar, como en el mapa; con documentos por subir, el aviso va arriba.
+class _Disponibles extends StatelessWidget {
+  const _Disponibles({
+    required this.mercado,
+    required this.estadoCuenta,
+    required this.alAbrir,
+  });
+
+  final MapaSolicitudesEstado mercado;
+  final EstadoCuentaCubit? estadoCuenta;
+  final ValueChanged<SolicitudAbierta> alAbrir;
+
+  @override
+  Widget build(BuildContext context) => ConEstadoCuentaMercado(
+    cubit: estadoCuenta,
+    builder: (context, servidor) {
+      final espera = esperaDelMercado(servidor, mercado);
+      final documentos = AccesoSubirDocumentosOperador(
+        alVolver: estadoCuenta?.cargar,
+      );
+      if (espera != null) {
+        return AvisoCuentaEnEspera(
+          estado: espera,
+          paraOperador: true,
+          accion: documentos,
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (servidor.faltanDocumentos) ...[
+            AvisoCuentaEnEspera(
+              estado: servidor,
+              paraOperador: true,
+              accion: documentos,
+            ),
+            const SizedBox(height: EspaciadoCampo.m),
+          ],
+          ListaSolicitudesMercado(
+            key: const ValueKey('ofertas-disponibles'),
+            estado: mercado,
+            visibles: mercado.solicitudes,
+            ahora: DateTime.now(),
+            alAbrir: alAbrir,
+            alVolverDeDocumentos: estadoCuenta?.cargar,
+          ),
+        ],
+      );
+    },
+  );
 }
 
 class _Vacio extends StatelessWidget {
@@ -258,7 +387,8 @@ class _Vacio extends StatelessWidget {
             l10n.proveedorNegociacionAbreUnaSolicitudMapa,
           )
         : switch (pestana) {
-            _Pestana.activas => (
+            // «Disponibles» no usa este vacío: lo dice su propia lista.
+            _Pestana.disponibles || _Pestana.activas => (
               Icons.hourglass_empty_rounded,
               l10n.proveedorNegociacionTienesNegociacionesActivas,
               l10n.proveedorNegociacionCuandoOfertesMapaConversacion,
