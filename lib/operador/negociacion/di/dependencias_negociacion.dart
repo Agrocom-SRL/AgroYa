@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_red.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
@@ -94,7 +95,7 @@ class DependenciasNegociacion {
 
   final MercadoRepositorio mercado;
   final NegociacionRepositorio negociacion;
-  final MensajesRepositorio mensajes;
+  final ChatRepositorio mensajes;
   final AvisosRepositorio avisos;
 
   /// «Mis notificaciones»: los avisos propios del servidor.
@@ -125,7 +126,7 @@ class DependenciasNegociacion {
     RepositoryProvider<DependenciasNegociacion>.value(value: this),
     RepositoryProvider<MercadoRepositorio>.value(value: mercado),
     RepositoryProvider<NegociacionRepositorio>.value(value: negociacion),
-    RepositoryProvider<MensajesRepositorio>.value(value: mensajes),
+    RepositoryProvider<ChatRepositorio>.value(value: mensajes),
     RepositoryProvider<AvisosRepositorio>.value(value: avisos),
     RepositoryProvider<BandejaRepositorio>.value(value: bandeja),
     if (preferenciasAvisos != null)

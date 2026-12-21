@@ -103,7 +103,7 @@ void main() {
       ),
       false,
     ),
-    'chat': (() => const ChatPantalla(solicitudId: 10), false),
+    'chat': (() => const ChatConClientePantalla(solicitudId: 10), false),
     'notificaciones': (() => const AvisosPantalla(), false),
     'bandeja': (
       () => BlocProvider(
@@ -411,7 +411,7 @@ void main() {
     ) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+        const ChatConClientePantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
         conScaffold: false,
       );
       expect(find.text('Lote Norte'), findsOneWidget);
@@ -476,7 +476,7 @@ void main() {
     ) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 77),
+        const ChatConClientePantalla(solicitudId: 77),
         conScaffold: false,
         con: conFotoYSistema(),
       );
@@ -489,7 +489,7 @@ void main() {
     testWidgets('el botón de adjuntar mide 56 dp o más', (tester) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 77),
+        const ChatConClientePantalla(solicitudId: 77),
         conScaffold: false,
       );
       final caja = tester.getSize(find.byKey(const ValueKey('chat-adjuntar')));
@@ -502,7 +502,7 @@ void main() {
     ) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 77),
+        const ChatConClientePantalla(solicitudId: 77),
         conScaffold: false,
       );
       final k = tester.view.devicePixelRatio;
@@ -525,7 +525,7 @@ void main() {
       final e = EntornoNegociacion()..almacenNegociacion.enLinea = false;
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 10),
+        const ChatConClientePantalla(solicitudId: 10),
         conScaffold: false,
         con: e,
       );
@@ -542,7 +542,7 @@ void main() {
     testWidgets('vacío a 200 % en 360×640 sin desbordes', (tester) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 999),
+        const ChatConClientePantalla(solicitudId: 999),
         tamano: telefonoChico,
         escala: 2.0,
         conScaffold: false,
@@ -562,7 +562,7 @@ void main() {
         testWidgets('con foto y sistema a $suf', (tester) async {
           await montarEn(
             tester,
-            const ChatPantalla(solicitudId: 77, subtitulo: 'Lote Norte'),
+            const ChatConClientePantalla(solicitudId: 77, subtitulo: 'Lote Norte'),
             tamano: tamano,
             escala: escala,
             conScaffold: false,
@@ -576,7 +576,7 @@ void main() {
           final e = EntornoNegociacion()..almacenNegociacion.enLinea = false;
           await montarEn(
             tester,
-            const ChatPantalla(solicitudId: 10),
+            const ChatConClientePantalla(solicitudId: 10),
             tamano: tamano,
             escala: escala,
             conScaffold: false,
@@ -588,7 +588,7 @@ void main() {
         testWidgets('vacío a $suf', (tester) async {
           await montarEn(
             tester,
-            const ChatPantalla(solicitudId: 999),
+            const ChatConClientePantalla(solicitudId: 999),
             tamano: tamano,
             escala: escala,
             conScaffold: false,

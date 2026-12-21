@@ -384,7 +384,7 @@ class _Contenido extends StatelessWidget {
                           ? null
                           : () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
-                                builder: (_) => ChatPantalla(solicitudId: s.id),
+                                builder: (_) => ChatConOperadorPantalla(solicitudId: s.id),
                               ),
                             ),
                     ),

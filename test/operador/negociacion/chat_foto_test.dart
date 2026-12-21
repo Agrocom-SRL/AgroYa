@@ -157,7 +157,7 @@ void main() {
         locale: const Locale('es'),
         theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
         builder: (context, child) => e.dependencias.proveer(child: child!),
-        home: const ChatPantalla(solicitudId: 77),
+        home: const ChatConClientePantalla(solicitudId: 77),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));

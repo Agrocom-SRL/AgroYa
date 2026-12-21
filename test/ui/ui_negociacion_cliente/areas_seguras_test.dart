@@ -260,7 +260,7 @@ void main() {
     await montar(
       tester,
       flavor: Flavor.cliente,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacenDePrueba()),
       variante: Variante.matriz[1],
     );

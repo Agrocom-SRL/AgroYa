@@ -289,7 +289,7 @@ class _ListaState extends State<_Lista> {
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ChatPantalla(
+          builder: (_) => ChatConOperadorPantalla(
             solicitudId: s.id,
             titulo: _nombre(o),
             textoInicial: CitaDeOferta.texto(

@@ -186,7 +186,7 @@ class _Cuerpo extends StatelessWidget {
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ChatPantalla(
+          builder: (_) => ChatConClientePantalla(
             solicitudId: estado.solicitud!.id,
             textoInicial: CitaDeOferta.texto(
               l10n,

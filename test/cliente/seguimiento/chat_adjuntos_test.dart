@@ -18,7 +18,7 @@ void main() {
     final almacen = almacenDePrueba();
     await montar(
       tester,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacen),
     );
     await asentar(tester);
@@ -56,7 +56,7 @@ void main() {
         );
       await montar(
         tester,
-        pantalla: const ChatPantalla(solicitudId: '4102'),
+        pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -98,7 +98,7 @@ void main() {
   testWidgets('el redactor ofrece adjuntar una foto', (tester) async {
     await montar(
       tester,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacenDePrueba()),
     );
     await asentar(tester);

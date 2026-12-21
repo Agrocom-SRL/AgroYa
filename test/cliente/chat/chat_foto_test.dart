@@ -25,7 +25,7 @@ void main() {
     );
     await montar(
       tester,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacen),
     );
     await asentar(tester);

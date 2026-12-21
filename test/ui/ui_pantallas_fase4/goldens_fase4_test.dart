@@ -132,7 +132,7 @@ void main() {
   );
   matriz(
     'chat_foto_y_sistema',
-    () => const ChatPantalla(solicitudId: '4102'),
+    () => const ChatConOperadorPantalla(solicitudId: '4102'),
     flavor: Flavor.cliente,
     preparar: (almacen) {
       final ahora = almacen.ahora;

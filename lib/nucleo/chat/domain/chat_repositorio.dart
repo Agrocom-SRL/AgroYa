@@ -2,9 +2,10 @@ import 'dart:typed_data';
 
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 
-/// Chat de un servicio adjudicado entre el cliente y su operador. Online-first
-/// (ADR 0017): el cliente consulta con sondeo corto y escribe en línea; sin
-/// red lanza `SinConexion`.
+/// Chat de un servicio adjudicado entre el cliente y su proveedor, el mismo
+/// en las dos apps (ADR 0060, fase 7). Online-first (ADR 0017): se lee al
+/// abrir y cuando el bus de cambios avisa, y se escribe en línea; sin red
+/// lanza `SinConexion` y con el chat cerrado, `ChatCerrado`.
 abstract interface class ChatRepositorio {
   /// Convierte el mensaje que llega por el socket (`mensaje.nuevo`) en un
   /// [MensajeChat]; `null` si no se puede leer. El `propio` del socket no
@@ -38,8 +39,9 @@ abstract interface class ChatRepositorio {
     String? pie,
   });
 
-  /// Descarga una foto (del chat o del dron) con la sesión del cliente.
+  /// Descarga una foto (del chat o del dron) con la sesión de la cuenta.
   Future<Uint8List> archivo(String ruta);
 
+  /// Marca leídos los mensajes de la otra parte hasta el id [cursor].
   Future<void> marcarLeidos(String solicitudId, String cursor);
 }

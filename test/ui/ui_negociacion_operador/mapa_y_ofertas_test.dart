@@ -1082,7 +1082,7 @@ void main() {
     testWidgets('lee la conversación y envía un mensaje', (tester) async {
       await montar(
         tester,
-        const ChatPantalla(solicitudId: 10),
+        const ChatConClientePantalla(solicitudId: 10),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );
@@ -1109,7 +1109,7 @@ void main() {
       (tester) async {
         await montar(
           tester,
-          const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+          const ChatConClientePantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
           dependencias: entorno.dependencias,
           envolverEnScaffold: false,
         );
@@ -1128,7 +1128,7 @@ void main() {
     testWidgets('sin mensajes, el vacío orienta', (tester) async {
       await montar(
         tester,
-        const ChatPantalla(solicitudId: 9),
+        const ChatConClientePantalla(solicitudId: 9),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
         tamano: telefonoChico,

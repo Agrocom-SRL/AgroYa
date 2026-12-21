@@ -4,6 +4,7 @@ import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 
 /// Traducción del JSON de la API (`SolicitudAbierta`, `Oferta`, `Mensaje`,
@@ -174,9 +175,8 @@ abstract final class MapeoNegociacion {
   );
 
   static MensajeChat mensaje(Map<String, dynamic> j) => MensajeChat(
-    id: j['id'] as int,
-    uuidCliente: '${j['uuid_cliente']}',
-    solicitudId: j['solicitud_id'] as int,
+    id: '${j['id'] as int}',
+    claveCliente: j['uuid_cliente'] as String?,
     propio: j['propio'] == true,
     texto: '${j['texto']}',
     creadoEn: fecha(j['creado_en']) ?? DateTime.now(),
