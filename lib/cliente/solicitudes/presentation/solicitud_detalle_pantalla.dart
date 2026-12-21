@@ -1,37 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/dominio/dominio.dart';
-import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
-import '../../../nucleo/marketplace/solicitudes/presentation/solicitud_detalle_comun.dart';
-import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../../nucleo/ui/componentes/componentes_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tipografia_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
-import '../../calificar/domain/calificacion_repositorio.dart';
-import '../../calificar/presentation/calificar_pantalla.dart';
-import '../../comun/presentation/cabecera_pagina_cliente.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/solicitud_detalle_comun.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tipografia_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/cliente/calificar/domain/calificacion_repositorio.dart';
+import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
+import 'package:agroya/cliente/comun/presentation/cabecera_pagina_cliente.dart';
 
 import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 
-import '../../comun/presentation/fila_dato.dart';
-import '../../comun/presentation/hoja_precio.dart';
-import '../../comun/presentation/insignia_estado_solicitud.dart';
-import '../../comun/presentation/linea_tiempo_solicitud.dart';
-import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
-import '../../ofertas/presentation/ofertas_pantalla.dart';
-import '../../problema/domain/problema_repositorio.dart';
-import '../../problema/presentation/reportar_problema_pantalla.dart';
-import '../../seguimiento/presentation/seguimiento_pantalla.dart';
-import '../domain/destino_cliente.dart';
-import 'abrir_solicitud.dart';
-import '../domain/solicitud.dart';
-import '../domain/solicitudes_repositorio.dart';
-import 'editar_solicitud_pantalla.dart';
-import 'republicar_solicitud.dart';
-import 'solicitud_detalle_cubit.dart';
+import 'package:agroya/cliente/comun/presentation/fila_dato.dart';
+import 'package:agroya/cliente/comun/presentation/hoja_precio.dart';
+import 'package:agroya/cliente/comun/presentation/insignia_estado_solicitud.dart';
+import 'package:agroya/cliente/comun/presentation/linea_tiempo_solicitud.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
+import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
+import 'package:agroya/cliente/problema/domain/problema_repositorio.dart';
+import 'package:agroya/cliente/problema/presentation/reportar_problema_pantalla.dart';
+import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/domain/destino_cliente.dart';
+import 'package:agroya/cliente/solicitudes/presentation/abrir_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
+import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/presentation/republicar_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_cubit.dart';
 
 /// Detalle de una solicitud: en qué está, qué se pidió, el operador elegido y
 /// la única acción que corresponde a su estado (ver las ofertas, seguir el

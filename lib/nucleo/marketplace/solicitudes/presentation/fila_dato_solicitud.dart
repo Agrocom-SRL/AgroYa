@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../ui/paleta_campo.dart';
-import '../../../ui/tipografia_campo.dart';
-import '../../../ui/tokens_campo.dart';
-import '../../../ui/componentes/pagina_perfil_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tipografia_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/pagina_perfil_campo.dart';
 
 /// Filas de datos de una solicitud sin caja: cada una con su ícono,
 /// separadas por una línea fina. Un solo componente para las dos apps.

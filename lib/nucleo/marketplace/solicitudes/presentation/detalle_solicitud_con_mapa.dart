@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../ui/paleta_campo.dart';
-import '../../../ui/tokens_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 
 /// El esqueleto del detalle de una solicitud, igual en las dos apps: el mapa
 /// del lote (o la foto del cultivo) a sangre, la hoja que sube encima con las
