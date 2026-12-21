@@ -265,7 +265,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemaAvisoSoporte.
   ///
   /// In es, this message translates to:
-  /// **'Soporte te responde en 24 horas hábiles. El proveedor también ve el reporte y puede responder.'**
+  /// **'Soporte te responde en 24 horas hábiles. El operador también ve el reporte y puede responder.'**
   String get problemaAvisoSoporte;
 
   /// No description provided for @problemaBotonEnviar.
@@ -951,12 +951,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{n} servicios'**
   String perfilProveedorServicios(int n);
-
-  /// No description provided for @perfilProveedorDronLicencia.
-  ///
-  /// In es, this message translates to:
-  /// **'Dron'**
-  String get perfilProveedorDronLicencia;
 
   /// No description provided for @perfilProveedorDronesUno.
   ///
@@ -12409,7 +12403,7 @@ abstract class AppLocalizations {
   /// No description provided for @reclamoResultadoAFavorProveedor.
   ///
   /// In es, this message translates to:
-  /// **'A favor del proveedor'**
+  /// **'A favor del operador'**
   String get reclamoResultadoAFavorProveedor;
 
   /// No description provided for @reclamoResultadoParcial.
@@ -12439,7 +12433,7 @@ abstract class AppLocalizations {
   /// No description provided for @reclamoSeguro.
   ///
   /// In es, this message translates to:
-  /// **'El daño se deriva al seguro del proveedor. AgroYa facilita el expediente.'**
+  /// **'El daño se deriva al seguro del operador. AgroYa facilita el expediente.'**
   String get reclamoSeguro;
 
   /// No description provided for @reclamoErrorSinRed.
@@ -12913,7 +12907,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCategoriaCancelacionesDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cuando se cancela una solicitud o se queda sin proveedor'**
+  /// **'Cuando se cancela una solicitud o se queda sin operador'**
   String get avisosCategoriaCancelacionesDetalle;
 
   /// No description provided for @avisosCategoriaRescisiones.

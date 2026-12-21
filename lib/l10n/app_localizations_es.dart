@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -106,7 +107,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get problemaAvisoSoporte =>
-      'Soporte te responde en 24 horas hábiles. El proveedor también ve el reporte y puede responder.';
+      'Soporte te responde en 24 horas hábiles. El operador también ve el reporte y puede responder.';
 
   @override
   String get problemaBotonEnviar => 'Enviar reporte';
@@ -504,9 +505,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String perfilProveedorServicios(int n) {
     return '$n servicios';
   }
-
-  @override
-  String get perfilProveedorDronLicencia => 'Dron';
 
   @override
   String get perfilProveedorDronesUno => '1 dron';
@@ -7637,7 +7635,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reclamoResultadoAFavorCliente => 'A favor del cliente';
 
   @override
-  String get reclamoResultadoAFavorProveedor => 'A favor del proveedor';
+  String get reclamoResultadoAFavorProveedor => 'A favor del operador';
 
   @override
   String get reclamoResultadoParcial => 'Resuelto en parte';
@@ -7656,7 +7654,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reclamoSeguro =>
-      'El daño se deriva al seguro del proveedor. AgroYa facilita el expediente.';
+      'El daño se deriva al seguro del operador. AgroYa facilita el expediente.';
 
   @override
   String get reclamoErrorSinRed =>
@@ -7933,7 +7931,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCategoriaCancelacionesDetalle =>
-      'Cuando se cancela una solicitud o se queda sin proveedor';
+      'Cuando se cancela una solicitud o se queda sin operador';
 
   @override
   String get avisosCategoriaRescisiones => 'Rescisiones';

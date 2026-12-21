@@ -174,6 +174,22 @@ void main() {
     });
 
     test(
+      'un servidor viejo que aún manda licencia y categoría no rompe la oferta',
+      () {
+        final json = ofertaJson();
+        final proveedor = Map<String, dynamic>.from(json['proveedor'] as Map)
+          ..addAll({
+            'categoria_habilitacion': 'A',
+            'licencia_numero': 'LIC-123',
+            'licencia_vence': '2027-01-01',
+          });
+        final o = MapeoSolicitud.oferta({...json, 'proveedor': proveedor});
+        expect(o.proveedor.nombre, 'Mamani Agroservicios');
+        expect(o.proveedor.dron, 'DJI Agras T40');
+      },
+    );
+
+    test(
       'una oferta vigente espera al cliente solo si la hizo el operador',
       () {
         final ahora = DateTime.utc(2026, 11, 24, 12);
