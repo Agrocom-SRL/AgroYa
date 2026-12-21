@@ -1,6 +1,6 @@
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
-import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:agroya/nucleo/envivo/domain/canal_en_vivo.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
@@ -61,6 +61,7 @@ void main() {
     );
     await puente.iniciar();
     cubit = ChatCubit(
+      lado: LadoChat.cliente,
       repositorio: _Repo(),
       solicitudId: '42',
       puente: puente,
@@ -117,7 +118,11 @@ void main() {
   );
 
   test('sin puente ni proveedor no falla', () async {
-    final sin = ChatCubit(repositorio: _Repo(), solicitudId: '42');
+    final sin = ChatCubit(
+      lado: LadoChat.cliente,
+      repositorio: _Repo(),
+      solicitudId: '42',
+    );
     await sin.seguirEnVivo();
     await sin.cargar();
     expect(sin.state.mensajes, hasLength(1));

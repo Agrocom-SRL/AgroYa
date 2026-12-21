@@ -4,11 +4,11 @@
 // `mapa_y_ofertas_test.dart`) a 360 y 412, y al 200 % a 360.
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/contratos/data/contratos_demo.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/chip_estado_marketplace.dart';
@@ -435,9 +435,8 @@ void main() {
         String? ruta,
         String? evento,
       }) => MensajeChat(
-        id: id,
-        uuidCliente: 'u$id',
-        solicitudId: 77,
+        id: '$id',
+        claveCliente: 'u$id',
         propio: propio,
         texto: texto,
         creadoEn: base.subtract(Duration(minutes: 30 - id)),
@@ -447,6 +446,7 @@ void main() {
       );
       e.almacenNegociacion
         ..agregarMensaje(
+          77,
           m(
             1,
             TipoMensajeChat.sistema,
@@ -455,9 +455,11 @@ void main() {
           ),
         )
         ..agregarMensaje(
+          77,
           m(2, TipoMensajeChat.texto, 'Buenos días, ¿cómo llego?'),
         )
         ..agregarMensaje(
+          77,
           m(
             3,
             TipoMensajeChat.foto,
@@ -466,6 +468,7 @@ void main() {
           ),
         )
         ..agregarMensaje(
+          77,
           m(4, TipoMensajeChat.texto, 'Gracias, voy en camino', propio: true),
         );
       return e;
@@ -562,7 +565,10 @@ void main() {
         testWidgets('con foto y sistema a $suf', (tester) async {
           await montarEn(
             tester,
-            const ChatConClientePantalla(solicitudId: 77, subtitulo: 'Lote Norte'),
+            const ChatConClientePantalla(
+              solicitudId: 77,
+              subtitulo: 'Lote Norte',
+            ),
             tamano: tamano,
             escala: escala,
             conScaffold: false,

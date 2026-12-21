@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/cliente/chat/data/chat_demo.dart';
 import 'package:agroya/nucleo/chat/domain/chat.dart';
-import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
 
@@ -82,6 +82,7 @@ void main() {
     () async {
       final almacen = almacenDePrueba();
       final cubit = ChatCubit(
+        lado: LadoChat.cliente,
         repositorio: ChatDemo(almacen, latencia: Duration.zero),
         solicitudId: '4102',
       );

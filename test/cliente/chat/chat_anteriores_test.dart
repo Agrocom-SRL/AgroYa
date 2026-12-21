@@ -1,6 +1,6 @@
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
-import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MensajeChat _m(int id) => MensajeChat(
@@ -44,7 +44,11 @@ void main() {
     'cargarAnteriores antepone los más viejos y termina sin cursor',
     () async {
       final repo = _Historial();
-      final cubit = ChatCubit(repositorio: repo, solicitudId: '5');
+      final cubit = ChatCubit(
+        lado: LadoChat.cliente,
+        repositorio: repo,
+        solicitudId: '5',
+      );
       await cubit.cargar();
       expect(cubit.state.mensajes.map((m) => m.id), ['5', '6']);
       expect(cubit.state.cursorAntes, '5');

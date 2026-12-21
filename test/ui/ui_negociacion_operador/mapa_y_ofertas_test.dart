@@ -1109,7 +1109,10 @@ void main() {
       (tester) async {
         await montar(
           tester,
-          const ChatConClientePantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+          const ChatConClientePantalla(
+            solicitudId: 10,
+            subtitulo: 'Lote Norte',
+          ),
           dependencias: entorno.dependencias,
           envolverEnScaffold: false,
         );
