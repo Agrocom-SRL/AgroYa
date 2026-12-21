@@ -31,7 +31,6 @@ const _paginas = [
   'lib/nucleo/notificaciones/presentation/canales_pantalla.dart',
   // Las del perfil del operador.
   'lib/operador/cuenta/presentation/disponibilidad_pantalla.dart',
-  'lib/operador/cuenta/presentation/documentos_pantalla.dart',
   'lib/operador/dron/presentation/drones_pantalla.dart',
   'lib/operador/perfil/presentation/actividad_pantalla.dart',
   'lib/operador/perfil/presentation/documentos_pantalla.dart',

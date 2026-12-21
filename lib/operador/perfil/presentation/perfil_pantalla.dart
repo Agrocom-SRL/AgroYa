@@ -13,8 +13,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart';
-import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart'
-    as cuenta_docs;
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
 import 'package:agroya/operador/perfil/presentation/actividad_pantalla.dart';
@@ -196,7 +195,7 @@ class _Contenido extends StatelessWidget {
       FilaVerificacionPerfil(
         titulo: t.perfilVerificacionDocumentos,
         detalle: t.perfilR3DocumentosDetalle,
-        alToque: () => cuenta_docs.abrirDocumentos(context),
+        alToque: () => abrirVerificacion(context),
       ),
       ...SeccionesCuentaPerfil.filasMiCuenta(context),
     ];

@@ -2,8 +2,6 @@
 // `403 tipo_de_cuenta_incorrecto`, `409 cuenta_ya_registrada`, sesión
 // restringida por eliminación, renovación al abrir y `siguiente_paso`.
 
-import 'dart:typed_data';
-
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
@@ -187,28 +185,6 @@ void main() {
     test('inicio (terminal, ADR 0066) se conoce y no cae a null', () async {
       final c = await leer({'siguiente_paso': 'inicio'});
       expect(c.siguientePaso, SiguientePasoProveedor.inicio);
-    });
-
-    test('la subida de un documento devuelve el siguiente paso', () async {
-      final e = EntornoRed();
-      e.servidor.responder(
-        'POST',
-        '/api/proveedores/documentos',
-        codigo: 201,
-        cuerpo: {
-          'documento': {'id': 9, 'tipo': 'selfie', 'estado': 'en_revision'},
-          'siguiente_paso': 'inicio',
-          'documentos_por_subir': <String>[],
-        },
-      );
-      final d = await CuentaProveedorRed(MarketplaceHttp(e.api)).subirDocumento(
-        3,
-        DocumentoPorSubir(
-          tipo: TipoDocumentoProveedor.selfie,
-          bytes: Uint8List.fromList([1]),
-        ),
-      );
-      expect(d.siguientePaso, SiguientePasoProveedor.inicio);
     });
 
     test('subir_documentos: se continúa subiendo lo que falta', () async {

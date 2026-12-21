@@ -63,9 +63,7 @@ const _deudaClasesGemelas = <String, List<String>>{
   ],
   '_Cuerpo': [
     'cliente/propiedades/presentation/propiedad_detalle_pantalla.dart',
-    'cliente/verificacion/presentation/verificacion_pantalla.dart',
     'operador/cuenta/presentation/disponibilidad_pantalla.dart',
-    'operador/cuenta/presentation/documentos_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
   ],
   '_Datos': [
@@ -101,20 +99,10 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/propiedades/presentation/propiedades_pantalla.dart',
     'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
   ],
-  '_Pagina': [
-    'cliente/cultivos/presentation/cultivos_pantalla.dart',
-    'cliente/verificacion/presentation/verificacion_pantalla.dart',
-    'operador/cuenta/presentation/documentos_pantalla.dart',
-  ],
   '_Pie': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
-  ],
-  '_Resumen': [
-    'cliente/solicitudes/presentation/historial_pantalla.dart',
-    'cliente/verificacion/presentation/verificacion_pantalla.dart',
-    'operador/cuenta/presentation/documentos_pantalla.dart',
   ],
   '_RutaAlarma': [
     'cliente/en_vivo/presentation/alertas_cliente_host.dart',
@@ -127,10 +115,6 @@ const _deudaClasesGemelas = <String, List<String>>{
   '_Saludo': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
-  ],
-  '_TarjetaFoto': [
-    'cliente/verificacion/presentation/verificacion_pantalla.dart',
-    'operador/dron/presentation/dron_formulario_pantalla.dart',
   ],
   '_Terreno': [
     'cliente/solicitar/presentation/nueva_propiedad_pantalla.dart',
@@ -163,11 +147,9 @@ const _deudaFlujosEnApps = <String>[
   'cliente/cuenta/data/mis_datos_demo.dart',
   'cliente/cuenta/data/mis_datos_red.dart',
   'cliente/cuenta/domain/mis_datos_repositorio.dart',
-  'cliente/verificacion/presentation/verificacion_pantalla.dart',
   'operador/cuenta/data/mis_datos_demo.dart',
   'operador/cuenta/data/mis_datos_red.dart',
   'operador/cuenta/domain/mis_datos_repositorio.dart',
-  'operador/cuenta/presentation/documentos_pantalla.dart',
   'operador/perfil/presentation/documentos_pantalla.dart',
 ];
 

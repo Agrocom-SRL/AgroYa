@@ -5,10 +5,10 @@
 
 import 'dart:typed_data';
 
-import 'package:agroya/cliente/verificacion/data/verificacion_demo.dart';
-import 'package:agroya/cliente/verificacion/domain/verificacion.dart';
-import 'package:agroya/cliente/verificacion/domain/verificacion_repositorio.dart';
-import 'package:agroya/cliente/verificacion/presentation/verificacion_cubit.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_demo.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion_repositorio.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_cubit.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';

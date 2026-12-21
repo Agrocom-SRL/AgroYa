@@ -3,7 +3,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 
-/// `/api/proveedores/mi`, `/documentos`, `/mi/reenviar` y
+/// `/api/proveedores/mi`, `/mi/reenviar` y
 /// `/mi/disponibilidad` del contrato vigente.
 class CuentaProveedorRed implements CuentaProveedorRepositorio {
   CuentaProveedorRed(this._http);
@@ -26,20 +26,6 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
       valor: Disponibilidad.deCodigo(m['valor'] as String?),
       cambiadaEn: _fecha(m['cambiada_en']),
       cambiadaPorPropia: m['cambiada_por_propia'] as bool?,
-    );
-  }
-
-  /// `null` si el tipo no es de los que la app pide (un registro viejo del
-  /// servidor): se ignora, no se hace pasar por otro.
-  static DocumentoEnviado? documento(Map<dynamic, dynamic> j) {
-    final tipo = TipoDocumentoProveedor.deCodigo(j['tipo'] as String?);
-    if (tipo == null) return null;
-    return DocumentoEnviado(
-      id: (j['id'] as num).toInt(),
-      tipo: tipo,
-      estado: EstadoDocumentoEnviado.deCodigo(j['estado'] as String?),
-      venceEn: _fecha(j['vence_en']),
-      motivoRechazo: j['motivo_rechazo'] as String?,
     );
   }
 
@@ -66,45 +52,6 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
       aptoParaOfertas: mi['apto_para_ofertas'] == true,
       disponibilidad: disponibilidad(mi['disponibilidad']),
       disponibilidadEmpresa: disponibilidad(mi['disponibilidad_empresa']),
-    );
-  }
-
-  @override
-  Future<List<DocumentoEnviado>> documentos(int proveedorId) async {
-    final r = await _http.obtener(
-      '/api/proveedores/documentos',
-      query: {'sujeto_tipo': 'proveedor', 'sujeto_id': proveedorId},
-    );
-    return [
-      for (final d in (r['data'] as List? ?? const []))
-        ?documento(d as Map<dynamic, dynamic>),
-    ];
-  }
-
-  @override
-  Future<DocumentoEnviado> subirDocumento(
-    int proveedorId,
-    DocumentoPorSubir documento,
-  ) async {
-    final r = await _http.subir(
-      '/api/proveedores/documentos',
-      campos: {
-        'sujeto_tipo': 'proveedor',
-        'sujeto_id': proveedorId,
-        'tipo': documento.tipo.codigo,
-      },
-      campoArchivo: 'archivo',
-      bytes: documento.bytes,
-      nombreArchivo: '${documento.tipo.codigo}.jpg',
-    );
-    final d = CuentaProveedorRed.documento(r['documento'] as Map)!;
-    return DocumentoEnviado(
-      id: d.id,
-      tipo: d.tipo,
-      estado: d.estado,
-      venceEn: d.venceEn,
-      motivoRechazo: d.motivoRechazo,
-      siguientePaso: SiguientePasoProveedor.deCodigo(r['siguiente_paso']),
     );
   }
 

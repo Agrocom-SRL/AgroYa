@@ -5,7 +5,8 @@ import '../domain/verificacion.dart';
 import '../domain/verificacion_repositorio.dart';
 import 'mapeo_verificacion.dart';
 
-/// Verificación de identidad contra la API (`/api/verificacion`). Las fotos
+/// Verificación de identidad contra la API (`/api/verificacion`; las fotos
+/// suben por `POST /api/verificacion/documentos`, ADR 0100 punto B.6). Las fotos
 /// viajan solo por HTTPS en un `multipart` y no se guardan en el dispositivo.
 class VerificacionRed implements VerificacionRepositorio {
   VerificacionRed(this._http);
@@ -21,12 +22,14 @@ class VerificacionRed implements VerificacionRepositorio {
   @override
   Future<VerificacionIdentidad> subirSelfie(CapturaVerificacion captura) async {
     final cuerpo = await _http.subir(
-      '$_ruta/selfie',
+      '$_ruta/documentos',
       // ISO 8601 con zona (UTC, «Z»): el servidor compara con su reloj.
-      campos: {'capturada_en': captura.capturadaEn.toUtc().toIso8601String()},
+      campos: {
+        'tipo': TipoFotoVerificacion.selfie.codigo,
+        'capturada_en': captura.capturadaEn.toUtc().toIso8601String(),
+      },
       campoArchivo: 'archivo',
       bytes: captura.bytes,
-      reemplazar: true,
     );
     return verificacionDesdeJson(cuerpo);
   }
@@ -36,12 +39,11 @@ class VerificacionRed implements VerificacionRepositorio {
     CapturaVerificacion captura,
   ) async {
     final cuerpo = await _http.subir(
-      '$_ruta/documento',
+      '$_ruta/documentos',
       campos: {'tipo': captura.tipo.codigo},
       campoArchivo: 'archivo',
       bytes: captura.bytes,
       nombreArchivo: captura.nombreArchivo,
-      reemplazar: true,
     );
     return verificacionDesdeJson(cuerpo);
   }

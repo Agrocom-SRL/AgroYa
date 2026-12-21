@@ -5,8 +5,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../domain/verificacion_repositorio.dart';
-import 'verificacion_pantalla.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion_repositorio.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 
 /// «Verificar mi identidad»: la salida de los avisos de cuenta sin aprobar
 /// (`cuenta_no_aprobada`) y de una verificación rechazada hacia la pantalla

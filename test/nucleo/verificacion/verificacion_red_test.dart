@@ -5,15 +5,15 @@
 
 import 'dart:typed_data';
 
-import 'package:agroya/cliente/verificacion/data/mapeo_verificacion.dart';
-import 'package:agroya/cliente/verificacion/data/verificacion_red.dart';
-import 'package:agroya/cliente/verificacion/domain/verificacion.dart';
+import 'package:agroya/nucleo/verificacion/data/mapeo_verificacion.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_red.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../red/dobles_red.dart';
+import '../../cliente/red/dobles_red.dart';
 
 Map<String, Object?> _cuerpo({
   String estado = 'pendiente',
@@ -165,41 +165,36 @@ void main() {
       expect(p.token, 'Bearer tok');
     });
 
-    test(
-      'selfie: POST con _method=PUT y multipart con «archivo» y «capturada_en» en ISO 8601 '
-      'con zona',
-      () async {
-        red.servidor.responder(
-          'POST',
-          '/api/verificacion/selfie',
-          cuerpo: _cuerpo(
-            paso: 'subir_documentos',
-            faltantes: ['documento_identidad'],
-          ),
-        );
-        final v = await repo.subirSelfie(_captura(TipoFotoVerificacion.selfie));
-        expect(v.documentosFaltantes, [
-          TipoFotoVerificacion.documentoIdentidad,
-        ]);
-        final form =
-            red.servidor.de('POST', '/api/verificacion/selfie').single.cuerpo
-                as FormData;
-        expect(form.fields.map((e) => e.key), ['capturada_en', '_method']);
-        expect(form.fields.last.value, 'PUT');
-        final capturada = form.fields.first.value;
-        expect(capturada, '2026-12-08T14:15:00.000Z');
-        expect(DateTime.parse(capturada).isUtc, isTrue);
-        expect(form.files.single.key, 'archivo');
-        expect(form.files.single.value.length, 3);
-      },
-    );
+    test('selfie: POST /documentos con «tipo», «archivo» y «capturada_en» en '
+        'ISO 8601 con zona (ADR 0100 B.6)', () async {
+      red.servidor.responder(
+        'POST',
+        '/api/verificacion/documentos',
+        cuerpo: _cuerpo(
+          paso: 'subir_documentos',
+          faltantes: ['documento_identidad'],
+        ),
+      );
+      final v = await repo.subirSelfie(_captura(TipoFotoVerificacion.selfie));
+      expect(v.documentosFaltantes, [TipoFotoVerificacion.documentoIdentidad]);
+      final form =
+          red.servidor.de('POST', '/api/verificacion/documentos').single.cuerpo
+              as FormData;
+      expect(form.fields.map((e) => e.key), ['tipo', 'capturada_en']);
+      expect(form.fields.first.value, 'selfie');
+      final capturada = form.fields.last.value;
+      expect(capturada, '2026-12-08T14:15:00.000Z');
+      expect(DateTime.parse(capturada).isUtc, isTrue);
+      expect(form.files.single.key, 'archivo');
+      expect(form.files.single.value.length, 3);
+    });
 
     test(
-      'documento: POST con _method=PUT y multipart con «tipo» y «archivo»',
+      'documento: POST /documentos con «tipo» y «archivo», sin _method',
       () async {
         red.servidor.responder(
           'POST',
-          '/api/verificacion/documento',
+          '/api/verificacion/documentos',
           cuerpo: _cuerpo(paso: 'en_revision', faltantes: const []),
         );
         final v = await repo.subirDocumento(
@@ -207,11 +202,13 @@ void main() {
         );
         expect(v.siguientePaso, SiguientePasoVerificacion.enRevision);
         final form =
-            red.servidor.de('POST', '/api/verificacion/documento').single.cuerpo
+            red.servidor
+                    .de('POST', '/api/verificacion/documentos')
+                    .single
+                    .cuerpo
                 as FormData;
         expect(form.fields.map((e) => '${e.key}=${e.value}'), [
           'tipo=cedula_reverso',
-          '_method=PUT',
         ]);
         expect(form.files.single.key, 'archivo');
       },
@@ -220,7 +217,7 @@ void main() {
     test('422 por selfie vieja: el motivo de «capturada_en» llega', () async {
       red.servidor.responder(
         'POST',
-        '/api/verificacion/selfie',
+        '/api/verificacion/documentos',
         codigo: 422,
         cuerpo: {
           'message': 'La selfie no es reciente.',

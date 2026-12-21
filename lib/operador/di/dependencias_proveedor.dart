@@ -18,6 +18,10 @@ import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/documentos/versiones_archivo.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_demo.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_red.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion_repositorio.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
@@ -47,9 +51,6 @@ import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agroya/operador/cuenta/data/versiones_documentos_demo.dart';
-import 'package:agroya/operador/cuenta/data/versiones_documentos_red.dart';
-import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
 import 'package:agroya/operador/dron/data/drones_demo.dart';
 import 'package:agroya/operador/dron/data/drones_red.dart';
@@ -79,7 +80,7 @@ class DependenciasProveedor {
     required this.preparadorFoto,
     required this.push,
     CuentaProveedorRepositorio? cuenta,
-    VersionesDocumentosRepositorio? versiones,
+    VerificacionRepositorio? verificacion,
     SelectorArchivos? selectorArchivos,
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
@@ -94,7 +95,7 @@ class DependenciasProveedor {
     this.moderacion,
     this.crearPuenteSocket,
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
-       versiones = versiones ?? VersionesDocumentosDemo(),
+       verificacion = verificacion ?? VerificacionDemo(),
        selectorArchivos = selectorArchivos ?? SelectorArchivosSistema(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
@@ -185,7 +186,7 @@ class DependenciasProveedor {
     // push y los avisos se siguen viendo dentro de la app.
     fuentePush: FuenteTokenPushFirebase.segun(ConfigFirebase.operador),
     cuenta: CuentaProveedorRed(http),
-    versiones: VersionesDocumentosRed(http),
+    verificacion: VerificacionRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
     verificacionCodigo: VerificacionCodigoRed(api: api),
@@ -238,8 +239,9 @@ class DependenciasProveedor {
   /// Estado de aprobación, documentos y disponibilidad (ADR 0024).
   final CuentaProveedorRepositorio cuenta;
 
-  /// Documentos con versiones y selector de archivos (ADR 0043).
-  final VersionesDocumentosRepositorio versiones;
+  /// La verificación de identidad, la misma que la del cliente
+  /// (`/api/verificacion`, ADR 0060 fase 3 y ADR 0100 F-F del backend).
+  final VerificacionRepositorio verificacion;
   final SelectorArchivos selectorArchivos;
 
   /// Permisos del sistema con su explicación previa (ADR 0026).
@@ -268,7 +270,7 @@ class DependenciasProveedor {
     RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
     RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
     RepositoryProvider<CuentaProveedorRepositorio>.value(value: cuenta),
-    RepositoryProvider<VersionesDocumentosRepositorio>.value(value: versiones),
+    RepositoryProvider<VerificacionRepositorio>.value(value: verificacion),
     RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
     RepositoryProvider<GestorPermisos>.value(value: permisos),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
