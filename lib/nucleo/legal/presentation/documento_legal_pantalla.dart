@@ -34,8 +34,12 @@ class DocumentoLegalPantalla extends StatefulWidget {
 class _DocumentoLegalPantallaState extends State<DocumentoLegalPantalla> {
   late Future<TextoLegal> _carga = widget.repositorio.documento(widget.clave);
 
-  void _reintentar() =>
-      setState(() => _carga = widget.repositorio.documento(widget.clave));
+  void _reintentar() {
+    final carga = widget.repositorio.documento(widget.clave);
+    setState(() {
+      _carga = carga;
+    });
+  }
 
   /// `AAAA-MM-DD` a `DD/MM/AAAA`; si no tiene esa forma, tal cual.
   static String _fecha(String iso) {
