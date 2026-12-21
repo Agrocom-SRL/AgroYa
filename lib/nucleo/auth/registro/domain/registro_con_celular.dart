@@ -15,6 +15,7 @@ class DatosRegistroConCelular {
     this.telefono,
     this.correo,
     this.cedula,
+    this.empresa,
   });
 
   final TokenDeVerificacion token;
@@ -35,6 +36,11 @@ class DatosRegistroConCelular {
   /// tiene (`1234567-1A LP`). La API lo exige (ADR 0056; ADR 0093 de
   /// `agroya-web`); viaja como `documento_identidad` de tipo `ci`.
   final String? cedula;
+
+  /// Empresa o razón social de referencia, opcional y sin verificar (hasta
+  /// 150 caracteres; ADR 0096 de `agroya-web`). Viaja como `empresa` solo si
+  /// se escribió.
+  final String? empresa;
 
   @override
   String toString() => 'DatosRegistroConCelular(•••)';

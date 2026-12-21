@@ -8131,30 +8131,6 @@ abstract class AppLocalizations {
   /// **'Ya tienes una cuenta'**
   String get cuentaYaRegistradaTitulo;
 
-  /// No description provided for @cuentaYaRegistradaComoOperador.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado como operador. Usa la app de AgroYa que le corresponde.'**
-  String get cuentaYaRegistradaComoOperador;
-
-  /// No description provided for @cuentaYaRegistradaComoCliente.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado como cliente. Usa la app de AgroYa que le corresponde.'**
-  String get cuentaYaRegistradaComoCliente;
-
-  /// No description provided for @cuentaYaRegistradaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado en AgroYa, así que no creamos otra cuenta. Inicia sesión o recupera tu acceso.'**
-  String get cuentaYaRegistradaDetalle;
-
-  /// No description provided for @cuentaYaRegistradaRegistroIncompleto.
-  ///
-  /// In es, this message translates to:
-  /// **'Si no terminaste tu registro, al iniciar sesión continuarás donde lo dejaste.'**
-  String get cuentaYaRegistradaRegistroIncompleto;
-
   /// No description provided for @cuentaVolver.
   ///
   /// In es, this message translates to:
@@ -13975,8 +13951,20 @@ abstract class AppLocalizations {
   /// El número tiene cuenta, pero de otra app (p. ej. operador).
   ///
   /// In es, this message translates to:
-  /// **'Este correo no tiene una cuenta de cliente.'**
+  /// **'Este correo no tiene una cuenta en esta app.'**
   String get entradaCelularCuentaAjena;
+
+  /// Etiqueta del campo opcional de la empresa en el registro del cliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Razón social (opcional)'**
+  String get registroEmpresaCliente;
+
+  /// Etiqueta del campo opcional de la empresa en el registro del operador.
+  ///
+  /// In es, this message translates to:
+  /// **'Empresa (opcional)'**
+  String get registroEmpresaOperador;
 
   /// Al abrir la app con un registro a medias guardado en el teléfono.
   ///

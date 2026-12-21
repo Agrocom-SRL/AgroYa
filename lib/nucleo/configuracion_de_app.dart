@@ -1,6 +1,7 @@
 import 'package:agroya/nucleo/auth/onboarding/contenido_onboarding.dart';
 import 'package:agroya/nucleo/auth/presentation/portada_acceso_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/contenido_estado_cuenta.dart';
+import 'package:agroya/nucleo/auth/registro/contenido_registro.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 
 /// El único punto de variación de cada app en los flujos compartidos
@@ -15,6 +16,7 @@ class ConfiguracionDeApp {
     required this.rol,
     required this.portada,
     required this.onboarding,
+    required this.registro,
     this.estadoCuenta,
   });
 
@@ -31,4 +33,8 @@ class ConfiguracionDeApp {
   /// reenvía a revisión (ADR 0060, fase 2). Sin él, los requisitos se
   /// muestran sin acceso directo.
   final ContenidoEstadoCuenta? estadoCuenta;
+
+  /// El registro y la entrada (ADR 0060, fase 1c): la foto, la etiqueta de
+  /// la empresa y los pasos propios tras crear la cuenta.
+  final ContenidoRegistro registro;
 }

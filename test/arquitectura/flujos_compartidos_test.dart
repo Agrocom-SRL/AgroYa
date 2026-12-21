@@ -60,10 +60,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/chat/domain/chat.dart',
     'operador/negociacion/domain/negociacion.dart',
   ],
-  '_Cabecera': [
-    'cliente/chat/presentation/chat_pantalla.dart',
-    'operador/acceso/presentation/registro_proveedor_pantalla.dart',
-  ],
   '_Cargando': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
@@ -161,7 +157,6 @@ const _deudaClasesGemelas = <String, List<String>>{
   ],
   '_TarjetaFoto': [
     'cliente/verificacion/presentation/verificacion_pantalla.dart',
-    'operador/acceso/presentation/registro_proveedor_pantalla.dart',
     'operador/dron/presentation/dron_formulario_pantalla.dart',
   ],
   '_Terreno': [
@@ -192,16 +187,12 @@ const _deudaClasesGemelas = <String, List<String>>{
 /// archivo o por las clases que declaran) y no son un envoltorio fino de la
 /// pantalla de `nucleo`.
 const _deudaFlujosEnApps = <String>[
-  'cliente/acceso/presentation/registro_celular_cubit.dart',
-  'cliente/acceso/presentation/registro_celular_pantalla.dart',
   'cliente/chat/presentation/chat_cubit.dart',
   'cliente/chat/presentation/chat_pantalla.dart',
   'cliente/cuenta/data/mis_datos_demo.dart',
   'cliente/cuenta/data/mis_datos_red.dart',
   'cliente/cuenta/domain/mis_datos_repositorio.dart',
   'cliente/verificacion/presentation/verificacion_pantalla.dart',
-  'operador/acceso/presentation/registro_cubit.dart',
-  'operador/acceso/presentation/registro_proveedor_pantalla.dart',
   'operador/cuenta/data/mis_datos_demo.dart',
   'operador/cuenta/data/mis_datos_red.dart',
   'operador/cuenta/domain/mis_datos_repositorio.dart',
