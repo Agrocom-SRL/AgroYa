@@ -142,7 +142,6 @@ const _deudaFlujosEnApps = <String>[
   'operador/cuenta/data/mis_datos_demo.dart',
   'operador/cuenta/data/mis_datos_red.dart',
   'operador/cuenta/domain/mis_datos_repositorio.dart',
-  'operador/perfil/presentation/documentos_pantalla.dart',
 ];
 
 /// Regla 3: clases fuera de `nucleo/api` que envuelven `ApiClient` como
