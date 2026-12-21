@@ -184,10 +184,8 @@ class _Contenido extends StatelessWidget {
         FilaMisDatosPerfil(
           alToque: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => MisDatosPantalla(
-                rol: RolApp.operador,
-                alCerrarSesion: () => _salir(context),
-              ),
+              builder: (_) =>
+                  MisDatosPantalla(alCerrarSesion: () => _salir(context)),
             ),
           ),
         ),

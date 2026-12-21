@@ -1,7 +1,6 @@
 import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
-import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/operador/acceso/presentation/contenido_acceso_operador.dart';
 import 'package:agroya/nucleo/documentos/selector_archivos_file_picker.dart';
@@ -122,7 +121,7 @@ class DependenciasProveedor {
     soporte: SoporteDemo(app: 'operador'),
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
     moderacion: ModeracionDemo(),
-    misDatos: MisDatosDemo(RolApp.operador),
+    misDatos: MisDatosDemo.operador(),
     estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(

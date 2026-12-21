@@ -2,27 +2,27 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/cuenta/estado/domain/estado_cuenta.dart';
-import '../../../nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
-import '../../../nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
-import '../../../nucleo/marketplace/dominio/dominio.dart';
-import '../../../nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
-import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../../nucleo/ui/ajustes/menu_configuracion_campo.dart';
-import '../../../nucleo/ui/componentes/componentes_campo.dart';
-import '../../../nucleo/ui/imagenes_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
-import '../../calificar/domain/calificacion_repositorio.dart';
-import '../../contactos/domain/contacto.dart';
-import '../../contactos/domain/contactos_repositorio.dart';
-import '../../contactos/presentation/contactos_pantalla.dart';
-import '../../solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/cliente/calificar/domain/calificacion_repositorio.dart';
+import 'package:agroya/cliente/contactos/domain/contacto.dart';
+import 'package:agroya/cliente/contactos/domain/contactos_repositorio.dart';
+import 'package:agroya/cliente/contactos/presentation/contactos_pantalla.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
 import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
-import '../domain/cuenta_repositorio.dart';
-import '../../../nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
-import '../../../nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
+import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
 
 /// Perfil del cliente (pestaña Perfil): lo propio de la persona y su cuenta,
 /// cada opción en un solo sitio.
@@ -124,7 +124,6 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
             FilaMisDatosPerfil(
               alToque: () => abrir(
                 MisDatosPantalla(
-                  rol: RolApp.cliente,
                   alCerrarSesion: widget.alCerrarSesion == null ? null : _salir,
                 ),
               ),
