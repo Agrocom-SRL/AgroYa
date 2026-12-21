@@ -10,6 +10,7 @@ import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/aviso_calificar_host.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/revisor_en_primer_plano.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/organismos/ruta_alarma_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -107,8 +108,10 @@ class _AlertasEnVivoHostState extends State<AlertasEnVivoHost> {
     final respuesta = await Navigator.of(context).push<RespuestaAlarma>(
       MaterialPageRoute<RespuestaAlarma>(
         fullscreenDialog: true,
-        builder: (_) =>
-            BlocProvider.value(value: widget.cubit, child: const _RutaAlarma()),
+        builder: (_) => BlocProvider.value(
+          value: widget.cubit,
+          child: const _RutaAlarmaSolicitud(),
+        ),
       ),
     );
     final alerta = widget.cubit.state.actual;
@@ -204,37 +207,11 @@ class _AlertasEnVivoHostState extends State<AlertasEnVivoHost> {
   }
 }
 
-/// La pantalla de la alarma con su vibración: unos pulsos mientras sigue a la
-/// vista. El sonido es el del canal «Solicitudes nuevas» de la notificación.
-class _RutaAlarma extends StatefulWidget {
-  const _RutaAlarma();
-
-  @override
-  State<_RutaAlarma> createState() => _RutaAlarmaState();
-}
-
-class _RutaAlarmaState extends State<_RutaAlarma> {
-  Timer? _pulsos;
-  int _cuenta = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(HapticFeedback.vibrate());
-    _pulsos = Timer.periodic(const Duration(milliseconds: 1500), (t) {
-      if (++_cuenta > 6) {
-        t.cancel();
-        return;
-      }
-      unawaited(HapticFeedback.vibrate());
-    });
-  }
-
-  @override
-  void dispose() {
-    _pulsos?.cancel();
-    super.dispose();
-  }
+/// La pantalla de la alarma de una solicitud nueva, sobre el armazón común
+/// (vibración y «volver» = omitir). El sonido es el del canal «Solicitudes
+/// nuevas» de la notificación.
+class _RutaAlarmaSolicitud extends StatelessWidget {
+  const _RutaAlarmaSolicitud();
 
   @override
   Widget build(BuildContext context) {
@@ -246,20 +223,16 @@ class _RutaAlarmaState extends State<_RutaAlarma> {
       },
       builder: (context, estado) {
         final alerta = estado.actual;
-        if (alerta == null) {
-          // La solicitud dejó de estar disponible con la alarma en pantalla:
-          // se cierra sola (ver el BlocListener de arriba).
-          return const SizedBox.shrink();
-        }
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (volvio, _) {
-            if (!volvio) Navigator.of(context).pop(RespuestaAlarma.omitir);
-          },
-          child: AlarmaPantalla(
-            alerta: alerta,
-            alResponder: (r) => Navigator.of(context).pop(r),
-          ),
+        // Si la solicitud dejó de estar disponible con la alarma en
+        // pantalla, `alerta` es null y la ruta se cierra sola (el listener).
+        return RutaAlarmaCampo<RespuestaAlarma>(
+          respuestaAlVolver: RespuestaAlarma.omitir,
+          contenido: alerta == null
+              ? null
+              : AlarmaPantalla(
+                  alerta: alerta,
+                  alResponder: (r) => Navigator.of(context).pop(r),
+                ),
         );
       },
     );
