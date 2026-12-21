@@ -184,42 +184,48 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(EspaciadoCampo.l),
                     children: [
-                      Wrap(
-                        spacing: EspaciadoCampo.s,
-                        children: [
-                          for (final (p, etiqueta, cifra) in [
-                            (
-                              _Pestana.disponibles,
-                              l10n.proveedorNegociacionDisponibles,
-                              mercado.estado == EstadoMapa.listo
-                                  ? mercado.totalSolicitudes
-                                  : null,
-                            ),
-                            (
-                              _Pestana.activas,
-                              l10n.proveedorNegociacionActivas,
-                              listo ? estado.activas.length : null,
-                            ),
-                            (
-                              _Pestana.ganadas,
-                              l10n.proveedorNegociacionGanadas,
-                              listo ? estado.ganadas.length : null,
-                            ),
-                            (
-                              _Pestana.cerradas,
-                              l10n.proveedorNegociacionCerradas,
-                              listo ? estado.cerradas.length : null,
-                            ),
-                          ])
-                            FiltroChipCampo(
-                              key: ValueKey('ofertas-filtro-${p.name}'),
-                              etiqueta: etiqueta,
-                              cifra: cifra,
-                              alto: ladoTactilOperador(context),
-                              seleccionado: _pestana == p,
-                              onTap: () => setState(() => _pestana = p),
-                            ),
-                        ],
+                      // Cuatro filtros no caben en 360: la fila se
+                      // desliza, como los filtros rápidos del mapa.
+                      SingleChildScrollView(
+                        key: const ValueKey('ofertas-filtros'),
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          spacing: EspaciadoCampo.s,
+                          children: [
+                            for (final (p, etiqueta, cifra) in [
+                              (
+                                _Pestana.disponibles,
+                                l10n.proveedorNegociacionDisponibles,
+                                mercado.estado == EstadoMapa.listo
+                                    ? mercado.totalSolicitudes
+                                    : null,
+                              ),
+                              (
+                                _Pestana.activas,
+                                l10n.proveedorNegociacionActivas,
+                                listo ? estado.activas.length : null,
+                              ),
+                              (
+                                _Pestana.ganadas,
+                                l10n.proveedorNegociacionGanadas,
+                                listo ? estado.ganadas.length : null,
+                              ),
+                              (
+                                _Pestana.cerradas,
+                                l10n.proveedorNegociacionCerradas,
+                                listo ? estado.cerradas.length : null,
+                              ),
+                            ])
+                              FiltroChipCampo(
+                                key: ValueKey('ofertas-filtro-${p.name}'),
+                                etiqueta: etiqueta,
+                                cifra: cifra,
+                                alto: ladoTactilOperador(context),
+                                seleccionado: _pestana == p,
+                                onTap: () => setState(() => _pestana = p),
+                              ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: EspaciadoCampo.s),
                       if (estado.aviso != null && !estado.avisoEsError) ...[
