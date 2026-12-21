@@ -289,8 +289,13 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       case PasoSolicitud.lote:
         emit(state.copiarCon(paso: PasoSolicitud.aplicacion, avanza: true));
       case PasoSolicitud.aplicacion:
-        emit(state.copiarCon(paso: PasoSolicitud.cuando, avanza: true));
+        emit(
+          _conFechasDeHoy(
+            state,
+          ).copiarCon(paso: PasoSolicitud.cuando, avanza: true),
+        );
       case PasoSolicitud.cuando:
+        if (_fechaVencida()) return;
         emit(
           state.copiarCon(
             paso: PasoSolicitud.precio,
@@ -301,6 +306,37 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       case PasoSolicitud.precio:
         await publicar();
     }
+  }
+
+  /// [estado] con los días elegibles calculados con el reloj de ahora: si
+  /// la pantalla quedó abierta de un día para otro, ayer deja de ofrecerse.
+  SolicitarEstado _conFechasDeHoy(SolicitarEstado estado) {
+    final ahora = _reloj();
+    return estado.copiarCon(
+      fechas: ReglasSolicitud.fechasDisponibles(ahora),
+      fechasLimite: ReglasSolicitud.fechasLimiteDisponibles(ahora),
+    );
+  }
+
+  /// Si la fecha deseada elegida ya pasó (se eligió ayer y la pantalla
+  /// siguió abierta), la borra, vuelve al paso «Cuándo» con el error y el
+  /// calendario al día, y devuelve `true`: nunca se publica hacia atrás.
+  bool _fechaVencida() {
+    final fecha = state.fecha;
+    if (fecha == null) return false;
+    final error = ReglasSolicitud.errorDeFecha(fecha, _reloj());
+    if (error == null) return false;
+    emit(
+      _conFechasDeHoy(state).copiarCon(
+        fecha: null,
+        errorFecha: error,
+        fechaLimite: null,
+        errorFechaLimite: null,
+        paso: PasoSolicitud.cuando,
+        avanza: false,
+      ),
+    );
+    return true;
   }
 
   void retroceder() {
@@ -328,6 +364,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     // a salir, la clave de idempotencia lo deja en una sola solicitud.
     if (state.enviando || state.solicitud != null) return;
     if (state.bloqueadaPorCuenta) return;
+    if (_fechaVencida()) return;
     if (state.urgente && state.fechaLimite == null) return;
     if (lote == null ||
         hectareas == null ||
