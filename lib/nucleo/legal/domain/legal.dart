@@ -175,3 +175,85 @@ abstract interface class ReaceptacionLegalRepositorio {
   /// si cambiaron mientras la persona leía y [LegalExcepcion] si falla.
   Future<void> aceptar(LegalPendiente pendiente);
 }
+
+/// Una sección de un documento legal: título opcional, párrafos y viñetas.
+class SeccionLegal {
+  const SeccionLegal({
+    this.titulo,
+    this.parrafos = const [],
+    this.items = const [],
+  });
+
+  final String? titulo;
+  final List<String> parrafos;
+  final List<String> items;
+}
+
+/// La versión vigente de un documento legal o de ayuda, con su texto
+/// completo (`GET /api/legal/documentos/{clave}`, esquema `DocumentoLegal`,
+/// ADR 0099 punto 7). [desdeCache] dice que vino de lo último guardado en el
+/// teléfono porque no hubo red.
+class TextoLegal {
+  const TextoLegal({
+    required this.clave,
+    required this.version,
+    required this.titulo,
+    this.vigenteDesde,
+    this.introduccion = const [],
+    this.secciones = const [],
+    this.desdeCache = false,
+  });
+
+  final String clave;
+  final String version;
+  final String? vigenteDesde;
+  final String titulo;
+  final List<String> introduccion;
+  final List<SeccionLegal> secciones;
+  final bool desdeCache;
+
+  TextoLegal comoCache() => TextoLegal(
+    clave: clave,
+    version: version,
+    titulo: titulo,
+    vigenteDesde: vigenteDesde,
+    introduccion: introduccion,
+    secciones: secciones,
+    desdeCache: true,
+  );
+}
+
+/// Claves de los documentos legales y de ayuda que publica el servidor.
+abstract final class ClavesLegales {
+  static const terminos = 'terminos';
+  static const privacidad = 'privacidad';
+  static const eliminacionCuenta = 'eliminacion_cuenta';
+  static const preguntasFrecuentes = 'preguntas_frecuentes';
+  static const soporte = 'soporte';
+}
+
+/// El texto vigente de los documentos legales, leído de la API pública (sin
+/// token). Sin red devuelve lo último guardado ([TextoLegal.desdeCache]); si
+/// nunca se guardó, lanza [LegalExcepcion].
+abstract interface class DocumentosLegalesRepositorio {
+  Future<TextoLegal> documento(String clave);
+}
+
+/// Dónde se guarda el último cuerpo leído de cada documento, para mostrarlo
+/// sin conexión.
+abstract interface class CacheDocumentosLegales {
+  Future<Object?> leer(String clave);
+  Future<void> guardar(String clave, Object cuerpo);
+}
+
+/// Cache en memoria (pruebas y demo).
+class CacheDocumentosLegalesMemoria implements CacheDocumentosLegales {
+  final _datos = <String, Object>{};
+
+  @override
+  Future<Object?> leer(String clave) async => _datos[clave];
+
+  @override
+  Future<void> guardar(String clave, Object cuerpo) async =>
+      _datos[clave] = cuerpo;
+}

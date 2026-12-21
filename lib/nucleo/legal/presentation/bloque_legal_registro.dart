@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -13,6 +14,7 @@ import '../../ui/tema_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../domain/legal.dart';
+import 'documento_legal_pantalla.dart';
 import 'legal_cubit.dart';
 
 /// Validador del campo «Correo de respaldo» del registro de las dos apps.
@@ -166,6 +168,7 @@ class BloqueLegalRegistro extends StatelessWidget {
                     context,
                     titulo: l10n.registroLegalTerminos,
                     documento: vigentes.terminos,
+                    clave: ClavesLegales.terminos,
                   ),
                 ),
                 _Enlace(
@@ -176,6 +179,7 @@ class BloqueLegalRegistro extends StatelessWidget {
                     context,
                     titulo: l10n.registroLegalPrivacidad,
                     documento: vigentes.privacidad,
+                    clave: ClavesLegales.privacidad,
                   ),
                 ),
               ],
@@ -397,14 +401,31 @@ Future<bool> _abrirEnNavegador(Uri url) async {
 @visibleForTesting
 AbridorDeEnlaces abridorDeEnlaces = _abrirEnNavegador;
 
-/// Abre un documento legal en el navegador. Si no se puede (dirección
-/// inválida o sin navegador), cae a una hoja con la versión, la dirección y
-/// «Copiar la dirección», para que la persona la abra ella.
+/// Abre un documento legal. Con [clave] y un [DocumentosLegalesRepositorio]
+/// (el de [repositorio] o el `LegalRepositorio` del árbol), lo muestra dentro
+/// de la app con [DocumentoLegalPantalla], leído de la API. Si no, lo abre en
+/// el navegador; si tampoco se puede (dirección inválida o sin navegador),
+/// cae a una hoja con la versión, la dirección y «Copiar la dirección».
 Future<void> mostrarDocumentoLegal(
   BuildContext context, {
   required String titulo,
   required DocumentoLegal documento,
+  String? clave,
+  DocumentosLegalesRepositorio? repositorio,
 }) async {
+  final documentos = repositorio ?? _documentosDelArbol(context);
+  if (clave != null && documentos != null) {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => DocumentoLegalPantalla(
+          clave: clave,
+          titulo: titulo,
+          repositorio: documentos,
+        ),
+      ),
+    );
+    return;
+  }
   final url = Uri.tryParse(documento.url);
   if (url != null && url.hasScheme && await abridorDeEnlaces(url)) return;
   if (!context.mounted) return;
@@ -412,6 +433,17 @@ Future<void> mostrarDocumentoLegal(
     context: context,
     builder: (_) => _HojaDocumento(titulo: titulo, documento: documento),
   );
+}
+
+DocumentosLegalesRepositorio? _documentosDelArbol(BuildContext context) {
+  try {
+    final legal = context.read<LegalRepositorio>();
+    return legal is DocumentosLegalesRepositorio
+        ? legal as DocumentosLegalesRepositorio
+        : null;
+  } on Object {
+    return null;
+  }
 }
 
 class _HojaDocumento extends StatefulWidget {
