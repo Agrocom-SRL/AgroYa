@@ -342,6 +342,7 @@ class EstadoCuentaPantalla extends StatelessWidget {
                 for (final tipo in cuenta.pendientes)
                   FilaAjusteCampo(
                     clave: Key('cuenta-falta-${tipo.codigo}'),
+                    accionRequerida: true,
                     icono: tipo.icono,
                     titulo: tipo.etiqueta(l10n),
                     detalle: l10n.cuentaFaltaDocumentoDetalle,
@@ -354,6 +355,7 @@ class EstadoCuentaPantalla extends StatelessWidget {
                 if (faltaDron)
                   FilaAjusteCampo(
                     clave: const Key('cuenta-falta-dron'),
+                    accionRequerida: true,
                     icono: Icons.flight_rounded,
                     titulo: l10n.cuentaFaltaDron,
                     detalle: l10n.cuentaFaltaDronDetalle,
@@ -362,6 +364,7 @@ class EstadoCuentaPantalla extends StatelessWidget {
                 if (faltanFotosDron)
                   FilaAjusteCampo(
                     clave: const Key('cuenta-falta-fotos-dron'),
+                    accionRequerida: true,
                     icono: Icons.add_a_photo_outlined,
                     titulo: l10n.cuentaFaltanFotosDron,
                     detalle: l10n.cuentaFaltanFotosDronDetalle,

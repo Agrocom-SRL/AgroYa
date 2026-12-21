@@ -16,11 +16,6 @@ abstract final class ColoresCampo {
   /// [verdeHoja], así no se lee como verde lechuga bajo un velo sobre foto.
   static const Color verdeHierba = Color(0xFF1A6420);
 
-  /// Naranja de marca (#FF6A00): el marcador que la persona coloca en el
-  /// mapa para ubicar su propiedad. Solo para ese marcador, no para botones
-  /// ni texto.
-  static const Color naranjaMarca = Color(0xFFFF6A00);
-
   // --- Tema claro del cliente (handoff «AgroYa Cliente») ---
 
   /// Verde profundo (green-900): cabeceras, pestaña activa, contadores y
@@ -51,7 +46,9 @@ abstract final class ColoresCampo {
   static const Color esqueletoCliente = Color(0xFFE6EAE4);
   static const Color esqueletoBrilloCliente = Color(0xFFEEF1EC);
 
-  /// Ámbar del cliente: solo acción principal y contador de notificaciones.
+  /// Ámbar `#F5A524`: el acento de las dos apps en los claros (ADR 0060) —
+  /// acción principal, paso en curso, pestaña activa, distintivo de la app,
+  /// acción requerida y marcador de la propiedad. Nunca texto sobre claro.
   static const Color ambarCliente = Color(0xFFF5A524);
 
   /// Ámbar como texto de advertencia («Muchos obstáculos»).

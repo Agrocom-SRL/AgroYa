@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../marketplace/ui/boton_principal_marketplace.dart';
-import '../../ui/colores_campo.dart';
 import '../../ui/componentes/encabezado_de_marca.dart';
 import '../../ui/componentes/hoja_inferior_campo.dart';
 import '../../ui/componentes/lista_de_capacidades.dart';
@@ -88,7 +87,7 @@ class PortadaAccesoPantalla extends StatelessWidget {
       // Íconos claros de la barra de estado: arriba siempre hay velo oscuro.
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: ColoresCampo.fondoProfundo,
+        backgroundColor: SobreFotoCampo.fondo,
         body: LayoutBuilder(
           builder: (context, c) {
             final margen = EspaciadoCampo.margenLateral(c.maxWidth);

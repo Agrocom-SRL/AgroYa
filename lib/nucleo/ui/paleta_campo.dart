@@ -54,6 +54,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     required this.sobreAmbar,
     required this.ambarContenedor,
     required this.sobreAmbarContenedor,
+    required this.ambarTexto,
     required this.rellenoInfo,
     required this.infoContenedor,
     required this.sobreInfoContenedor,
@@ -151,7 +152,9 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
   /// Texto e íconos sobre [grafito].
   final Color sobreGrafito;
 
-  /// Relleno de lo que pide atención (banner sin señal, turno). No es color de texto: para texto usa [alerta].
+  /// El acento de la interfaz (ADR 0060): relleno o gráfico de la acción
+  /// principal, el paso en curso, la pestaña activa, el distintivo de la app
+  /// y lo que pide atención. No es color de texto: para texto usa [ambarTexto].
   final Color ambar;
 
   /// Texto e íconos sobre [ambar].
@@ -162,6 +165,12 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
 
   /// Texto sobre [ambarContenedor].
   final Color sobreAmbarContenedor;
+
+  /// El ámbar como texto o ícono sobre [fondo] o [superficie] (ADR 0060):
+  /// [ambar] mide 2,04:1 sobre blanco y nunca es texto en los claros. AA en
+  /// el cliente; AAA en el claro del operador y en el oscuro. Nace con el
+  /// valor de [alerta] de cada paleta; el dueño confirma el tono.
+  final Color ambarTexto;
 
   /// Relleno informativo (pin, barra). No es color de texto: para texto usa [info].
   final Color rellenoInfo;
@@ -264,6 +273,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     sobreAmbar: Color(0xFF29343A),
     ambarContenedor: Color(0xFFFDF0D3),
     sobreAmbarContenedor: Color(0xFF7A4B00),
+    ambarTexto: Color(0xFF7A4B00),
     rellenoInfo: Color(0xFF2785C7),
     infoContenedor: Color(0xFFE2F0FA),
     sobreInfoContenedor: Color(0xFF14577F),
@@ -316,6 +326,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     sobreAmbar: ColoresCampo.grafitoCliente,
     ambarContenedor: Color(0xFFFDF0D3),
     sobreAmbarContenedor: ColoresCampo.ambarTextoCliente,
+    ambarTexto: ColoresCampo.ambarTextoCliente,
     rellenoInfo: Color(0xFF2785C7),
     infoContenedor: Color(0xFFE2F0FA),
     sobreInfoContenedor: Color(0xFF14577F),
@@ -373,6 +384,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     sobreAmbar: ColoresCampo.grafitoCliente,
     ambarContenedor: Color(0xFFFDF0D3),
     sobreAmbarContenedor: ColoresCampo.ambarTextoOperador,
+    ambarTexto: ColoresCampo.ambarTextoOperador,
     rellenoInfo: Color(0xFF2785C7),
     infoContenedor: Color(0xFFE2F0FA),
     sobreInfoContenedor: ColoresCampo.infoOperador,
@@ -427,6 +439,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     sobreAmbar: Color(0xFF000000),
     ambarContenedor: Color(0xFF3A2C00),
     sobreAmbarContenedor: Color(0xFFFFE3A3),
+    ambarTexto: ColoresCampo.acentoAmbar,
     rellenoInfo: Color(0xFF8CCBF2),
     infoContenedor: Color(0xFF0E2A3B),
     sobreInfoContenedor: Color(0xFFC6E6FA),
@@ -507,6 +520,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     Color? sobreAmbar,
     Color? ambarContenedor,
     Color? sobreAmbarContenedor,
+    Color? ambarTexto,
     Color? rellenoInfo,
     Color? infoContenedor,
     Color? sobreInfoContenedor,
@@ -557,6 +571,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
       sobreAmbar: sobreAmbar ?? this.sobreAmbar,
       ambarContenedor: ambarContenedor ?? this.ambarContenedor,
       sobreAmbarContenedor: sobreAmbarContenedor ?? this.sobreAmbarContenedor,
+      ambarTexto: ambarTexto ?? this.ambarTexto,
       rellenoInfo: rellenoInfo ?? this.rellenoInfo,
       infoContenedor: infoContenedor ?? this.infoContenedor,
       sobreInfoContenedor: sobreInfoContenedor ?? this.sobreInfoContenedor,
@@ -621,6 +636,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
         sobreAmbarContenedor,
         other.sobreAmbarContenedor,
       ),
+      ambarTexto: mezcla(ambarTexto, other.ambarTexto),
       rellenoInfo: mezcla(rellenoInfo, other.rellenoInfo),
       infoContenedor: mezcla(infoContenedor, other.infoContenedor),
       sobreInfoContenedor: mezcla(
@@ -679,4 +695,16 @@ extension FocoAmbarPaleta on PaletaCampo {
   /// Fondo de la selección de texto: el mismo ámbar a media opacidad, para
   /// que el texto seleccionado siga leyéndose.
   Color get seleccionAmbar => focoAmbar.withValues(alpha: 0.35);
+}
+
+/// Colores del mapa que no son roles de la paleta, pero siguen su modo.
+extension MapaPaleta on PaletaCampo {
+  /// Fondo del mapa mientras Google Maps carga.
+  Color get mapaVacio => brillo == Brightness.dark
+      ? ColoresCampo.mapaVacioOscuro
+      : ColoresCampo.mapaVacioClaro;
+
+  /// Sombra difusa bajo los pines en pastilla del mapa (igual en los dos
+  /// modos: el pin es un relleno ámbar sobre el mapa).
+  Color get sombraPinMapa => ColoresCampo.sombraPastilla;
 }

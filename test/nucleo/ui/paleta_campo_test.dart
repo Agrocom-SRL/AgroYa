@@ -415,4 +415,67 @@ void main() {
     expect(reducido, Duration.zero);
     expect(normal, MovimientoCampo.media);
   });
+
+  // ADR 0060, punto 3: el ámbar es el acento. Mínimo por paleta: AA en el
+  // claro del cliente; AAA en el claro del operador y en el oscuro.
+  group('acento ámbar (ADR 0060)', () {
+    final minimos = {
+      'claro del cliente': (PaletaCampo.claroCliente, ContrasteWcag.aaTexto),
+      'claro del operador': (PaletaCampo.claroOperador, ContrasteWcag.aaaTexto),
+      'oscuro': (PaletaCampo.oscuro, ContrasteWcag.aaaTexto),
+    };
+    for (final MapEntry(key: nombre, value: (p, minimo)) in minimos.entries) {
+      test('$nombre: ambarTexto como texto sobre fondo y superficies', () {
+        for (final base in [p.fondo, p.superficie, p.superficieElevada]) {
+          expect(
+            ContrasteWcag.ratio(p.ambarTexto, base),
+            greaterThanOrEqualTo(minimo),
+          );
+        }
+        expect(
+          ContrasteWcag.ratio(p.ambarTexto, p.superficie2),
+          greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+        );
+      });
+
+      test('$nombre: sobreAmbar sobre ambar y el contenedor ámbar', () {
+        expect(
+          ContrasteWcag.ratio(p.sobreAmbar, p.ambar),
+          greaterThanOrEqualTo(minimo),
+        );
+        expect(
+          ContrasteWcag.ratio(p.sobreAmbarContenedor, p.ambarContenedor),
+          greaterThanOrEqualTo(minimo),
+        );
+      });
+
+      test('$nombre: ambar como gráfico sobre la pestaña activa (3:1)', () {
+        expect(
+          ContrasteWcag.ratio(p.ambar, p.navegacionActiva),
+          greaterThanOrEqualTo(ContrasteWcag.aaComponente),
+        );
+      });
+    }
+
+    test('ambarTexto nace con el valor de alerta de cada paleta', () {
+      for (final p in [
+        PaletaCampo.claro,
+        PaletaCampo.claroCliente,
+        PaletaCampo.claroOperador,
+        PaletaCampo.oscuro,
+      ]) {
+        expect(p.ambarTexto, p.alerta);
+      }
+    });
+
+    test('el ámbar de relleno nunca alcanza para texto en los claros', () {
+      for (final p in [PaletaCampo.claroCliente, PaletaCampo.claroOperador]) {
+        expect(
+          ContrasteWcag.ratio(p.ambar, p.superficie),
+          lessThan(ContrasteWcag.aaComponente),
+        );
+        expect(p.ambarTexto, isNot(p.ambar));
+      }
+    });
+  });
 }

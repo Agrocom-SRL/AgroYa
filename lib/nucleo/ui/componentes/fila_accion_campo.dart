@@ -14,7 +14,11 @@ import 'presionable_campo.dart';
 ///
 /// Sin [alToque] es informativa: sin chevron y sin anunciarse como botón.
 /// [destructiva] pinta ícono y título en el color de error (eliminar la
-/// cuenta). El alto mínimo sigue al flavor: 48 en el cliente, 56 en el operador.
+/// cuenta). [accionRequerida] marca lo que la persona todavía tiene que hacer
+/// (un requisito de «Qué falta»): la casilla del ícono pasa al acento ámbar,
+/// `ambarContenedor` con el ícono en `sobreAmbarContenedor` (ADR 0060), y el
+/// título y el detalle dicen qué falta. El alto mínimo sigue al flavor: 48 en
+/// el cliente, 56 en el operador.
 class FilaAjusteCampo extends StatelessWidget {
   const FilaAjusteCampo({
     required this.icono,
@@ -23,6 +27,7 @@ class FilaAjusteCampo extends StatelessWidget {
     this.detalle,
     this.trailing,
     this.destructiva = false,
+    this.accionRequerida = false,
     this.clave,
     super.key,
   });
@@ -35,6 +40,9 @@ class FilaAjusteCampo extends StatelessWidget {
   /// Reemplaza al chevron (p. ej. un interruptor).
   final Widget? trailing;
   final bool destructiva;
+
+  /// Lo que la persona todavía tiene que hacer: casilla en ámbar.
+  final bool accionRequerida;
 
   /// Llave de la parte tocable (para pruebas).
   final Key? clave;
@@ -75,6 +83,8 @@ class FilaAjusteCampo extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: destructiva
                         ? paleta.errorContenedor
+                        : accionRequerida
+                        ? paleta.ambarContenedor
                         : paleta.acentoContenedor,
                     borderRadius: BorderRadius.circular(RadioCampo.chip),
                   ),
@@ -83,6 +93,8 @@ class FilaAjusteCampo extends StatelessWidget {
                     size: 20,
                     color: destructiva
                         ? paleta.sobreErrorContenedor
+                        : accionRequerida
+                        ? paleta.sobreAmbarContenedor
                         : paleta.sobreAcentoContenedor,
                   ),
                 ),
