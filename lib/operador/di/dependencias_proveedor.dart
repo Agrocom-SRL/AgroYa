@@ -1,4 +1,4 @@
-import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_demo.dart';
+import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';

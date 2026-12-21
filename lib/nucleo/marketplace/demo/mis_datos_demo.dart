@@ -1,8 +1,8 @@
-import '../../../marketplace/demo/datos_demo.dart';
-import '../../../ui/componentes/encabezado_de_marca.dart';
-import '../domain/mis_datos.dart';
-import '../domain/mis_datos_repositorio.dart';
-import 'mapeo_mis_datos_cuenta.dart';
+import '../../cuenta/mis_datos/data/mapeo_mis_datos_cuenta.dart';
+import '../../cuenta/mis_datos/domain/mis_datos.dart';
+import '../../cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import '../../ui/componentes/encabezado_de_marca.dart';
+import 'datos_demo.dart';
 
 /// «Mis datos» de demostración: la misma respuesta de
 /// `/api/cuenta/mis-datos` que daría el servidor para cada tipo de cuenta.

@@ -18,7 +18,7 @@ import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_demo.dart';
+import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';

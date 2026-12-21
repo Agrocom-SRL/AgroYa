@@ -1,4 +1,4 @@
-import '../../nucleo/cuenta/mis_datos/data/mis_datos_demo.dart';
+import '../../nucleo/marketplace/demo/mis_datos_demo.dart';
 import '../../nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
 import '../../nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
 import '../../nucleo/ui/componentes/encabezado_de_marca.dart';
