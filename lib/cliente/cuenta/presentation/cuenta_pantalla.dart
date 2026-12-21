@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import '../../../nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import '../../../nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
@@ -17,7 +19,6 @@ import '../../contactos/domain/contactos_repositorio.dart';
 import '../../contactos/presentation/contactos_pantalla.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../../verificacion/presentation/boton_verificar_identidad.dart';
-import '../../verificacion/presentation/tarjeta_estado_cuenta.dart';
 import '../../verificacion/presentation/verificacion_pantalla.dart';
 import '../domain/cuenta_repositorio.dart';
 import '../domain/mis_datos_repositorio.dart';
@@ -193,9 +194,22 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                           ),
                         ],
                       ),
-                      if (BotonVerificarIdentidad.disponible(context)) ...[
+                      if (context.read<EstadoCuentaRepositorio?>() != null) ...[
                         const SizedBox(height: EspaciadoCampo.xl),
-                        const EstadoCuentaClientePerfil(),
+                        // El estado de la cuenta es la página común de las
+                        // dos apps (ADR 0060, fase 2).
+                        GrupoFilasCampo(
+                          filas: [
+                            FilaAjusteCampo(
+                              clave: const Key('estado-cuenta-abrir'),
+                              icono: Icons.verified_user_outlined,
+                              titulo: t.estadoCuentaVer,
+                              detalle: t.estadoCuentaVerDetalle,
+                              alToque: () =>
+                                  EstadoCuentaPantalla.abrir(context),
+                            ),
+                          ],
+                        ),
                       ],
                       if (miCuenta.isNotEmpty) ...[
                         const SizedBox(height: EspaciadoCampo.xl),

@@ -1,4 +1,5 @@
 import 'package:agroya/cliente/acceso/presentation/portada_cliente.dart';
+import 'package:agroya/cliente/verificacion/presentation/requisitos_cuenta_cliente.dart';
 import 'package:agroya/nucleo/auth/onboarding/contenido_onboarding.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
@@ -36,4 +37,5 @@ final configuracionCliente = ConfiguracionDeApp(
   rol: RolApp.cliente,
   portada: contenidoPortadaCliente,
   onboarding: contenidoOnboardingCliente,
+  estadoCuenta: contenidoEstadoCuentaCliente,
 );

@@ -72,7 +72,9 @@ import '../acceso/data/acceso_demo.dart';
 import '../acceso/data/acceso_red.dart';
 import '../acceso/domain/acceso_repositorio.dart';
 import '../acceso/presentation/contenido_acceso_cliente.dart';
+
 import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
+
 import '../../nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import '../../nucleo/cuenta/datos/data/datos_personales_red.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales.dart';
@@ -380,8 +382,14 @@ class DependenciasCliente {
       reclamos: ReclamosRed(marketplace),
       moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosClienteRed(http),
+      // `mis-datos` no trae aún qué sigue del registro: lo completa la
+      // verificación (`siguiente_paso` y el estado de cada foto).
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
+        leerPasos: () async {
+          final v = (await http.obtener('/api/verificacion'))['verificacion'];
+          return v is Map ? v : null;
+        },
       ),
       datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,

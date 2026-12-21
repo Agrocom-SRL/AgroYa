@@ -164,7 +164,12 @@ class DependenciasProveedor {
     perfil: PerfilRed(http),
     fotoPerfil: FotoPerfilRed(http),
     misDatos: MisDatosProveedorRed(http),
-    estadoCuenta: EstadoCuentaRed(() => http.obtener('/api/cuenta/mis-datos')),
+    // `mis-datos` no trae aún qué sigue del registro (`siguiente_paso`,
+    // `documentos_por_subir`): lo completa `GET /api/proveedores/mi`.
+    estadoCuenta: EstadoCuentaRed(
+      () => http.obtener('/api/cuenta/mis-datos'),
+      leerPasos: () => http.obtener('/api/proveedores/mi'),
+    ),
     datosPersonales: DatosPersonalesRed(http),
     soporte: SoporteRed(http),
     reclamos: ReclamosRed(http),

@@ -4277,23 +4277,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaSuspendidaTitulo => 'Tu cuenta está suspendida';
 
   @override
-  String get cuentaEnRevisionDetalle =>
-      'Un administrador revisa tus datos y documentos. Mientras tanto puedes ver el mapa y las solicitudes, pero todavía no puedes ofertar.';
-
-  @override
   String get cuentaEnRevisionOfertar =>
       'Podrás ofertar cuando un administrador apruebe tu cuenta. Mientras tanto puedes ver las solicitudes y sus detalles.';
 
   @override
   String get cuentaVerEstado => 'Ver estado de cuenta';
-
-  @override
-  String get cuentaRechazadaDetalle =>
-      'Corrige lo que te indicamos, vuelve a subir lo que haga falta y envíala otra vez a revisión.';
-
-  @override
-  String get cuentaSuspendidaDetalle =>
-      'No puedes ver el mapa ni ofertar mientras dure la suspensión. Escríbenos si necesitas ayuda.';
 
   @override
   String cuentaMotivo(String motivo) {
@@ -4302,10 +4290,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaQueFalta => 'Qué falta';
-
-  @override
-  String get cuentaNadaFalta =>
-      'No te falta ningún documento. Te avisamos cuando te aprueben.';
 
   @override
   String get cuentaFaltaDocumentoDetalle => 'Falta. Tócalo para tomar la foto.';
@@ -4338,9 +4322,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaEstadoTitulo => 'Estado de tu cuenta';
-
-  @override
-  String get cuentaEstadoFaltanDocumentos => 'Faltan documentos';
 
   @override
   String get documentosTitulo => 'Mis documentos';
@@ -5243,10 +5224,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaTerminaRegistroTitulo => 'Termina tu registro';
-
-  @override
-  String get cuentaTerminaRegistroDetalle =>
-      'Sube los documentos que faltan para que un administrador pueda aprobar tu cuenta.';
 
   @override
   String get precioJustificacionEtiqueta =>
@@ -7708,19 +7685,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verificacionFilaDetalle => 'Selfie y cédula por los dos lados';
 
   @override
-  String get estadoCuentaClienteTitulo => 'Estado de la cuenta';
-
-  @override
-  String get estadoCuentaClienteFalta => 'Te falta enviar';
-
-  @override
-  String get estadoCuentaClienteAbrir => 'Completar verificación';
-
-  @override
-  String get estadoCuentaClienteSinRed =>
-      'Sin conexión. Conéctate para ver el estado de tu cuenta.';
-
-  @override
   String get verificacionBoton => 'Verificar mi identidad';
 
   @override
@@ -8715,4 +8679,60 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get versionNuevaAhoraNo => 'Ahora no';
+
+  @override
+  String get estadoCuentaTerminaRegistroDetalle =>
+      'Completa lo que falta para que la oficina de AgroYa pueda aprobar tu cuenta.';
+
+  @override
+  String get estadoCuentaPastillaFaltaAlgo => 'Falta completar';
+
+  @override
+  String get estadoCuentaEnRevisionOficinaDetalle =>
+      'Ya enviaste todo lo que se pide. La oficina de AgroYa está revisando tu cuenta y no tienes que hacer nada más. Te avisamos cuando termine.';
+
+  @override
+  String get estadoCuentaRechazadaDetalle =>
+      'Corrige lo que te indicamos y vuelve a subir lo que haga falta.';
+
+  @override
+  String get estadoCuentaSuspendidaDetalle =>
+      'Mientras dure la suspensión no puedes operar en AgroYa. Escríbenos si necesitas ayuda.';
+
+  @override
+  String get estadoCuentaAprobadaTitulo => 'Tu cuenta está aprobada';
+
+  @override
+  String get estadoCuentaAprobadaDetalle => 'Ya puedes usar todo en AgroYa.';
+
+  @override
+  String get estadoCuentaNadaFalta => 'No te falta nada';
+
+  @override
+  String get estadoCuentaNadaPorAhora => 'Nada por ahora';
+
+  @override
+  String get estadoCuentaNadaPorAhoraDetalle =>
+      'La oficina está revisando tu cuenta. No tienes que hacer nada más.';
+
+  @override
+  String get estadoCuentaSinDocumentosPendientes =>
+      'No tienes documentos por subir.';
+
+  @override
+  String get estadoCuentaEnviadoDetalle =>
+      'Enviado. La oficina lo está revisando.';
+
+  @override
+  String get estadoCuentaDocumentoIdentidad => 'Documento de identidad';
+
+  @override
+  String get cuentaEnRevisionPublicar =>
+      'Podrás publicar solicitudes cuando la oficina apruebe tu cuenta. Mientras tanto puedes ver tus propiedades y preparar lo que necesites.';
+
+  @override
+  String get estadoCuentaVer => 'Estado de tu cuenta';
+
+  @override
+  String get estadoCuentaVerDetalle => 'Tu aprobación y lo que falta';
 }
