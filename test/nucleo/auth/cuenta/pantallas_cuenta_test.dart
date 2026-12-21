@@ -6,7 +6,6 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -229,52 +228,6 @@ void main() {
       await _tocar(tester, find.byKey(const Key('eliminacion-cerrar-sesion')));
       expect(salio, 1);
       expect((await repo.consultarEliminacion()).enGracia, isTrue);
-    });
-  });
-
-  group('Ya tienes una cuenta', () {
-    testWidgets('ofrece iniciar sesión', (tester) async {
-      var entrar = 0;
-      await _montar(
-        tester,
-        CuentaYaRegistradaPantalla(
-          app: AppCuenta.proveedor,
-          tipoCuenta: 'proveedor',
-          alIniciarSesion: () => entrar++,
-        ),
-        CuentaSeguridadDemo(),
-        modo: ModoVisualCampo.oscuro,
-        tamano: _tamanoLargo,
-      );
-      expect(find.text('Ya tienes una cuenta'), findsOneWidget);
-      // Un proveedor con el alta a medias continúa donde quedó.
-      expect(
-        find.textContaining('continuarás donde lo dejaste'),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('ya-registrada-iniciar-sesion')));
-      expect(find.byKey(const Key('ya-registrada-recuperar')), findsNothing);
-      expect(entrar, 1);
-    });
-
-    testWidgets('una cuenta de la otra app manda a la app correcta', (
-      tester,
-    ) async {
-      await _montar(
-        tester,
-        CuentaYaRegistradaPantalla(
-          app: AppCuenta.cliente,
-          tipoCuenta: 'proveedor',
-          alIniciarSesion: () {},
-        ),
-        CuentaSeguridadDemo(),
-      );
-      expect(find.textContaining('registrado como operador'), findsOneWidget);
-      expect(
-        find.byKey(const Key('ya-registrada-iniciar-sesion')),
-        findsNothing,
-      );
-      expect(find.byKey(const Key('ya-registrada-volver')), findsOneWidget);
     });
   });
 }

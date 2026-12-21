@@ -159,6 +159,7 @@ abstract class AccesoRed<S extends SesionDeAcceso, P>
           if (datos.correo != null) 'correo': datos.correo,
           if (datos.cedula != null)
             'documento_identidad': {'tipo': 'ci', 'numero': datos.cedula},
+          if (datos.empresa != null) 'empresa': datos.empresa,
           ...datos.aceptacion.aCuerpo(),
           'uuid_dispositivo': uuid,
           'nombre_dispositivo': nombreDispositivo,

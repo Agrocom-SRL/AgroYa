@@ -6,14 +6,12 @@ import 'dart:typed_data';
 
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
-import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agroya/operador/acceso/presentation/entrada_celular_cubit.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,7 +90,7 @@ void main() {
     });
   });
 
-  group('ArranqueCubit y EntradaCelularCubit del operador', () {
+  group('ArranqueCubit del operador', () {
     ArranqueCubit<SesionProveedor> arranque(
       _Acceso acceso, {
       RenovadorSesion? renovar,
@@ -129,30 +127,6 @@ void main() {
     });
 
     test(
-      'un 429 deja una cuenta regresiva y luego permite reintentar',
-      () async {
-        final acceso = _Acceso()
-          ..entrada = const EntradaConCelularFallida(
-            MotivoFallaEntradaConCelular.demasiadosIntentos,
-            esperaSegundos: 3,
-          );
-        final c = EntradaCelularCubit(
-          acceso,
-          AppLocalizationsEs(),
-          alEntrar: (_) {},
-          pasoEspera: const Duration(milliseconds: 4),
-        );
-        await c.entrarConCelular('token');
-        expect(c.state.enEspera, isTrue);
-        expect(c.state.mensaje, contains('Podrás volver a intentarlo en'));
-
-        await Future<void>.delayed(const Duration(milliseconds: 80));
-        expect(c.state.enEspera, isFalse);
-        await c.close();
-      },
-    );
-
-    test(
       'una sesión en eliminación va a su pantalla y se puede conservar',
       () async {
         final acceso = _Acceso()
@@ -177,14 +151,13 @@ void main() {
     test('al entrar con una cuenta en eliminación no entra a la app', () async {
       final acceso = _Acceso()..enEliminacion = true;
       final c = arranque(acceso);
-      final entrada = EntradaCelularCubit(
-        acceso,
-        AppLocalizationsEs(),
-        alEntrar: c.sesionIniciada,
+      // La entrada común entrega la sesión a la puerta, que la pasa al
+      // arranque (ADR 0060, fase 1c).
+      final r = await acceso.entrarConCelular(
+        const TokenDeVerificacion('token'),
       );
-      await entrada.entrarConCelular('token');
+      c.sesionIniciada((r as EntradaConCelularAbierta<SesionProveedor>).sesion);
       expect(c.state.etapa, EtapaArranque.enEliminacion);
-      await entrada.close();
       await c.close();
     });
   });

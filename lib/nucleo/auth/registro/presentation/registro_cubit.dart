@@ -1,34 +1,34 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 
-import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
-import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
+import 'package:agroya/nucleo/auth/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart'
     show TokenDeVerificacion, esCorreoDestino;
-import '../../../nucleo/auth/prerregistro_store.dart';
-import '../../../nucleo/legal/domain/legal.dart';
-import '../domain/acceso_repositorio.dart';
-import 'registro_celular_estado.dart';
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
+import 'package:agroya/nucleo/auth/registro/presentation/registro_estado.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
 
-export 'registro_celular_estado.dart';
+export 'package:agroya/nucleo/auth/registro/presentation/registro_estado.dart';
 
-/// Registro del cliente con celular verificado, sin usuario ni contraseña
-/// (ADR 0045). Solo orquesta: el código lo pide y verifica el
-/// `CodigoCelularCubit` de la pantalla, que entrega el token a
-/// [codigoVerificado]. El servidor decide todo lo demás.
+/// Registro con el contacto verificado, sin usuario ni contraseña
+/// (ADR 0045), común a las dos apps (ADR 0060, fase 1c). Solo orquesta: el
+/// código lo pide y verifica el `CodigoCelularCubit` de la pantalla, que
+/// entrega el token a [codigoVerificado]. El servidor decide todo lo demás.
 ///
-/// El uuid y el nombre del dispositivo los resuelve [AccesoCliente]; las
-/// versiones legales salen de [LegalRepositorio]. El token vive solo en la
-/// memoria de este cubit: no va al estado, a logs ni a preferencias.
+/// El uuid y el nombre del dispositivo los resuelve el [AccesoRepositorio]
+/// de la app; las versiones legales salen de [LegalRepositorio]. El token
+/// vive solo en la memoria de este cubit: no va al estado, a logs ni a
+/// preferencias.
 ///
-/// Con [entrar] es la entrada del cliente (ADR 0045, etapa 3): empieza por el
-/// celular y, con el código confirmado, abre la sesión con
-/// `entrarConCelular`. Si el número no tiene cuenta, sigue al nombre y crea
-/// la cuenta con el mismo token.
-class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
-  RegistroCelularCubit({
-    required AccesoCliente acceso,
+/// Con [entrar] es la entrada (ADR 0045, etapa 3): empieza por el contacto
+/// y, con el código confirmado, abre la sesión con `entrarConCelular`. Si
+/// no tiene cuenta, sigue al nombre y crea la cuenta con el mismo token.
+class RegistroCubit<S extends SesionDeAcceso> extends Cubit<RegistroEstado<S>> {
+  RegistroCubit({
+    required AccesoRepositorio<S, Object?> acceso,
     required LegalRepositorio legal,
     required PrerregistroStore prerregistro,
     this.entrar = false,
@@ -36,9 +36,9 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
   }) : _acceso = acceso,
        _legal = legal,
        _prerregistro = prerregistro,
-       super(const RegistroCelularEstado());
+       super(RegistroEstado<S>());
 
-  final AccesoCliente _acceso;
+  final AccesoRepositorio<S, Object?> _acceso;
   final LegalRepositorio _legal;
   final PrerregistroStore _prerregistro;
 
@@ -55,7 +55,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
   TokenDeVerificacion? _token;
   bool _enVuelo = false;
 
-  void _emitir(RegistroCelularEstado nuevo) {
+  void _emitir(RegistroEstado<S> nuevo) {
     if (!isClosed) emit(nuevo);
   }
 
@@ -73,22 +73,22 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
         guardado = null; // se trata como «sin prerregistro»
       }
       VersionesLegales? vigentes;
-      FallaRegistroCelular? falla;
+      FallaRegistro? falla;
       try {
         vigentes = await _legal.vigentes();
       } on LegalExcepcion catch (e) {
         falla = e.motivo == MotivoFalloLegal.sinConexion
-            ? FallaRegistroCelular.sinConexion
-            : FallaRegistroCelular.versionesNoDisponibles;
+            ? FallaRegistro.sinConexion
+            : FallaRegistro.versionesNoDisponibles;
       } on Object {
-        falla = FallaRegistroCelular.versionesNoDisponibles;
+        falla = FallaRegistro.versionesNoDisponibles;
       }
       final hayNombre = guardado != null && guardado.nombre.isNotEmpty;
       _emitir(
         state.copiarCon(
           paso: entrar || (hayNombre && !editarNombre)
-              ? PasoRegistroCelular.celular
-              : PasoRegistroCelular.nombre,
+              ? PasoRegistro.celular
+              : PasoRegistro.nombre,
           nombre: guardado?.nombre,
           apellido: guardado?.apellido,
           // La entrada pide el número de quien ingresa: no lo precarga.
@@ -118,7 +118,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     }
     _emitir(
       state.copiarCon(
-        paso: PasoRegistroCelular.celular,
+        paso: PasoRegistro.celular,
         nombre: nombre.trim(),
         apellido: apellido.trim(),
         quitarFalla: true,
@@ -138,6 +138,11 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     _emitir(state.copiarCon(cedula: valor.trim()));
   }
 
+  /// La empresa o razón social opcional, ya recortada.
+  void empresa(String valor) {
+    _emitir(state.copiarCon(empresa: valor.trim()));
+  }
+
   /// [telefono] llega normalizado. El envío del código lo hace el
   /// `CodigoCelularCubit` de la pantalla.
   void confirmarCelular(String telefono) {
@@ -147,7 +152,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     if (!entrar) unawaited(_guardarTelefono(telefono));
     _emitir(
       state.copiarCon(
-        paso: PasoRegistroCelular.codigo,
+        paso: PasoRegistro.codigo,
         telefono: telefono,
         quitarFalla: true,
         yaTieneCuenta: false,
@@ -196,7 +201,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     _enVuelo = true;
     _emitir(
       state.copiarCon(
-        paso: PasoRegistroCelular.creando,
+        paso: PasoRegistro.creando,
         enviando: true,
         quitarFalla: true,
       ),
@@ -210,7 +215,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           await _borrarPrerregistro();
           _emitir(
             state.copiarCon(
-              paso: PasoRegistroCelular.listo,
+              paso: PasoRegistro.listo,
               enviando: false,
               sesion: sesion,
             ),
@@ -219,7 +224,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           // El token no se gastó: sirve para crear la cuenta.
           _emitir(
             state.copiarCon(
-              paso: PasoRegistroCelular.nombre,
+              paso: PasoRegistro.nombre,
               enviando: false,
               sinCuenta: true,
             ),
@@ -228,43 +233,34 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           _emitir(_conFallaDeEntrada(motivo, esperaSegundos));
       }
     } on Object {
-      _emitir(
-        _fallo(FallaRegistroCelular.desconocida, PasoRegistroCelular.codigo),
-      );
+      _emitir(_fallo(FallaRegistro.desconocida, PasoRegistro.codigo));
     } finally {
       _enVuelo = false;
     }
   }
 
-  RegistroCelularEstado _conFallaDeEntrada(
+  RegistroEstado<S> _conFallaDeEntrada(
     MotivoFallaEntradaConCelular motivo,
     int? espera,
   ) {
     if (motivo == MotivoFallaEntradaConCelular.tokenInvalido) {
       _token = null;
-      return _fallo(
-        FallaRegistroCelular.tokenInvalido,
-        PasoRegistroCelular.celular,
-      );
+      return _fallo(FallaRegistro.tokenInvalido, PasoRegistro.celular);
     }
     final falla = switch (motivo) {
       MotivoFallaEntradaConCelular.cuentaDeshabilitada =>
-        FallaRegistroCelular.cuentaDeshabilitada,
+        FallaRegistro.cuentaDeshabilitada,
       MotivoFallaEntradaConCelular.telefonoEnConflicto =>
-        FallaRegistroCelular.telefonoEnConflicto,
-      MotivoFallaEntradaConCelular.cuentaAjena =>
-        FallaRegistroCelular.cuentaAjena,
+        FallaRegistro.telefonoEnConflicto,
+      MotivoFallaEntradaConCelular.cuentaAjena => FallaRegistro.cuentaAjena,
       MotivoFallaEntradaConCelular.demasiadosIntentos =>
-        FallaRegistroCelular.demasiadosIntentos,
-      MotivoFallaEntradaConCelular.noDisponible =>
-        FallaRegistroCelular.noDisponible,
-      MotivoFallaEntradaConCelular.sinConexion =>
-        FallaRegistroCelular.sinConexion,
+        FallaRegistro.demasiadosIntentos,
+      MotivoFallaEntradaConCelular.noDisponible => FallaRegistro.noDisponible,
+      MotivoFallaEntradaConCelular.sinConexion => FallaRegistro.sinConexion,
       MotivoFallaEntradaConCelular.tokenInvalido ||
-      MotivoFallaEntradaConCelular.desconocido =>
-        FallaRegistroCelular.desconocida,
+      MotivoFallaEntradaConCelular.desconocido => FallaRegistro.desconocida,
     };
-    return _fallo(falla, PasoRegistroCelular.codigo, espera: espera);
+    return _fallo(falla, PasoRegistro.codigo, espera: espera);
   }
 
   /// Vuelve a intentar lo último que falló. Con un token en memoria repite el
@@ -273,7 +269,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     if (_token != null) {
       return entrar && !state.sinCuenta ? _entrar() : _registrar();
     }
-    if (state.paso == PasoRegistroCelular.nombre || state.vigentes == null) {
+    if (state.paso == PasoRegistro.nombre || state.vigentes == null) {
       return cargar();
     }
     _emitir(state.copiarCon(quitarFalla: true));
@@ -288,10 +284,10 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     if (vigentes == null || !state.aceptado) {
       _emitir(
         state.copiarCon(
-          paso: PasoRegistroCelular.codigo,
+          paso: PasoRegistro.codigo,
           falla: vigentes == null
-              ? FallaRegistroCelular.versionesNoDisponibles
-              : FallaRegistroCelular.aceptacionIncompleta,
+              ? FallaRegistro.versionesNoDisponibles
+              : FallaRegistro.aceptacionIncompleta,
         ),
       );
       return;
@@ -299,7 +295,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     _enVuelo = true;
     _emitir(
       state.copiarCon(
-        paso: PasoRegistroCelular.creando,
+        paso: PasoRegistro.creando,
         enviando: true,
         quitarFalla: true,
       ),
@@ -314,15 +310,16 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           telefono: _otroDeTipo(correo: false),
           correo: _otroDeTipo(correo: true),
           cedula: state.cedula.isEmpty ? null : state.cedula,
+          empresa: state.empresa.isEmpty ? null : state.empresa,
         ),
       );
       _token = null;
       _emitir(
         state.copiarCon(
-          paso: PasoRegistroCelular.listo,
+          paso: PasoRegistro.listo,
           enviando: false,
           sesion: r.sesion,
-          falta: r.siguiente,
+          cuentaCreada: true,
         ),
       );
       // La cuenta ya existe: si el borrado falla se ignora.
@@ -330,9 +327,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     } on RegistroConCelularFalla catch (f) {
       _emitir(_conFalla(f));
     } on Object {
-      _emitir(
-        _fallo(FallaRegistroCelular.desconocida, PasoRegistroCelular.codigo),
-      );
+      _emitir(_fallo(FallaRegistro.desconocida, PasoRegistro.codigo));
     } finally {
       _enVuelo = false;
     }
@@ -346,9 +341,9 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     return otro;
   }
 
-  RegistroCelularEstado _fallo(
-    FallaRegistroCelular falla,
-    PasoRegistroCelular paso, {
+  RegistroEstado<S> _fallo(
+    FallaRegistro falla,
+    PasoRegistro paso, {
     int? espera,
   }) => state.copiarCon(
     paso: paso,
@@ -357,13 +352,13 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     esperaSegundos: espera,
   );
 
-  RegistroCelularEstado _conFalla(RegistroConCelularFalla f) {
+  RegistroEstado<S> _conFalla(RegistroConCelularFalla f) {
     switch (f) {
       case RegistroCuentaYaRegistrada():
         // El prerregistro se conserva: la persona solo inicia sesión.
         _token = null;
         return state.copiarCon(
-          paso: PasoRegistroCelular.celular,
+          paso: PasoRegistro.celular,
           enviando: false,
           yaTieneCuenta: true,
           quitarFalla: true,
@@ -371,54 +366,40 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
       case RegistroTokenInvalido():
         // También cubre el token vencido (30 min): hay que verificar otra vez.
         _token = null;
-        return _fallo(
-          FallaRegistroCelular.tokenInvalido,
-          PasoRegistroCelular.celular,
-        );
+        return _fallo(FallaRegistro.tokenInvalido, PasoRegistro.celular);
       case RegistroVersionLegalDesactualizada(:final vigentes):
         // Se conserva el token: si ya venció, el servidor responderá token
         // inválido y se verifica el celular de nuevo.
         return state.copiarCon(
-          paso: PasoRegistroCelular.codigo,
+          paso: PasoRegistro.codigo,
           enviando: false,
           vigentes: vigentes,
           mayorDeEdad: false,
           aceptaTerminos: false,
           aceptaPrivacidad: false,
-          falla: FallaRegistroCelular.versionLegalDesactualizada,
+          falla: FallaRegistro.versionLegalDesactualizada,
         );
       case RegistroDemasiadosIntentos(:final esperaSegundos):
         return _fallo(
-          FallaRegistroCelular.demasiadosIntentos,
-          PasoRegistroCelular.codigo,
+          FallaRegistro.demasiadosIntentos,
+          PasoRegistro.codigo,
           espera: esperaSegundos,
         );
       case RegistroNoDisponible():
-        return _fallo(
-          FallaRegistroCelular.noDisponible,
-          PasoRegistroCelular.codigo,
-        );
+        return _fallo(FallaRegistro.noDisponible, PasoRegistro.codigo);
       case RegistroSinConexion():
-        return _fallo(
-          FallaRegistroCelular.sinConexion,
-          PasoRegistroCelular.codigo,
-        );
+        return _fallo(FallaRegistro.sinConexion, PasoRegistro.codigo);
       case RegistroDesconocido():
-        return _fallo(
-          FallaRegistroCelular.desconocida,
-          PasoRegistroCelular.codigo,
-        );
+        return _fallo(FallaRegistro.desconocida, PasoRegistro.codigo);
     }
   }
 
   /// Un paso atrás sin perder lo escrito.
   void volver() {
     final anterior = switch (state.paso) {
-      PasoRegistroCelular.codigo ||
-      PasoRegistroCelular.creando => PasoRegistroCelular.celular,
+      PasoRegistro.codigo || PasoRegistro.creando => PasoRegistro.celular,
       // La entrada empieza en el celular: no hay paso anterior.
-      PasoRegistroCelular.celular =>
-        entrar ? state.paso : PasoRegistroCelular.nombre,
+      PasoRegistro.celular => entrar ? state.paso : PasoRegistro.nombre,
       _ => state.paso,
     };
     if (anterior == state.paso || state.enviando) return;
@@ -439,7 +420,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     _token = null;
     _emitir(
       state.copiarCon(
-        paso: PasoRegistroCelular.celular,
+        paso: PasoRegistro.celular,
         quitarFalla: true,
         yaTieneCuenta: false,
         sinCuenta: false,

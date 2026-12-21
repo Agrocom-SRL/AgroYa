@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
-import '../../../nucleo/ui/componentes/boton_primario_campo.dart';
-import '../../../nucleo/ui/componentes/boton_secundario_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/presentation/lienzo_acceso.dart';
-import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart'
-    show RolApp;
+import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 
 /// Aviso al abrir la app con un registro a medias guardado en el teléfono
 /// (ADR 0045, nota 2026-12-15): «¿Deseas continuar con el registro de
 /// {nombre}?». Una acción principal («Continuar», a la verificación del
 /// celular guardado), una secundaria («Editar», a nombre y apellido) y un
 /// botón de texto («No soy yo», borra lo guardado y abre la entrada).
+/// Común a las dos apps (ADR 0060, fase 1c): el distintivo sale de
+/// `ConfiguracionDeApp`.
 class RetomarRegistroPantalla extends StatelessWidget {
   const RetomarRegistroPantalla({
     required this.nombre,
@@ -37,7 +39,7 @@ class RetomarRegistroPantalla extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
     return LienzoAcceso(
-      rol: RolApp.cliente,
+      rol: context.read<ConfiguracionDeApp>().rol,
       child: Padding(
         padding: const EdgeInsets.all(EspaciadoCampo.l),
         child: Column(

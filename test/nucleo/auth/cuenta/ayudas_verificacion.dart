@@ -15,7 +15,7 @@ Future<void> verificarCelularEnRegistro(
   await tester.pump();
   // Si el registro ya pasó por la verificación (se remontó con otra escala),
   // no hay nada que hacer.
-  if (find.byKey(const Key('verificacion-celular')).evaluate().isEmpty) return;
+  if (find.byKey(const Key('paso-celular-enviar')).evaluate().isEmpty) return;
   await tester.enterText(
     find.descendant(
       of: find.byKey(const Key('paso-celular-correo')),
@@ -58,10 +58,13 @@ Future<void> verificarCelularEnRegistro(
   );
   for (var i = 0; i < 20; i++) {
     await tester.pump(const Duration(milliseconds: 200));
-    if (find.byKey(const Key('verificacion-codigo')).evaluate().isEmpty &&
-        find.byKey(const Key('verificacion-celular')).evaluate().isEmpty) {
+    if (find.byKey(const Key('campo-codigo-celular')).evaluate().isEmpty) {
       break;
     }
   }
-  await tester.pumpAndSettle();
+  // Sin `pumpAndSettle`: ante una falla la vista del código sigue montada
+  // (oculta) con su cuenta regresiva.
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
 }
