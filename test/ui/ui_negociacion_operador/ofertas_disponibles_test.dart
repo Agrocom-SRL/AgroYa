@@ -7,6 +7,7 @@ import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/lista_solicitudes_mercado.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
@@ -58,18 +59,23 @@ void main() {
   testWidgets('Disponibles lista el mercado y abre el detalle para ofertar', (
     tester,
   ) async {
-    final abiertas = await MercadoDemo(
-      entorno.almacenNegociacion,
-    ).solicitudes(const FiltrosMapa());
     await abrirDisponibles(tester);
     expect(find.byKey(const ValueKey('ofertas-disponibles')), findsOneWidget);
-    expect(
-      find.text('Disponibles ${abiertas.solicitudes.length}'),
-      findsOneWidget,
-    );
+    final total = tester
+        .element(find.byType(ListaSolicitudesMercado))
+        .read<MapaSolicitudesCubit>()
+        .state
+        .totalSolicitudes;
+    expect(total, greaterThan(0));
+    expect(find.text('Disponibles $total'), findsOneWidget);
     expect(find.byType(TarjetaSolicitudAbierta), findsWidgets);
-    await tester.tap(find.byType(TarjetaSolicitudAbierta).first);
-    await tester.pump(const Duration(milliseconds: 600));
+    final tarjeta = find.byType(TarjetaSolicitudAbierta).first;
+    await tester.ensureVisible(tarjeta);
+    await tester.pump();
+    await tester.tap(tarjeta);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.byType(SolicitudDetallePantalla), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -92,7 +98,7 @@ void main() {
       find.text('Tu proveedor todavía no está habilitado.'),
       findsOneWidget,
     );
-    expect(find.text('Reintentar'), findsOneWidget);
+    expect(find.byKey(const ValueKey('estado-reintentar')), findsOneWidget);
     expect(find.byType(TarjetaSolicitudAbierta), findsNothing);
   });
 
