@@ -20,7 +20,7 @@ GitFlow simplificado (ADR 0006 de `agroya-web`, vigente "en ambos repositorios" 
 
 La unidad de entrega es la feature o tarea técnica completa, no el commit y no el pedazo que entró en una sesión. Mientras se trabaje sobre el mismo objetivo se agregan commits a la misma rama y al mismo PR — nunca un PR por commit. Un PR nuevo se abre cuando cambia el objetivo.
 
-Vale abrir el PR a mitad de camino, **en borrador**: el auto-merge se saltea los borradores, así que no se integra hasta marcarlo *Ready for review*.
+**Nunca en borrador** (decisión del dueño, 2026-12-21): todo o nada. Un PR se abre listo para fusionarse, o no se abre. Lo que falte decidir va en otro PR, no frenando este en borrador. Si aparece un borrador, se pasa a listo o se cierra.
 
 ## Mensajes de commit
 
@@ -45,7 +45,7 @@ Consecuencias prácticas:
 - El gate real es `ci.yml` → `flutter-tests`: agrega formato, análisis, pruebas afectadas (o la suite completa) y `seguridad` (gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR). Si cualquier parte falla, no se integra (ADR 0031).
 - **Espera del CI.** El sondeo de `pull_request` llega a 45 min y no falla al agotarse; el disparo `workflow_run` (CI completado) fusiona cuando `flutter-tests` del head vigente está en verde. Si un PR no se integró, no hace falta relanzar nada a mano.
 - **Sin fusión manual por ruta.** Todo PR con `flutter-tests` en verde se fusiona solo, incluso si toca `.github/`, `bin/`, `android/`, `ios/`, `config/` o el almacenamiento del token (enmienda del ADR 0031). Un cambio sensible se describe bien en el cuerpo del PR, porque nadie lo aprueba antes de integrarse.
-- **Un PR en draft NO se integra.** Al marcarlo "Ready for review" corre el auto-merge normalmente.
+- **Un PR en draft NO se integra**, por eso ningún PR se abre en draft: ni a mano, ni desde un agente, ni desde el ciclo.
 - La protección de ramas la activa el dueño en GitHub (`docs/seguridad/rulesets.md`).
 
 ## Versión y tag

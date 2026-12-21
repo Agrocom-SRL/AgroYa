@@ -51,7 +51,7 @@ El cuerpo trae: objetivo, alcance, agentes a delegar (según `orquestador-flutte
 - `runs/ciclo.log`: bitácora; `runs/ciclo.estado`: fase actual; `runs/ciclo.pid`; `runs/DETENER`: bandera de parada.
 `runs/` no se versiona.
 
-Una tarea trabada no frena el bucle: queda marcada, con PR en borrador si tenía trabajo, y el ciclo sigue. Se detiene por parada pedida, cola vacía, o varias tareas seguidas sin integrarse.
+Una tarea trabada no frena el bucle: queda marcada, con su rama publicada sin PR si tenía trabajo (nunca en borrador), y el ciclo sigue. Se detiene por parada pedida, cola vacía, o varias tareas seguidas sin integrarse.
 
 ## Que sobreviva a un reinicio: LaunchAgent
 
