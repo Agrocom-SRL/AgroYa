@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/operador/cuenta/domain/mis_datos_repositorio.dart';
-import 'package:agroya/operador/cuenta/presentation/mis_datos_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -180,11 +180,12 @@ class _Contenido extends StatelessWidget {
         .toStringAsFixed(1)
         .replaceAll('.', ',');
     final miCuenta = [
-      if (context.read<MisDatosProveedorRepositorio?>() != null)
+      if (context.read<MisDatosRepositorio?>() != null)
         FilaMisDatosPerfil(
           alToque: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => MisDatosProveedorPantalla(
+              builder: (_) => MisDatosPantalla(
+                rol: RolApp.operador,
                 alCerrarSesion: () => _salir(context),
               ),
             ),

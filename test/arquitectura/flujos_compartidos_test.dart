@@ -136,12 +136,6 @@ const _deudaClasesGemelas = <String, List<String>>{
 /// archivo o por las clases que declaran) y no son un envoltorio fino de la
 /// pantalla de `nucleo`.
 const _deudaFlujosEnApps = <String>[
-  'cliente/cuenta/data/mis_datos_demo.dart',
-  'cliente/cuenta/data/mis_datos_red.dart',
-  'cliente/cuenta/domain/mis_datos_repositorio.dart',
-  'operador/cuenta/data/mis_datos_demo.dart',
-  'operador/cuenta/data/mis_datos_red.dart',
-  'operador/cuenta/domain/mis_datos_repositorio.dart',
   'operador/perfil/presentation/documentos_pantalla.dart',
 ];
 

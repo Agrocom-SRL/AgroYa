@@ -1,6 +1,7 @@
-import '../cuenta/data/mis_datos_demo.dart';
-import '../cuenta/data/mis_datos_red.dart';
-import '../cuenta/domain/mis_datos_repositorio.dart';
+import '../../nucleo/cuenta/mis_datos/data/mis_datos_demo.dart';
+import '../../nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
+import '../../nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import '../../nucleo/ui/componentes/encabezado_de_marca.dart';
 
 import 'dart:async';
 
@@ -265,7 +266,7 @@ class DependenciasCliente {
       moderacion: ModeracionDemo(
         latencia: latencia ?? const Duration(milliseconds: 300),
       ),
-      misDatos: MisDatosClienteDemo(),
+      misDatos: MisDatosDemo(RolApp.cliente),
       estadoCuenta: EstadoCuentaDemo(
         usuarioActual: () => almacen?.sesion?.usuario,
       ),
@@ -387,7 +388,7 @@ class DependenciasCliente {
       trabajo: TrabajoRed(marketplace),
       reclamos: ReclamosRed(marketplace),
       moderacion: ModeracionRed(marketplace),
-      misDatos: MisDatosClienteRed(http),
+      misDatos: MisDatosRed(http),
       // `mis-datos` ya dice qué sigue y qué falta subir; la verificación
       // solo se lee con un servidor anterior (v1.0.3) que no lo informa.
       estadoCuenta: EstadoCuentaRed(
@@ -484,7 +485,7 @@ class DependenciasCliente {
 
   /// «Mis datos»: los datos propios en solo lectura; sin él, el Perfil no
   /// ofrece la fila.
-  final MisDatosClienteRepositorio? misDatos;
+  final MisDatosRepositorio? misDatos;
 
   /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
   final EstadoCuentaRepositorio? estadoCuenta;
@@ -582,7 +583,7 @@ class DependenciasCliente {
       if (estadoCuenta != null)
         RepositoryProvider<EstadoCuentaRepositorio>.value(value: estadoCuenta!),
       if (misDatos != null)
-        RepositoryProvider<MisDatosClienteRepositorio>.value(value: misDatos!),
+        RepositoryProvider<MisDatosRepositorio>.value(value: misDatos!),
       if (datosPersonales != null)
         RepositoryProvider<DatosPersonalesRepositorio>.value(
           value: datosPersonales!,

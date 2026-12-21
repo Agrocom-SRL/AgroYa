@@ -21,8 +21,8 @@ import '../../solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
 import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import '../domain/cuenta_repositorio.dart';
-import '../domain/mis_datos_repositorio.dart';
-import 'mis_datos_pantalla.dart';
+import '../../../nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import '../../../nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
 
 /// Perfil del cliente (pestaña Perfil): lo propio de la persona y su cuenta,
 /// cada opción en un solo sitio.
@@ -120,10 +120,11 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
         final miCuenta = [
-          if (context.read<MisDatosClienteRepositorio?>() != null)
+          if (context.read<MisDatosRepositorio?>() != null)
             FilaMisDatosPerfil(
               alToque: () => abrir(
-                MisDatosClientePantalla(
+                MisDatosPantalla(
+                  rol: RolApp.cliente,
                   alCerrarSesion: widget.alCerrarSesion == null ? null : _salir,
                 ),
               ),

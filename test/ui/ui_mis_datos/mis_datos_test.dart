@@ -6,9 +6,6 @@
 
 import 'dart:io' show Platform;
 
-import 'package:agroya/cliente/cuenta/data/mis_datos_demo.dart';
-import 'package:agroya/cliente/cuenta/domain/mis_datos_repositorio.dart';
-import 'package:agroya/cliente/cuenta/presentation/mis_datos_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
@@ -21,9 +18,10 @@ import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/operador/cuenta/data/mis_datos_demo.dart';
-import 'package:agroya/operador/cuenta/domain/mis_datos_repositorio.dart';
-import 'package:agroya/operador/cuenta/presentation/mis_datos_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_demo.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,17 +29,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 final bool _conGoldens = Platform.isMacOS;
 
-class _ClienteFalso implements MisDatosClienteRepositorio {
-  _ClienteFalso(this._leer);
-  final Future<MisDatos> Function() _leer;
-  @override
-  Future<MisDatos> cargar() => _leer();
-  @override
-  Future<void> guardarEmpresa(String? empresa) async {}
-}
-
-class _ProveedorFalso implements MisDatosProveedorRepositorio {
-  _ProveedorFalso(this._leer);
+class _Falso implements MisDatosRepositorio {
+  _Falso(this._leer);
   final Future<MisDatos> Function() _leer;
   @override
   Future<MisDatos> cargar() => _leer();
@@ -87,11 +76,8 @@ Future<void> _montar(
   await tester.pump(const Duration(milliseconds: 300));
 }
 
-List<RepositoryProvider> _repos(Object datos) => [
-  if (datos is MisDatosClienteRepositorio)
-    RepositoryProvider<MisDatosClienteRepositorio>.value(value: datos),
-  if (datos is MisDatosProveedorRepositorio)
-    RepositoryProvider<MisDatosProveedorRepositorio>.value(value: datos),
+List<RepositoryProvider> _repos(MisDatosRepositorio datos) => [
+  RepositoryProvider<MisDatosRepositorio>.value(value: datos),
   RepositoryProvider<DatosPersonalesRepositorio>.value(value: _edicion()),
   RepositoryProvider<CuentaSeguridadRepositorio>.value(
     value: CuentaSeguridadDemo(),
@@ -141,9 +127,9 @@ void main() {
         'cuenta» al pie', (t) async {
       await _montar(
         t,
-        MisDatosClientePantalla(alCerrarSesion: () {}),
+        MisDatosPantalla(rol: RolApp.cliente, alCerrarSesion: () {}),
         modo: ModoVisualCampo.claro,
-        repos: _repos(MisDatosClienteDemo()),
+        repos: _repos(MisDatosDemo(RolApp.cliente)),
         tamano: const Size(412, 2400),
       );
       expect(find.text('Mis datos'), findsOneWidget);
@@ -180,7 +166,7 @@ void main() {
           child: const EditarDatosPantalla(bloque: BloqueDatos.documento),
         ),
         modo: ModoVisualCampo.claro,
-        repos: _repos(MisDatosClienteDemo()),
+        repos: _repos(MisDatosDemo(RolApp.cliente)),
         tamano: const Size(412, 1400),
       );
       await t.pumpAndSettle();
@@ -205,9 +191,9 @@ void main() {
     testWidgets('cuenta sin aprobar: la página abre igual', (t) async {
       await _montar(
         t,
-        const MisDatosClientePantalla(),
+        const MisDatosPantalla(rol: RolApp.cliente),
         modo: ModoVisualCampo.claro,
-        repos: _repos(_ClienteFalso(() async => _clienteSinAprobar())),
+        repos: _repos(_Falso(() async => _clienteSinAprobar())),
       );
       expect(find.text('Sin registrar'), findsWidgets);
     });
@@ -215,10 +201,10 @@ void main() {
     testWidgets('cuenta en eliminación: estado propio con salida', (t) async {
       await _montar(
         t,
-        const MisDatosClientePantalla(),
+        const MisDatosPantalla(rol: RolApp.cliente),
         modo: ModoVisualCampo.claro,
         repos: _repos(
-          _ClienteFalso(
+          _Falso(
             () => Future.error(
               const OperacionRechazada(
                 'x',
@@ -241,10 +227,10 @@ void main() {
       var falla = true;
       await _montar(
         t,
-        const MisDatosClientePantalla(),
+        const MisDatosPantalla(rol: RolApp.cliente),
         modo: ModoVisualCampo.claro,
         repos: _repos(
-          _ClienteFalso(() async {
+          _Falso(() async {
             if (falla) throw const SinConexion();
             return _clienteSinAprobar();
           }),
@@ -282,9 +268,9 @@ void main() {
   ) async {
     await _montar(
       t,
-      const MisDatosClientePantalla(),
+      const MisDatosPantalla(rol: RolApp.cliente),
       modo: ModoVisualCampo.claro,
-      repos: _repos(MisDatosClienteDemo()),
+      repos: _repos(MisDatosDemo(RolApp.cliente)),
       tamano: const Size(412, 2400),
     );
     expect(find.text('Razón social (opcional)'), findsOneWidget);
@@ -294,9 +280,9 @@ void main() {
     testWidgets('cuenta aprobada: muestra los datos', (t) async {
       await _montar(
         t,
-        const MisDatosProveedorPantalla(),
+        const MisDatosPantalla(rol: RolApp.operador),
         modo: ModoVisualCampo.oscuro,
-        repos: _repos(MisDatosProveedorDemo()),
+        repos: _repos(MisDatosDemo(RolApp.operador)),
         tamano: const Size(412, 2400),
       );
       expect(find.text('Rodrigo Mamani Cruz'), findsOneWidget);
@@ -309,10 +295,10 @@ void main() {
     });
 
     testWidgets('edita la empresa con la etiqueta del operador', (t) async {
-      final repo = MisDatosProveedorDemo();
+      final repo = MisDatosDemo(RolApp.operador);
       await _montar(
         t,
-        const MisDatosProveedorPantalla(),
+        const MisDatosPantalla(rol: RolApp.operador),
         modo: ModoVisualCampo.oscuro,
         repos: _repos(repo),
         tamano: const Size(412, 2400),
@@ -338,9 +324,9 @@ void main() {
     ) async {
       await _montar(
         t,
-        const MisDatosProveedorPantalla(),
+        const MisDatosPantalla(rol: RolApp.operador),
         modo: ModoVisualCampo.oscuro,
-        repos: _repos(_ProveedorFalso(() async => _proveedorSinAprobar())),
+        repos: _repos(_Falso(() async => _proveedorSinAprobar())),
       );
       expect(
         find.byKey(const Key('mis-datos-empresa-referencia')),
@@ -351,9 +337,9 @@ void main() {
     testWidgets('cuenta sin aprobar: la página abre igual', (t) async {
       await _montar(
         t,
-        const MisDatosProveedorPantalla(),
+        const MisDatosPantalla(rol: RolApp.operador),
         modo: ModoVisualCampo.oscuro,
-        repos: _repos(_ProveedorFalso(() async => _proveedorSinAprobar())),
+        repos: _repos(_Falso(() async => _proveedorSinAprobar())),
       );
       expect(find.text('Sin registrar'), findsWidgets);
     });
@@ -361,9 +347,9 @@ void main() {
     testWidgets('sin red ofrece reintentar', (t) async {
       await _montar(
         t,
-        const MisDatosProveedorPantalla(),
+        const MisDatosPantalla(rol: RolApp.operador),
         modo: ModoVisualCampo.oscuro,
-        repos: _repos(_ProveedorFalso(() => Future.error(const SinConexion()))),
+        repos: _repos(_Falso(() => Future.error(const SinConexion()))),
       );
       expect(find.text('No pudimos cargar tus datos'), findsOneWidget);
       expect(find.text('Reintentar ahora'), findsOneWidget);
@@ -381,9 +367,9 @@ void main() {
       testWidgets('mis_datos_cliente_$sufijo', (t) async {
         await _montar(
           t,
-          MisDatosClientePantalla(alCerrarSesion: () {}),
+          MisDatosPantalla(rol: RolApp.cliente, alCerrarSesion: () {}),
           modo: ModoVisualCampo.claro,
-          repos: _repos(MisDatosClienteDemo()),
+          repos: _repos(MisDatosDemo(RolApp.cliente)),
           tamano: tamano,
           escala: escala,
         );
@@ -397,9 +383,9 @@ void main() {
       testWidgets('mis_datos_operador_$sufijo', (t) async {
         await _montar(
           t,
-          MisDatosProveedorPantalla(alCerrarSesion: () {}),
+          MisDatosPantalla(rol: RolApp.operador, alCerrarSesion: () {}),
           modo: ModoVisualCampo.oscuro,
-          repos: _repos(MisDatosProveedorDemo()),
+          repos: _repos(MisDatosDemo(RolApp.operador)),
           tamano: tamano,
           escala: escala,
         );
