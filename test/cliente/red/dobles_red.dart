@@ -5,7 +5,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:agroya/cliente/red/cliente_http.dart';
+import 'package:agroya/cliente/red/fallas_http_cliente.dart';
 import 'package:agroya/cliente/red/fuente_solicitudes.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
@@ -135,7 +135,7 @@ class EntornoRed {
       dio: Dio(BaseOptions(baseUrl: 'http://api.prueba'))
         ..httpClientAdapter = servidor,
     );
-    http = ClienteHttp(api);
+    http = httpCliente(api);
     servidor.responder(
       'GET',
       '/api/catalogos/ubicaciones',
@@ -147,7 +147,7 @@ class EntornoRed {
   final servidor = AdaptadorFalso();
   final TokenEnMemoria tokens;
   late final ApiClient api;
-  late final ClienteHttp http;
+  late final MarketplaceHttp http;
   late final FuenteSolicitudes fuente;
 }
 

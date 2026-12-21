@@ -1,5 +1,6 @@
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agroya/cliente/red/cliente_http.dart';
+import 'package:agroya/cliente/red/fallas_http_cliente.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
@@ -228,7 +229,7 @@ void main() {
     });
   });
 
-  group('ClienteHttp', () {
+  group('MarketplaceHttp con las fallas del cliente', () {
     late EntornoRed red;
     setUp(() => red = EntornoRed());
 
@@ -272,16 +273,19 @@ void main() {
 
     test('los demás códigos dicen qué hacer, en español', () async {
       expect(
-        ClienteHttp.mensajeDeServidor(404, null),
+        FallasHttpCliente.mensajeDeServidor(404, null),
         contains('No encontramos'),
       );
       expect(
-        ClienteHttp.mensajeDeServidor(500, null),
+        FallasHttpCliente.mensajeDeServidor(500, null),
         contains('Vuelve a intentarlo'),
       );
-      expect(ClienteHttp.mensajeDeServidor(429, null), contains('Espera'));
       expect(
-        ClienteHttp.mensajeDeServidor(401, null),
+        FallasHttpCliente.mensajeDeServidor(429, null),
+        contains('Espera'),
+      );
+      expect(
+        FallasHttpCliente.mensajeDeServidor(401, null),
         contains('sesión venció'),
       );
     });
@@ -289,7 +293,7 @@ void main() {
     test('un 409 puede tratarse como éxito idempotente', () async {
       red.servidor.responder('POST', '/api/x', codigo: 409, cuerpo: {});
       final r = await red.http.enviar('/api/x', conflictoComoExito: true);
-      expect(r[ClienteHttp.claveConflicto], isTrue);
+      expect(r[MarketplaceHttp.claveConflicto], isTrue);
       await expectLater(
         red.http.enviar('/api/x'),
         throwsA(isA<OperacionRechazada>()),

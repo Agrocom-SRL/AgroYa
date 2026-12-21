@@ -6,7 +6,8 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/paginacion/cursor_api.dart';
 import '../../../nucleo/paginacion/pagina_de.dart';
 import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
-import '../../red/cliente_http.dart';
+import '../../red/fallas_http_cliente.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_catalogo.dart';
 import '../../red/mapeo_solicitud.dart';
@@ -28,7 +29,7 @@ class PropiedadesRed implements PropiedadesRepositorio {
     : _uuid = uuid ?? const Uuid();
 
   final ApiClient _api;
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final FuenteSolicitudes _fuente;
   final Uuid _uuid;
 
@@ -94,14 +95,14 @@ class PropiedadesRed implements PropiedadesRepositorio {
       );
 
   Future<Propiedad> _enviar(Future<Object?> Function() llamada) async {
-    final r = await ClienteHttp.proteger(() async {
+    final r = await FallasHttpCliente.proteger(() async {
       try {
         return await llamada();
       } on ApiExcepcionServidor catch (e) {
         if (e.codigo == 422) {
           throw PropiedadRechazada(
-            mensaje: ClienteHttp.mensajeDeValidacion(e.cuerpo),
-            porCampo: _campos(ClienteHttp.erroresPorCampo(e.cuerpo)),
+            mensaje: FallasHttpCliente.mensajeDeValidacion(e.cuerpo),
+            porCampo: _campos(FallasHttpCliente.erroresPorCampo(e.cuerpo)),
           );
         }
         rethrow;

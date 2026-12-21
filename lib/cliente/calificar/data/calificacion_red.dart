@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/api/mapeo_calificacion.dart';
 import '../../../nucleo/calificar/domain/calificacion.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../domain/calificacion_repositorio.dart';
@@ -25,7 +25,7 @@ class CalificacionRed implements CalificacionRepositorio {
   CalificacionRed(this._http, this._fuente, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid();
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final FuenteSolicitudes _fuente;
   final Uuid _uuid;
 

@@ -1,7 +1,8 @@
 import '../../../nucleo/api/api_client.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../propiedades/domain/propiedad.dart';
-import '../../red/cliente_http.dart';
+import '../../red/fallas_http_cliente.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../domain/cultivo_sugerido.dart';
 import '../domain/cultivos_repositorio.dart';
 import 'mapeo_cultivos.dart';
@@ -16,7 +17,7 @@ class CultivosRed implements CultivosRepositorio {
   CultivosRed(this._api, this._http, this._propiedades);
 
   final ApiClient _api;
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final PropiedadesRepositorio _propiedades;
 
   @override
@@ -50,7 +51,7 @@ class CultivosRed implements CultivosRepositorio {
       'hectareas': '${propiedad.lote.hectareas}',
       'cultivo': nuevo,
     };
-    final r = await ClienteHttp.proteger(
+    final r = await FallasHttpCliente.proteger(
       () async =>
           (await _api.put('/api/terrenos/${propiedad.id}', data: cuerpo)).data,
     );

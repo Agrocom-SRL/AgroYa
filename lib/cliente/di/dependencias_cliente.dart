@@ -111,7 +111,7 @@ import '../propiedades/domain/propiedad.dart';
 import '../problema/data/problema_demo.dart';
 import '../problema/data/problema_red.dart';
 import '../problema/domain/problema_repositorio.dart';
-import '../red/cliente_http.dart';
+import '../red/fallas_http_cliente.dart';
 import '../red/fuente_solicitudes.dart';
 import '../chat/data/chat_demo.dart';
 import '../chat/data/chat_red.dart';
@@ -303,7 +303,7 @@ class DependenciasCliente {
     OnboardingStore? onboarding,
     String? notaAcceso,
   }) {
-    final http = ClienteHttp(api);
+    final http = httpCliente(api);
     final marketplace = MarketplaceHttp(api);
     final fuente = FuenteSolicitudes(http, UbicacionesRed(marketplace));
     final cuenta = CuentaRed(http);

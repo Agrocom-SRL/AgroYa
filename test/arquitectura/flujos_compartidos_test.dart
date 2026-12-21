@@ -104,14 +104,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'operador/negociacion/presentation/negociacion_pantalla.dart',
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
   ],
-  '_RutaAlarma': [
-    'cliente/en_vivo/presentation/alertas_cliente_host.dart',
-    'operador/negociacion/presentation/alertas_en_vivo_host.dart',
-  ],
-  '_RutaAlarmaState': [
-    'cliente/en_vivo/presentation/alertas_cliente_host.dart',
-    'operador/negociacion/presentation/alertas_en_vivo_host.dart',
-  ],
   '_Saludo': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
@@ -156,9 +148,7 @@ const _deudaFlujosEnApps = <String>[
 /// Regla 3: clases fuera de `nucleo/api` que envuelven `ApiClient` como
 /// puerta HTTP genérica (guardan un `ApiClient` y exponen métodos que
 /// reciben la ruta). Ruta → clases.
-const _deudaPuertasHttp = <String, List<String>>{
-  'cliente/red/cliente_http.dart': ['ClienteHttp'],
-};
+const _deudaPuertasHttp = <String, List<String>>{};
 
 /// Nombres de archivo (sin `.dart`) de los flujos compartidos (ADR 0060 §5,
 /// regla 2).
