@@ -332,6 +332,18 @@ Imagen nueva: `ImagenesCampo.operadorCargandoDron` (`assets/imagenes/operador_ca
 
 Tres vistas de las mismas `FotoGaleriaCampo` y un solo visor (`VisorFotosCampo`: pantalla completa, pellizcar, deslizar, «N de M», cerrar con ✕ o arrastrando; «reducir movimiento» lo abre sin transición). `GaleriaFotosCampo` es el mosaico de la ficha; `TiraFotosCampo` es una fila de miniaturas cuadradas de 88 (mínimo 56) con desplazamiento horizontal (el cliente la usa para las fotos del dron de cada oferta); `PaginaFotosCampo` es la página «todas las fotos»: cuadrícula de miniaturas (tres por fila a 360), cabecera con volver del tamaño táctil de cada app (56 en el operador) y los estados carga con esqueleto, vacío, error y sin red con «Reintentar» (`EstadoPaginaFotosCampo`). La tira y la página pintan `FotoGaleriaCampo.miniatura` (el `url_miniatura` de la API; sin él, el original) y solo el visor pide el original. Las imágenes de red usan la caché de imágenes de la app, y la foto no se guarda en ningún otro sitio.
 
+### Detalle de solicitud compartido (ADR 0060, `lib/nucleo/marketplace/solicitudes/presentation/`)
+
+Las piezas del detalle de una solicitud, iguales en las dos apps (detalle del cliente y `SolicitudAbiertaPantalla` del operador); se importan juntas con `solicitud_detalle_comun.dart`.
+
+| Pieza | Archivo | Qué hace |
+|---|---|---|
+| `DetalleSolicitudConMapa` | `detalle_solicitud_con_mapa.dart` | Esqueleto del detalle: `heroe` (el `MapaLote` o la foto del cultivo) a sangre con `altoHeroe`, la hoja de esquinas altas (`RadioCampo.hoja`) con el `cuerpo` de cada app y su `margen`, los controles flotantes `volver` y `ampliar`, `alTocarHeroe` (todo el mapa abre la pantalla completa; el lector anuncia solo `ampliar`), `anchoMaximo` en pantallas anchas y la `barra` de acciones anclada abajo. |
+| `TituloPropiedadSolicitud` | `encabezado_solicitud.dart` | El nombre de la propiedad como encabezado (semántica de título), con el `estilo` que da la pantalla. Solo con un nombre real: mientras carga, un esqueleto, nunca un texto inventado. |
+| `PuntoEnMapsSolicitud` | `encabezado_solicitud.dart` | El punto del lote con «Abrir en Google Maps» (`BotonAbrirEnMapsCampo` sin ancho completo, alineado al inicio): abre la app de mapas con `url_launcher` en modo externo. El pin del punto en `MapaLote` va en `pinUbicacion` (rojo de ubicación). |
+| `FilaDatoSolicitud` | `fila_dato_solicitud.dart` | Fila de dato: `icono`, `etiqueta`, `valor`; `largo` pone el valor debajo de la etiqueta (también con el texto muy ampliado); `aviso` resalta el ícono (acceso difícil). Se lee «etiqueta: valor». |
+| `ListaDatosSolicitud` | `fila_dato_solicitud.dart` | Las `filas` (`FilaDatoSolicitud`) sin caja, separadas por una línea fina de `borde`. |
+
 ## Dependencia nueva
 
 `flutter_svg: ^2.5.1` — la usan `lib/nucleo/ui/componentes/ilustracion_campo.dart` (ilustraciones de `assets/ilustraciones/`) y `lib/nucleo/marketplace/ui/avatar_aleatorio.dart` (avatares de avataaars). Ya no pinta íconos (ADR 0028, retirada).

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../dominio/dominio.dart';
-import '../../ui/boton_abrir_en_maps_campo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_abrir_en_maps_campo.dart';
 
 /// El nombre de la propiedad como encabezado del detalle de una solicitud.
 /// Vive en un solo lugar para las dos apps.

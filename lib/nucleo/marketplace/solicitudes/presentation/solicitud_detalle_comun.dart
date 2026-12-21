@@ -2,6 +2,6 @@
 /// import para las pantallas de cliente y operador.
 library;
 
-export 'detalle_solicitud_con_mapa.dart';
-export 'encabezado_solicitud.dart';
-export 'fila_dato_solicitud.dart';
+export 'package:agroya/nucleo/marketplace/solicitudes/presentation/detalle_solicitud_con_mapa.dart';
+export 'package:agroya/nucleo/marketplace/solicitudes/presentation/encabezado_solicitud.dart';
+export 'package:agroya/nucleo/marketplace/solicitudes/presentation/fila_dato_solicitud.dart';
