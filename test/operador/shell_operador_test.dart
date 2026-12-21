@@ -160,7 +160,12 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Recibir notificaciones'), findsOneWidget);
+    // La pantalla única de nucleo, con lo propio del operador arriba.
+    expect(find.text('Nuevas solicitudes'), findsOneWidget);
+    expect(
+      find.textContaining('Elige qué notificaciones suenan'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('la navegación tiene los cuatro destinos del operador', (
