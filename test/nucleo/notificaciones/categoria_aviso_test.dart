@@ -61,6 +61,7 @@ void main() {
         'solicitud_adjudicada': CategoriaAviso.adjudicacion,
         'solicitud_cancelada': CategoriaAviso.cancelaciones,
         'solicitud_rescindida': CategoriaAviso.rescisiones,
+        'solicitud_republicada': CategoriaAviso.rescisiones,
         'penalizacion_resuelta': CategoriaAviso.rescisiones,
         'mensaje_nuevo': CategoriaAviso.mensajes,
         'solicitud_finalizada': CategoriaAviso.trabajo,

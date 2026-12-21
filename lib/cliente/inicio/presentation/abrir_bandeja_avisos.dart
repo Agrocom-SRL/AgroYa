@@ -44,7 +44,9 @@ void abrirDestinoDeAviso(BuildContext context, Aviso aviso) {
     abrirReclamo(context, aviso.recursoId);
     return;
   }
-  switch (aviso.recursoTipo) {
+  // La solicitud republicada lleva a la copia nueva, no a la rescindida.
+  final destino = aviso.destino;
+  switch (destino.tipo) {
     case 'documento':
       if (BotonVerificarIdentidad.disponible(context)) {
         abrirVerificacion(context);
@@ -53,9 +55,9 @@ void abrirDestinoDeAviso(BuildContext context, Aviso aviso) {
       unawaited(
         abrirSolicitudPorEstado(
           context,
-          aviso.recursoId,
-          estado: aviso.estado,
-          mensaje: aviso.tipo == 'mensaje_nuevo',
+          destino.id,
+          estado: destino.estado,
+          mensaje: destino.esMensaje,
         ),
       );
     case 'ticket':

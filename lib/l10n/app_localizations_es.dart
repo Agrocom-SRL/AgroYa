@@ -5629,6 +5629,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosTitulo => 'Mis notificaciones';
 
   @override
+  String get avisoSolicitudRepublicadaTitulo =>
+      'Volvimos a publicar tu solicitud';
+
+  @override
+  String get avisoSolicitudRepublicadaTexto =>
+      'El operador dejó el trabajo y rescindimos el acuerdo. Tu solicitud se volvió a publicar para recibir nuevas ofertas.';
+
+  @override
   String get avisosCampana => 'Notificaciones';
 
   @override

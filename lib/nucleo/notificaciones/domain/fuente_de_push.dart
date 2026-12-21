@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'aviso.dart';
 import 'categoria_aviso.dart';
+import 'destino_aviso.dart';
 
 /// Un push del servidor, reducido a lo que la app necesita para actualizar la
 /// pantalla o abrir su destino. No lleva título ni cuerpo (salvo en el modo
@@ -19,6 +21,7 @@ class MensajePush {
     this.alarma = false,
     this.titulo,
     this.cuerpo,
+    this.solicitudRepublicadaEn,
   });
 
   /// Tipo del aviso (`oferta_recibida`, `mensaje_nuevo`...).
@@ -46,7 +49,23 @@ class MensajePush {
   final String? titulo;
   final String? cuerpo;
 
+  /// En `solicitud_republicada`, el id de la solicitud nueva
+  /// (`data.solicitud_republicada_en`); `recursoId` sigue siendo la
+  /// rescindida.
+  final int? solicitudRepublicadaEn;
+
   bool get esMensaje => tipo == 'mensaje_nuevo';
+
+  /// A dónde lleva el push al tocarlo: en `solicitud_republicada`, la
+  /// solicitud nueva (sin el estado de la rescindida); si no, su recurso.
+  DestinoAviso get destino {
+    final t = tipo.isEmpty ? null : tipo;
+    final nueva = solicitudRepublicadaEn;
+    if (tipo == tipoSolicitudRepublicada && nueva != null) {
+      return DestinoAviso('solicitud', nueva, tipoDeAviso: t);
+    }
+    return DestinoAviso(recursoTipo, recursoId, tipoDeAviso: t, estado: estado);
+  }
 
   /// Lee la carga `data` de un push; `null` si no trae un destino válido.
   static MensajePush? deDatos(Map<String, dynamic> datos) {
@@ -73,6 +92,9 @@ class MensajePush {
       alarma: '${datos['alarma']}' == '1',
       titulo: datos['titulo']?.toString(),
       cuerpo: datos['cuerpo']?.toString(),
+      solicitudRepublicadaEn: DatosAviso.idDeSolicitud(
+        datos['solicitud_republicada_en'],
+      ),
     );
   }
 }

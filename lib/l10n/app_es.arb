@@ -1777,6 +1777,8 @@
   "avisosTodos": "Todos",
   "avisosMarcarFallo": "No pudimos marcar las notificaciones como leídas. Vuelve a intentarlo.",
   "avisosTitulo": "Mis notificaciones",
+  "avisoSolicitudRepublicadaTitulo": "Volvimos a publicar tu solicitud",
+  "avisoSolicitudRepublicadaTexto": "El operador dejó el trabajo y rescindimos el acuerdo. Tu solicitud se volvió a publicar para recibir nuevas ofertas.",
   "avisosCampana": "Notificaciones",
   "avisosCampanaConPendientes": "Notificaciones, {cantidad} sin leer",
   "@avisosCampanaConPendientes": {"placeholders": {"cantidad": {"type": "int"}}},

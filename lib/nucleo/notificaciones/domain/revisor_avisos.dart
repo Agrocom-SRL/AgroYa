@@ -83,6 +83,7 @@ const _tiposQueCambianDestino = {
   'solicitud_asignada',
   'solicitud_finalizada',
   'solicitud_rescindida',
+  'solicitud_republicada',
   'solicitud_cancelada',
   'oferta_no_adjudicada',
 };

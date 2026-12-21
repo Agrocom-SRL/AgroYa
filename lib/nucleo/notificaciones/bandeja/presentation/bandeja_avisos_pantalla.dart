@@ -343,11 +343,15 @@ class _FilaAviso extends StatelessWidget {
     final canal = aviso.canal;
     final cuando = FormatoMarketplace.hace(aviso.creadaEn, ahora);
     final noLeida = !aviso.leida;
+    // La solicitud republicada tiene un texto propio de la app.
+    final texto = aviso.esRepublicada
+        ? l10n.avisoSolicitudRepublicadaTexto
+        : aviso.titulo;
     return Semantics(
       button: true,
       container: true,
       label:
-          '${noLeida ? '${l10n.avisosSinLeer}. ' : ''}${aviso.titulo}. '
+          '${noLeida ? '${l10n.avisosSinLeer}. ' : ''}$texto. '
           '${canal.nombre(l10n)}. $cuando',
       excludeSemantics: true,
       onTap: alTocar,
@@ -374,7 +378,7 @@ class _FilaAviso extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        aviso.titulo,
+                        texto,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TipografiaCampo.tituloTarjeta.copyWith(
