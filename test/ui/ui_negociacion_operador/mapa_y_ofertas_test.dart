@@ -13,7 +13,7 @@ import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chip_compacto_campo.dart';
@@ -791,7 +791,7 @@ void main() {
       );
       await montar(
         tester,
-        SolicitudDetallePantalla(solicitud: solicitud, reloj: relojFijo),
+        SolicitudAbiertaPantalla(solicitud: solicitud, reloj: relojFijo),
         dependencias: entorno.dependencias,
         tamano: tamano,
         escala: escala,

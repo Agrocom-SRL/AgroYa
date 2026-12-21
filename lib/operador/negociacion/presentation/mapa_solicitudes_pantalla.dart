@@ -29,7 +29,7 @@ import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/operador/negociacion/presentation/lista_solicitudes_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 
 /// El inicio del operador (pestaña «Mapa»): el mapa de solicitudes abiertas a
 /// pantalla completa, a sangre por detrás de la barra de estado, con un pin
@@ -158,7 +158,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
-            SolicitudDetallePantalla(solicitud: s, reloj: widget.reloj),
+            SolicitudAbiertaPantalla(solicitud: s, reloj: widget.reloj),
       ),
     );
     if (mounted) await cubit.cargar();

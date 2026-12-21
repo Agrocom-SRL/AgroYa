@@ -8,7 +8,7 @@ import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente
 import 'package:agroya/operador/calificar_cliente/data/calificar_cliente_demo.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -304,7 +304,7 @@ void main() {
       );
       await montar(
         tester,
-        SolicitudDetallePantalla(solicitud: solicitud, reloj: relojFijo),
+        SolicitudAbiertaPantalla(solicitud: solicitud, reloj: relojFijo),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );

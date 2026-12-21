@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
+import '../../../nucleo/marketplace/solicitudes/presentation/solicitud_detalle_comun.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -375,12 +376,9 @@ class _Contenido extends StatelessWidget {
         ],
       ),
       const SizedBox(height: EspaciadoCampo.m),
-      Semantics(
-        header: true,
-        child: Text(
-          s.lote.nombre,
-          style: TipografiaCampo.tituloPantalla.copyWith(color: paleta.texto),
-        ),
+      TituloPropiedadSolicitud(
+        nombre: s.lote.nombre,
+        estilo: TipografiaCampo.tituloPantalla.copyWith(color: paleta.texto),
       ),
       Text(
         s.publicadaEn == null
@@ -401,13 +399,7 @@ class _Contenido extends StatelessWidget {
           ),
         ),
       const SizedBox(height: EspaciadoCampo.m),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: BotonAbrirEnMapsCampo(
-          punto: s.lote.centro,
-          anchoCompleto: false,
-        ),
-      ),
+      PuntoEnMapsSolicitud(punto: s.lote.centro),
       const SizedBox(height: EspaciadoCampo.l),
       GrupoStatsCampo(
         children: [
@@ -621,116 +613,43 @@ class _Contenido extends StatelessWidget {
     return ScrimBarraEstadoCampo(
       umbral:
           _altoMapa - RadioCampo.hoja - MediaQuery.viewPaddingOf(context).top,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  // Sin botón fijo abajo, el último bloque sube por encima de la
-                  // barra de navegación del sistema.
-                  padding: EdgeInsets.only(
-                    bottom:
-                        EspaciadoCampo.xxl +
-                        (barra == null ? context.insetInferior : 0),
-                  ),
-                  children: [
-                    Stack(
-                      children: [
-                        SizedBox(
-                          height: _altoMapa,
-                          child: MapaLote(
-                            lotes: [s.lote],
-                            seleccionado: s.lote,
-                            interactivo: false,
-                          ),
-                        ),
-                        // Todo el mapa visible lo abre a pantalla completa;
-                        // para el lector de pantalla basta el botón de arriba.
-                        Positioned(
-                          left: 0,
-                          top: 0,
-                          right: 0,
-                          height: _altoMapa - RadioCampo.hoja,
-                          child: ExcludeSemantics(
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: InkWell(
-                                key: const ValueKey('detalle-mapa-tocar'),
-                                onTap: () => _verMapa(context, s),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // La hoja sube sobre el mapa con las esquinas altas
-                        // redondeadas.
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: _altoMapa - RadioCampo.hoja,
-                          ),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: paleta.fondo,
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(RadioCampo.hoja),
-                              ),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                margen,
-                                EspaciadoCampo.xl,
-                                margen,
-                                0,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: cuerpo,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.all(EspaciadoCampo.l),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                IconButton.filled(
-                                  tooltip: l10n.solicitudesVolver,
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: paleta.superficie,
-                                    foregroundColor: paleta.texto,
-                                    minimumSize: const Size.square(
-                                      ObjetivoTactilCampo.guantes -
-                                          EspaciadoCampo.s,
-                                    ),
-                                  ),
-                                  onPressed: () =>
-                                      Navigator.of(context).maybePop(),
-                                  icon: const Icon(Icons.arrow_back_rounded),
-                                ),
-                                const Spacer(),
-                                ControlMapaCampo(
-                                  key: const ValueKey('detalle-mapa-completo'),
-                                  icono: Icons.open_in_full_rounded,
-                                  tooltip: l10n.mapaExpandibleAbrir,
-                                  onPressed: () => _verMapa(context, s),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+      child: DetalleSolicitudConMapa(
+        altoHeroe: _altoMapa,
+        heroe: MapaLote(
+          lotes: [s.lote],
+          seleccionado: s.lote,
+          interactivo: false,
+        ),
+        // Todo el mapa visible lo abre a pantalla completa; para el lector de
+        // pantalla basta el botón de arriba.
+        alTocarHeroe: () => _verMapa(context, s),
+        margen: margen,
+        margenControles: EspaciadoCampo.l,
+        anchoMaximo: 720,
+        // Sin botón fijo abajo, el último bloque sube por encima de la barra
+        // de navegación del sistema.
+        rellenoInferior:
+            EspaciadoCampo.xxl + (barra == null ? context.insetInferior : 0),
+        volver: IconButton.filled(
+          tooltip: l10n.solicitudesVolver,
+          style: IconButton.styleFrom(
+            backgroundColor: paleta.superficie,
+            foregroundColor: paleta.texto,
+            minimumSize: const Size.square(
+              ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
             ),
           ),
-          ?barra,
-        ],
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        ampliar: ControlMapaCampo(
+          key: const ValueKey('detalle-mapa-completo'),
+          icono: Icons.open_in_full_rounded,
+          tooltip: l10n.mapaExpandibleAbrir,
+          onPressed: () => _verMapa(context, s),
+        ),
+        barra: barra,
+        cuerpo: cuerpo,
       ),
     );
   }

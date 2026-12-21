@@ -4,7 +4,7 @@
 
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,7 +46,7 @@ void main() {
     );
     await montar(
       tester,
-      SolicitudDetallePantalla(solicitud: solicitud, reloj: relojFijo),
+      SolicitudAbiertaPantalla(solicitud: solicitud, reloj: relojFijo),
       dependencias: entorno.dependencias,
       envolverEnScaffold: false,
     );
