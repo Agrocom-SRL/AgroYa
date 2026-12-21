@@ -15,8 +15,8 @@ import '../presentation/canales_pantalla.dart';
 import 'cuadro_hora_campo.dart';
 import 'preferencias_avisos_cubit.dart';
 
-/// Lo propio de un rol en Notificaciones, que la pantalla pone entre la
-/// introducción y el interruptor general. El operador lleva ahí «Solicitudes
+/// Lo propio de un rol en Notificaciones, que la pantalla pone como bloque
+/// propio debajo de las categorías (ADR 0060, fase 5). El operador lleva ahí «Solicitudes
 /// que quieres recibir»; el cliente no lleva nada. La app lo provee en su
 /// árbol para que lo reciba cualquier entrada a la pantalla (el perfil o el
 /// menú ⋮).
@@ -35,8 +35,8 @@ class SeccionPreferenciasDelRol {
 ///
 /// En Android cada categoría enlaza a los ajustes de su canal en el sistema
 /// (sonido e importancia). Entre el general y las categorías va el horario de
-/// silencio, que guarda y aplica el servidor. Al final, el enlace a los
-/// canales de este teléfono. Lo propio del rol llega por [seccionDelRol].
+/// silencio, que guarda y aplica el servidor. Debajo, lo propio del rol
+/// ([seccionDelRol]) y, al final, el enlace a los canales de este teléfono.
 class PreferenciasAvisosPantalla extends StatelessWidget {
   const PreferenciasAvisosPantalla({
     this.repositorio,
@@ -124,10 +124,6 @@ class _Cuerpo extends StatelessWidget {
               style: EscalaPaginaCampo.cuerpo(context),
             ),
             const SizedBox(height: PaginaPerfilCampo.separacion),
-            if (seccion != null) ...[
-              seccion!.construir(context),
-              const SizedBox(height: PaginaPerfilCampo.separacion),
-            ],
             TarjetaPaginaCampo(
               child: _FilaInterruptor(
                 clave: const Key('pref-general'),
@@ -183,6 +179,11 @@ class _Cuerpo extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: EspaciadoCampo.m),
+            ],
+            if (seccion != null) ...[
+              const SizedBox(height: EspaciadoCampo.m),
+              seccion!.construir(context),
+              const SizedBox(height: PaginaPerfilCampo.separacion),
             ],
             TextButton(
               key: const Key('pref-horarios'),

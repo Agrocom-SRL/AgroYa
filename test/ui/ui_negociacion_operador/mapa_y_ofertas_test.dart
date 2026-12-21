@@ -1156,7 +1156,7 @@ void main() {
           envolverEnScaffold: false,
         );
         await esperar(tester);
-        expect(find.text('Nuevas solicitudes'), findsOneWidget);
+        expect(find.text('Recibir notificaciones'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await decodificarImagenes(tester);
         await golden(tester, 'avisos_${sufijo(tamano, escala)}');
@@ -1171,7 +1171,9 @@ void main() {
         envolverEnScaffold: false,
       );
       await esperar(tester);
-      await tester.tap(find.byType(Switch).first);
+      // Lo del operador va debajo de las categorías de la cuenta.
+      await irA(tester, find.text('Nuevas solicitudes'));
+      await tester.tap(find.text('Nuevas solicitudes'));
       await esperar(tester);
       expect(
         entorno.almacenNegociacion.preferencias.nuevasSolicitudes,
@@ -1187,6 +1189,7 @@ void main() {
         envolverEnScaffold: false,
       );
       await esperar(tester);
+      await irA(tester, find.widgetWithText(ChipCompactoCampo, 'Valles'));
       await tester.tap(find.widgetWithText(ChipCompactoCampo, 'Valles'));
       await esperar(tester);
       expect(

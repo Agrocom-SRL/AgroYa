@@ -455,7 +455,7 @@ void main() {
       );
     });
 
-    testWidgets('lo propio del rol va antes del interruptor general', (
+    testWidgets('lo propio del rol va debajo de las categorías', (
       tester,
     ) async {
       await abrir(
@@ -464,9 +464,10 @@ void main() {
           (_) => const Text('Solicitudes del rol', key: Key('seccion-rol')),
         ),
       );
+      await tester.ensureVisible(find.byKey(const Key('seccion-rol')));
       final seccion = tester.getTopLeft(find.byKey(const Key('seccion-rol')));
-      final general = tester.getTopLeft(find.text('Recibir notificaciones'));
-      expect(seccion.dy, lessThan(general.dy));
+      final cuenta = tester.getTopLeft(find.text('Cuenta'));
+      expect(seccion.dy, greaterThan(cuenta.dy));
     });
 
     testWidgets('sin sección del rol muestra solo lo común', (tester) async {

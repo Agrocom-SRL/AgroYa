@@ -384,9 +384,10 @@ void main() {
         conScaffold: false,
       );
       expect(find.text('Notificaciones'), findsOneWidget);
-      expect(find.textContaining(RegExp('[Aa]visos')), findsNothing);
-      expect(find.text('Nuevas solicitudes'), findsOneWidget);
       expect(find.byKey(const Key('pref-general')), findsOneWidget);
+      // Lo del operador va debajo de las categorías de la cuenta.
+      await irA(tester, find.text('Nuevas solicitudes'));
+      expect(find.textContaining(RegExp('[Aa]visos')), findsNothing);
       // Las categorías booleanas propias del operador ya no existen: las
       // categorías son las del servidor (`/api/preferencias/avisos`).
       expect(find.text('Ofertas y contraofertas'), findsNothing);
