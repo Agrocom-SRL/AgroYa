@@ -14,7 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// (o deja de existir), para que se actualice en el mismo PR. Los paga la
 /// fase de paleta (ADR 0060 §4, fase 6).
 const _deudaColoresCampo = <String, int>{
-  'lib/cliente/acceso/presentation/onboarding_pantalla.dart': 1,
   'lib/cliente/propiedades/presentation/mapa_punto_central_campo.dart': 1,
   'lib/nucleo/auth/presentation/portada_acceso_pantalla.dart': 1,
   'lib/nucleo/marketplace/ui/configuracion_mapa.dart': 2,

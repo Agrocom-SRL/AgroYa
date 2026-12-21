@@ -10,6 +10,8 @@ import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
+import 'package:agroya/nucleo/auth/acceso/data/acceso_demo.dart';
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 
 const _ruta = '/api/sesion/por-celular';
 const _token = TokenDeVerificacion('tok-ficticio-0001');
@@ -36,11 +38,11 @@ Map<String, dynamic> _ok() => {
 void main() {
   group('red', () {
     late EntornoRed red;
-    late AccesoRed acceso;
+    late AccesoRedCliente acceso;
 
     setUp(() {
       red = EntornoRed(token: null);
-      acceso = AccesoRed(
+      acceso = AccesoRedCliente(
         api: red.api,
         tokenStore: red.tokens,
         dispositivoStore: DispositivoFijo(),
@@ -207,7 +209,10 @@ void main() {
 
   group('demo', () {
     test('un token entra y el de sin cuenta sigue al registro', () async {
-      final demo = AccesoDemo(AlmacenDemoCliente(), latencia: Duration.zero);
+      final demo = AccesoDemoCliente(
+        AlmacenDemoCliente(),
+        latencia: Duration.zero,
+      );
       expect(
         await demo.entrarConCelular(
           const TokenDeVerificacion(AccesoDemo.tokenSinCuentaDemo),
@@ -217,9 +222,9 @@ void main() {
       final r = await demo.entrarConCelular(_token);
       expect(
         (r as EntradaConCelularAbierta<SesionCliente>).sesion,
-        AccesoDemo.sesionBase,
+        AccesoDemoCliente.sesionDemo,
       );
-      expect(await demo.sesionActual(), AccesoDemo.sesionBase);
+      expect(await demo.sesionActual(), AccesoDemoCliente.sesionDemo);
     });
   });
 }

@@ -11,7 +11,6 @@
 // los datos demo y un simulador. Ver docs/gestion/recorrido-visual.md.
 //
 //   tool/recorrido_visual.sh cliente <simulador>
-import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
@@ -23,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'ayuda_capturas.dart';
 import 'contraparte_api.dart';
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 
 class _Memoria implements TokenStore, OnboardingStore {
   String? token;

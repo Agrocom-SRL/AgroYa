@@ -4399,6 +4399,42 @@ abstract class AppLocalizations {
   /// **'El monto es las hectáreas solicitadas por el precio acordado. El pago es directo con el operador.'**
   String get accesoPortadaPagasDetalle;
 
+  /// No description provided for @accesoPortadaOperadorRecibeTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe solicitudes'**
+  String get accesoPortadaOperadorRecibeTitulo;
+
+  /// No description provided for @accesoPortadaOperadorRecibeDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos de las solicitudes de fumigación de los departamentos donde trabajas, con las hectáreas, el cultivo y las fotos del terreno.'**
+  String get accesoPortadaOperadorRecibeDetalle;
+
+  /// No description provided for @accesoPortadaOperadorOfreceTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofrece tu precio'**
+  String get accesoPortadaOperadorOfreceTitulo;
+
+  /// No description provided for @accesoPortadaOperadorOfreceDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta el precio por hectárea del cliente o envía tu contraoferta. El cliente elige con quién trabajar.'**
+  String get accesoPortadaOperadorOfreceDetalle;
+
+  /// No description provided for @accesoPortadaOperadorCobraTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobras lo acordado'**
+  String get accesoPortadaOperadorCobraTitulo;
+
+  /// No description provided for @accesoPortadaOperadorCobraDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'El monto es las hectáreas solicitadas por el precio acordado. El cliente te paga directo, fuera de la app.'**
+  String get accesoPortadaOperadorCobraDetalle;
+
   /// No description provided for @historialMesEne.
   ///
   /// In es, this message translates to:

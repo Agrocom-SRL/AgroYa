@@ -71,6 +71,8 @@ import '../../nucleo/notificaciones/push/token_push_store.dart';
 import '../acceso/data/acceso_demo.dart';
 import '../acceso/data/acceso_red.dart';
 import '../acceso/domain/acceso_repositorio.dart';
+import '../acceso/presentation/contenido_acceso_cliente.dart';
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 import '../../nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import '../../nucleo/cuenta/datos/data/datos_personales_red.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales.dart';
@@ -233,7 +235,7 @@ class DependenciasCliente {
           ? ProblemaDemo(almacen)
           : ProblemaDemo(almacen, latencia: latencia),
       cuenta: CuentaDemo(almacen),
-      acceso: AccesoDemo(
+      acceso: AccesoDemoCliente(
         almacen,
         onboardingVisto: !primerUso || conSesion,
         sesionIniciada: !primerUso || conSesion,
@@ -336,11 +338,13 @@ class DependenciasCliente {
       calificacion: CalificacionRed(http, fuente),
       problema: ProblemaRed(http, fuente),
       cuenta: cuenta,
-      acceso: AccesoRed(
+      acceso: AccesoRedCliente(
         api: api,
         tokenStore: tokenStore,
         dispositivoStore: dispositivoStore,
-        onboarding: onboarding ?? OnboardingStoreLocal(),
+        onboarding:
+            onboarding ??
+            OnboardingStoreLocal(clave: AccesoRedCliente.claveOnboarding),
         alCerrarSesion: olvidar,
         retirarPush: registroPush.alCerrarSesion,
       ),
@@ -409,7 +413,7 @@ class DependenciasCliente {
   final CalificacionRepositorio calificacion;
   final ProblemaRepositorio problema;
   final CuentaRepositorio cuenta;
-  final AccesoRepositorio acceso;
+  final AccesoCliente acceso;
   final InicioClienteRepositorio inicio;
 
   /// Foto de perfil de la cuenta.
@@ -509,9 +513,7 @@ class DependenciasCliente {
   /// Expone los repositorios al árbol de widgets.
   Widget proveer({required Widget child}) => MultiRepositoryProvider(
     providers: [
-      RepositoryProvider<ConfiguracionDeApp>.value(
-        value: const ConfiguracionDeApp(),
-      ),
+      RepositoryProvider<ConfiguracionDeApp>.value(value: configuracionCliente),
       RepositoryProvider<RegistroPush>.value(value: registroPush),
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
@@ -522,7 +524,7 @@ class DependenciasCliente {
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),
       RepositoryProvider<ProblemaRepositorio>.value(value: problema),
       RepositoryProvider<CuentaRepositorio>.value(value: cuenta),
-      RepositoryProvider<AccesoRepositorio>.value(value: acceso),
+      RepositoryProvider<AccesoCliente>.value(value: acceso),
       RepositoryProvider<InicioClienteRepositorio>.value(value: inicio),
       RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
       RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),

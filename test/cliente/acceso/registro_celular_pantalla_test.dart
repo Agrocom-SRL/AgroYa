@@ -27,7 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 final _reloj = DateTime(2026, 11, 24, 9);
 DateTime _ahora() => _reloj;
 
-class _Acceso implements AccesoRepositorio {
+class _Acceso implements AccesoCliente {
   Object? falla;
   Completer<void>? puerta;
   int llamadas = 0;
@@ -142,7 +142,7 @@ void main() {
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
-          RepositoryProvider<AccesoRepositorio>.value(value: acceso),
+          RepositoryProvider<AccesoCliente>.value(value: acceso),
           RepositoryProvider<LegalRepositorio>.value(value: legal),
           RepositoryProvider<VerificacionCodigoRepositorio>.value(
             value: VerificacionCodigoDemo(ahora: _ahora),

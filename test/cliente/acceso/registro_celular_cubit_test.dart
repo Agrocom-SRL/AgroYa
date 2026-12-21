@@ -9,7 +9,7 @@ import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Acceso implements AccesoRepositorio {
+class _Acceso implements AccesoCliente {
   Object? falla;
   Completer<void>? puerta;
   int llamadas = 0;

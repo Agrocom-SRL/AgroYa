@@ -79,7 +79,7 @@ DependenciasCliente dependenciasDePrueba(
     calificacion: CalificacionDemo(almacen, latencia: Duration.zero),
     problema: ProblemaDemo(almacen, latencia: Duration.zero),
     cuenta: cuenta ?? CuentaDemo(almacen),
-    acceso: AccesoDemo(
+    acceso: AccesoDemoCliente(
       almacen,
       latencia: Duration.zero,
       onboardingVisto: true,

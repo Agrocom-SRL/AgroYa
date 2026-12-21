@@ -3,7 +3,7 @@
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
@@ -19,7 +19,7 @@ import 'ayudas_registro_celular.dart';
 import '../dobles_cliente.dart';
 
 /// Acceso demo cuyo primer registro falla por falta de red.
-class _FallaUnaVez extends AccesoDemo {
+class _FallaUnaVez extends AccesoDemoCliente {
   _FallaUnaVez(super.almacen)
     : super(
         latencia: Duration.zero,

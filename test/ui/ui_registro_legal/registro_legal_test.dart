@@ -42,7 +42,13 @@ const _grande = Size(412, 915);
 
 final bool _conGoldens = Platform.isMacOS;
 
-class _AccesoOperador implements proveedor.AccesoProveedorRepositorio {
+class _AccesoOperador implements proveedor.AccesoOperador {
+  @override
+  Future<bool> onboardingVisto() async => true;
+
+  @override
+  Future<void> marcarOnboardingVisto() async {}
+
   final enviados = <DatosRegistroConCelular>[];
 
   @override

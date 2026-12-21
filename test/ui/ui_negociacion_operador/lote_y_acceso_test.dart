@@ -9,8 +9,12 @@ import 'dart:typed_data';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
+import 'package:agroya/nucleo/api/api_excepcion.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/puerta_acceso.dart';
+import 'package:agroya/operador/acceso/presentation/entrada_celular_pantalla.dart';
+import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart'
+    as registro
+    show abrirRegistro;
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
@@ -27,7 +31,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import 'ayudas.dart';
 
-class _AccesoFalso implements AccesoProveedorRepositorio {
+class _AccesoFalso implements AccesoOperador {
+  @override
+  Future<bool> onboardingVisto() async => true;
+
+  @override
+  Future<void> marcarOnboardingVisto() async {}
+
   _AccesoFalso({
     this.entrada = const EntradaConCelularSinCuenta(),
     this.sinRed = false,
@@ -41,7 +51,7 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
 
   @override
   Future<SesionProveedor?> sesionActual() async {
-    if (sinRed) throw Exception('sin red');
+    if (sinRed) throw const ApiExcepcionRed();
     return null;
   }
 
@@ -315,74 +325,73 @@ void main() {
   });
 
   group('Ingreso y registro', () {
-    Widget conAcceso(Widget hijo) => MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider<AccesoProveedorRepositorio>.value(
-          value: _AccesoFalso(),
-        ),
-        RepositoryProvider<RegistroDronesRepositorio>.value(
-          value: _DronesFalso(),
-        ),
-        RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
-      ],
-      child: BlocProvider(
-        create: (_) =>
-            AccesoCubit(_AccesoFalso(), AppLocalizationsEs())..iniciar(),
-        child: hijo,
+    Widget conAcceso(Widget hijo, {AccesoOperador? acceso}) =>
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<AccesoOperador>.value(
+              value: acceso ?? _AccesoFalso(),
+            ),
+            RepositoryProvider<RegistroDronesRepositorio>.value(
+              value: _DronesFalso(),
+            ),
+            RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
+          ],
+          child: hijo,
+        );
+
+    /// La puerta común con la entrada y el registro del operador, como en
+    /// `AppProveedor`.
+    Widget puerta(AccesoOperador acceso) => PuertaAcceso<SesionProveedor>(
+      acceso: acceso,
+      entrada: (_, control) => EntradaCelularOperadorPantalla(control: control),
+      abrirRegistro: (context, control) => registro.abrirRegistro(
+        context,
+        telefono: control.telefono,
+        token: control.token,
+        alRegistrado: control.alRegistrado,
       ),
+      dentro: (_, _) => const Text('superficie-operador'),
     );
 
-    Widget conEntrada(
-      EntradaConCelularResultado<SesionProveedor> entrada,
-      Widget hijo,
-    ) {
-      final acceso = _AccesoFalso(entrada: entrada);
-      return MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<AccesoProveedorRepositorio>.value(value: acceso),
-          RepositoryProvider<RegistroDronesRepositorio>.value(
-            value: _DronesFalso(),
-          ),
-          RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
-        ],
-        child: BlocProvider(
-          create: (_) => AccesoCubit(acceso, AppLocalizationsEs())..iniciar(),
-          child: hijo,
-        ),
+    /// Monta la puerta sin sesión y pasa de la portada a la entrada.
+    Future<void> montarPuerta(
+      WidgetTester tester,
+      AccesoOperador acceso, {
+      Size tamano = telefonoGrande,
+      double escala = 1.0,
+    }) async {
+      await montar(
+        tester,
+        puerta(acceso),
+        dependencias: entorno.dependencias,
+        tamano: tamano,
+        escala: escala,
+        envolverEnScaffold: false,
+        envoltorios: [(hijo) => conAcceso(hijo, acceso: acceso)],
       );
+      await esperar(tester);
+      final entrar = find.byKey(const Key('portada-operador-entrar'));
+      if (entrar.evaluate().isNotEmpty) {
+        await tester.tap(entrar);
+        await esperar(tester);
+      }
     }
 
     Future<void> montarEntrada(
       WidgetTester tester,
       EntradaConCelularResultado<SesionProveedor> entrada,
-    ) async {
-      await montar(
-        tester,
-        PuertaAcceso(construir: (_, _) => const Text('superficie-operador')),
-        dependencias: entorno.dependencias,
-        envolverEnScaffold: false,
-        envoltorios: [(hijo) => conEntrada(entrada, hijo)],
-      );
-      await esperar(tester);
-    }
+    ) => montarPuerta(tester, _AccesoFalso(entrada: entrada));
 
     for (final (tamano, escala) in matriz) {
       testWidgets('la entrada pide el correo en ${sufijo(tamano, escala)}', (
         tester,
       ) async {
-        await montar(
+        await montarPuerta(
           tester,
-          PuertaAcceso(
-            construir: (_, _) => const SizedBox(),
-            nota: 'Servidor localhost:8000 · v0.1.0+1',
-          ),
-          dependencias: entorno.dependencias,
+          _AccesoFalso(),
           tamano: tamano,
           escala: escala,
-          envolverEnScaffold: false,
-          envoltorios: [conAcceso],
         );
-        await esperar(tester);
         expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
         expect(find.byKey(const Key('entrada-crear-cuenta')), findsOneWidget);
         expect(find.text('Usuario'), findsNothing);
@@ -395,23 +404,7 @@ void main() {
       tester,
     ) async {
       final acceso = _AccesoFalso(sinRed: true);
-      await montar(
-        tester,
-        PuertaAcceso(construir: (_, _) => const Text('superficie-operador')),
-        dependencias: entorno.dependencias,
-        envolverEnScaffold: false,
-        envoltorios: [
-          (hijo) => RepositoryProvider<AccesoProveedorRepositorio>.value(
-            value: acceso,
-            child: BlocProvider(
-              create: (_) =>
-                  AccesoCubit(acceso, AppLocalizationsEs())..iniciar(),
-              child: hijo,
-            ),
-          ),
-        ],
-      );
-      await esperar(tester);
+      await montarPuerta(tester, acceso);
       expect(find.byKey(const Key('reintentar-sesion')), findsOneWidget);
       expect(find.byKey(const Key('verificacion-celular')), findsNothing);
       expect(find.text('superficie-operador'), findsNothing);
@@ -600,7 +593,7 @@ void main() {
       // entrada por celular, no otra vez la portada.
       await montar(
         tester,
-        PuertaAcceso(conPortada: true, construir: (_, _) => const SizedBox()),
+        puerta(_AccesoFalso()),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
         envoltorios: [conAcceso],
