@@ -28,7 +28,7 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   final Set<CanalCodigo> canalesCaidos;
   final List<PendienteEliminacion> pendientes;
 
-  /// Trabajos que daría de baja «Dar de baja todos mis trabajos».
+  /// Trabajos que rescindiría «Rescindir todos mis trabajos».
   int trabajosEnCurso;
 
   final DateTime Function() _ahora;

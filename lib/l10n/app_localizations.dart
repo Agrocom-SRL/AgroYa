@@ -7924,7 +7924,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaPendienteDarDeBaja.
   ///
   /// In es, this message translates to:
-  /// **'Puedes dar de baja todos tus trabajos de una vez. Cada uno suma una penalización provisional que queda firme solo si conservas tu cuenta.'**
+  /// **'Puedes rescindir todos tus trabajos de una vez. Cada uno suma una penalización provisional que queda firme solo si conservas tu cuenta.'**
   String get cuentaPendienteDarDeBaja;
 
   /// No description provided for @cuentaPendienteFinalizar.
@@ -7960,13 +7960,13 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaBajaBoton.
   ///
   /// In es, this message translates to:
-  /// **'Dar de baja todos mis trabajos'**
+  /// **'Rescindir todos mis trabajos'**
   String get cuentaBajaBoton;
 
   /// No description provided for @cuentaBajaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Dar de baja todos mis trabajos'**
+  /// **'Rescindir todos mis trabajos'**
   String get cuentaBajaTitulo;
 
   /// No description provided for @cuentaBajaResumen.

@@ -138,7 +138,7 @@ class PendienteEliminacion {
 }
 
 /// `GET /api/cuenta/trabajos-en-curso/baja`: la consecuencia sumada de
-/// «Dar de baja todos mis trabajos», antes de confirmar.
+/// «Rescindir todos mis trabajos», antes de confirmar.
 class VistaPreviaBaja {
   const VistaPreviaBaja({
     required this.trabajos,

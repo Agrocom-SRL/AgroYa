@@ -10,7 +10,7 @@ import 'baja_trabajos_cubit.dart';
 import 'eliminar_cuenta_pantalla.dart' show BotonDestructivoCuenta;
 import 'textos_cuenta_seguridad.dart';
 
-/// Hoja de «Dar de baja todos mis trabajos»: muestra cuántos trabajos y la
+/// Hoja de «Rescindir todos mis trabajos»: muestra cuántos trabajos y la
 /// penalización provisional sumada (`GET`), pide un motivo común y confirma
 /// (`POST`). Se cierra con `true` cuando el servidor dio de baja los trabajos.
 class HojaBajaTrabajos extends StatefulWidget {

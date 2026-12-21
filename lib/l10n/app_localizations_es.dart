@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4895,7 +4894,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaPendienteDarDeBaja =>
-      'Puedes dar de baja todos tus trabajos de una vez. Cada uno suma una penalización provisional que queda firme solo si conservas tu cuenta.';
+      'Puedes rescindir todos tus trabajos de una vez. Cada uno suma una penalización provisional que queda firme solo si conservas tu cuenta.';
 
   @override
   String get cuentaPendienteFinalizar =>
@@ -4917,10 +4916,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaPendienteSinAccion => 'Resuélvelo y vuelve a esta pantalla.';
 
   @override
-  String get cuentaBajaBoton => 'Dar de baja todos mis trabajos';
+  String get cuentaBajaBoton => 'Rescindir todos mis trabajos';
 
   @override
-  String get cuentaBajaTitulo => 'Dar de baja todos mis trabajos';
+  String get cuentaBajaTitulo => 'Rescindir todos mis trabajos';
 
   @override
   String cuentaBajaResumen(int trabajos) {

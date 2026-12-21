@@ -33,7 +33,7 @@ class BajaTrabajosEstado {
   final List<int> dadosDeBaja;
 }
 
-/// «Dar de baja todos mis trabajos» (ADR 0099 §D de `agroya-web`): primero
+/// «Rescindir todos mis trabajos» (ADR 0099 §D de `agroya-web`): primero
 /// la vista previa con la penalización sumada; después la confirmación con
 /// un motivo común. Todo o nada lo decide el servidor.
 class BajaTrabajosCubit extends Cubit<BajaTrabajosEstado> {
