@@ -5252,17 +5252,41 @@ abstract class AppLocalizations {
   /// **'Buscar lugar o cultivo'**
   String get proveedorNegociacionBuscarUbicacion;
 
-  /// No description provided for @proveedorNegociacion50Ha.
-  ///
-  /// In es, this message translates to:
-  /// **'+50 ha'**
-  String get proveedorNegociacion50Ha;
-
   /// No description provided for @proveedorNegociacionVenceHoy.
   ///
   /// In es, this message translates to:
   /// **'Vence hoy'**
   String get proveedorNegociacionVenceHoy;
+
+  /// No description provided for @operadorMercadoFiltroTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get operadorMercadoFiltroTodos;
+
+  /// No description provided for @operadorMercadoFiltroUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente'**
+  String get operadorMercadoFiltroUrgente;
+
+  /// No description provided for @operadorMercadoFiltroHasta100.
+  ///
+  /// In es, this message translates to:
+  /// **'-100 ha'**
+  String get operadorMercadoFiltroHasta100;
+
+  /// No description provided for @operadorMercadoFiltroHasta200.
+  ///
+  /// In es, this message translates to:
+  /// **'-200 ha'**
+  String get operadorMercadoFiltroHasta200;
+
+  /// No description provided for @operadorMercadoFiltroMas200.
+  ///
+  /// In es, this message translates to:
+  /// **'+200 ha'**
+  String get operadorMercadoFiltroMas200;
 
   /// No description provided for @proveedorNegociacionAbierta.
   ///
@@ -5780,7 +5804,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionAbreUnaSolicitudMapa.
   ///
   /// In es, this message translates to:
-  /// **'Abre una solicitud en el mapa y acepta el precio del cliente o propón el tuyo.'**
+  /// **'En Solicitudes, abre una y acepta el precio del cliente o propón el tuyo.'**
   String get proveedorNegociacionAbreUnaSolicitudMapa;
 
   /// No description provided for @proveedorNegociacionTienesNegociacionesActivas.
@@ -5792,7 +5816,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionCuandoOfertesMapaConversacion.
   ///
   /// In es, this message translates to:
-  /// **'Cuando ofertes en el mapa, la conversación aparece aquí.'**
+  /// **'Cuando ofertes en Solicitudes, la conversación aparece aquí.'**
   String get proveedorNegociacionCuandoOfertesMapaConversacion;
 
   /// No description provided for @proveedorNegociacionAunGanasteNinguna.
@@ -5888,7 +5912,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionYaNoDisponibleDetalle.
   ///
   /// In es, this message translates to:
-  /// **'El cliente la cerró o se la dieron a otro operador. Puedes ver otras solicitudes en el mapa.'**
+  /// **'El cliente la cerró o se la dieron a otro operador. Puedes ver otras en Solicitudes.'**
   String get proveedorNegociacionYaNoDisponibleDetalle;
 
   /// No description provided for @proveedorNegociacionNegociacionConCliente.
