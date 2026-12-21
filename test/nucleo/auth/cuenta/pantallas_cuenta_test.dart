@@ -99,23 +99,38 @@ void main() {
         tester,
         EliminarCuentaPantalla(alCerrarSesion: () {}),
         CuentaSeguridadDemo(
-          impedimentos: const [
-            ImpedimentoEliminacion.servicioEnCurso,
-            ImpedimentoEliminacion.reclamoAbierto,
+          pendientes: const [
+            PendienteEliminacion(
+              motivo: MotivoPendiente.servicioEnCurso,
+              accion: AccionPendiente.darDeBajaTrabajos,
+            ),
+            PendienteEliminacion(
+              motivo: MotivoPendiente.reclamoDeContraparteAbierto,
+              accion: AccionPendiente.esperarReclamo,
+            ),
           ],
+          trabajosEnCurso: 2,
         ),
       );
       await _asentar(tester);
       expect(find.text('Todavía no puedes eliminar tu cuenta'), findsOneWidget);
       expect(
-        find.byKey(const Key('impedimento-servicio_en_curso')),
+        find.byKey(const Key('pendiente-servicio_en_curso')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const Key('impedimento-reclamo_abierto')),
+        find.byKey(const Key('pendiente-reclamo_de_contraparte_abierto')),
         findsOneWidget,
       );
       expect(find.byKey(const Key('eliminar-continuar')), findsNothing);
+      // Solo «dar de baja» tiene una acción propia: un botón.
+      expect(find.byKey(const Key('pendiente-dar-de-baja')), findsOneWidget);
+
+      await _tocar(tester, find.byKey(const Key('pendiente-dar-de-baja')));
+      await _asentar(tester);
+      expect(find.byKey(const Key('baja-resumen')), findsOneWidget);
+      expect(find.text('Se darán de baja 2 trabajos.'), findsOneWidget);
+      expect(find.byKey(const Key('baja-penalizacion')), findsOneWidget);
     });
 
     testWidgets('explica qué se borra y qué se conserva; código '

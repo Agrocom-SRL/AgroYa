@@ -57,7 +57,7 @@ void main() {
               'solicitada_en': '2026-11-27T12:00:00Z',
               'ejecutar_desde': '2026-12-04T12:00:00Z',
             },
-            'impedimentos': <String>[],
+            'pendientes': <Object>[],
           },
         );
       final r = await acceso.entrarConCelular(
@@ -78,7 +78,7 @@ void main() {
         ..responder(
           'GET',
           '/api/cuenta/eliminacion',
-          cuerpo: {'eliminacion': null, 'impedimentos': <String>[]},
+          cuerpo: {'eliminacion': null, 'pendientes': <Object>[]},
         );
       final r = await acceso.entrarConCelular(
         const TokenDeVerificacion('tok-wa'),

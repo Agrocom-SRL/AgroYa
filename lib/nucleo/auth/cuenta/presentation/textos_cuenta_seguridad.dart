@@ -60,23 +60,31 @@ abstract final class TextosCuentaSeguridad {
     );
   }
 
-  static ({String titulo, String salida}) impedimento(
+  /// Título de un pendiente (por su motivo) y qué hacer (por su acción).
+  static ({String titulo, String salida}) pendiente(
     AppLocalizations l10n,
-    ImpedimentoEliminacion i,
-  ) => switch (i) {
-    ImpedimentoEliminacion.servicioEnCurso => (
-      titulo: l10n.cuentaImpedimentoServicioTitulo,
-      salida: l10n.cuentaImpedimentoServicioSalida,
-    ),
-    ImpedimentoEliminacion.reclamoAbierto => (
-      titulo: l10n.cuentaImpedimentoReclamoTitulo,
-      salida: l10n.cuentaImpedimentoReclamoSalida,
-    ),
-    ImpedimentoEliminacion.operadoresVinculados => (
-      titulo: l10n.cuentaImpedimentoOperadoresTitulo,
-      salida: l10n.cuentaImpedimentoOperadoresSalida,
-    ),
-  };
+    PendienteEliminacion p,
+  ) => (
+    titulo: switch (p.motivo) {
+      MotivoPendiente.servicioEnCurso => l10n.cuentaPendienteServicioTitulo,
+      MotivoPendiente.reclamoPropioAbierto =>
+        l10n.cuentaPendienteReclamoPropioTitulo,
+      MotivoPendiente.reclamoDeContraparteAbierto =>
+        l10n.cuentaPendienteReclamoContraparteTitulo,
+      MotivoPendiente.operadoresVinculados =>
+        l10n.cuentaPendienteOperadoresTitulo,
+    },
+    salida: switch (p.accion) {
+      AccionPendiente.darDeBajaTrabajos => l10n.cuentaPendienteDarDeBaja,
+      AccionPendiente.finalizarORescindirServicio =>
+        l10n.cuentaPendienteFinalizar,
+      AccionPendiente.retirarReclamo => l10n.cuentaPendienteRetirarReclamo,
+      AccionPendiente.esperarReclamo => l10n.cuentaPendienteEsperarReclamo,
+      AccionPendiente.pedirCambioDeEncargado =>
+        l10n.cuentaPendienteCambioEncargado,
+      null => l10n.cuentaPendienteSinAccion,
+    },
+  );
 
   /// Lo que se borra al eliminar la cuenta (ADR 0047, punto 6).
   static List<String> seBorra(AppLocalizations l10n) => [

@@ -94,7 +94,7 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
     final c = await _llamar(() => _api.get('/api/cuenta/eliminacion'));
     return ConsultaEliminacion(
       eliminacion: _eliminacionDe(c['eliminacion']),
-      impedimentos: _impedimentosDe(c['impedimentos']),
+      pendientes: PendienteEliminacion.listaDe(c['pendientes']),
     );
   }
 
@@ -145,10 +145,29 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
     );
   }
 
-  static List<ImpedimentoEliminacion> _impedimentosDe(Object? json) => [
-    if (json is List)
-      for (final m in json) ?ImpedimentoEliminacion.deCodigo(m),
-  ];
+  @override
+  Future<VistaPreviaBaja> vistaPreviaBajaTrabajos() async {
+    final c = await _llamar(
+      () => _api.get('/api/cuenta/trabajos-en-curso/baja'),
+    );
+    return VistaPreviaBaja.deJson(c);
+  }
+
+  @override
+  Future<List<int>> darDeBajaTrabajos({required String motivo}) async {
+    final c = await _llamar(
+      () => _api.post(
+        '/api/cuenta/trabajos-en-curso/baja',
+        data: {'motivo': motivo.trim()},
+      ),
+    );
+    final ids = c['dados_de_baja'];
+    return [
+      if (ids is List)
+        for (final id in ids)
+          if (id is num) id.toInt(),
+    ];
+  }
 
   /// Ejecuta [llamada] y traduce cualquier fallo a una [CuentaFalla].
   Future<Map<String, dynamic>> _llamar(
@@ -187,7 +206,9 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
       case 409 when codigo == 'correo_ya_verificado':
         return const CuentaCorreoYaVerificado();
       case 409 when codigo == 'eliminacion_bloqueada':
-        return CuentaEliminacionBloqueada(_impedimentosDe(cuerpo['motivos']));
+        return CuentaEliminacionBloqueada(
+          PendienteEliminacion.listaDe(cuerpo['pendientes']),
+        );
       case 422:
         return switch (codigo) {
           'codigo_invalido' => const CuentaCodigoInvalido(),

@@ -7897,41 +7897,137 @@ abstract class AppLocalizations {
   /// **'No pudimos completar esto. Vuelve a intentarlo en un momento.'**
   String get cuentaFallaDesconocida;
 
-  /// No description provided for @cuentaImpedimentoServicioTitulo.
+  /// No description provided for @cuentaPendienteServicioTitulo.
   ///
   /// In es, this message translates to:
   /// **'Tienes un servicio adjudicado o en ejecución'**
-  String get cuentaImpedimentoServicioTitulo;
+  String get cuentaPendienteServicioTitulo;
 
-  /// No description provided for @cuentaImpedimentoServicioSalida.
+  /// No description provided for @cuentaPendienteReclamoPropioTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Termínalo o cancélalo desde Servicios y vuelve a esta pantalla.'**
-  String get cuentaImpedimentoServicioSalida;
+  /// **'Tienes un reclamo abierto'**
+  String get cuentaPendienteReclamoPropioTitulo;
 
-  /// No description provided for @cuentaImpedimentoReclamoTitulo.
+  /// No description provided for @cuentaPendienteReclamoContraparteTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Hay un reclamo abierto en el que participas'**
-  String get cuentaImpedimentoReclamoTitulo;
+  /// **'La otra parte tiene un reclamo abierto contigo'**
+  String get cuentaPendienteReclamoContraparteTitulo;
 
-  /// No description provided for @cuentaImpedimentoReclamoSalida.
-  ///
-  /// In es, this message translates to:
-  /// **'Espera a que se resuelva; después podrás eliminar tu cuenta.'**
-  String get cuentaImpedimentoReclamoSalida;
-
-  /// No description provided for @cuentaImpedimentoOperadoresTitulo.
+  /// No description provided for @cuentaPendienteOperadoresTitulo.
   ///
   /// In es, this message translates to:
   /// **'Tu empresa tiene operadores vinculados'**
-  String get cuentaImpedimentoOperadoresTitulo;
+  String get cuentaPendienteOperadoresTitulo;
 
-  /// No description provided for @cuentaImpedimentoOperadoresSalida.
+  /// No description provided for @cuentaPendienteDarDeBaja.
   ///
   /// In es, this message translates to:
-  /// **'Libéralos o pide a un administrador de AgroYa el cambio de encargado.'**
-  String get cuentaImpedimentoOperadoresSalida;
+  /// **'Puedes rescindir todos tus trabajos de una vez. Cada uno suma una penalización provisional que queda firme solo si conservas tu cuenta.'**
+  String get cuentaPendienteDarDeBaja;
+
+  /// No description provided for @cuentaPendienteFinalizar.
+  ///
+  /// In es, this message translates to:
+  /// **'Termínalo o rescíndelo desde Servicios y vuelve a esta pantalla.'**
+  String get cuentaPendienteFinalizar;
+
+  /// No description provided for @cuentaPendienteRetirarReclamo.
+  ///
+  /// In es, this message translates to:
+  /// **'Retíralo desde el servicio o espera a que se resuelva; después podrás eliminar tu cuenta.'**
+  String get cuentaPendienteRetirarReclamo;
+
+  /// No description provided for @cuentaPendienteEsperarReclamo.
+  ///
+  /// In es, this message translates to:
+  /// **'Espera a que se resuelva; después podrás eliminar tu cuenta.'**
+  String get cuentaPendienteEsperarReclamo;
+
+  /// No description provided for @cuentaPendienteCambioEncargado.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide a un administrador de AgroYa el cambio de encargado.'**
+  String get cuentaPendienteCambioEncargado;
+
+  /// No description provided for @cuentaPendienteSinAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Resuélvelo y vuelve a esta pantalla.'**
+  String get cuentaPendienteSinAccion;
+
+  /// No description provided for @cuentaBajaBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir todos mis trabajos'**
+  String get cuentaBajaBoton;
+
+  /// No description provided for @cuentaBajaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir todos mis trabajos'**
+  String get cuentaBajaTitulo;
+
+  /// No description provided for @cuentaBajaResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'{trabajos, plural, =1{Se dará de baja 1 trabajo.} other{Se darán de baja {trabajos} trabajos.}}'**
+  String cuentaBajaResumen(int trabajos);
+
+  /// No description provided for @cuentaBajaPenalizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Penalización provisional: {puntos} puntos de reincidencia y {peso} calificaciones de 1 estrella. Queda firme si conservas tu cuenta y se descarta si la eliminación se ejecuta.'**
+  String cuentaBajaPenalizacion(int puntos, int peso);
+
+  /// No description provided for @cuentaBajaContraparte.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisaremos a cada cliente y su solicitud se volverá a publicar sola.'**
+  String get cuentaBajaContraparte;
+
+  /// No description provided for @cuentaBajaSinTrabajos.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes trabajos en curso.'**
+  String get cuentaBajaSinTrabajos;
+
+  /// No description provided for @cuentaBajaMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo común'**
+  String get cuentaBajaMotivo;
+
+  /// No description provided for @cuentaBajaMotivoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre 10 y 500 caracteres. Lo verá cada cliente.'**
+  String get cuentaBajaMotivoAyuda;
+
+  /// No description provided for @cuentaBajaConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar la baja'**
+  String get cuentaBajaConfirmar;
+
+  /// No description provided for @cuentaBajaEnviando.
+  ///
+  /// In es, this message translates to:
+  /// **'Dando de baja…'**
+  String get cuentaBajaEnviando;
+
+  /// No description provided for @cuentaBajaHecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo: diste de baja todos tus trabajos.'**
+  String get cuentaBajaHecha;
+
+  /// No description provided for @cuentaBajaErrorTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos calcular la baja'**
+  String get cuentaBajaErrorTitulo;
 
   /// No description provided for @cuentaSeBorra1.
   ///
