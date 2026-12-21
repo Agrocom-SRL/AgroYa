@@ -170,7 +170,7 @@ void main() {
 
       final campo = tester.widget<TextField>(
         find.descendant(
-          of: find.byType(ChatPantalla),
+          of: find.byType(ChatConClientePantalla),
           matching: find.byType(TextField),
         ),
       );

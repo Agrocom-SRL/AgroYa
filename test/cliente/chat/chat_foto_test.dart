@@ -1,4 +1,4 @@
-import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
@@ -25,7 +25,7 @@ void main() {
     );
     await montar(
       tester,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacen),
     );
     await asentar(tester);

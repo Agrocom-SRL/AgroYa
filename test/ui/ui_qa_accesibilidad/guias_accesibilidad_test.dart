@@ -102,7 +102,7 @@ void main() {
         const SolicitudDetallePantalla(solicitudId: '4103'),
     'seguimiento': () =>
         SeguimientoPantalla(solicitudId: '4102', reloj: () => ahoraDePrueba),
-    'chat': () => ChatPantalla(solicitudId: '4102'),
+    'chat': () => ChatConOperadorPantalla(solicitudId: '4102'),
   };
   for (final MapEntry(key: nombre, value: pantalla) in pantallas.entries) {
     for (final v in Variante.matriz) {

@@ -3,36 +3,35 @@ import 'dart:typed_data';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
-import 'package:agroya/operador/negociacion/domain/negociacion.dart';
-import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/operador/negociacion/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../ui/ui_negociacion_operador/ayudas.dart';
 
-class _Repo implements MensajesRepositorio {
+class _Repo implements ChatRepositorio {
   final claves = <String>[];
   Object? falla;
 
   @override
   Future<MensajeChat> enviarFoto(
-    int solicitudId, {
-    required String uuidCliente,
+    String solicitudId, {
     required Uint8List bytes,
+    required String claveCliente,
     String? pie,
   }) async {
-    claves.add(uuidCliente);
+    claves.add(claveCliente);
     if (falla != null) throw falla!;
     return MensajeChat(
-      id: 9,
-      uuidCliente: uuidCliente,
-      solicitudId: solicitudId,
+      id: '9',
+      claveCliente: claveCliente,
       propio: true,
       texto: pie ?? '',
       creadoEn: DateTime(2026, 12, 8, 10),
@@ -42,22 +41,20 @@ class _Repo implements MensajesRepositorio {
   }
 
   @override
-  Future<PaginaMensajes> leer(int s, {int? despues, int? antes}) async =>
-      const PaginaMensajes(mensajes: []);
+  Future<PaginaMensajes> mensajes(
+    String s, {
+    String? despues,
+    String? antes,
+  }) async => const PaginaMensajes(mensajes: []);
 
   @override
-  Future<void> marcarLeidos(int s, {required int hasta}) async {}
+  Future<void> marcarLeidos(String s, String cursor) async {}
 
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
 void main() {
-  late AppLocalizations l10n;
-  setUp(() async {
-    l10n = await AppLocalizations.delegate.load(const Locale('es'));
-  });
-
   test('el mapeo distingue foto y sistema', () {
     final base = {
       'id': 1,
@@ -85,7 +82,11 @@ void main() {
 
   test('enviar una foto la agrega sin duplicar', () async {
     final repo = _Repo();
-    final cubit = ChatCubit(repo, 5, l10n);
+    final cubit = ChatCubit(
+      repositorio: repo,
+      solicitudId: '5',
+      lado: LadoChat.proveedor,
+    );
     final bytes = Uint8List.fromList([1, 2, 3]);
     expect(await cubit.enviarFoto(bytes, pie: 'lote'), isTrue);
     expect(cubit.state.mensajes, hasLength(1));
@@ -96,10 +97,14 @@ void main() {
 
   test('un fallo de red conserva la clave y el reintento no duplica', () async {
     final repo = _Repo()..falla = const SinConexion();
-    final cubit = ChatCubit(repo, 5, l10n);
+    final cubit = ChatCubit(
+      repositorio: repo,
+      solicitudId: '5',
+      lado: LadoChat.proveedor,
+    );
     final bytes = Uint8List.fromList([1, 2, 3]);
     expect(await cubit.enviarFoto(bytes), isFalse);
-    expect(cubit.state.aviso, l10n.chatFalloFoto);
+    expect(cubit.state.fallo, FalloMensaje.sinConexion);
     repo.falla = null;
     expect(await cubit.enviarFoto(bytes), isTrue);
     expect(repo.claves.toSet(), hasLength(1));
@@ -114,19 +119,28 @@ void main() {
         codigo: 409,
         motivo: 'chat_cerrado',
       );
-    final cubit = ChatCubit(repo, 5, l10n);
+    final cubit = ChatCubit(
+      repositorio: repo,
+      solicitudId: '5',
+      lado: LadoChat.proveedor,
+    );
     expect(await cubit.enviarFoto(Uint8List(2)), isFalse);
     expect(cubit.state.soloLectura, isTrue);
-    expect(cubit.state.aviso, l10n.chatFalloCerrado);
+    expect(cubit.state.fallo, FalloMensaje.cerrado);
     await cubit.close();
   });
 
   test('evidencia_muy_grande (422) muestra el mensaje del servidor', () async {
     final repo = _Repo()
       ..falla = const OperacionRechazada('Foto muy pesada', codigo: 422);
-    final cubit = ChatCubit(repo, 5, l10n);
+    final cubit = ChatCubit(
+      repositorio: repo,
+      solicitudId: '5',
+      lado: LadoChat.proveedor,
+    );
     expect(await cubit.enviarFoto(Uint8List(2)), isFalse);
-    expect(cubit.state.aviso, 'Foto muy pesada');
+    expect(cubit.state.fallo, FalloMensaje.rechazado);
+    expect(cubit.state.motivoFallo, 'Foto muy pesada');
     expect(cubit.state.soloLectura, isFalse);
     await cubit.close();
   });
@@ -139,10 +153,10 @@ void main() {
     addTearDown(tester.view.reset);
     final e = EntornoNegociacion();
     e.almacenNegociacion.agregarMensaje(
+      77,
       MensajeChat(
-        id: 3,
-        uuidCliente: 'u3',
-        solicitudId: 77,
+        id: '3',
+        claveCliente: 'u3',
         propio: false,
         texto: 'Así queda el punto de carga',
         creadoEn: relojFijo(),
@@ -157,7 +171,7 @@ void main() {
         locale: const Locale('es'),
         theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
         builder: (context, child) => e.dependencias.proveer(child: child!),
-        home: const ChatPantalla(solicitudId: 77),
+        home: const ChatConClientePantalla(solicitudId: 77),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));

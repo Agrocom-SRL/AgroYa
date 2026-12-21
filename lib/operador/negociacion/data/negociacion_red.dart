@@ -8,6 +8,10 @@ import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
 import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
 import 'package:agroya/nucleo/marketplace/precio/justificacion_precio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
+    show OperacionRechazada;
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
@@ -167,8 +171,9 @@ class NegociacionRed implements NegociacionRepositorio {
       _accion('/api/ofertas/$ofertaId/retirar');
 }
 
-/// Chat con el cliente (`/api/solicitudes/{id}/mensajes`).
-class MensajesRed implements MensajesRepositorio {
+/// Chat con el cliente (`/api/solicitudes/{id}/mensajes`): el repositorio
+/// común del chat (ADR 0060, fase 7) sobre la puerta HTTP del operador.
+class MensajesRed implements ChatRepositorio {
   MensajesRed(this._http);
 
   final MarketplaceHttp _http;
@@ -183,53 +188,58 @@ class MensajesRed implements MensajesRepositorio {
   }
 
   @override
-  Future<PaginaMensajes> leer(
-    int solicitudId, {
-    int? despues,
-    int? antes,
+  Future<PaginaMensajes> mensajes(
+    String solicitudId, {
+    String? despues,
+    String? antes,
   }) async {
     final cuerpo = await _http.obtener(
       '/api/solicitudes/$solicitudId/mensajes',
       query: {'despues': ?despues, 'antes': ?antes, 'limite': 50},
     );
+    final cursor = cuerpo['cursor'];
+    final cursorAntes = cuerpo['cursor_antes'];
     return PaginaMensajes(
       mensajes: [
         for (final m in (cuerpo['mensajes'] as List? ?? const []))
           MapeoNegociacion.mensaje(Map<String, dynamic>.from(m as Map)),
       ],
-      cursor: (cuerpo['cursor'] as num?)?.toInt(),
-      cursorAntes: (cuerpo['cursor_antes'] as num?)?.toInt(),
+      cursor: cursor == null ? despues : '$cursor',
+      cursorAntes: cursorAntes == null ? null : '$cursorAntes',
       soloLectura: cuerpo['solo_lectura'] == true,
       moderacion: EstadoModeracionChat.deJson(cuerpo),
     );
   }
 
   @override
-  Future<MensajeChat> enviar(
-    int solicitudId, {
-    required String uuidCliente,
+  Future<MensajeChat> enviarMensaje(
+    String solicitudId, {
     required String texto,
-  }) async {
+    required String claveCliente,
+  }) => _cerrado(() async {
     final cuerpo = await _http.enviar(
       '/api/solicitudes/$solicitudId/mensajes',
-      datos: {'uuid_cliente': uuidCliente, 'texto': texto.trim()},
+      datos: {'uuid_cliente': claveCliente, 'texto': texto.trim()},
     );
     return MapeoNegociacion.mensaje(
       Map<String, dynamic>.from(cuerpo['mensaje'] as Map),
     );
-  }
+  });
 
+  /// Envía una foto ya comprimida a menos de 300 KB, con pie opcional. Con
+  /// el chat cerrado lanza `ChatCerrado`; una foto rechazada (422
+  /// `evidencia_muy_grande`), `OperacionRechazada`.
   @override
   Future<MensajeChat> enviarFoto(
-    int solicitudId, {
-    required String uuidCliente,
+    String solicitudId, {
     required Uint8List bytes,
+    required String claveCliente,
     String? pie,
-  }) async {
+  }) => _cerrado(() async {
     final cuerpo = await _http.subir(
       '/api/solicitudes/$solicitudId/mensajes/fotos',
       campos: {
-        'uuid_cliente': uuidCliente,
+        'uuid_cliente': claveCliente,
         if (pie != null && pie.trim().isNotEmpty) 'texto': pie.trim(),
       },
       campoArchivo: 'archivo',
@@ -238,6 +248,17 @@ class MensajesRed implements MensajesRepositorio {
     return MapeoNegociacion.mensaje(
       Map<String, dynamic>.from(cuerpo['mensaje'] as Map),
     );
+  });
+
+  /// El 409 `chat_cerrado` llega como `OperacionRechazada`: el chat común lo
+  /// espera como `ChatCerrado`.
+  Future<T> _cerrado<T>(Future<T> Function() f) async {
+    try {
+      return await f();
+    } on OperacionRechazada catch (e) {
+      if (e.motivo == 'chat_cerrado') throw const ChatCerrado();
+      rethrow;
+    }
   }
 
   @override
@@ -245,10 +266,10 @@ class MensajesRed implements MensajesRepositorio {
       Uint8List.fromList(await _http.descargar(ruta));
 
   @override
-  Future<void> marcarLeidos(int solicitudId, {required int hasta}) async {
+  Future<void> marcarLeidos(String solicitudId, String cursor) async {
     await _http.enviar(
       '/api/solicitudes/$solicitudId/mensajes/leidos',
-      datos: {'hasta': hasta},
+      datos: {'hasta': int.tryParse(cursor) ?? 0},
     );
   }
 }

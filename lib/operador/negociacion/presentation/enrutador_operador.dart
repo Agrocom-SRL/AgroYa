@@ -123,7 +123,7 @@ class EnrutadorOperador {
     switch (paraCarga(destino)) {
       case PantallaDestino.detalleSolicitud:
         if (destino.esMensaje) {
-          await _empujar(ChatPantalla(solicitudId: destino.id));
+          await _empujar(ChatConClientePantalla(solicitudId: destino.id));
         } else if (destino.tipoDeAviso == 'nueva_solicitud_abierta') {
           // La alarma de nueva solicitud abre directo el detalle de esa
           // solicitud, aunque el push traiga su estado (`abierta`).
@@ -172,7 +172,7 @@ class EnrutadorOperador {
       case PantallaDestino.trabajo:
         await abrirTrabajo(aviso.recursoId);
       case PantallaDestino.chat:
-        await _empujar(ChatPantalla(solicitudId: aviso.recursoId));
+        await _empujar(ChatConClientePantalla(solicitudId: aviso.recursoId));
       case PantallaDestino.negociacion:
         await _empujar(NegociacionPantalla(solicitudId: aviso.recursoId));
       case _:

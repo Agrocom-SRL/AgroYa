@@ -469,7 +469,7 @@ void main() {
       );
       final m = await MensajesRed(
         http,
-      ).enviar(10, uuidCliente: 'm1', texto: '  Hola  ');
+      ).enviarMensaje('10', claveCliente: 'm1', texto: '  Hola  ');
       expect(m.propio, isTrue);
       final cuerpo =
           e.servidor.de('POST', '/api/solicitudes/10/mensajes').single.cuerpo!

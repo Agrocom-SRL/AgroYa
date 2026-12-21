@@ -30,7 +30,7 @@ Future<void> abrirSolicitudPorEstado(
   final texto = '$id';
   Widget pantalla;
   if (mensaje) {
-    pantalla = ChatPantalla(solicitudId: texto);
+    pantalla = ChatConOperadorPantalla(solicitudId: texto);
   } else {
     PantallaDestino destino;
     if (estado != null) {
