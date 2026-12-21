@@ -135,9 +135,7 @@ const _deudaClasesGemelas = <String, List<String>>{
 /// un cubit o un repositorio de un flujo compartido (por su nombre de
 /// archivo o por las clases que declaran) y no son un envoltorio fino de la
 /// pantalla de `nucleo`.
-const _deudaFlujosEnApps = <String>[
-  'operador/perfil/presentation/documentos_pantalla.dart',
-];
+const _deudaFlujosEnApps = <String>[];
 
 /// Regla 3: clases fuera de `nucleo/api` que envuelven `ApiClient` como
 /// puerta HTTP genérica (guardan un `ApiClient` y exponen métodos que

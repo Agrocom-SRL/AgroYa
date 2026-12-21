@@ -33,14 +33,13 @@ const _paginas = [
   'lib/operador/cuenta/presentation/disponibilidad_pantalla.dart',
   'lib/operador/dron/presentation/drones_pantalla.dart',
   'lib/operador/perfil/presentation/actividad_pantalla.dart',
-  'lib/operador/perfil/presentation/documentos_pantalla.dart',
 ];
 
 /// Piezas que esas páginas usan por dentro (hojas y vistas compartidas).
 const _piezas = [
   'lib/nucleo/auth/cuenta/presentation/flujo_codigo_vista.dart',
   'lib/cliente/contactos/presentation/hoja_contacto.dart',
-  // La tarjeta de cada documento (Mis documentos y Documentos).
+  // La tarjeta de cada documento (Mis documentos y la verificación).
   'lib/nucleo/marketplace/ui/tarjeta_documento_marketplace.dart',
 ];
 
