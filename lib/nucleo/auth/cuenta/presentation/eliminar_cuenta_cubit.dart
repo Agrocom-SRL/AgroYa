@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../domain/cuenta_seguridad.dart';
 
 enum EtapaEliminar {
-  /// Leyendo el estado y los impedimentos.
+  /// Leyendo el estado y los pendientes.
   cargando,
 
   /// No se pudo leer; ver [EliminarCuentaEstado.falla].
@@ -52,7 +52,7 @@ class EliminarCuentaEstado {
 }
 
 /// «Eliminar mi cuenta» (ADR 0047) y el estado de una cuenta en eliminación.
-/// La app explica los impedimentos y envía la confirmación; el servidor
+/// La app explica los pendientes y envía la confirmación; el servidor
 /// decide y calcula los plazos.
 class EliminarCuentaCubit extends Cubit<EliminarCuentaEstado> {
   EliminarCuentaCubit(this._repositorio) : super(const EliminarCuentaEstado());
@@ -83,6 +83,24 @@ class EliminarCuentaCubit extends Cubit<EliminarCuentaEstado> {
       falla: () => null,
     ),
   );
+
+  /// El `409 eliminacion_bloqueada` trae la misma lista que la consulta:
+  /// se muestra sin otra lectura.
+  void mostrarPendientes(List<PendienteEliminacion> pendientes) {
+    if (pendientes.isEmpty) {
+      cargar();
+      return;
+    }
+    emit(
+      EliminarCuentaEstado(
+        etapa: EtapaEliminar.listo,
+        consulta: ConsultaEliminacion(
+          eliminacion: state.consulta?.eliminacion,
+          pendientes: pendientes,
+        ),
+      ),
+    );
+  }
 
   Future<void> conservar() async {
     if (state.etapa == EtapaEliminar.enviando) return;

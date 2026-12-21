@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -804,6 +805,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroLegalReintentar => 'Reintentar';
+
+  @override
+  String get documentoLegalCargando => 'Cargando el documento';
+
+  @override
+  String get documentoLegalSinConexion =>
+      'Sin conexión no podemos mostrar este documento. Conéctate a internet y vuelve a intentarlo.';
+
+  @override
+  String get documentoLegalError =>
+      'No pudimos cargar el documento. Vuelve a intentarlo.';
+
+  @override
+  String get documentoLegalDesdeCache =>
+      'Sin conexión: ves la última versión guardada en tu teléfono. Conéctate para ver si hay una más reciente.';
 
   @override
   String get reaceptacionTitulo => 'Actualizamos los términos';
@@ -4878,28 +4894,90 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos completar esto. Vuelve a intentarlo en un momento.';
 
   @override
-  String get cuentaImpedimentoServicioTitulo =>
+  String get cuentaPendienteServicioTitulo =>
       'Tienes un servicio adjudicado o en ejecución';
 
   @override
-  String get cuentaImpedimentoServicioSalida =>
-      'Termínalo o cancélalo desde Servicios y vuelve a esta pantalla.';
+  String get cuentaPendienteReclamoPropioTitulo => 'Tienes un reclamo abierto';
 
   @override
-  String get cuentaImpedimentoReclamoTitulo =>
-      'Hay un reclamo abierto en el que participas';
+  String get cuentaPendienteReclamoContraparteTitulo =>
+      'La otra parte tiene un reclamo abierto contigo';
 
   @override
-  String get cuentaImpedimentoReclamoSalida =>
-      'Espera a que se resuelva; después podrás eliminar tu cuenta.';
-
-  @override
-  String get cuentaImpedimentoOperadoresTitulo =>
+  String get cuentaPendienteOperadoresTitulo =>
       'Tu empresa tiene operadores vinculados';
 
   @override
-  String get cuentaImpedimentoOperadoresSalida =>
-      'Libéralos o pide a un administrador de AgroYa el cambio de encargado.';
+  String get cuentaPendienteDarDeBaja =>
+      'Puedes rescindir todos tus trabajos de una vez. Cada uno suma una penalización provisional que queda firme solo si conservas tu cuenta.';
+
+  @override
+  String get cuentaPendienteFinalizar =>
+      'Termínalo o rescíndelo desde Servicios y vuelve a esta pantalla.';
+
+  @override
+  String get cuentaPendienteRetirarReclamo =>
+      'Retíralo desde el servicio o espera a que se resuelva; después podrás eliminar tu cuenta.';
+
+  @override
+  String get cuentaPendienteEsperarReclamo =>
+      'Espera a que se resuelva; después podrás eliminar tu cuenta.';
+
+  @override
+  String get cuentaPendienteCambioEncargado =>
+      'Pide a un administrador de AgroYa el cambio de encargado.';
+
+  @override
+  String get cuentaPendienteSinAccion => 'Resuélvelo y vuelve a esta pantalla.';
+
+  @override
+  String get cuentaBajaBoton => 'Rescindir todos mis trabajos';
+
+  @override
+  String get cuentaBajaTitulo => 'Rescindir todos mis trabajos';
+
+  @override
+  String cuentaBajaResumen(int trabajos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trabajos,
+      locale: localeName,
+      other: 'Se darán de baja $trabajos trabajos.',
+      one: 'Se dará de baja 1 trabajo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cuentaBajaPenalizacion(int puntos, int peso) {
+    return 'Penalización provisional: $puntos puntos de reincidencia y $peso calificaciones de 1 estrella. Queda firme si conservas tu cuenta y se descarta si la eliminación se ejecuta.';
+  }
+
+  @override
+  String get cuentaBajaContraparte =>
+      'Avisaremos a cada cliente y su solicitud se volverá a publicar sola.';
+
+  @override
+  String get cuentaBajaSinTrabajos => 'No tienes trabajos en curso.';
+
+  @override
+  String get cuentaBajaMotivo => 'Motivo común';
+
+  @override
+  String get cuentaBajaMotivoAyuda =>
+      'Entre 10 y 500 caracteres. Lo verá cada cliente.';
+
+  @override
+  String get cuentaBajaConfirmar => 'Confirmar la baja';
+
+  @override
+  String get cuentaBajaEnviando => 'Dando de baja…';
+
+  @override
+  String get cuentaBajaHecha => 'Listo: diste de baja todos tus trabajos.';
+
+  @override
+  String get cuentaBajaErrorTitulo => 'No pudimos calcular la baja';
 
   @override
   String get cuentaSeBorra1 => 'Tu nombre, usuario, teléfono y correo.';
