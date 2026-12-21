@@ -61,6 +61,7 @@ void main() {
         'solicitud_adjudicada': CategoriaAviso.adjudicacion,
         'solicitud_cancelada': CategoriaAviso.cancelaciones,
         'solicitud_rescindida': CategoriaAviso.rescisiones,
+        'solicitud_republicada': CategoriaAviso.rescisiones,
         'penalizacion_resuelta': CategoriaAviso.rescisiones,
         'mensaje_nuevo': CategoriaAviso.mensajes,
         'solicitud_finalizada': CategoriaAviso.trabajo,
@@ -276,9 +277,9 @@ void main() {
         );
         expect(File('ios/Runner/Sonidos/${c.sonidoIos}').existsSync(), isTrue);
         expect(
-          File(
-            'ios/Runner.xcodeproj/project.pbxproj',
-          ).readAsStringSync().contains('${c.sonidoIos} in Resources'),
+          File('ios/Runner.xcodeproj/project.pbxproj')
+              .readAsStringSync()
+              .contains('${c.sonidoIos} in Resources'),
           isTrue,
           reason: '${c.sonidoIos} no está en el target Runner',
         );
@@ -287,15 +288,13 @@ void main() {
 
     test('la alarma solo se empaqueta en el operador', () {
       expect(
-        File(
-          'android/app/src/operador/res/raw/agroya_nueva_solicitud.wav',
-        ).existsSync(),
+        File('android/app/src/operador/res/raw/agroya_nueva_solicitud.wav')
+            .existsSync(),
         isTrue,
       );
       expect(
-        File(
-          'android/app/src/main/res/raw/agroya_nueva_solicitud.wav',
-        ).existsSync(),
+        File('android/app/src/main/res/raw/agroya_nueva_solicitud.wav')
+            .existsSync(),
         isFalse,
       );
     });

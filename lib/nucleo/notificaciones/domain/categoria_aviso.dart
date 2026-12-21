@@ -158,6 +158,7 @@ enum CategoriaAviso {
     'solicitud_reasignada' => adjudicacion,
     'solicitud_cancelada' || 'solicitud_sin_proveedor' => cancelaciones,
     'solicitud_rescindida' ||
+    'solicitud_republicada' ||
     'rescision_mutua_propuesta' ||
     'rescision_mutua_resuelta' ||
     'penalizacion_resuelta' => rescisiones,

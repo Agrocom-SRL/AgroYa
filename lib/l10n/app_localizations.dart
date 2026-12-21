@@ -9083,6 +9083,18 @@ abstract class AppLocalizations {
   /// **'Mis notificaciones'**
   String get avisosTitulo;
 
+  /// No description provided for @avisoSolicitudRepublicadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Volvimos a publicar tu solicitud'**
+  String get avisoSolicitudRepublicadaTitulo;
+
+  /// No description provided for @avisoSolicitudRepublicadaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El operador dejó el trabajo y rescindimos el acuerdo. Tu solicitud se volvió a publicar para recibir nuevas ofertas.'**
+  String get avisoSolicitudRepublicadaTexto;
+
   /// No description provided for @avisosCampana.
   ///
   /// In es, this message translates to:

@@ -7,7 +7,6 @@ import '../remotas/notificaciones_remotas.dart';
 import 'aviso.dart';
 import 'canal_aviso.dart';
 import 'categoria_aviso.dart';
-import 'destino_aviso.dart';
 import 'preferencias_canales.dart';
 
 /// Los avisos que ya se presentaron como notificación, para no repetirlos.
@@ -112,17 +111,16 @@ class PresentadorAvisos {
     for (final a in nuevos) {
       await _notificador.mostrar(
         id: a.id,
-        titulo: a.categoria.nombre(textos),
-        cuerpo: a.titulo,
+        titulo: a.esRepublicada
+            ? textos.avisoSolicitudRepublicadaTitulo
+            : a.categoria.nombre(textos),
+        cuerpo: a.esRepublicada
+            ? textos.avisoSolicitudRepublicadaTexto
+            : a.titulo,
         canal: a.canal,
         categoria: a.categoria,
         silencioso: categoriasConSonidoPropio.contains(a.categoria),
-        carga: DestinoAviso(
-          a.recursoTipo,
-          a.recursoId,
-          tipoDeAviso: a.tipo,
-          estado: a.estado,
-        ).carga,
+        carga: a.destino.carga,
       );
     }
     return nuevos;
