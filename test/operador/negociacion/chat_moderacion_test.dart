@@ -2,14 +2,13 @@
 // ellos), el estado del cubit (flags del servidor, cerrado por bloqueo,
 // reportado por mí, 409 chat_cerrado) y el evento en vivo.
 
-import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/envivo/domain/canal_en_vivo.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_red.dart';
-import 'package:agroya/operador/negociacion/presentation/chat_cubit.dart';
-import 'package:flutter/widgets.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../cliente/red/dobles_red.dart';
@@ -31,12 +30,10 @@ Map<String, dynamic> _m(int id, {bool propio = false, Map? extra}) => {
 void main() {
   late EntornoRed e;
   late MensajesRed repo;
-  late AppLocalizations l10n;
 
   setUp(() async {
     e = EntornoRed();
     repo = MensajesRed(MarketplaceHttp(e.api));
-    l10n = await AppLocalizations.delegate.load(const Locale('es'));
   });
 
   test('un JSON sin los campos nuevos queda con valores seguros', () async {
@@ -49,7 +46,7 @@ void main() {
         'solo_lectura': false,
       },
     );
-    final p = await repo.leer(42);
+    final p = await repo.mensajes('42');
     final m = p.mensajes.single;
     expect(m.oculto, isFalse);
     expect(m.puedeReportar, isFalse);
@@ -77,7 +74,7 @@ void main() {
         'puede_reportar': true,
       },
     );
-    final p = await repo.leer(42);
+    final p = await repo.mensajes('42');
     expect(p.mensajes[0].puedeReportar, isTrue);
     expect(p.mensajes[0].reportadoPorMi, isTrue);
     expect(p.mensajes[1].oculto, isTrue);
@@ -101,12 +98,16 @@ void main() {
           'puede_reportar': true,
         },
       );
-      final cubit = ChatCubit(repo, 42, l10n);
-      await cubit.iniciar();
+      final cubit = ChatCubit(
+        repositorio: repo,
+        solicitudId: '42',
+        lado: LadoChat.proveedor,
+      );
+      await cubit.cargar();
       expect(cubit.state.moderacion.puedeBloquear, isTrue);
       expect(cubit.state.moderacion.puedeReportar, isTrue);
       expect(cubit.state.mensajes.single.reportadoPorMi, isFalse);
-      cubit.marcarReportado(1);
+      cubit.marcarReportado('1');
       expect(cubit.state.mensajes.single.reportadoPorMi, isTrue);
       await cubit.close();
     });
@@ -137,8 +138,12 @@ void main() {
         codigo: 409,
         cuerpo: {'message': 'Chat cerrado', 'codigo': 'chat_cerrado'},
       );
-      final cubit = ChatCubit(repo, 42, l10n);
-      await cubit.iniciar();
+      final cubit = ChatCubit(
+        repositorio: repo,
+        solicitudId: '42',
+        lado: LadoChat.proveedor,
+      );
+      await cubit.cargar();
       expect(cubit.state.soloLectura, isFalse);
       expect(await cubit.enviar('hola'), isFalse);
       // La relectura corre sola: se espera a que el estado la refleje.
@@ -149,7 +154,7 @@ void main() {
       ) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
-      expect(cubit.state.aviso, l10n.chatFalloCerrado);
+      expect(cubit.state.fallo, FalloMensaje.cerrado);
       expect(cubit.state.soloLectura, isTrue);
       expect(cubit.state.moderacion.cerradoPorBloqueo, isTrue);
       expect(cubit.state.moderacion.puedeBloquear, isFalse);
@@ -171,13 +176,13 @@ void main() {
     );
     await puente.iniciar();
     final cubit = ChatCubit(
-      repo,
-      42,
-      l10n,
+      repositorio: repo,
+      solicitudId: '42',
+      lado: LadoChat.proveedor,
       puente: puente,
       proveedorId: () async => 9,
     );
-    await cubit.iniciar();
+    await cubit.cargar();
     await cubit.seguirEnVivo();
     Future<void> emitir(int id, String rol) async {
       canal.emitir(
@@ -196,8 +201,8 @@ void main() {
 
     await emitir(3, 'proveedor');
     await emitir(4, 'cliente');
-    final propio = cubit.state.mensajes.firstWhere((m) => m.id == 3);
-    final ajeno = cubit.state.mensajes.firstWhere((m) => m.id == 4);
+    final propio = cubit.state.mensajes.firstWhere((m) => m.id == '3');
+    final ajeno = cubit.state.mensajes.firstWhere((m) => m.id == '4');
     expect(propio.propio, isTrue);
     expect(propio.puedeReportar, isFalse);
     expect(ajeno.propio, isFalse);

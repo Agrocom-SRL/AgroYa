@@ -3,7 +3,8 @@
 // reportado por mí, 409 chat_cerrado) y el evento en vivo.
 
 import 'package:agroya/cliente/chat/data/chat_red.dart';
-import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/nucleo/envivo/domain/canal_en_vivo.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
@@ -114,7 +115,11 @@ void main() {
           'puede_reportar': true,
         },
       );
-      final cubit = ChatCubit(repositorio: repo, solicitudId: '42');
+      final cubit = ChatCubit(
+        lado: LadoChat.cliente,
+        repositorio: repo,
+        solicitudId: '42',
+      );
       await cubit.cargar();
       expect(cubit.state.moderacion.puedeBloquear, isTrue);
       expect(cubit.state.moderacion.puedeReportar, isTrue);
@@ -138,7 +143,11 @@ void main() {
           'puede_bloquear': false,
         },
       );
-      final cubit = ChatCubit(repositorio: repo, solicitudId: '42');
+      final cubit = ChatCubit(
+        lado: LadoChat.cliente,
+        repositorio: repo,
+        solicitudId: '42',
+      );
       await cubit.cargar();
       expect(cubit.state.soloLectura, isTrue);
       expect(cubit.state.moderacion.cerradoPorBloqueo, isTrue);
@@ -173,7 +182,11 @@ void main() {
         codigo: 409,
         cuerpo: {'message': 'Chat cerrado', 'codigo': 'chat_cerrado'},
       );
-      final cubit = ChatCubit(repositorio: repo, solicitudId: '42');
+      final cubit = ChatCubit(
+        lado: LadoChat.cliente,
+        repositorio: repo,
+        solicitudId: '42',
+      );
       await cubit.cargar();
       expect(cubit.state.soloLectura, isFalse);
       expect(await cubit.enviar('hola'), isFalse);
@@ -207,6 +220,7 @@ void main() {
     );
     await puente.iniciar();
     final cubit = ChatCubit(
+      lado: LadoChat.cliente,
       repositorio: repo,
       solicitudId: '42',
       puente: puente,

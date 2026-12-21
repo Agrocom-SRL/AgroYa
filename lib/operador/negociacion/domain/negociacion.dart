@@ -2,7 +2,6 @@ import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
-import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
 
 /// Macrorregiones de Santa Cruz que el mercado distingue para decidir a
 /// dónde ir (los valles frente a la Chiquitania).
@@ -334,101 +333,6 @@ class PaginaSolicitudes {
 
   final List<SolicitudAbierta> solicitudes;
   final String? siguienteCursor;
-}
-
-/// Mensaje del chat con el cliente (desde la adjudicación).
-/// Qué es un mensaje del chat (`tipo` del contrato).
-enum TipoMensajeChat { texto, foto, sistema }
-
-class MensajeChat {
-  const MensajeChat({
-    required this.id,
-    required this.uuidCliente,
-    required this.solicitudId,
-    required this.propio,
-    required this.texto,
-    required this.creadoEn,
-    this.leido = false,
-    this.tipo = TipoMensajeChat.texto,
-    this.evento,
-    this.ruta,
-    this.oculto = false,
-    this.puedeReportar = false,
-    this.reportadoPorMi = false,
-  });
-
-  final int id;
-  final String uuidCliente;
-  final int solicitudId;
-
-  /// Lo escribí yo (el proveedor).
-  final bool propio;
-  final String texto;
-  final DateTime creadoEn;
-  final bool leido;
-  final TipoMensajeChat tipo;
-
-  /// Solo en los mensajes de sistema: qué pasó (`solicitud_adjudicada`...).
-  final String? evento;
-
-  /// Solo en fotos: la ruta autenticada del archivo (`url`); [texto] es el
-  /// pie y puede ir vacío.
-  final String? ruta;
-
-  /// Soporte ocultó el mensaje al resolver un reporte: se muestra atenuado y
-  /// sin foto.
-  final bool oculto;
-
-  /// El servidor dice que se puede reportar. En el evento en vivo también
-  /// llega `true` para el autor: se combina con [propio].
-  final bool puedeReportar;
-
-  /// Ya lo reporté y el reporte sigue abierto.
-  final bool reportadoPorMi;
-
-  MensajeChat copiarCon({
-    bool? propio,
-    bool? puedeReportar,
-    bool? reportadoPorMi,
-  }) => MensajeChat(
-    id: id,
-    uuidCliente: uuidCliente,
-    solicitudId: solicitudId,
-    propio: propio ?? this.propio,
-    texto: texto,
-    creadoEn: creadoEn,
-    leido: leido,
-    tipo: tipo,
-    evento: evento,
-    ruta: ruta,
-    oculto: oculto,
-    puedeReportar: puedeReportar ?? this.puedeReportar,
-    reportadoPorMi: reportadoPorMi ?? this.reportadoPorMi,
-  );
-}
-
-class PaginaMensajes {
-  const PaginaMensajes({
-    required this.mensajes,
-    this.cursor,
-    this.soloLectura = false,
-    this.cursorAntes,
-    this.moderacion = const EstadoModeracionChat(),
-  });
-
-  final List<MensajeChat> mensajes;
-  final int? cursor;
-
-  /// El `antes` para pedir los mensajes más viejos que estos; `null` si ya
-  /// no hay (`cursor_antes`).
-  final int? cursorAntes;
-
-  /// La solicitud ya cerró: se lee pero no se escribe.
-  final bool soloLectura;
-
-  /// Reportar y bloquear: lo que el servidor permite y si el chat cerró por
-  /// un bloqueo.
-  final EstadoModeracionChat moderacion;
 }
 
 /// «Solicitudes que quiero recibir» (`/api/notificaciones/preferencias`): si

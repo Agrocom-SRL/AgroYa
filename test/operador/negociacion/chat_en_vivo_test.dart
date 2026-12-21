@@ -1,25 +1,22 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/envivo/domain/canal_en_vivo.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
-import 'package:agroya/operador/negociacion/domain/negociacion.dart';
-import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/operador/negociacion/presentation/chat_cubit.dart';
-import 'package:flutter/widgets.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Repo implements MensajesRepositorio {
+class _Repo implements ChatRepositorio {
   String? ultimaClave;
   final _envio = Completer<MensajeChat>();
 
   void liberar() => _envio.complete(
     MensajeChat(
-      id: 7,
-      uuidCliente: ultimaClave!,
-      solicitudId: 42,
+      id: '7',
+      claveCliente: ultimaClave!,
       propio: true,
       texto: 'hola',
       creadoEn: DateTime(2026, 12, 8, 13),
@@ -27,12 +24,12 @@ class _Repo implements MensajesRepositorio {
   );
 
   @override
-  Future<MensajeChat> enviar(
-    int solicitudId, {
-    required String uuidCliente,
+  Future<MensajeChat> enviarMensaje(
+    String solicitudId, {
     required String texto,
+    required String claveCliente,
   }) {
-    ultimaClave = uuidCliente;
+    ultimaClave = claveCliente;
     return _envio.future;
   }
 
@@ -41,9 +38,8 @@ class _Repo implements MensajesRepositorio {
 
   void liberarFoto() => _envioFoto.complete(
     MensajeChat(
-      id: 8,
-      uuidCliente: claveFoto!,
-      solicitudId: 42,
+      id: '8',
+      claveCliente: claveFoto!,
       propio: true,
       texto: '',
       creadoEn: DateTime(2026, 12, 8, 14),
@@ -54,20 +50,19 @@ class _Repo implements MensajesRepositorio {
 
   @override
   Future<MensajeChat> enviarFoto(
-    int solicitudId, {
-    required String uuidCliente,
+    String solicitudId, {
     required Uint8List bytes,
+    required String claveCliente,
     String? pie,
   }) {
-    claveFoto = uuidCliente;
+    claveFoto = claveCliente;
     return _envioFoto.future;
   }
 
   @override
   MensajeChat? mensajeDeEvento(Map<String, dynamic> j) => MensajeChat(
-    id: j['id'] as int,
-    uuidCliente: '${j['uuid_cliente']}',
-    solicitudId: 42,
+    id: '${j['id']}',
+    claveCliente: j['uuid_cliente'] as String?,
     propio: j['propio'] == true,
     texto: '${j['texto']}',
     creadoEn: DateTime.parse('${j['creado_en']}'),
@@ -81,16 +76,15 @@ class _Repo implements MensajesRepositorio {
   );
 
   @override
-  Future<PaginaMensajes> leer(
-    int solicitudId, {
-    int? despues,
-    int? antes,
+  Future<PaginaMensajes> mensajes(
+    String solicitudId, {
+    String? despues,
+    String? antes,
   }) async => PaginaMensajes(
     mensajes: [
       MensajeChat(
-        id: 1,
-        uuidCliente: 'u1',
-        solicitudId: 42,
+        id: '1',
+        claveCliente: 'u1',
         propio: true,
         texto: 'hola',
         creadoEn: DateTime(2026, 12, 8, 10),
@@ -99,7 +93,7 @@ class _Repo implements MensajesRepositorio {
   );
 
   @override
-  Future<void> marcarLeidos(int solicitudId, {required int hasta}) async {}
+  Future<void> marcarLeidos(String solicitudId, String cursor) async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -131,16 +125,15 @@ void main() {
       idDeUsuario: () async => 7,
     );
     await puente.iniciar();
-    final l10n = await AppLocalizations.delegate.load(const Locale('es'));
     repo = _Repo();
     cubit = ChatCubit(
-      repo,
-      42,
-      l10n,
+      repositorio: repo,
+      solicitudId: '42',
+      lado: LadoChat.proveedor,
       puente: puente,
       proveedorId: () async => 9,
     );
-    await cubit.iniciar();
+    await cubit.cargar();
     await cubit.seguirEnVivo();
   });
 
@@ -165,7 +158,7 @@ void main() {
     await emitir(_evento(2, 'cliente', '11'));
     await emitir(_evento(2, 'cliente', '11'));
     await emitir(_evento(3, 'proveedor', '12'));
-    expect(cubit.state.mensajes.map((m) => m.id), [1, 2, 3]);
+    expect(cubit.state.mensajes.map((m) => m.id), ['1', '2', '3']);
     expect(cubit.state.mensajes[1].propio, isFalse);
     expect(cubit.state.mensajes[2].propio, isTrue);
   });
@@ -173,7 +166,7 @@ void main() {
   test('el duplicado del propio POST no se repite; orden por fecha', () async {
     await emitir(_evento(1, 'proveedor', '10'));
     await emitir(_evento(5, 'cliente', '09'));
-    expect(cubit.state.mensajes.map((m) => m.id), [5, 1]);
+    expect(cubit.state.mensajes.map((m) => m.id), ['5', '1']);
   });
 
   test('el eco con el mismo uuid_cliente reemplaza al «Enviando…»', () async {
@@ -193,7 +186,7 @@ void main() {
       },
     });
     expect(cubit.state.pendiente, isNull);
-    expect(cubit.state.mensajes.where((m) => m.id == 7), hasLength(1));
+    expect(cubit.state.mensajes.where((m) => m.id == '7'), hasLength(1));
     repo.liberar();
     await envio;
     expect(cubit.state.pendiente, isNull);
@@ -226,10 +219,10 @@ void main() {
         'creado_en': '2026-12-08T12:00:00',
       },
     });
-    final foto = cubit.state.mensajes.firstWhere((m) => m.id == 10);
+    final foto = cubit.state.mensajes.firstWhere((m) => m.id == '10');
     expect(foto.tipo, TipoMensajeChat.foto);
     expect(foto.ruta, '/api/mensajes/10/archivo');
-    final sis = cubit.state.mensajes.firstWhere((m) => m.id == 11);
+    final sis = cubit.state.mensajes.firstWhere((m) => m.id == '11');
     expect(sis.tipo, TipoMensajeChat.sistema);
     expect(sis.evento, 'solicitud_adjudicada');
   });
@@ -256,7 +249,7 @@ void main() {
       repo.liberarFoto();
       expect(await envio, isTrue);
       expect(cubit.state.fotoPendiente, isNull);
-      expect(cubit.state.mensajes.where((m) => m.id == 8), hasLength(1));
+      expect(cubit.state.mensajes.where((m) => m.id == '8'), hasLength(1));
       expect(
         cubit.state.mensajes.where((m) => m.tipo == TipoMensajeChat.foto),
         hasLength(1),
@@ -267,10 +260,13 @@ void main() {
   test('se desuscribe al cerrar y sin puente no falla', () async {
     await cubit.close();
     expect(canal.canalesSuscritos, {'private-usuario.7'});
-    final l10n = await AppLocalizations.delegate.load(const Locale('es'));
-    final sin = ChatCubit(_Repo(), 42, l10n);
+    final sin = ChatCubit(
+      repositorio: _Repo(),
+      solicitudId: '42',
+      lado: LadoChat.proveedor,
+    );
     await sin.seguirEnVivo();
-    await sin.iniciar();
+    await sin.cargar();
     expect(sin.state.mensajes, hasLength(1));
     await sin.close();
   });

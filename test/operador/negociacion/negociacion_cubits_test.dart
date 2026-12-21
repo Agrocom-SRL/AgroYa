@@ -7,7 +7,8 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitudes_que_quiero_recibir.dart';
-import 'package:agroya/operador/negociacion/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/ofertar_cubit.dart';
@@ -316,12 +317,12 @@ void main() {
   group('chat', () {
     test('lee los mensajes y los muestra en orden', () async {
       final cubit = ChatCubit(
-        MensajesDemo(_almacen()),
-        10,
-        AppLocalizationsEs(),
+        repositorio: MensajesDemo(_almacen()),
+        solicitudId: '10',
+        lado: LadoChat.proveedor,
       );
-      await cubit.iniciar();
-      expect(cubit.state.cargando, isFalse);
+      await cubit.cargar();
+      expect(cubit.state.fase, FaseChat.lista);
       expect(cubit.state.mensajes, hasLength(2));
       expect(cubit.state.mensajes.first.propio, isTrue);
       await cubit.close();
@@ -329,21 +330,25 @@ void main() {
 
     test('refrescar trae los mensajes nuevos sin temporizador', () async {
       final almacen = _almacen();
-      final cubit = ChatCubit(MensajesDemo(almacen), 10, AppLocalizationsEs());
-      await cubit.iniciar();
+      final cubit = ChatCubit(
+        repositorio: MensajesDemo(almacen),
+        solicitudId: '10',
+        lado: LadoChat.proveedor,
+      );
+      await cubit.cargar();
       final antes = cubit.state.mensajes.length;
-      await cubit.refrescar();
+      await cubit.actualizar();
       expect(cubit.state.mensajes, hasLength(antes));
       await cubit.close();
     });
 
     test('enviar agrega el mensaje y vacía lo escrito', () async {
       final cubit = ChatCubit(
-        MensajesDemo(_almacen()),
-        10,
-        AppLocalizationsEs(),
+        repositorio: MensajesDemo(_almacen()),
+        solicitudId: '10',
+        lado: LadoChat.proveedor,
       );
-      await cubit.iniciar();
+      await cubit.cargar();
       expect(await cubit.enviar('  Llego a las 7  '), isTrue);
       expect(cubit.state.mensajes.last.texto, 'Llego a las 7');
       await cubit.close();
@@ -351,11 +356,11 @@ void main() {
 
     test('un mensaje vacío no se envía', () async {
       final cubit = ChatCubit(
-        MensajesDemo(_almacen()),
-        10,
-        AppLocalizationsEs(),
+        repositorio: MensajesDemo(_almacen()),
+        solicitudId: '10',
+        lado: LadoChat.proveedor,
       );
-      await cubit.iniciar();
+      await cubit.cargar();
       expect(await cubit.enviar('   '), isFalse);
       await cubit.close();
     });
@@ -363,19 +368,19 @@ void main() {
     test('sin red conserva el texto y reintenta con la misma clave', () async {
       final almacen = _almacen();
       final cubit = ChatCubit(
-        MensajesDemo(almacen),
-        10,
-        AppLocalizationsEs(),
+        repositorio: MensajesDemo(almacen),
+        solicitudId: '10',
+        lado: LadoChat.proveedor,
         uuid: _Contador(),
       );
-      await cubit.iniciar();
+      await cubit.cargar();
       almacen.enLinea = false;
       expect(await cubit.enviar('Hola'), isFalse);
-      expect(cubit.state.aviso, contains('Sin conexión'));
+      expect(cubit.state.fallo, FalloMensaje.sinConexion);
       almacen.enLinea = true;
       expect(await cubit.enviar('Hola'), isTrue);
       expect(
-        almacen.mensajesDe(10).where((m) => m.uuidCliente == 'k1'),
+        almacen.mensajesDe(10).where((m) => m.claveCliente == 'k1'),
         hasLength(1),
       );
       await cubit.close();
@@ -386,7 +391,10 @@ void main() {
     test('activar las nuevas solicitudes se guarda', () async {
       final almacen = _almacen()
         ..preferencias = const PreferenciasAviso(nuevasSolicitudes: false);
-      final cubit = SolicitudesQueQuieroRecibirCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      final cubit = SolicitudesQueQuieroRecibirCubit(
+        AvisosDemo(almacen),
+        AppLocalizationsEs(),
+      );
       await cubit.cargar();
       expect(cubit.state.preferencias.nuevasSolicitudes, isFalse);
       await cubit.cambiar(
@@ -398,7 +406,10 @@ void main() {
 
     test('marcar y desmarcar departamentos donde trabaja', () async {
       final almacen = _almacen();
-      final cubit = SolicitudesQueQuieroRecibirCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      final cubit = SolicitudesQueQuieroRecibirCubit(
+        AvisosDemo(almacen),
+        AppLocalizationsEs(),
+      );
       await cubit.cargar();
       await cubit.alternarDepartamento('09');
       await cubit.alternarDepartamento('07');
@@ -411,7 +422,10 @@ void main() {
     test('no deja quitar el último departamento y lo explica', () async {
       final almacen = _almacen()
         ..preferencias = const PreferenciasAviso(departamentosTrabajo: ['07']);
-      final cubit = SolicitudesQueQuieroRecibirCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      final cubit = SolicitudesQueQuieroRecibirCubit(
+        AvisosDemo(almacen),
+        AppLocalizationsEs(),
+      );
       await cubit.cargar();
       await cubit.alternarDepartamento('07');
       expect(almacen.preferencias.departamentosTrabajo, ['07']);
@@ -421,7 +435,10 @@ void main() {
 
     test('si no se puede guardar, vuelve atrás y dice por qué', () async {
       final almacen = _almacen();
-      final cubit = SolicitudesQueQuieroRecibirCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      final cubit = SolicitudesQueQuieroRecibirCubit(
+        AvisosDemo(almacen),
+        AppLocalizationsEs(),
+      );
       await cubit.cargar();
       almacen.enLinea = false;
       await cubit.cambiar(

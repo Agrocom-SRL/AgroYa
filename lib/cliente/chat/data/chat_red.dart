@@ -4,8 +4,8 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/moderacion/domain/moderacion.dart';
 import '../../red/cliente_http.dart';
 import '../../red/mapeo_solicitud.dart';
-import '../domain/chat.dart';
-import '../domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 
 /// Chat contra la API (`/api/solicitudes/{id}/mensajes`, paginado por
 /// cursor).

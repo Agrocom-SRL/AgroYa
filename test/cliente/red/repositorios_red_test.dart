@@ -7,7 +7,7 @@ import 'package:agroya/cliente/problema/data/problema_red.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_red.dart';
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agroya/cliente/chat/data/chat_red.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_red.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_red.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';

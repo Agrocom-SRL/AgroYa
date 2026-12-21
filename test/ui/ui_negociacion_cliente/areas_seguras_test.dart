@@ -260,7 +260,7 @@ void main() {
     await montar(
       tester,
       flavor: Flavor.cliente,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacenDePrueba()),
       variante: Variante.matriz[1],
     );
@@ -290,7 +290,9 @@ void main() {
         matching: find.byType(Scrollable),
       ),
     );
-    lista.position.jumpTo(0);
+    // La lista va al revés (lo último junto al redactor): el principio del
+    // chat está al final del desplazamiento.
+    lista.position.jumpTo(lista.position.maxScrollExtent);
     await tester.pumpAndSettle();
     final primero = find.textContaining('Empezamos por el lado oeste');
     expect(primero, findsOneWidget);

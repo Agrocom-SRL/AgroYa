@@ -115,7 +115,7 @@ import '../red/cliente_http.dart';
 import '../red/fuente_solicitudes.dart';
 import '../chat/data/chat_demo.dart';
 import '../chat/data/chat_red.dart';
-import '../chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import '../verificacion/data/verificacion_demo.dart';
 import '../verificacion/data/verificacion_red.dart';
 import '../verificacion/domain/verificacion_repositorio.dart';
