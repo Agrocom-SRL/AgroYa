@@ -286,11 +286,9 @@ void main() {
       expect(vuelta.departamentosTrabajo, ['07', '09']);
       expect(vuelta.tiposAplicacionExcluidos, ['desecante']);
       expect(vuelta.nuevasSolicitudes, isTrue);
-      expect(
-        json.keys,
-        ['nuevas_solicitudes'],
-        reason: 'las categorías booleanas salieron del servidor (ADR 0099)',
-      );
+      expect(json.keys, [
+        'nuevas_solicitudes',
+      ], reason: 'las categorías booleanas salieron del servidor (ADR 0099)');
     });
 
     test('sin departamentos declarados el filtro viaja como null', () {
