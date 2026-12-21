@@ -227,6 +227,78 @@ void main() {
       },
     );
 
+    test(
+      'EstadoCuentaRed: con documentos_por_subir no compensa lo que está en revisión',
+      () async {
+        var leidos = 0;
+        final repo = EstadoCuentaRed(
+          () async => {
+            'datos': {
+              'estado': 'pendiente',
+              'documentos_faltantes': ['selfie', 'cedula_anverso'],
+              'documentos_por_subir': ['cedula_anverso'],
+              'siguiente_paso': 'subir_documentos',
+            },
+          },
+          leerPasos: () async {
+            leidos++;
+            return null;
+          },
+          leerPasosDelDron: () async {
+            leidos++;
+            return null;
+          },
+        );
+        final e = await repo.cargar();
+        expect(leidos, 0);
+        expect(e.requisitos, ['cedula_anverso']);
+        expect(e.enviadosEnRevision, ['selfie']);
+      },
+    );
+
+    test(
+      'EstadoCuentaRed: el operador con todo subido lee solo el paso del dron',
+      () async {
+        final repo = EstadoCuentaRed(
+          () async => {
+            'datos': {
+              'estado': 'pendiente',
+              'documentos_por_subir': <String>[],
+              'siguiente_paso': 'en_revision',
+            },
+          },
+          leerPasosDelDron: () async => {'siguiente_paso': 'registrar_dron'},
+        );
+        final e = await repo.cargar();
+        expect(e.requisitos, ['registrar_dron']);
+      },
+    );
+
+    test(
+      'EstadoCuentaRed: servidor anterior (sin siguiente_paso) lee los pasos',
+      () async {
+        var leidos = 0;
+        final repo = EstadoCuentaRed(
+          () async => {
+            'datos': {
+              'estado': 'pendiente',
+              'documentos_faltantes': ['selfie'],
+            },
+          },
+          leerPasos: () async {
+            leidos++;
+            return {
+              'siguiente_paso': 'en_revision',
+              'documentos_por_subir': <String>[],
+            };
+          },
+        );
+        final e = await repo.cargar();
+        expect(leidos, 1);
+        expect(e.enRevisionPorLaOficina, isTrue);
+      },
+    );
+
     test('EstadoCuentaRed: si los pasos fallan vale mis-datos', () async {
       final repo = EstadoCuentaRed(
         () async => {
