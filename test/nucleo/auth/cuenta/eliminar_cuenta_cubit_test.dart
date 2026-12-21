@@ -1,16 +1,17 @@
-// «Eliminar mi cuenta» (ADR 0047): impedimentos, confirmación con el código
+// «Eliminar mi cuenta» (ADR 0047): pendientes, confirmación con el código
 // y «Conservar mi cuenta» en la gracia.
 
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/ajustes_seguridad_cubit.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/baja_trabajos_cubit.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final ahora = DateTime.utc(2026, 11, 27, 12);
 
-  test('sin impedimentos queda listo para pedir la eliminación', () async {
+  test('sin pendientes queda listo para pedir la eliminación', () async {
     final c = EliminarCuentaCubit(CuentaSeguridadDemo(ahora: () => ahora));
     await c.cargar();
     expect(c.state.etapa, EtapaEliminar.listo);
@@ -19,19 +20,65 @@ void main() {
     await c.close();
   });
 
-  test('con impedimentos la consulta los lista', () async {
+  const servicio = PendienteEliminacion(
+    motivo: MotivoPendiente.servicioEnCurso,
+    accion: AccionPendiente.darDeBajaTrabajos,
+  );
+
+  test('con pendientes la consulta los lista', () async {
     final c = EliminarCuentaCubit(
-      CuentaSeguridadDemo(
-        impedimentos: const [ImpedimentoEliminacion.servicioEnCurso],
-        ahora: () => ahora,
-      ),
+      CuentaSeguridadDemo(pendientes: const [servicio], ahora: () => ahora),
     );
     await c.cargar();
     expect(c.state.consulta!.bloqueada, isTrue);
-    expect(c.state.consulta!.impedimentos, [
-      ImpedimentoEliminacion.servicioEnCurso,
-    ]);
+    expect(c.state.consulta!.pendientes, [servicio]);
     await c.close();
+  });
+
+  test('el 409 muestra sus pendientes sin otra lectura', () async {
+    final c = EliminarCuentaCubit(CuentaSeguridadDemo(ahora: () => ahora));
+    await c.cargar();
+    c.mostrarPendientes(const [servicio]);
+    expect(c.state.etapa, EtapaEliminar.listo);
+    expect(c.state.consulta!.pendientes, [servicio]);
+    await c.close();
+  });
+
+  group('baja masiva', () {
+    test('la vista previa trae la penalización sumada', () async {
+      final b = BajaTrabajosCubit(CuentaSeguridadDemo(trabajosEnCurso: 2));
+      await b.cargar();
+      expect(b.state.etapa, EtapaBaja.listo);
+      expect(b.state.vista!.trabajos, 2);
+      expect(b.state.vista!.puntos, 2);
+      await b.close();
+    });
+
+    test('no envía un motivo corto; con uno válido da de baja y quita el '
+        'pendiente', () async {
+      final repo = CuentaSeguridadDemo(
+        pendientes: const [servicio],
+        trabajosEnCurso: 2,
+      );
+      final b = BajaTrabajosCubit(repo);
+      await b.cargar();
+      await b.confirmar('corto');
+      expect(b.state.etapa, EtapaBaja.listo);
+      await b.confirmar('Dejo de operar en la plataforma.');
+      expect(b.state.etapa, EtapaBaja.hecha);
+      expect(b.state.dadosDeBaja, [1, 2]);
+      expect((await repo.consultarEliminacion()).bloqueada, isFalse);
+      await b.close();
+    });
+
+    test('una falla del servidor vuelve a listo con la falla', () async {
+      final b = BajaTrabajosCubit(_BajaQueFalla());
+      await b.cargar();
+      await b.confirmar('Dejo de operar en la plataforma.');
+      expect(b.state.etapa, EtapaBaja.listo);
+      expect(b.state.falla, isA<CuentaSinConexion>());
+      await b.close();
+    });
   });
 
   test('la confirmación por código registra la solicitud', () async {
@@ -99,4 +146,12 @@ class _SinRed extends CuentaSeguridadDemo {
 
   @override
   Future<PerfilSeguridad> perfil() async => throw const CuentaSinConexion();
+}
+
+class _BajaQueFalla extends CuentaSeguridadDemo {
+  _BajaQueFalla() : super(trabajosEnCurso: 1);
+
+  @override
+  Future<List<int>> darDeBajaTrabajos({required String motivo}) async =>
+      throw const CuentaSinConexion();
 }

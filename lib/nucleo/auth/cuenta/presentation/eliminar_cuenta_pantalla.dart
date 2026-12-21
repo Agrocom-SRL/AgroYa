@@ -14,6 +14,7 @@ import '../../../ui/componentes/pagina_perfil_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
+import 'baja_trabajos_hoja.dart';
 import 'eliminar_cuenta_cubit.dart';
 import 'flujo_codigo_cubit.dart';
 import 'flujo_codigo_vista.dart';
@@ -88,7 +89,7 @@ class _Cuerpo extends StatelessWidget {
           case EtapaEliminar.enviando:
             final consulta = estado.consulta;
             if (consulta != null && consulta.bloqueada) {
-              return _Bloqueada(consulta.impedimentos);
+              return _Bloqueada(consulta.pendientes);
             }
             return _Explicacion(estado: estado);
         }
@@ -97,10 +98,12 @@ class _Cuerpo extends StatelessWidget {
   }
 }
 
+/// La pantalla de bloqueo (ADR 0099 §D de `agroya-web`): cada pendiente con
+/// su texto y, si la API ofrece una acción propia, su botón.
 class _Bloqueada extends StatelessWidget {
-  const _Bloqueada(this.impedimentos);
+  const _Bloqueada(this.pendientes);
 
-  final List<ImpedimentoEliminacion> impedimentos;
+  final List<PendienteEliminacion> pendientes;
 
   @override
   Widget build(BuildContext context) {
@@ -114,11 +117,11 @@ class _Bloqueada extends StatelessWidget {
           detalle: l10n.cuentaEliminarBloqueadaDetalle,
         ),
         const SizedBox(height: PaginaPerfilCampo.separacion),
-        for (final i in impedimentos)
+        for (final i in pendientes)
           Padding(
             padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
             child: TarjetaPaginaCampo(
-              key: Key('impedimento-${i.codigo}'),
+              key: Key('pendiente-${i.motivo.codigo}'),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -131,14 +134,22 @@ class _Bloqueada extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          TextosCuentaSeguridad.impedimento(l10n, i).titulo,
+                          TextosCuentaSeguridad.pendiente(l10n, i).titulo,
                           style: EscalaPaginaCampo.tituloFila(context),
                         ),
                         const SizedBox(height: EspaciadoCampo.xs),
                         Text(
-                          TextosCuentaSeguridad.impedimento(l10n, i).salida,
+                          TextosCuentaSeguridad.pendiente(l10n, i).salida,
                           style: EscalaPaginaCampo.secundario(context),
                         ),
+                        if (i.accion == AccionPendiente.darDeBajaTrabajos) ...[
+                          const SizedBox(height: EspaciadoCampo.m),
+                          OutlinedButton(
+                            key: const Key('pendiente-dar-de-baja'),
+                            onPressed: () => _darDeBaja(context),
+                            child: Text(l10n.cuentaBajaBoton),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -149,6 +160,17 @@ class _Bloqueada extends StatelessWidget {
       ],
     );
   }
+}
+
+Future<void> _darDeBaja(BuildContext context) async {
+  final cubit = context.read<EliminarCuentaCubit>();
+  final repositorio = context.read<CuentaSeguridadRepositorio>();
+  final hecha = await mostrarHojaInferiorCampo<bool>(
+    context: context,
+    builder: (_) => HojaBajaTrabajos(repositorio: repositorio),
+  );
+  // Con la baja hecha, la lista de pendientes cambió: se vuelve a leer.
+  if (hecha == true && !cubit.isClosed) await cubit.cargar();
 }
 
 class _Explicacion extends StatelessWidget {
@@ -362,10 +384,10 @@ class _HojaConfirmarEliminacionState extends State<HojaConfirmarEliminacion> {
             if (e.etapa == EtapaCodigo.listo &&
                 e.resultado is EliminacionCuenta) {
               cubit.registrarSolicitud(e.resultado! as EliminacionCuenta);
-            } else if (e.falla is CuentaEliminacionBloqueada) {
-              // Algo cambió desde la última lectura: la pantalla de atrás
-              // vuelve a leer y explica los motivos nuevos.
-              cubit.cargar();
+            } else if (e.falla case final CuentaEliminacionBloqueada b) {
+              // Algo cambió desde la última lectura: el 409 trae la misma
+              // lista de pendientes y la pantalla de atrás la muestra.
+              cubit.mostrarPendientes(b.pendientes);
               Navigator.of(context).pop();
             }
           },
