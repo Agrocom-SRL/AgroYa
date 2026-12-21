@@ -21,7 +21,7 @@ import 'package:agroya/nucleo/ui/componentes/ilustracion_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_avisos_pantalla.dart';
@@ -128,7 +128,7 @@ void main() {
       false,
     ),
     'detalle': (
-      () => SolicitudDetallePantalla(
+      () => SolicitudAbiertaPantalla(
         solicitud: entorno.almacenNegociacion.solicitudes.firstWhere(
           (s) => s.id == 1,
         ),

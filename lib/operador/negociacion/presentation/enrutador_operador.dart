@@ -18,7 +18,7 @@ import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 
 /// A qué pantalla lleva un destino. Es la decisión pura del enrutador.
 enum PantallaDestino {
@@ -238,7 +238,7 @@ class EnrutadorOperador {
 
   Future<void> abrirSolicitud(SolicitudAbierta solicitud) => _empujar(
     paraSolicitud(solicitud) == PantallaDestino.detalleSolicitud
-        ? SolicitudDetallePantalla(solicitud: solicitud)
+        ? SolicitudAbiertaPantalla(solicitud: solicitud)
         : NegociacionPantalla(solicitudId: solicitud.id, solicitud: solicitud),
   );
 

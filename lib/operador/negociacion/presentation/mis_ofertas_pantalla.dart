@@ -23,7 +23,7 @@ import 'package:agroya/operador/negociacion/presentation/mercado_en_espera.dart'
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/refresco_por_bus.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 
 /// La pestaña «Ofertas» (pantalla 16): una tarjeta por negociación con lo
 /// último que pidió el cliente y lo último que ofreciste. La que espera tu
@@ -109,7 +109,7 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
     final ofertas = context.read<MisOfertasCubit>();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SolicitudDetallePantalla(solicitud: s),
+        builder: (_) => SolicitudAbiertaPantalla(solicitud: s),
       ),
     );
     if (!mounted) return;

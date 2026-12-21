@@ -10,7 +10,7 @@ import 'package:agroya/operador/negociacion/presentation/lista_solicitudes_merca
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +76,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byType(SolicitudDetallePantalla), findsOneWidget);
+    expect(find.byType(SolicitudAbiertaPantalla), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

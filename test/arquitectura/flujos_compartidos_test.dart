@@ -32,10 +32,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/solicitudes/domain/destino_cliente.dart',
     'operador/negociacion/presentation/enrutador_operador.dart',
   ],
-  'SolicitudDetallePantalla': [
-    'cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart',
-    'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
-  ],
   '_Cargando': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
@@ -58,7 +54,7 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/seguimiento/presentation/seguimiento_pantalla.dart',
     'cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart',
     'operador/contratos/presentation/contrato_pantalla.dart',
-    'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
+    'operador/negociacion/presentation/solicitud_abierta_pantalla.dart',
     'operador/perfil/presentation/perfil_pantalla.dart',
   ],
   '_Cuerpo': [
@@ -73,10 +69,6 @@ const _deudaClasesGemelas = <String, List<String>>{
   '_Encabezado': [
     'cliente/solicitar/presentation/solicitar_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
-  ],
-  '_FilaDato': [
-    'cliente/propiedades/presentation/propiedad_detalle_pantalla.dart',
-    'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
   ],
   '_Formulario': [
     'cliente/problema/presentation/reportar_problema_pantalla.dart',
@@ -102,7 +94,7 @@ const _deudaClasesGemelas = <String, List<String>>{
   '_Pie': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
-    'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
+    'operador/negociacion/presentation/solicitud_abierta_pantalla.dart',
   ],
   '_Saludo': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
@@ -110,7 +102,7 @@ const _deudaClasesGemelas = <String, List<String>>{
   ],
   '_Terreno': [
     'cliente/solicitar/presentation/nueva_propiedad_pantalla.dart',
-    'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
+    'operador/negociacion/presentation/solicitud_abierta_pantalla.dart',
   ],
   '_Vista': [
     'cliente/contactos/presentation/contactos_pantalla.dart',
@@ -121,13 +113,13 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/solicitar/presentation/nueva_propiedad_pantalla.dart',
     'cliente/solicitudes/presentation/historial_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
-    'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
+    'operador/negociacion/presentation/solicitud_abierta_pantalla.dart',
   ],
   '_VistaState': [
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
     'cliente/solicitar/presentation/nueva_propiedad_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
-    'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
+    'operador/negociacion/presentation/solicitud_abierta_pantalla.dart',
   ],
 };
 

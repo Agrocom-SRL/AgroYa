@@ -5,7 +5,7 @@
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -68,7 +68,7 @@ void main() {
         (s) => s.id == 1,
       ),
     ),
-    'detalle': () => SolicitudDetallePantalla(
+    'detalle': () => SolicitudAbiertaPantalla(
       reloj: relojFijo,
       solicitud: entorno.almacenNegociacion.solicitudes.firstWhere(
         (s) => s.id == 3,
