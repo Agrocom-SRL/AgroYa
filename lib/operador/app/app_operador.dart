@@ -18,6 +18,7 @@ import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambi
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/negociacion/data/sonido_alerta_audio.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
@@ -30,7 +31,6 @@ import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.da
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
 import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
 import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
@@ -287,6 +287,7 @@ class _ShellOperadorState extends State<ShellOperador> {
           0 =>
             widget.conCuenta
                 ? PuertaAprobacion(
+                    cubit: _estadoCuenta,
                     siAprobada: (mapa) => ConAvisoDePermisosAlarma(
                       evaluador: EvaluadorDePermisosDeAlarma(
                         PlataformaDeAlarmaReal(),

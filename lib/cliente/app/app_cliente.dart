@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/hoja_cuenta_en_revision.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -230,6 +232,22 @@ class _ShellClienteState extends State<ShellCliente> {
   /// «Ver mi solicitud» lo cierra y abre el detalle (desde donde se ven las
   /// ofertas) y «Volver al inicio» lo cierra sobre la pestaña Inicio.
   Future<void> _publicarLote({Lote? lote}) async {
+    // La cuenta que el servidor todavía no aprobó no publica (ADR 0058):
+    // la hoja lo explica y lleva al Estado de cuenta, sin llenar el
+    // formulario en vano. El servidor decide (`puede_publicar`); sin dato,
+    // deja seguir y el servidor responde `403 cuenta_no_aprobada`.
+    final servidor = _estadoCuenta?.state;
+    if (servidor != null &&
+        servidor.aprobacion != null &&
+        !servidor.aprobada &&
+        !servidor.puedePublicar) {
+      await mostrarHojaCuentaEnRevision(
+        context,
+        detalle: AppLocalizations.of(context).cuentaEnRevisionPublicar,
+        alVerEstado: () => unawaited(EstadoCuentaPantalla.abrir(context)),
+      );
+      return;
+    }
     final navegador = Navigator.of(context);
     final estado = _inicio.state;
     final cuenta = estado is InicioClienteListo
@@ -306,15 +324,20 @@ class _ShellClienteState extends State<ShellCliente> {
       cuerpo: ConBannerDeRed(
         servicio: _conectividad,
         child: switch (_indice) {
-          0 => BlocProvider.value(
-            value: _inicio,
-            child: InicioClientePantalla(
-              alSolicitar: _publicarLote,
-              alVerServicios: () => setState(() => _indice = 2),
-              alVerLotes: () => setState(() => _indice = 1),
-              alVerCampo: _verPropiedad,
-              alVerPerfil: () => setState(() => _indice = 3),
-              estadoCuenta: _estadoCuenta,
+          // Mientras le falte algo para operar, la raíz es el estado de la
+          // cuenta (ADR 0060, fase 2).
+          0 => PuertaAprobacion(
+            cubit: _estadoCuenta,
+            child: BlocProvider.value(
+              value: _inicio,
+              child: InicioClientePantalla(
+                alSolicitar: _publicarLote,
+                alVerServicios: () => setState(() => _indice = 2),
+                alVerLotes: () => setState(() => _indice = 1),
+                alVerCampo: _verPropiedad,
+                alVerPerfil: () => setState(() => _indice = 3),
+                estadoCuenta: _estadoCuenta,
+              ),
             ),
           ),
           1 => PropiedadesPantalla(

@@ -14,8 +14,8 @@ import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terr
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
-import 'package:agroya/operador/cuenta/presentation/hoja_cuenta_en_revision.dart';
-import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/hoja_cuenta_en_revision.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';

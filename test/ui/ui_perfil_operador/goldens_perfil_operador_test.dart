@@ -11,6 +11,9 @@
 import 'dart:io';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
@@ -23,7 +26,6 @@ import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart
 import 'package:agroya/operador/cuenta/presentation/documento_detalle_pantalla.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart';
-import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
 import 'package:agroya/operador/di/dependencias_proveedor.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
@@ -51,24 +53,21 @@ const _variantes = [
 String _sufijo(Size t, double escala) =>
     '${t.width.toInt()}x${t.height.toInt()}_x${escala.toInt()}';
 
-/// Cuenta en revisión con los documentos por subir: la que ve la pestaña Mapa.
-final _cuentaPorCompletar = CuentaProveedorDemo(
-  estado: const EstadoCuentaProveedor(
-    proveedorId: 1,
+/// Cuenta en revisión con los documentos por subir: la que ve la pestaña
+/// Mapa. La lee el `EstadoCuentaCubit` común (ADR 0060, fase 2).
+class _CuentaPorCompletar implements EstadoCuentaRepositorio {
+  const _CuentaPorCompletar();
+
+  @override
+  Future<EstadoCuenta> cargar() async => const EstadoCuenta(
     aprobacion: EstadoAprobacion.pendiente,
-    siguientePaso: SiguientePasoProveedor.subirDocumentos,
-    documentosFaltantes: [
-      TipoDocumentoProveedor.selfie,
-      TipoDocumentoProveedor.cedulaAnverso,
-      TipoDocumentoProveedor.cedulaReverso,
-    ],
-    aptoParaOfertas: false,
-    disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
-    disponibilidadEmpresa: EstadoDisponibilidad(
-      valor: Disponibilidad.disponible,
-    ),
-  ),
-);
+    siguientePaso: 'subir_documentos',
+    documentosFaltantes: ['selfie', 'cedula_anverso', 'cedula_reverso'],
+    documentosPorSubir: ['selfie', 'cedula_anverso', 'cedula_reverso'],
+    puedeOfertar: false,
+    recibeSolicitudes: false,
+  );
+}
 
 /// Cuenta en revisión con la selfie en revisión, el anverso de la cédula
 /// rechazado con motivo y el reverso por subir. Los enviados muestran su
@@ -277,11 +276,12 @@ void main() {
         proveedor: DatosDemo(reloj: _ahora).proveedores.first,
       ),
     ),
-    'estado_cuenta_operador': () =>
-        RepositoryProvider<CuentaProveedorRepositorio>.value(
-          value: _cuentaPorCompletar,
-          child: const Scaffold(body: PuertaAprobacion(child: SizedBox())),
-        ),
+    'estado_cuenta_operador': () => Scaffold(
+      body: PuertaAprobacion(
+        cubit: EstadoCuentaCubit(const _CuentaPorCompletar())..cargar(),
+        child: const SizedBox(),
+      ),
+    ),
   };
 
   for (final MapEntry(key: nombre, value: pantalla) in pantallas.entries) {

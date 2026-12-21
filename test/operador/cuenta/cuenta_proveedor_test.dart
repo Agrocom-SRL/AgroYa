@@ -8,7 +8,6 @@ import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
-import 'package:agroya/operador/cuenta/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:dio/dio.dart';
@@ -247,81 +246,6 @@ void main() {
           .de('PUT', '/api/proveedores/mi/disponibilidad')
           .single;
       expect(p.cuerpo, {'disponibilidad': 'en_trabajo'});
-    });
-  });
-
-  group('EstadoCuentaCubit', () {
-    test('en revisión no puede ver el mapa; aprobado sí', () async {
-      final repo = CuentaProveedorDemo(estado: _pendiente);
-      final c = EstadoCuentaCubit(repo);
-      await c.cargar();
-      expect(c.state, isA<EstadoCuentaListo>());
-      expect((c.state as EstadoCuentaListo).cuenta.puedeVerMapa, isFalse);
-    });
-
-    test('reenviar tras un rechazo vuelve a pendiente', () async {
-      final repo = CuentaProveedorDemo(
-        estado: const EstadoCuentaProveedor(
-          proveedorId: 1,
-          aprobacion: EstadoAprobacion.rechazado,
-          documentosFaltantes: [],
-          aptoParaOfertas: false,
-          disponibilidad: EstadoDisponibilidad(
-            valor: Disponibilidad.disponible,
-          ),
-          disponibilidadEmpresa: EstadoDisponibilidad(
-            valor: Disponibilidad.disponible,
-          ),
-        ),
-      );
-      final c = EstadoCuentaCubit(repo);
-      await c.cargar();
-      await c.reenviar(mensajeSinRed: 'sin red');
-      expect(
-        (c.state as EstadoCuentaListo).cuenta.aprobacion,
-        EstadoAprobacion.pendiente,
-      );
-    });
-
-    // Antes solo se atrapaban `SinConexion` y `OperacionRechazada`: ante
-    // otra falla el refresco terminaba con `actualizando: true` pegado.
-    test('una falla inesperada al actualizar apaga actualizando', () async {
-      final repo = _CuentaQueFalla(StateError('respuesta inesperada'));
-      final c = EstadoCuentaCubit(repo);
-      await c.cargar();
-      expect(c.state, isA<EstadoCuentaListo>());
-
-      repo.fallar = true;
-      await c.actualizar();
-      expect(c.state, isA<EstadoCuentaListo>());
-      expect((c.state as EstadoCuentaListo).actualizando, isFalse);
-      await c.close();
-    });
-
-    test('reenviar apaga reenviando si la lectura posterior falla', () async {
-      final repo = _CuentaQueFalla(StateError('respuesta inesperada'));
-      final c = EstadoCuentaCubit(repo);
-      await c.cargar();
-
-      repo.fallar = true;
-      await c.reenviar(mensajeSinRed: 'sin red');
-      expect(c.state, isA<EstadoCuentaListo>());
-      expect((c.state as EstadoCuentaListo).reenviando, isFalse);
-      await c.close();
-    });
-
-    test('una falla inesperada al cargar muestra el error', () async {
-      final repo = _CuentaQueFalla(StateError('respuesta inesperada'))
-        ..fallar = true;
-      final c = EstadoCuentaCubit(repo);
-      await c.cargar();
-      expect(
-        c.state,
-        isA<EstadoCuentaError>()
-            .having((e) => e.sinRed, 'sin red', isFalse)
-            .having((e) => e.mensaje, 'mensaje', isNull),
-      );
-      await c.close();
     });
   });
 
@@ -575,18 +499,4 @@ class _CuentaSinRed implements CuentaProveedorRepositorio {
   @override
   Future<EstadoDisponibilidad> cambiarDisponibilidad(Disponibilidad valor) =>
       throw const SinConexion();
-}
-
-/// Cuenta demo cuyo `estado()` lanza una falla que no es de red ni rechazo.
-class _CuentaQueFalla extends CuentaProveedorDemo {
-  _CuentaQueFalla(this._falla) : super(estado: _pendiente);
-
-  final Object _falla;
-  bool fallar = false;
-
-  @override
-  Future<EstadoCuentaProveedor> estado() async {
-    if (fallar) throw _falla;
-    return super.estado();
-  }
 }

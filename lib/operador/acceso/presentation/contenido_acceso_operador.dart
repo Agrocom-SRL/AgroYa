@@ -3,6 +3,7 @@ import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/operador/acceso/presentation/portada_operador_pantalla.dart';
+import 'package:agroya/operador/cuenta/presentation/requisitos_cuenta_operador.dart';
 
 /// La presentación del primer uso del operador (ADR 0060, fase 1b): qué
 /// solicitudes recibe, cómo ofrece su precio y cómo cobra. La pantalla es la
@@ -36,4 +37,5 @@ final configuracionOperador = ConfiguracionDeApp(
   rol: RolApp.operador,
   portada: contenidoPortadaOperador,
   onboarding: contenidoOnboardingOperador,
+  estadoCuenta: contenidoEstadoCuentaOperador,
 );

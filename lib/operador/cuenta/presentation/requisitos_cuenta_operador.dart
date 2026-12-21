@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/contenido_estado_cuenta.dart';
+import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/cuenta/presentation/documento_detalle_pantalla.dart';
+import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
+import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
+
+/// Lo que el operador aporta al estado de la cuenta (ADR 0060, fase 2): cada
+/// documento abre su pantalla; sin dron, el formulario del dron; con el dron
+/// sin fotos, «Mis drones», donde se abre el dron para agregarlas. Tras un
+/// rechazo, se reenvía a revisión con `POST /api/proveedores/mi/reenviar`.
+final contenidoEstadoCuentaOperador = ContenidoEstadoCuenta(
+  abrirRequisito: _abrir,
+  reenviarARevision: (context) =>
+      context.read<CuentaProveedorRepositorio>().reenviarARevision(),
+);
+
+Future<void> _abrir(BuildContext context, String requisito) async {
+  final tipo = TipoDocumentoProveedor.deCodigo(requisito);
+  if (tipo != null) return abrirDocumento(context, tipo);
+  final Widget? pantalla = switch (requisito) {
+    RequisitoCuenta.registrarDron => const DronFormularioPantalla(),
+    RequisitoCuenta.subirFotosDron => const DronesPantalla(),
+    _ => null,
+  };
+  if (pantalla == null) return;
+  await Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
+}

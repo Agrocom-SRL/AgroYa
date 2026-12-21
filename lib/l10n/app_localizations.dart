@@ -6913,12 +6913,6 @@ abstract class AppLocalizations {
   /// **'Tu cuenta está suspendida'**
   String get cuentaSuspendidaTitulo;
 
-  /// No description provided for @cuentaEnRevisionDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Un administrador revisa tus datos y documentos. Mientras tanto puedes ver el mapa y las solicitudes, pero todavía no puedes ofertar.'**
-  String get cuentaEnRevisionDetalle;
-
   /// No description provided for @cuentaEnRevisionOfertar.
   ///
   /// In es, this message translates to:
@@ -6931,18 +6925,6 @@ abstract class AppLocalizations {
   /// **'Ver estado de cuenta'**
   String get cuentaVerEstado;
 
-  /// No description provided for @cuentaRechazadaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Corrige lo que te indicamos, vuelve a subir lo que haga falta y envíala otra vez a revisión.'**
-  String get cuentaRechazadaDetalle;
-
-  /// No description provided for @cuentaSuspendidaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'No puedes ver el mapa ni ofertar mientras dure la suspensión. Escríbenos si necesitas ayuda.'**
-  String get cuentaSuspendidaDetalle;
-
   /// No description provided for @cuentaMotivo.
   ///
   /// In es, this message translates to:
@@ -6954,12 +6936,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Qué falta'**
   String get cuentaQueFalta;
-
-  /// No description provided for @cuentaNadaFalta.
-  ///
-  /// In es, this message translates to:
-  /// **'No te falta ningún documento. Te avisamos cuando te aprueben.'**
-  String get cuentaNadaFalta;
 
   /// No description provided for @cuentaFaltaDocumentoDetalle.
   ///
@@ -7020,12 +6996,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Estado de tu cuenta'**
   String get cuentaEstadoTitulo;
-
-  /// No description provided for @cuentaEstadoFaltanDocumentos.
-  ///
-  /// In es, this message translates to:
-  /// **'Faltan documentos'**
-  String get cuentaEstadoFaltanDocumentos;
 
   /// No description provided for @documentosTitulo.
   ///
@@ -8502,12 +8472,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Termina tu registro'**
   String get cuentaTerminaRegistroTitulo;
-
-  /// No description provided for @cuentaTerminaRegistroDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sube los documentos que faltan para que un administrador pueda aprobar tu cuenta.'**
-  String get cuentaTerminaRegistroDetalle;
 
   /// No description provided for @precioJustificacionEtiqueta.
   ///
@@ -12520,30 +12484,6 @@ abstract class AppLocalizations {
   /// **'Selfie y cédula por los dos lados'**
   String get verificacionFilaDetalle;
 
-  /// No description provided for @estadoCuentaClienteTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Estado de la cuenta'**
-  String get estadoCuentaClienteTitulo;
-
-  /// No description provided for @estadoCuentaClienteFalta.
-  ///
-  /// In es, this message translates to:
-  /// **'Te falta enviar'**
-  String get estadoCuentaClienteFalta;
-
-  /// No description provided for @estadoCuentaClienteAbrir.
-  ///
-  /// In es, this message translates to:
-  /// **'Completar verificación'**
-  String get estadoCuentaClienteAbrir;
-
-  /// No description provided for @estadoCuentaClienteSinRed.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin conexión. Conéctate para ver el estado de tu cuenta.'**
-  String get estadoCuentaClienteSinRed;
-
   /// No description provided for @verificacionBoton.
   ///
   /// In es, this message translates to:
@@ -14205,6 +14145,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ahora no'**
   String get versionNuevaAhoraNo;
+
+  /// No description provided for @estadoCuentaTerminaRegistroDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa lo que falta para que la oficina de AgroYa pueda aprobar tu cuenta.'**
+  String get estadoCuentaTerminaRegistroDetalle;
+
+  /// No description provided for @estadoCuentaPastillaFaltaAlgo.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta completar'**
+  String get estadoCuentaPastillaFaltaAlgo;
+
+  /// No description provided for @estadoCuentaEnRevisionOficinaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya enviaste todo lo que se pide. La oficina de AgroYa está revisando tu cuenta y no tienes que hacer nada más. Te avisamos cuando termine.'**
+  String get estadoCuentaEnRevisionOficinaDetalle;
+
+  /// No description provided for @estadoCuentaRechazadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Corrige lo que te indicamos y vuelve a subir lo que haga falta.'**
+  String get estadoCuentaRechazadaDetalle;
+
+  /// No description provided for @estadoCuentaSuspendidaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras dure la suspensión no puedes operar en AgroYa. Escríbenos si necesitas ayuda.'**
+  String get estadoCuentaSuspendidaDetalle;
+
+  /// No description provided for @estadoCuentaAprobadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está aprobada'**
+  String get estadoCuentaAprobadaTitulo;
+
+  /// No description provided for @estadoCuentaAprobadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya puedes usar todo en AgroYa.'**
+  String get estadoCuentaAprobadaDetalle;
+
+  /// No description provided for @estadoCuentaNadaFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'No te falta nada'**
+  String get estadoCuentaNadaFalta;
+
+  /// No description provided for @estadoCuentaNadaPorAhora.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por ahora'**
+  String get estadoCuentaNadaPorAhora;
+
+  /// No description provided for @estadoCuentaNadaPorAhoraDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'La oficina está revisando tu cuenta. No tienes que hacer nada más.'**
+  String get estadoCuentaNadaPorAhoraDetalle;
+
+  /// No description provided for @estadoCuentaSinDocumentosPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes documentos por subir.'**
+  String get estadoCuentaSinDocumentosPendientes;
+
+  /// No description provided for @estadoCuentaEnviadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviado. La oficina lo está revisando.'**
+  String get estadoCuentaEnviadoDetalle;
+
+  /// No description provided for @estadoCuentaDocumentoIdentidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento de identidad'**
+  String get estadoCuentaDocumentoIdentidad;
+
+  /// No description provided for @cuentaEnRevisionPublicar.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás publicar solicitudes cuando la oficina apruebe tu cuenta. Mientras tanto puedes ver tus propiedades y preparar lo que necesites.'**
+  String get cuentaEnRevisionPublicar;
+
+  /// No description provided for @estadoCuentaVer.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de tu cuenta'**
+  String get estadoCuentaVer;
+
+  /// No description provided for @estadoCuentaVerDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu aprobación y lo que falta'**
+  String get estadoCuentaVerDetalle;
 }
 
 class _AppLocalizationsDelegate
