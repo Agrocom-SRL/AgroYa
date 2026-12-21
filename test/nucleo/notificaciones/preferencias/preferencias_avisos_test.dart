@@ -384,7 +384,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.guardados.single.silencio?.activo, isTrue);
       expect(
-        find.textContaining('No suena ningún aviso entre 22:00 y 06:00'),
+        find.textContaining('No suena ninguna notificación entre 22:00 y 06:00'),
         findsOneWidget,
       );
     });

@@ -9134,7 +9134,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosHorarioSilencioDetalle.
   ///
   /// In es, this message translates to:
-  /// **'No suena ningún aviso entre {desde} y {hasta}. Quedan en la campana.'**
+  /// **'No suena ninguna notificación entre {desde} y {hasta}. Quedan en la campana.'**
   String avisosHorarioSilencioDetalle(String desde, String hasta);
 
   /// No description provided for @avisosHorarioSilencioApagado.

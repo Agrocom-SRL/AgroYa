@@ -1785,7 +1785,7 @@
   "avisosCanalActivo": "Activo",
   "avisosCanalSilenciado": "Silenciado",
   "avisosHorarioSilencio": "Horario de silencio",
-  "avisosHorarioSilencioDetalle": "No suena ningún aviso entre {desde} y {hasta}. Quedan en la campana.",
+  "avisosHorarioSilencioDetalle": "No suena ninguna notificación entre {desde} y {hasta}. Quedan en la campana.",
   "@avisosHorarioSilencioDetalle": {"placeholders": {"desde": {"type": "String"}, "hasta": {"type": "String"}}},
   "avisosHorarioSilencioApagado": "Sin horario de silencio. Pon la hora y actívalo cuando quieras descansar.",
   "avisosHorarioDesde": "Desde",

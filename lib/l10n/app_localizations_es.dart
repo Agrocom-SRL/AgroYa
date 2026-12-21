@@ -5652,7 +5652,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String avisosHorarioSilencioDetalle(String desde, String hasta) {
-    return 'No suena ningún aviso entre $desde y $hasta. Quedan en la campana.';
+    return 'No suena ninguna notificación entre $desde y $hasta. Quedan en la campana.';
   }
 
   @override
