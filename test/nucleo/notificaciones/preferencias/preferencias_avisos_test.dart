@@ -341,7 +341,11 @@ void main() {
     late _Repo repo;
     late _Ajustes ajustes;
 
-    Future<void> abrir(WidgetTester tester, {bool android = true}) async {
+    Future<void> abrir(
+      WidgetTester tester, {
+      bool android = true,
+      SeccionPreferenciasDelRol? seccion,
+    }) async {
       tester.view.physicalSize = const Size(900, 2400);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
@@ -352,7 +356,11 @@ void main() {
           locale: const Locale('es'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: PreferenciasAvisosPantalla(repositorio: repo, ajustes: ajustes),
+          home: PreferenciasAvisosPantalla(
+            repositorio: repo,
+            ajustes: ajustes,
+            seccionDelRol: seccion,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -445,6 +453,26 @@ void main() {
         find.byKey(const Key('ajustes-sistema-cancelaciones')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('lo propio del rol va antes del interruptor general', (
+      tester,
+    ) async {
+      await abrir(
+        tester,
+        seccion: SeccionPreferenciasDelRol(
+          (_) => const Text('Solicitudes del rol', key: Key('seccion-rol')),
+        ),
+      );
+      final seccion = tester.getTopLeft(find.byKey(const Key('seccion-rol')));
+      final general = tester.getTopLeft(find.text('Recibir notificaciones'));
+      expect(seccion.dy, lessThan(general.dy));
+    });
+
+    testWidgets('sin sección del rol muestra solo lo común', (tester) async {
+      await abrir(tester);
+      expect(find.byKey(const Key('seccion-rol')), findsNothing);
+      expect(find.text('Recibir notificaciones'), findsOneWidget);
     });
 
     testWidgets('en iOS no hay enlace a canales', (tester) async {
