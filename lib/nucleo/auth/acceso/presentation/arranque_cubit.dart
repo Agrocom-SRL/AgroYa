@@ -61,9 +61,6 @@ class ArranqueEstado<S extends SesionDeAcceso> {
 
   @override
   int get hashCode => Object.hash(etapa, sesion, sesionVencida, reintentando);
-
-  @override
-  String toString() => 'ArranqueEstado($etapa, sesion: $sesion)';
 }
 
 /// Decide qué ve la persona al abrir la app y mantiene esa decisión mientras
