@@ -7,6 +7,7 @@ import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +30,7 @@ class _FallaUnaVez extends AccesoDemo {
   int registros = 0;
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) {
     registros++;

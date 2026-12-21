@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 
 import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
@@ -321,7 +322,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           paso: PasoRegistroCelular.listo,
           enviando: false,
           sesion: r.sesion,
-          falta: r.falta,
+          falta: r.siguiente,
         ),
       );
       // La cuenta ya existe: si el borrado falla se ignora.

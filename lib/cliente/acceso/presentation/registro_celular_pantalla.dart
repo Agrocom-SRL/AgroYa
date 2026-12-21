@@ -18,7 +18,9 @@ import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
-import 'lienzo_acceso.dart';
+import 'package:agroya/nucleo/auth/presentation/lienzo_acceso.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart'
+    show RolApp;
 import 'registro_celular_cubit.dart';
 
 /// Registro del cliente con celular verificado, sin usuario ni contraseña
@@ -173,6 +175,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
               }
             },
             child: LienzoAcceso(
+              rol: RolApp.cliente,
               foto: ImagenesCampo.perfilCliente,
               conVolver:
                   !widget.entrar ||

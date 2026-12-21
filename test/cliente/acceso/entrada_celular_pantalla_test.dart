@@ -10,6 +10,7 @@ import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -38,16 +39,16 @@ class _Acceso implements AccesoRepositorio {
   }
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async {
     registros.add(datos);
-    return RegistroConCelularResultado(
+    return RegistroClienteResultado(
       sesion: SesionCliente(
         nombre: '${datos.nombre} ${datos.apellido}',
         usuario: '',
       ),
-      falta: const [],
+      siguiente: const [],
     );
   }
 

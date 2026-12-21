@@ -8,6 +8,7 @@ import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
@@ -281,7 +282,7 @@ class _Acceso implements AccesoProveedorRepositorio {
   Future<SesionProveedor?> sesionActual() async => sesion;
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroProveedorResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) => throw UnimplementedError();
 

@@ -14,6 +14,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -32,16 +33,19 @@ class _Acceso implements AccesoRepositorio {
   int llamadas = 0;
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async {
     llamadas++;
     await puerta?.future;
     final f = falla;
     if (f != null) throw f;
-    return const RegistroConCelularResultado(
+    return const RegistroClienteResultado(
       sesion: SesionCliente(nombre: 'Ana Pérez', usuario: ''),
-      falta: [PasoPendienteRegistro.documento, PasoPendienteRegistro.correo],
+      siguiente: [
+        PasoPendienteRegistro.documento,
+        PasoPendienteRegistro.correo,
+      ],
     );
   }
 

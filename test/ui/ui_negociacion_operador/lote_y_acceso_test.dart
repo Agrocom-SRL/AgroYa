@@ -6,6 +6,7 @@ import 'package:agroya/l10n/app_localizations_es.dart';
 
 import 'dart:typed_data';
 
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
@@ -45,7 +46,7 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   }
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroProveedorResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) => throw UnimplementedError();
 

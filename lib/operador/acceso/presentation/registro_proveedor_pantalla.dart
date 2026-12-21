@@ -10,6 +10,7 @@ import 'package:agroya/nucleo/auth/cuenta/presentation/campo_otro_contacto.dart'
 import 'package:agroya/nucleo/auth/cuenta/presentation/paso_celular_vista.dart'
     show DestinoAcceso;
 import 'package:agroya/nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/operador/acceso/presentation/verificacion_celular_paso.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
@@ -20,7 +21,7 @@ import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/capa_enviando_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
-import 'package:agroya/operador/acceso/presentation/lienzo_acceso_operador.dart';
+import 'package:agroya/nucleo/auth/presentation/lienzo_acceso.dart';
 import 'package:agroya/nucleo/ui/componentes/indicador_pasos_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -493,7 +494,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       listener: (context, e) => _borrarPrerregistro(),
       builder: (context, estado) {
         if (!_nombreListo && estado.paso == PasoRegistro.cuenta) {
-          return LienzoAccesoOperador(
+          return LienzoAcceso(
+            rol: RolApp.operador,
             conVolver: true,
             desplazable: false,
             foto: ImagenesCampo.portadaOperador,
@@ -543,7 +545,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           child: PopScope(
             // Con la cuenta creada ya no se vuelve a los datos.
             canPop: !cuentaCreada && !estado.enviando,
-            child: LienzoAccesoOperador(
+            child: LienzoAcceso(
+              rol: RolApp.operador,
               desplazable: false,
               child: SafeArea(
                 top: false,

@@ -10,6 +10,7 @@ import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -105,7 +106,7 @@ void main() {
       expect(r.sesion.nombre, 'Rosa Ejemplo');
       expect(r.sesion.usuario, '');
       expect(r.sesion.telefono, '+591 70000000');
-      expect(r.falta, [
+      expect(r.siguiente, [
         PasoPendienteRegistro.documento,
         PasoPendienteRegistro.correo,
       ]);
@@ -146,7 +147,7 @@ void main() {
       red.servidor.responder('POST', _ruta, codigo: 201, cuerpo: cuerpo);
       sesion();
       final r = await acceso.registrarConCelular(_datos);
-      expect(r.falta, [
+      expect(r.siguiente, [
         PasoPendienteRegistro.documento,
         PasoPendienteRegistro.desconocido,
       ]);
@@ -340,7 +341,7 @@ void main() {
     test('cualquier token crea la cuenta', () async {
       final r = await demo.registrarConCelular(con('cualquiera'));
       expect(r.sesion.nombre, 'Rosa Ejemplo');
-      expect(r.falta, contains(PasoPendienteRegistro.documento));
+      expect(r.siguiente, contains(PasoPendienteRegistro.documento));
       expect(await demo.sesionActual(), r.sesion);
     });
 

@@ -6,9 +6,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
-import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -80,7 +80,7 @@ void main() {
     expect(r.sesion.nombre, 'Rosa Ejemplo');
     expect(r.sesion.usuario, '');
     expect(r.sesion.rol, 'proveedor');
-    expect(r.siguientePaso, SiguientePasoProveedor.subirDocumentos);
+    expect(r.siguiente, SiguientePasoProveedor.subirDocumentos);
     expect(red.tokens.token, '1|ficticio-sesion');
   });
 
@@ -112,7 +112,7 @@ void main() {
       cuerpo: _ok()..['siguiente_paso'] = 'huella',
     );
     final r = await acceso.registrarConCelular(_datos);
-    expect(r.siguientePaso, isNull);
+    expect(r.siguiente, isNull);
   });
 
   test('201 sin token es desconocida y no guarda nada', () async {
