@@ -196,7 +196,7 @@ void main() {
         await _irAlRegistro(tester);
         await _comparar(tester, 'registro_$modo');
 
-        // Nombre, casillas legales, celular y código: el servidor responde
+        // Nombre con las casillas legales, celular y código: el servidor responde
         // sin conexión y la pantalla ofrece «Reintentar».
         await tester.enterText(
           find.byKey(const Key('paso-nombre-nombre')),
@@ -207,9 +207,9 @@ void main() {
           'Roca Vaca',
         );
         await tester.pump();
-        await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
         await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+        await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
         await tester.enterText(
           find.byKey(const Key('paso-celular-correo')),
           'ana@example.com',
