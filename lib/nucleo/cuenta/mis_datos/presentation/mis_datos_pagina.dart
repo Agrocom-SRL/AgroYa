@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../marketplace/ui/boton_principal_marketplace.dart';
+import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
+import '../../../marketplace/dominio/falla.dart';
 import '../../../ui/componentes/componentes_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
@@ -18,11 +21,29 @@ import 'mis_datos_cubit.dart';
 /// sin notas ni candados (ADR 0056). Siempre abre, también con la cuenta sin
 /// aprobar. Con [DatosPersonalesRepositorio], cada fila lleva a su bloque
 /// (nombre; cédula y número celular); el correo lleva a su cambio con código. Al pie, «Eliminar cuenta».
+///
+/// La empresa de referencia opcional (ADR 0096) se ve en el grupo de la
+/// cuenta con la etiqueta de la app según [rol] («Razón social (opcional)»
+/// en el cliente, «Empresa (opcional)» en el operador, como en el registro)
+/// y, si el servidor la deja editar y hay [guardarEmpresa], se edita en una
+/// hoja.
 class MisDatosPagina extends StatelessWidget {
-  const MisDatosPagina({required this.leer, this.alCerrarSesion, super.key});
+  const MisDatosPagina({
+    required this.leer,
+    required this.rol,
+    this.guardarEmpresa,
+    this.alCerrarSesion,
+    super.key,
+  });
 
   /// La lectura de la app (red o demo).
   final Future<MisDatos> Function() leer;
+
+  /// La app que muestra la página: decide la etiqueta de la empresa.
+  final RolApp rol;
+
+  /// Guarda la empresa de referencia; `null` la borra. Sin él no se edita.
+  final Future<void> Function(String? empresa)? guardarEmpresa;
 
   /// Limpia la sesión local cuando la eliminación de la cuenta queda pedida.
   /// Sin él no se ofrece «Eliminar cuenta».
@@ -31,9 +52,20 @@ class MisDatosPagina extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => MisDatosCubit(leer)..cargar(),
-    child: _Vista(alCerrarSesion: alCerrarSesion),
+    child: _Vista(
+      alCerrarSesion: alCerrarSesion,
+      rol: rol,
+      guardarEmpresa: guardarEmpresa,
+    ),
   );
 }
+
+/// La etiqueta del campo de la empresa, la misma del registro.
+String etiquetaEmpresaMisDatos(AppLocalizations l10n, RolApp rol) =>
+    switch (rol) {
+      RolApp.cliente => l10n.registroEmpresaCliente,
+      RolApp.operador => l10n.registroEmpresaOperador,
+    };
 
 IconData _icono(ClaseDato clase) => switch (clase) {
   ClaseDato.nombre => Icons.person_outline_rounded,
@@ -46,9 +78,15 @@ IconData _icono(ClaseDato clase) => switch (clase) {
 };
 
 class _Vista extends StatelessWidget {
-  const _Vista({required this.alCerrarSesion});
+  const _Vista({
+    required this.alCerrarSesion,
+    required this.rol,
+    required this.guardarEmpresa,
+  });
 
   final VoidCallback? alCerrarSesion;
+  final RolApp rol;
+  final Future<void> Function(String? empresa)? guardarEmpresa;
 
   @override
   Widget build(BuildContext context) {
@@ -78,9 +116,37 @@ class _Vista extends StatelessWidget {
       };
     }
 
+    final etiquetaEmpresa = etiquetaEmpresaMisDatos(l10n, rol);
+
+    /// La fila de la empresa de referencia, en el grupo de la cuenta.
+    Widget? filaEmpresa(EmpresaMisDatos? empresa) {
+      if (empresa == null) return null;
+      final guardar = guardarEmpresa;
+      return FilaDatoCampo(
+        key: const Key('mis-datos-empresa-referencia'),
+        etiqueta: etiquetaEmpresa,
+        icono: Icons.storefront_outlined,
+        valor: empresa.valor,
+        alToque: empresa.editable && guardar != null
+            ? () async {
+                final guardado = await mostrarHojaInferiorCampo<bool>(
+                  context: context,
+                  builder: (_) => _HojaEmpresa(
+                    etiqueta: etiquetaEmpresa,
+                    inicial: empresa.valor,
+                    guardar: guardar,
+                  ),
+                );
+                if (guardado == true && context.mounted) await cubit.cargar();
+              }
+            : null,
+      );
+    }
+
     return BlocBuilder<MisDatosCubit, EstadoMisDatos>(
       builder: (context, estado) {
         final datos = estado.datos;
+        final empresa = filaEmpresa(datos?.empresa);
         return PaginaPerfilCampo(
           titulo: l10n.misDatosTitulo,
           etiquetaVolver: l10n.misDatosVolver,
@@ -134,6 +200,10 @@ class _Vista extends StatelessWidget {
                             valor: d.valor,
                             alToque: alTocar(d.clase),
                           ),
+                        if (empresa != null &&
+                            (g.titulo == TextosMisDatos.grupoCliente ||
+                                g.titulo == TextosMisDatos.grupoOperador))
+                          empresa,
                       ],
                     ),
                   ),
@@ -204,4 +274,95 @@ class _EnEliminacion extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Edita la empresa de referencia: vacía la borra. Cierra con `true` al
+/// guardar; un rechazo del servidor se muestra bajo el campo.
+class _HojaEmpresa extends StatefulWidget {
+  const _HojaEmpresa({
+    required this.etiqueta,
+    required this.inicial,
+    required this.guardar,
+  });
+
+  final String etiqueta;
+  final String? inicial;
+  final Future<void> Function(String? empresa) guardar;
+
+  @override
+  State<_HojaEmpresa> createState() => _HojaEmpresaState();
+}
+
+class _HojaEmpresaState extends State<_HojaEmpresa> {
+  late final _empresa = TextEditingController(text: widget.inicial ?? '');
+  bool _enviando = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _empresa.dispose();
+    super.dispose();
+  }
+
+  Future<void> _guardar() async {
+    final l10n = AppLocalizations.of(context);
+    final texto = _empresa.text.trim();
+    if (texto.length > largoMaximoEmpresaMisDatos) {
+      setState(
+        () => _error = l10n.registroCelularDemasiadoLargo(
+          largoMaximoEmpresaMisDatos,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _enviando = true;
+      _error = null;
+    });
+    try {
+      await widget.guardar(texto.isEmpty ? null : texto);
+      if (mounted) Navigator.of(context).pop(true);
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _enviando = false;
+        _error = e is OperacionRechazada && e.mensaje.trim().isNotEmpty
+            ? e.mensaje
+            : l10n.misDatosEmpresaErrorGuardar;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CampoFormularioMarketplace(
+            key: const Key('mis-datos-empresa-campo'),
+            etiqueta: widget.etiqueta,
+            controller: _empresa,
+            ayuda: l10n.misDatosEmpresaAyuda,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.organizationName],
+            errorServidor: _error,
+            enabled: !_enviando,
+            onFieldSubmitted: (_) => _guardar(),
+          ),
+          const SizedBox(height: EspaciadoCampo.l),
+          BotonPrincipalMarketplace(
+            key: const Key('mis-datos-empresa-guardar'),
+            texto: l10n.misDatosEmpresaGuardar,
+            enviando: _enviando,
+            onPressed: _enviando ? null : _guardar,
+          ),
+        ],
+      ),
+    );
+  }
 }

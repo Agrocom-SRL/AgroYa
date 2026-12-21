@@ -36,6 +36,13 @@ class MarketplaceHttp {
         return _mapa(r.data);
       });
 
+  /// Envía un `PATCH` (cambia solo los campos que llegan de un recurso propio).
+  Future<Map<String, dynamic>> parchar(String ruta, {Object? datos}) =>
+      proteger(() async {
+        final r = await _api.patch(ruta, data: datos);
+        return _mapa(r.data);
+      });
+
   /// Borra un recurso (`DELETE`); las respuestas `204` no traen cuerpo.
   Future<void> borrar(String ruta) => proteger(() async {
     await _api.delete(ruta);

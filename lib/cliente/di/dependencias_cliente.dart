@@ -388,8 +388,8 @@ class DependenciasCliente {
       reclamos: ReclamosRed(marketplace),
       moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosClienteRed(http),
-      // `mis-datos` no trae aún qué sigue del registro: lo completa la
-      // verificación (`siguiente_paso` y el estado de cada foto).
+      // `mis-datos` ya dice qué sigue y qué falta subir; la verificación
+      // solo se lee con un servidor anterior (v1.0.3) que no lo informa.
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
         leerPasos: () async {

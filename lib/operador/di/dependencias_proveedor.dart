@@ -164,11 +164,13 @@ class DependenciasProveedor {
     perfil: PerfilRed(http),
     fotoPerfil: FotoPerfilRed(http),
     misDatos: MisDatosProveedorRed(http),
-    // `mis-datos` no trae aún qué sigue del registro (`siguiente_paso`,
-    // `documentos_por_subir`): lo completa `GET /api/proveedores/mi`.
+    // `mis-datos` ya dice qué sigue y qué falta subir. `proveedores/mi`
+    // solo se lee con un servidor anterior (v1.0.3) o, con todo subido, para
+    // los pasos del dron, que `mis-datos` no informa.
     estadoCuenta: EstadoCuentaRed(
       () => http.obtener('/api/cuenta/mis-datos'),
       leerPasos: () => http.obtener('/api/proveedores/mi'),
+      leerPasosDelDron: () => http.obtener('/api/proveedores/mi'),
     ),
     datosPersonales: DatosPersonalesRed(http),
     soporte: SoporteRed(http),

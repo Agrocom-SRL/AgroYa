@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -7846,6 +7845,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get misDatosFilaDetalle => 'Lo que tu cuenta tiene registrado';
+
+  @override
+  String get misDatosEmpresaGuardar => 'Guardar';
+
+  @override
+  String get misDatosEmpresaAyuda =>
+      'Es un dato de referencia. Déjalo vacío si no tienes una.';
+
+  @override
+  String get misDatosEmpresaErrorGuardar =>
+      'No pudimos guardar. Vuelve a intentarlo.';
 
   @override
   String get datoSinRegistrar => 'Sin registrar';

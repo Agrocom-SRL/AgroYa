@@ -4,6 +4,11 @@ import '../../../nucleo/marketplace/demo/datos_demo.dart';
 import '../domain/mis_datos_repositorio.dart';
 
 class MisDatosClienteDemo implements MisDatosClienteRepositorio {
+  String? _empresa;
+
+  @override
+  Future<void> guardarEmpresa(String? empresa) async => _empresa = empresa;
+
   @override
   Future<MisDatos> cargar() async => mapearMisDatosCuenta({
     'tipo_cuenta': 'cliente',
@@ -29,7 +34,11 @@ class MisDatosClienteDemo implements MisDatosClienteRepositorio {
       'tipo': 'empresa',
       'razon_social': DatosDemo.clienteEmpresa,
       'documento_fiscal': '1029384027',
+      'empresa': _empresa,
     },
     'proveedor': null,
+    'edicion': {
+      'empresa': {'editable': true, 'motivo': null},
+    },
   });
 }

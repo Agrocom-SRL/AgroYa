@@ -3,7 +3,8 @@ import '../domain/mis_datos.dart';
 /// `datos` de `GET /api/cuenta/mis-datos` a los grupos de «Mis datos». Sirve
 /// a las dos apps: el servidor ya trae el bloque propio (`cliente` o
 /// `proveedor`). Sin sección de cuenta ni rol (ADR 0056): el estado se ve en
-/// el perfil. Empresa y documento fiscal solo para una empresa.
+/// el perfil. Empresa y documento fiscal solo para una empresa; la empresa
+/// de referencia opcional va aparte, en [MisDatos.empresa].
 MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
   String? texto(Object? v) {
     final t = v == null ? null : '$v'.trim();
@@ -20,8 +21,19 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
   final proveedor = mapa(datos['proveedor']);
   // Solo una empresa con operadores tiene razón social y documento fiscal.
   final proveedorEmpresa = proveedor?['tipo'] == 'tercero';
+  final edicionEmpresa = mapa(mapa(datos['edicion'])?['empresa']);
+  final empresa = texto((cliente ?? proveedor)?['empresa']);
 
   return MisDatos(
+    // Un servidor anterior no trae `edicion.empresa`: se muestra solo lo
+    // declarado, sin editar.
+    empresa: edicionEmpresa == null && empresa == null
+        ? null
+        : EmpresaMisDatos(
+            valor: empresa,
+            editable: edicionEmpresa?['editable'] == true,
+            motivo: texto(edicionEmpresa?['motivo']),
+          ),
     grupos: [
       GrupoDatosCuenta(
         titulo: TextosMisDatos.grupoIdentidad,

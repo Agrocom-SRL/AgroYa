@@ -81,32 +81,62 @@ List<String>? _porSubir(Map<dynamic, dynamic> pasos) {
 }
 
 /// Lee `mis-datos` con la función [leer] de cada app (devuelve el JSON con la
-/// clave `datos`) y, si la app la aporta, qué sigue del registro con
-/// [leerPasos] (el operador, `GET /api/proveedores/mi`; el cliente, la
-/// `verificacion` de `GET /api/verificacion`). Si esa segunda lectura falla,
-/// vale lo de `mis-datos`.
+/// clave `datos`). Un servidor que ya informa `siguiente_paso` y
+/// `documentos_por_subir` (agroya-web #666) basta: no hay segunda lectura.
+/// Con un servidor anterior (v1.0.3, sin esos campos), [leerPasos] completa
+/// qué sigue del registro como antes (el operador, `GET /api/proveedores/mi`;
+/// el cliente, la `verificacion` de `GET /api/verificacion`).
+///
+/// [leerPasosDelDron] (solo el operador) se lee únicamente cuando `mis-datos`
+/// dice `en_revision` con la cuenta pendiente: los pasos del dron
+/// (`registrar_dron`, `subir_fotos_dron`) solo los da `GET /api/proveedores/mi`.
+/// Si una lectura extra falla, vale lo de `mis-datos`.
 class EstadoCuentaRed implements EstadoCuentaRepositorio {
   EstadoCuentaRed(
     this._leer, {
     Future<Map<dynamic, dynamic>?> Function()? leerPasos,
-  }) : _leerPasos = leerPasos;
+    Future<Map<dynamic, dynamic>?> Function()? leerPasosDelDron,
+  }) : _leerPasos = leerPasos,
+       _leerPasosDelDron = leerPasosDelDron;
 
   final Future<Map<String, dynamic>> Function() _leer;
   final Future<Map<dynamic, dynamic>?> Function()? _leerPasos;
+  final Future<Map<dynamic, dynamic>?> Function()? _leerPasosDelDron;
+
+  static const _pasosDelDron = {
+    RequisitoCuenta.registrarDron,
+    RequisitoCuenta.subirFotosDron,
+  };
 
   @override
   Future<EstadoCuenta> cargar() async {
     final datos = (await _leer())['datos'];
     if (datos is! Map) return const EstadoCuenta();
-    Map<dynamic, dynamic>? pasos;
-    final leerPasos = _leerPasos;
-    if (leerPasos != null && !datos.containsKey('siguiente_paso')) {
-      try {
-        pasos = await leerPasos();
-      } on Object {
-        pasos = null;
+    if (datos.containsKey('siguiente_paso')) {
+      final estado = mapearEstadoCuenta(datos);
+      final leerDron = _leerPasosDelDron;
+      if (leerDron == null ||
+          datos['siguiente_paso'] != 'en_revision' ||
+          estado.aprobacion != EstadoAprobacion.pendiente) {
+        return estado;
       }
+      final paso = (await _intentar(leerDron))?['siguiente_paso'];
+      return _pasosDelDron.contains(paso)
+          ? mapearEstadoCuenta({...datos, 'siguiente_paso': paso})
+          : estado;
     }
+    final leerPasos = _leerPasos;
+    final pasos = leerPasos == null ? null : await _intentar(leerPasos);
     return mapearEstadoCuenta(datos, pasos: pasos);
+  }
+
+  static Future<Map<dynamic, dynamic>?> _intentar(
+    Future<Map<dynamic, dynamic>?> Function() leer,
+  ) async {
+    try {
+      return await leer();
+    } on Object {
+      return null;
+    }
   }
 }
