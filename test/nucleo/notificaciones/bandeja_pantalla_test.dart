@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
@@ -241,7 +242,14 @@ void main() {
     ) async {
       _pantallaAmplia(tester);
       final store = PreferenciasCanalesMemoria();
-      await tester.pumpWidget(_app(CanalesPantalla(store: store)));
+      await tester.pumpWidget(
+        _app(
+          CanalesPantalla(
+            store: store,
+            copiaCanalesDelAviso: CanalesDelAvisoMemoria(),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('canal-mensajes')));
       await tester.pumpAndSettle();
@@ -255,6 +263,25 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  testWidgets('apagar el sonido de la cuenta lo guarda en la copia local', (
+    tester,
+  ) async {
+    _pantallaAmplia(tester);
+    final copia = CanalesDelAvisoMemoria();
+    await tester.pumpWidget(
+      _app(
+        CanalesPantalla(
+          store: PreferenciasCanalesMemoria(),
+          copiaCanalesDelAviso: copia,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('canal-cuenta-sonido')));
+    await tester.pumpAndSettle();
+    expect(copia.valor, const CanalesDelAviso(sonido: false));
   });
 
   testWidgets('al desplazar hasta el final pide la página que sigue', (

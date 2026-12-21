@@ -8,6 +8,7 @@
 // Se regeneran con
 // `flutter test --update-goldens test/ui/ui_perfil_paginas/goldens_perfil_paginas_test.dart`.
 
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,6 +123,9 @@ void main() {
   matriz('apariencia', () => const AparienciaPantalla());
   matriz(
     'notificaciones_canales',
-    () => CanalesPantalla(store: PreferenciasCanalesMemoria()),
+    () => CanalesPantalla(
+      store: PreferenciasCanalesMemoria(),
+      copiaCanalesDelAviso: CanalesDelAvisoMemoria(),
+    ),
   );
 }

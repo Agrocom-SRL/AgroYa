@@ -48,7 +48,12 @@ class CanalesCubit extends Cubit<CanalesEstado> {
 
   Future<void> cargar() async {
     final p = await _store.leer();
-    final copia = await _canalesDelAviso.local.leer();
+    CanalesDelAviso copia;
+    try {
+      copia = await _canalesDelAviso.local.leer();
+    } on Object {
+      copia = const CanalesDelAviso();
+    }
     if (isClosed) return;
     emit(state.con(preferencias: p, canalesDelAviso: copia));
     final remotos = await _canalesDelAviso.sincronizar();
