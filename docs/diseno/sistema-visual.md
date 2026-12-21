@@ -37,7 +37,8 @@ Ratios medidos con la fórmula WCAG 2.x de luminancia relativa (`ContrasteWcag`,
 | `sobreAcento` | `#FFFFFF` | `#000000` | Texto sobre el acento |
 | `acentoTexto` / `exito` | `#347A36` | `#8EE08F` | Acento y éxito como texto o ícono |
 | `grafito` / `sobreGrafito` | `#29343A` / `#FFFFFF` | `#1C2320` / `#FFFFFF` | Cabecera de ticket, filtro activo, FAB secundario |
-| `ambar` / `sobreAmbar` | `#F5A623` / `#29343A` | `#FFC547` / `#000000` | Relleno de atención (banner sin señal, turno); no es color de texto |
+| `ambar` / `sobreAmbar` | `#F5A623` / `#29343A` | `#FFC547` / `#000000` | El acento (ADR 0060) y el relleno de atención (banner sin señal, turno); no es color de texto |
+| `ambarTexto` | `#8A5A00` (cliente) / `#6B4600` (operador) | `#FFC547` | El ámbar como texto o ícono sobre `fondo` o `superficie` (rol nuevo del ADR 0060; el tono final se fija en la fase de paleta) |
 | `alerta` | `#7A4B00` | `#FFC547` | Advertencia como texto o ícono |
 | `error` | `#A12727` | `#FF9494` | Error como texto o ícono |
 | `info` | `#14577F` | `#8CCBF2` | Información como texto o ícono |
@@ -63,8 +64,9 @@ La elevación en oscuro se expresa subiendo la claridad de la superficie. Los co
 
 ### Reglas de color
 
-- El verde agrícola es el único acento de marca; el verde pasto (`apoyo`) acompaña en íconos, marcadores y gráficos, nunca como texto. Un color semántico nunca es el único portador del estado: lleva ícono o texto.
+- El verde es el color de marca y de los estados; el verde pasto (`apoyo`) acompaña en íconos, marcadores y gráficos, nunca como texto. Un color semántico nunca es el único portador del estado: lleva ícono o texto.
 - La acción principal es el botón ámbar con texto grafito, uno por pantalla. Fuera de él, el ámbar es el 10 % que resalta: la marca de lo elegido (`MarcaElegidaCampo`, la casilla de `OpcionGrandeCampo`), los contadores, lo urgente y lo pendiente. Siempre como relleno con su `sobreAmbar` o como `ambarContenedor` con `sobreAmbarContenedor`; nunca texto ámbar sobre blanco.
+- **El ámbar es el único acento (ADR 0060).** Además de la acción principal marca el paso en curso (`IndicadorPasosCampo` y el paso a paso del estado de la cuenta), el indicador de la pestaña activa (punto o línea sobre la píldora verde de `navegacionActiva`, 5,98:1), el distintivo de la app en `EncabezadoDeMarca`, las insignias de «acción requerida» y el marcador de la propiedad. Un acento por bloque y como máximo el 10 % de la pantalla. Mide 2,04:1 sobre blanco y 1,86:1 sobre el fondo: sobre fondos claros nunca es texto ni el único indicador de un estado. El texto ámbar usa `ambarTexto`. El naranja `#FF6A00` del logo no es un color de la interfaz y `ColoresCampo.naranjaMarca` se retira.
 - El texto sobre un acento usa su `sobre*` a opacidad completa; no se apaga con alpha.
 - Sin fondos completamente verdes, neón ni degradados decorativos. En mapas: verde para lote abierto o sano, ámbar para lo que requiere atención.
 - Un color nuevo no entra al sistema sin ratio medido y test.

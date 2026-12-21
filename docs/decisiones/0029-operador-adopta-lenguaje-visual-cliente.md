@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
+> **Enmienda 2026-12-21 (ADR 0060):** el ámbar `#F5A524` deja de ser solo la acción principal y pasa a ser el acento de las dos apps (paso en curso, indicador de la pestaña activa, distintivo de la app, insignias de «acción requerida» y marcador de la propiedad), con un acento por bloque y como máximo el 10 % de la pantalla. Nunca es texto sobre fondos claros (2,04:1 sobre blanco); el texto ámbar usa el rol nuevo `ambarTexto`, AA en el cliente y AAA en el claro del operador y en el oscuro.
+
 ## Contexto
 
 El cliente tiene su propio claro desde el handoff «AgroYa Cliente» (ADR 0003, actualizado por las tareas de rediseño de inicio, propiedades y publicar solicitud): verde profundo `#0F3D2A` de identidad, verde bosque `#1B6B43` de acento, verde tenue `#E1EDE3` para chips, grafito `#1F2623` como texto y ámbar `#F5A524` solo en la acción principal. El operador (ADR 0008) seguía con la paleta Industrial AgTech original — verde agrícola `#347A36`, texto secundario `#5F6C65` — pensada antes de que existiera un claro propio del cliente. Dos lenguajes visuales sin relación entre sí, en dos apps que comparten cada tornillo del sistema (forma, espaciado, tipografía, movimiento) menos el color.
