@@ -113,6 +113,7 @@ Future<EstadoCuentaCubit> _montar(
             rol: configuracionCliente.rol,
             portada: configuracionCliente.portada,
             onboarding: configuracionCliente.onboarding,
+            registro: configuracionCliente.registro,
             estadoCuenta: contenido,
           ),
         ),
