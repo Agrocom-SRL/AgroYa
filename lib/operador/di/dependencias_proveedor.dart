@@ -1,12 +1,12 @@
+import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/operador/acceso/presentation/contenido_acceso_operador.dart';
 import 'package:agroya/nucleo/documentos/selector_archivos_file_picker.dart';
 import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
-
-import '../cuenta/data/mis_datos_demo.dart';
-import '../cuenta/data/mis_datos_red.dart';
-import '../cuenta/domain/mis_datos_repositorio.dart';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -122,7 +122,7 @@ class DependenciasProveedor {
     soporte: SoporteDemo(app: 'operador'),
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
     moderacion: ModeracionDemo(),
-    misDatos: MisDatosProveedorDemo(),
+    misDatos: MisDatosDemo(RolApp.operador),
     estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(
@@ -164,7 +164,7 @@ class DependenciasProveedor {
     drones: DronesRed(http),
     perfil: PerfilRed(http),
     fotoPerfil: FotoPerfilRed(http),
-    misDatos: MisDatosProveedorRed(http),
+    misDatos: MisDatosRed(http),
     // `mis-datos` ya dice qué sigue y qué falta subir. `proveedores/mi`
     // solo se lee con un servidor anterior (v1.0.3) o, con todo subido, para
     // los pasos del dron, que `mis-datos` no informa.
@@ -217,7 +217,7 @@ class DependenciasProveedor {
 
   /// «Mis datos»: los datos propios en solo lectura; sin él, el Perfil no
   /// ofrece la fila.
-  final MisDatosProveedorRepositorio? misDatos;
+  final MisDatosRepositorio? misDatos;
 
   /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
   final EstadoCuentaRepositorio? estadoCuenta;
@@ -287,7 +287,7 @@ class DependenciasProveedor {
     if (estadoCuenta != null)
       RepositoryProvider<EstadoCuentaRepositorio>.value(value: estadoCuenta!),
     if (misDatos != null)
-      RepositoryProvider<MisDatosProveedorRepositorio>.value(value: misDatos!),
+      RepositoryProvider<MisDatosRepositorio>.value(value: misDatos!),
     if (datosPersonales != null)
       RepositoryProvider<DatosPersonalesRepositorio>.value(
         value: datosPersonales!,

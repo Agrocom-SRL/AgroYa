@@ -1,12 +1,13 @@
-import '../../../nucleo/api/marketplace_http.dart';
-import '../../../nucleo/cuenta/mis_datos/data/mapeo_mis_datos_cuenta.dart';
-import '../../../nucleo/cuenta/mis_datos/domain/mis_datos.dart';
-import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../api/marketplace_http.dart';
+import '../../../marketplace/dominio/dominio.dart';
+import '../domain/mis_datos.dart';
 import '../domain/mis_datos_repositorio.dart';
+import 'mapeo_mis_datos_cuenta.dart';
 
-/// `GET /api/cuenta/mis-datos` (una sola llamada) y `PATCH` de la empresa.
-class MisDatosProveedorRed implements MisDatosProveedorRepositorio {
-  MisDatosProveedorRed(this._http);
+/// `GET /api/cuenta/mis-datos` (una sola llamada) y `PATCH` de la empresa,
+/// para las dos apps.
+class MisDatosRed implements MisDatosRepositorio {
+  MisDatosRed(this._http);
 
   final MarketplaceHttp _http;
 
