@@ -7,7 +7,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/operador/contratos/data/contratos_demo.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
@@ -104,7 +104,7 @@ void main() {
       false,
     ),
     'chat': (() => const ChatConClientePantalla(solicitudId: 10), false),
-    'notificaciones': (() => const AvisosPantalla(), false),
+    'notificaciones': (() => const PreferenciasAvisosPantalla(), false),
     'bandeja': (
       () => BlocProvider(
         create: (_) => BandejaCubit(
@@ -375,17 +375,25 @@ void main() {
   });
 
   group('Notificaciones', () {
-    testWidgets('dice «Notificaciones» y cada fila es un interruptor', (
-      tester,
-    ) async {
+    testWidgets('una sola pantalla: lo del operador y las categorías de la '
+        'cuenta, sin decir «avisos»', (tester) async {
       final manejador = tester.ensureSemantics();
-      await montarEn(tester, const AvisosPantalla(), conScaffold: false);
+      await montarEn(
+        tester,
+        const PreferenciasAvisosPantalla(),
+        conScaffold: false,
+      );
       expect(find.text('Notificaciones'), findsOneWidget);
+      expect(find.byKey(const Key('pref-general')), findsOneWidget);
+      // Lo del operador va debajo de las categorías de la cuenta.
+      await irA(tester, find.text('Nuevas solicitudes'));
       expect(find.textContaining(RegExp('[Aa]visos')), findsNothing);
-      expect(find.byType(Switch), findsNWidgets(4));
+      // Las categorías booleanas propias del operador ya no existen: las
+      // categorías son las del servidor (`/api/preferencias/avisos`).
+      expect(find.text('Ofertas y contraofertas'), findsNothing);
       final nodo = tester.getSemantics(
         find.ancestor(
-          of: find.text('Mensajes'),
+          of: find.text('Nuevas solicitudes'),
           matching: find.byType(MergeSemantics),
         ),
       );
@@ -393,16 +401,24 @@ void main() {
       manejador.dispose();
     });
 
-    testWidgets('tocar la fila cambia el interruptor y se guarda', (
-      tester,
-    ) async {
-      await montarEn(tester, const AvisosPantalla(), conScaffold: false);
-      final antes = entorno.almacenNegociacion.preferencias.mensajes;
-      await irA(tester, find.text('Mensajes'));
-      await tester.tap(find.text('Mensajes'));
-      await esperar(tester);
-      expect(entorno.almacenNegociacion.preferencias.mensajes, !antes);
-    });
+    testWidgets(
+      'tocar «Nuevas solicitudes» cambia el interruptor y se guarda',
+      (tester) async {
+        await montarEn(
+          tester,
+          const PreferenciasAvisosPantalla(),
+          conScaffold: false,
+        );
+        final antes = entorno.almacenNegociacion.preferencias.nuevasSolicitudes;
+        await irA(tester, find.text('Nuevas solicitudes'));
+        await tester.tap(find.text('Nuevas solicitudes'));
+        await esperar(tester);
+        expect(
+          entorno.almacenNegociacion.preferencias.nuevasSolicitudes,
+          !antes,
+        );
+      },
+    );
   });
 
   group('Chat', () {

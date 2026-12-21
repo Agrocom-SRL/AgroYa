@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
@@ -162,6 +163,13 @@ class _ShellClienteState extends State<ShellCliente> {
     // Esta navegación solo existe con sesión: acá se registra el token de
     // push. No bloquea ni falla la entrada.
     unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
+    // El tema de la cuenta en el servidor manda sobre el del teléfono.
+    final preferenciasApp = context.read<PreferenciasDeAppRepositorio?>();
+    if (preferenciasApp != null) {
+      unawaited(
+        context.read<TemaVisualCubit?>()?.sincronizarCon(preferenciasApp),
+      );
+    }
     // Canal en vivo (si hay configuración): avisa cambios por el bus.
     _socket = context.read<PuenteSocket?>();
     final repoCuenta = context.read<EstadoCuentaRepositorio?>();

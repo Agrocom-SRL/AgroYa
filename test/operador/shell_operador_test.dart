@@ -129,7 +129,11 @@ void main() {
       expect(find.byKey(const Key('perfil-avisos')), findsNothing);
       await tester.tap(avisos);
       await tester.pumpAndSettle();
-      expect(find.text('Nuevas solicitudes'), findsWidgets);
+      // La pantalla única de Notificaciones, con lo del operador debajo de
+      // las categorías de la cuenta (ADR 0060, fase 5).
+      expect(find.text('Recibir notificaciones'), findsOneWidget);
+      await irA(tester, find.text('Nuevas solicitudes'));
+      expect(find.text('Nuevas solicitudes'), findsOneWidget);
     },
   );
 

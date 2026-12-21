@@ -15,7 +15,7 @@ import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart'
     as cuenta_docs;
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
 import 'package:agroya/operador/perfil/presentation/actividad_pantalla.dart';
 import 'package:agroya/operador/perfil/presentation/perfil_cubit.dart';
@@ -281,8 +281,10 @@ class _Contenido extends StatelessWidget {
                           icono: Icons.notifications_active_outlined,
                           titulo: t.perfilAvisosSolicitudes,
                           detalle: t.perfilPil2AvisosConfigDetalle,
-                          alToque: () =>
-                              _abrir(context, const AvisosPantalla()),
+                          alToque: () => _abrir(
+                            context,
+                            const PreferenciasAvisosPantalla(),
+                          ),
                         ),
                     ],
                   ),

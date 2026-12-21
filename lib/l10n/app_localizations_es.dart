@@ -3316,10 +3316,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos cargar tus notificaciones';
 
   @override
-  String get proveedorNegociacionEligeQueQuieresEnterarte =>
-      'Elige de qué quieres recibir notificaciones. Las de adjudicación, cierre, cuenta y reclamos no se pueden desactivar.';
-
-  @override
   String get proveedorNegociacionNuevasSolicitudes => 'Nuevas solicitudes';
 
   @override
@@ -3342,28 +3338,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String proveedorNegociacionHa2(String ha) {
     return '$ha ha';
   }
-
-  @override
-  String get proveedorNegociacionOfertasContraofertas =>
-      'Ofertas y contraofertas';
-
-  @override
-  String get proveedorNegociacionCuandoClienteRespondeOferta =>
-      'Cuando el cliente responde a tu oferta.';
-
-  @override
-  String get proveedorNegociacionMensajes => 'Mensajes';
-
-  @override
-  String get proveedorNegociacionCuandoClienteEscribeChat =>
-      'Cuando el cliente te escribe en el chat.';
-
-  @override
-  String get proveedorNegociacionCalificaciones => 'Calificaciones';
-
-  @override
-  String get proveedorNegociacionCuandoClienteCalifica =>
-      'Cuando un cliente te califica.';
 
   @override
   String get proveedorNegociacionSuperficie => 'Superficie';
@@ -6053,9 +6027,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trabajoNotificacionesFiltros => 'Qué solicitudes te llegan';
-
-  @override
-  String get trabajoNotificacionesTuTrabajo => 'Tu trabajo';
 
   @override
   String get trabajoNotificacionesGuardando => 'Guardando el cambio…';

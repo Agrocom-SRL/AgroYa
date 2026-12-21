@@ -5432,12 +5432,6 @@ abstract class AppLocalizations {
   /// **'No pudimos cargar tus notificaciones'**
   String get proveedorNegociacionPudimosCargarTusAvisos;
 
-  /// No description provided for @proveedorNegociacionEligeQueQuieresEnterarte.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige de qué quieres recibir notificaciones. Las de adjudicación, cierre, cuenta y reclamos no se pueden desactivar.'**
-  String get proveedorNegociacionEligeQueQuieresEnterarte;
-
   /// No description provided for @proveedorNegociacionNuevasSolicitudes.
   ///
   /// In es, this message translates to:
@@ -5479,42 +5473,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{ha} ha'**
   String proveedorNegociacionHa2(String ha);
-
-  /// No description provided for @proveedorNegociacionOfertasContraofertas.
-  ///
-  /// In es, this message translates to:
-  /// **'Ofertas y contraofertas'**
-  String get proveedorNegociacionOfertasContraofertas;
-
-  /// No description provided for @proveedorNegociacionCuandoClienteRespondeOferta.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuando el cliente responde a tu oferta.'**
-  String get proveedorNegociacionCuandoClienteRespondeOferta;
-
-  /// No description provided for @proveedorNegociacionMensajes.
-  ///
-  /// In es, this message translates to:
-  /// **'Mensajes'**
-  String get proveedorNegociacionMensajes;
-
-  /// No description provided for @proveedorNegociacionCuandoClienteEscribeChat.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuando el cliente te escribe en el chat.'**
-  String get proveedorNegociacionCuandoClienteEscribeChat;
-
-  /// No description provided for @proveedorNegociacionCalificaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Calificaciones'**
-  String get proveedorNegociacionCalificaciones;
-
-  /// No description provided for @proveedorNegociacionCuandoClienteCalifica.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuando un cliente te califica.'**
-  String get proveedorNegociacionCuandoClienteCalifica;
 
   /// No description provided for @proveedorNegociacionSuperficie.
   ///
@@ -9736,12 +9694,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Qué solicitudes te llegan'**
   String get trabajoNotificacionesFiltros;
-
-  /// No description provided for @trabajoNotificacionesTuTrabajo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu trabajo'**
-  String get trabajoNotificacionesTuTrabajo;
 
   /// No description provided for @trabajoNotificacionesGuardando.
   ///
