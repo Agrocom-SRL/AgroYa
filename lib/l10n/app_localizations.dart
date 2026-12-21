@@ -3101,6 +3101,36 @@ abstract class AppLocalizations {
   /// **'Muchos'**
   String get solicitarTerrenoMuchos;
 
+  /// Elección opcional `disposicion_lotes` de la solicitud (web #706).
+  ///
+  /// In es, this message translates to:
+  /// **'Disposición de los lotes'**
+  String get solicitarDisposicionLotes;
+
+  /// No description provided for @solicitarLotesContinuos.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuos'**
+  String get solicitarLotesContinuos;
+
+  /// No description provided for @solicitarLotesSeparados.
+  ///
+  /// In es, this message translates to:
+  /// **'Separados'**
+  String get solicitarLotesSeparados;
+
+  /// No description provided for @solicitarLotesDistantes.
+  ///
+  /// In es, this message translates to:
+  /// **'Distantes'**
+  String get solicitarLotesDistantes;
+
+  /// Fila «Lotes: Continuos» del detalle de la solicitud, en las dos apps.
+  ///
+  /// In es, this message translates to:
+  /// **'Lotes'**
+  String get detalleSolicitudLotes;
+
   /// No description provided for @solicitarTipoProducto.
   ///
   /// In es, this message translates to:

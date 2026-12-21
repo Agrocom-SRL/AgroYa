@@ -42,6 +42,7 @@ class CambiosSolicitud {
     this.fechaLimite,
     this.motivoUrgencia,
     this.limpieza,
+    this.disposicionLotes,
   });
 
   final Decimal? hectareas;
@@ -62,6 +63,9 @@ class CambiosSolicitud {
   final DateTime? fechaLimite;
   final String? motivoUrgencia;
   final String? limpieza;
+
+  /// `continuos`, `separados` o `distantes` (`disposicion_lotes`).
+  final String? disposicionLotes;
 
   /// Los nombres del contrato de los campos de fondo que toca este cambio.
   Set<String> get camposDeFondoTocados => {
@@ -93,7 +97,8 @@ class CambiosSolicitud {
       urgente == null &&
       fechaLimite == null &&
       motivoUrgencia == null &&
-      limpieza == null;
+      limpieza == null &&
+      disposicionLotes == null;
 }
 
 /// Solicitudes del cliente: las que negocia, las que se ejecutan y el

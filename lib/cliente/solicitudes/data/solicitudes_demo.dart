@@ -38,6 +38,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
     'precio_ha_propuesto',
     'justificacion_precio',
     'terreno_id',
+    'disposicion_lotes',
   };
 
   /// Antes de adjudicar no hay foto del operador: solo se agrega a una
@@ -235,6 +236,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
       fechaLimite: c.fechaLimite,
       motivoUrgencia: c.motivoUrgencia,
       limpieza: c.limpieza,
+      disposicionLotes: c.disposicionLotes,
       estado: fondo && s.estado == EstadoSolicitud.conOfertas
           ? EstadoSolicitud.abierta
           : null,

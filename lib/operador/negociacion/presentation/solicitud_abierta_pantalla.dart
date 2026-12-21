@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/disposicion_lotes.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -627,6 +628,7 @@ class _Terreno extends StatelessWidget {
               : l10n.proveedorNegociacionAccesoNormal,
           aviso: s.accesoDificil,
         ),
+        ?filaDisposicionLotes(l10n, s.disposicionLotes),
         if (s.referenciasAcceso != null)
           FilaDatoSolicitud(
             icono: Icons.alt_route_rounded,

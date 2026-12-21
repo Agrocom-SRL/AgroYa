@@ -82,6 +82,7 @@ class SolicitudAbierta {
     this.accesoDificil = false,
     this.referenciasAcceso,
     this.colindantesSensibles,
+    this.disposicionLotes,
     this.justificacionPrecio,
     this.diasRestantes,
     this.fotoPortadaUrl,
@@ -129,6 +130,11 @@ class SolicitudAbierta {
   final bool accesoDificil;
   final String? referenciasAcceso;
   final String? colindantesSensibles;
+
+  /// Cómo están dispuestos los lotes a fumigar (`disposicion_lotes`:
+  /// `continuos`, `separados` o `distantes`); solo viene en el detalle y es
+  /// nula si el cliente no la dio.
+  final String? disposicionLotes;
 
   /// Por qué el cliente propone ese precio (opcional, hasta 500 caracteres);
   /// solo viene en el detalle.

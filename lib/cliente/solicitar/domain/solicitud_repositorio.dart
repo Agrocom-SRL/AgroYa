@@ -10,6 +10,11 @@ import '../../solicitudes/domain/solicitud.dart';
 /// antes de ofertar.
 enum TipoTerreno { limpio, algunosObstaculos, muchosObstaculos }
 
+/// Cómo están dispuestos los lotes a fumigar (`disposicion_lotes`): todo
+/// junto, en lotes separados pero cercanos o en lotes distantes entre sí. Es
+/// opcional; el operador la lee para cotizar.
+enum DisposicionLotes { continuos, separados, distantes }
+
 /// Presentación del producto que se aplica (el `tipo_insumo` del servidor):
 /// el cliente la elige primero y de ella dependen los productos a marcar.
 enum TipoProducto { liquido, solido }
@@ -118,6 +123,7 @@ class NuevaSolicitud {
     this.urgente = false,
     this.fechaLimite,
     this.motivoUrgencia,
+    this.disposicionLotes,
   });
 
   final Lote lote;
@@ -162,6 +168,9 @@ class NuevaSolicitud {
 
   /// Motivo opcional de la urgencia.
   final MotivoUrgencia? motivoUrgencia;
+
+  /// Disposición de los lotes, opcional.
+  final DisposicionLotes? disposicionLotes;
 
   /// Total estimado con el precio propuesto.
   Decimal get total => hectareas * precioHa;

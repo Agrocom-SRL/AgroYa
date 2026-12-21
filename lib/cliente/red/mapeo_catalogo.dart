@@ -81,7 +81,7 @@ class CatalogoProductosApi {
 }
 
 /// Traducción entre los catálogos del dominio del cliente y los códigos del
-/// contrato (`limpieza`, `tipo_insumo`, `motivo_urgencia`). Funciones puras: se prueban sin red.
+/// contrato (`limpieza`, `disposicion_lotes`, `tipo_insumo`, `motivo_urgencia`). Funciones puras: se prueban sin red.
 abstract final class MapeoCatalogo {
   static String limpieza(TipoTerreno t) => switch (t) {
     TipoTerreno.limpio => 'limpio',
@@ -106,6 +106,17 @@ abstract final class MapeoCatalogo {
     'solido' => TipoProducto.solido,
     _ => null,
   };
+
+  /// Los códigos de `disposicion_lotes` son los nombres del enum.
+  static String disposicionLotes(DisposicionLotes d) => d.name;
+
+  static DisposicionLotes? disposicionLotesDe(Object? codigo) =>
+      switch (codigo) {
+        'continuos' => DisposicionLotes.continuos,
+        'separados' => DisposicionLotes.separados,
+        'distantes' => DisposicionLotes.distantes,
+        _ => null,
+      };
 
   /// Los códigos de `motivo_urgencia` son los nombres del enum.
   static String motivoUrgencia(MotivoUrgencia m) => m.name;

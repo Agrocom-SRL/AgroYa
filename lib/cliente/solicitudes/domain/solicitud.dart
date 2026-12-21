@@ -181,6 +181,7 @@ class Solicitud {
     this.fechaLimite,
     this.motivoUrgencia,
     this.limpieza,
+    this.disposicionLotes,
   });
 
   final String id;
@@ -271,6 +272,10 @@ class Solicitud {
   final String? motivoUrgencia;
   final String? limpieza;
 
+  /// Cómo están dispuestos los lotes a fumigar (`disposicion_lotes`:
+  /// `continuos`, `separados` o `distantes`); nula si el cliente no la dio.
+  final String? disposicionLotes;
+
   /// Lo acordado: hectáreas solicitadas por el precio acordado. Nulo mientras
   /// no hay precio acordado.
   Decimal? get montoAcordado =>
@@ -319,6 +324,7 @@ class Solicitud {
     DateTime? fechaLimite,
     String? motivoUrgencia,
     String? limpieza,
+    String? disposicionLotes,
   }) => Solicitud(
     id: id,
     lote: lote ?? this.lote,
@@ -362,6 +368,7 @@ class Solicitud {
     fechaLimite: fechaLimite ?? this.fechaLimite,
     motivoUrgencia: motivoUrgencia ?? this.motivoUrgencia,
     limpieza: limpieza ?? this.limpieza,
+    disposicionLotes: disposicionLotes ?? this.disposicionLotes,
   );
 }
 
