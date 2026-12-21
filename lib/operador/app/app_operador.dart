@@ -249,7 +249,8 @@ class _ShellOperadorState extends State<ShellOperador> {
     }
   }
 
-  /// El mapa; el avatar del saludo abre la pestaña del perfil.
+  /// Solicitudes, la página de inicio: el mapa es solo el medio; el avatar
+  /// del saludo abre la pestaña del perfil.
   Widget _mapa() => MapaSolicitudesPantalla(
     alVerPerfil: () => setState(() => _indice = 3),
     estadoCuenta: _estadoCuenta,
@@ -263,7 +264,7 @@ class _ShellOperadorState extends State<ShellOperador> {
         DestinoCampo(
           icono: Icons.map_outlined,
           iconoActivo: Icons.map_rounded,
-          etiqueta: t.navMapa,
+          etiqueta: t.navSolicitudes,
           // El mapa llega a sangre por detrás de la barra de estado.
           bajoBarraEstado: true,
         ),

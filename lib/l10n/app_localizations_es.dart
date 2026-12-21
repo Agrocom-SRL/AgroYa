@@ -202,9 +202,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navPerfil => 'Perfil';
 
   @override
-  String get navMapa => 'Mapa';
-
-  @override
   String get navOfertas => 'Ofertas';
 
   @override
