@@ -16,8 +16,10 @@ import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
-import 'package:agroya/operador/acceso/presentation/entrada_celular_cubit.dart';
-import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
+import 'package:agroya/nucleo/auth/registro/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/legal/data/legal_demo.dart';
+import 'package:agroya/operador/acceso/presentation/alta_dron_cubit.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
@@ -133,16 +135,6 @@ class _CompresorIdentidad implements CompresorEvidencia {
   Future<Uint8List> comprimir(Uint8List bytes) async => bytes;
 }
 
-const _persona = DatosRegistroConCelular(
-  token: TokenDeVerificacion('tok-wa'),
-  nombre: 'Carlos',
-  apellido: 'Mamani',
-  aceptacion: AceptacionLegal(
-    terminosVersion: '2026-3',
-    privacidadVersion: '2026-3',
-  ),
-);
-
 final _dron = DatosDron(
   marca: 'DJI',
   modelo: 'Agras T40',
@@ -213,14 +205,28 @@ void main() {
     }) =>
         ArranqueCubit<SesionProveedor>(acceso, sesionExpirada: sesionExpirada);
 
-    EntradaCelularCubit entrada(
+    /// La entrada común (ADR 0060, fase 1c) con el contacto ya verificado:
+    /// con la sesión abierta avisa al arranque, como la puerta.
+    Future<RegistroCubit<SesionProveedor>> entrar(
       _AccesoFalso acceso,
       ArranqueCubit<SesionProveedor> c,
-    ) => EntradaCelularCubit(
-      acceso,
-      AppLocalizationsEs(),
-      alEntrar: c.sesionIniciada,
-    );
+      String token,
+    ) async {
+      final e = RegistroCubit<SesionProveedor>(
+        acceso: acceso,
+        legal: _LegalFalso(),
+        prerregistro: _SinPrerregistro(),
+        entrar: true,
+      );
+      await e.cargar();
+      e.confirmarCelular('rodrigo@example.com');
+      await e.codigoVerificado(TokenDeVerificacion(token));
+      final sesion = e.state.sesion;
+      if (e.state.paso == PasoRegistro.listo && sesion != null) {
+        c.sesionIniciada(sesion);
+      }
+      return e;
+    }
 
     test('sin sesión guardada muestra el ingreso', () async {
       final cubit = arranque(_AccesoFalso());
@@ -245,9 +251,7 @@ void main() {
     test('entrar con el celular abre la sesión con el token', () async {
       final acceso = _AccesoFalso();
       final cubit = arranque(acceso);
-      final e = entrada(acceso, cubit);
-      final sinCuenta = await e.entrarConCelular('tok-1');
-      expect(sinCuenta, isFalse);
+      final e = await entrar(acceso, cubit, 'tok-1');
       expect(acceso.tokensDeEntrada, ['tok-1']);
       expect(cubit.state.etapa, EtapaArranque.dentro);
       await e.close();
@@ -258,10 +262,10 @@ void main() {
       final acceso = _AccesoFalso()
         ..entrada = const EntradaConCelularSinCuenta();
       final cubit = arranque(acceso);
-      final e = entrada(acceso, cubit);
-      final sinCuenta = await e.entrarConCelular('tok-1');
-      expect(sinCuenta, isTrue);
-      expect(e.state.mensaje, isNull);
+      final e = await entrar(acceso, cubit, 'tok-1');
+      expect(e.state.sinCuenta, isTrue);
+      expect(e.state.paso, PasoRegistro.nombre);
+      expect(e.state.falla, isNull);
       expect(e.state.enviando, isFalse);
       expect(cubit.state.etapa, isNot(EtapaArranque.dentro));
       await e.close();
@@ -274,14 +278,11 @@ void main() {
           MotivoFallaEntradaConCelular.tokenInvalido,
         );
       final cubit = arranque(acceso);
-      final e = entrada(acceso, cubit);
-      await e.entrarConCelular('tok-1');
-      expect(
-        e.state.mensaje,
-        AppLocalizationsEs().proveedorEntradaVerificacionVencida,
-      );
-      await e.entrarConCelular('tok-2');
+      final e = await entrar(acceso, cubit, 'tok-1');
+      expect(e.state.falla, FallaRegistro.tokenInvalido);
+      final otra = await entrar(acceso, cubit, 'tok-2');
       expect(cubit.state.etapa, EtapaArranque.dentro);
+      await otra.close();
       await e.close();
       await cubit.close();
     });
@@ -292,9 +293,8 @@ void main() {
           MotivoFallaEntradaConCelular.sinConexion,
         );
       final cubit = arranque(acceso);
-      final e = entrada(acceso, cubit);
-      await e.entrarConCelular('tok-1');
-      expect(e.state.sinConexion, isTrue);
+      final e = await entrar(acceso, cubit, 'tok-1');
+      expect(e.state.falla, FallaRegistro.sinConexion);
       await e.close();
       await cubit.close();
     });
@@ -313,18 +313,6 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(cubit.state.etapa, EtapaArranque.acceso);
       expect(cubit.state.sesionVencida, isTrue);
-      // La entrada lo explica.
-      final e = EntradaCelularCubit(
-        acceso,
-        AppLocalizationsEs(),
-        alEntrar: cubit.sesionIniciada,
-        sesionVencida: cubit.state.sesionVencida,
-      );
-      expect(
-        e.state.mensaje,
-        AppLocalizationsEs().proveedorAccesoSesionVencioEntraNuevo,
-      );
-      await e.close();
       await vencida.close();
       await cubit.close();
     });
@@ -332,8 +320,7 @@ void main() {
     test('salir cierra la sesión', () async {
       final acceso = _AccesoFalso();
       final cubit = arranque(acceso);
-      final e = entrada(acceso, cubit);
-      await e.entrarConCelular('tok-1');
+      final e = await entrar(acceso, cubit, 'tok-1');
       await cubit.cerrarSesion();
       expect(acceso.sesion, isNull);
       expect(cubit.state.etapa, EtapaArranque.acceso);
@@ -343,15 +330,14 @@ void main() {
   });
 
   group('alta del proveedor', () {
-    RegistroCubit crear(_AccesoFalso a, _DronesFalso d) => RegistroCubit(
-      acceso: a,
+    AltaDronCubit crear(_AccesoFalso a, _DronesFalso d) => AltaDronCubit(
       drones: d,
       selector: _SelectorFalso(),
       compresor: _CompresorIdentidad(),
       l10n: AppLocalizationsEs(),
     );
 
-    Future<void> conTresFotos(RegistroCubit c) async {
+    Future<void> conTresFotos(AltaDronCubit c) async {
       await c.elegirFoto(deGaleria: false);
       await c.elegirFoto(deGaleria: true);
       await c.elegirFoto(deGaleria: false);
@@ -372,24 +358,10 @@ void main() {
       await c.close();
     });
 
-    test('solo con los datos personales: crea la cuenta y llega al paso '
-        'opcional del dron', () async {
-      final a = _AccesoFalso();
-      final d = _DronesFalso();
-      final c = crear(a, d);
-      await c.crearCuenta(_persona);
-      expect(a.llamadas, ['registrar']);
-      expect(d.llamadas, isEmpty);
-      expect(c.state.paso, PasoRegistro.dron);
-      expect(c.state.terminado, isFalse);
-      await c.close();
-    });
-
     test('«Agregar después» termina sin llamar al alta de dron', () async {
       final a = _AccesoFalso();
       final d = _DronesFalso();
       final c = crear(a, d);
-      await c.crearCuenta(_persona);
       c.omitir();
       expect(c.state.terminado, isTrue);
       expect(d.llamadas, isEmpty);
@@ -401,36 +373,31 @@ void main() {
       final d = _DronesFalso();
       final c = crear(a, d);
       await conTresFotos(c);
-      await c.crearCuenta(_persona);
       await c.guardarDron(_dron);
-      expect(c.state.paso, PasoRegistro.fotos);
+      expect(c.state.paso, PasoAltaDron.fotos);
       await c.guardarFotos();
       expect(d.llamadas, ['dron', 'foto:1', 'foto:4', 'foto:1']);
       expect(c.state.terminado, isTrue);
       await c.close();
     });
 
-    test(
-      'si falla una foto, reintentar no repite la cuenta ni el dron',
-      () async {
-        final a = _AccesoFalso();
-        final d = _DronesFalso()..fallaAlSubir = const SinConexion();
-        final c = crear(a, d);
-        await conTresFotos(c);
-        await c.crearCuenta(_persona);
-        await c.guardarDron(_dron);
-        await c.guardarFotos();
-        expect(c.state.terminado, isFalse);
-        expect(c.state.mensaje, contains('Sin conexión'));
-        expect(c.state.paso, PasoRegistro.fotos);
-        await c.guardarFotos();
-        expect(a.llamadas, ['registrar']);
-        expect(d.llamadas.where((x) => x == 'dron'), hasLength(1));
-        expect(d.llamadas.where((x) => x.startsWith('foto')), hasLength(3));
-        expect(c.state.terminado, isTrue);
-        await c.close();
-      },
-    );
+    test('si falla una foto, reintentar no repite el dron', () async {
+      final a = _AccesoFalso();
+      final d = _DronesFalso()..fallaAlSubir = const SinConexion();
+      final c = crear(a, d);
+      await conTresFotos(c);
+      await c.guardarDron(_dron);
+      await c.guardarFotos();
+      expect(c.state.terminado, isFalse);
+      expect(c.state.mensaje, contains('Sin conexión'));
+      expect(c.state.paso, PasoAltaDron.fotos);
+      await c.guardarFotos();
+      expect(a.llamadas, isEmpty);
+      expect(d.llamadas.where((x) => x == 'dron'), hasLength(1));
+      expect(d.llamadas.where((x) => x.startsWith('foto')), hasLength(3));
+      expect(c.state.terminado, isTrue);
+      await c.close();
+    });
   });
 
   group('compresión de fotos', () {
@@ -479,4 +446,23 @@ void main() {
     await cubit.reintentar();
     expect(cubit.state.etapa, EtapaArranque.dentro);
   });
+}
+
+class _LegalFalso implements LegalRepositorio {
+  @override
+  Future<VersionesLegales> vigentes() async => LegalDemo.vigentesDemo;
+}
+
+class _SinPrerregistro implements PrerregistroStore {
+  @override
+  Future<void> guardar({
+    required String nombre,
+    required String apellido,
+  }) async {}
+  @override
+  Future<Prerregistro?> leer() async => null;
+  @override
+  Future<void> borrar() async {}
+  @override
+  Future<void> guardarTelefono(String telefono) async {}
 }
