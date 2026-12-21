@@ -156,9 +156,7 @@ const _deudaFlujosEnApps = <String>[
 /// Regla 3: clases fuera de `nucleo/api` que envuelven `ApiClient` como
 /// puerta HTTP genérica (guardan un `ApiClient` y exponen métodos que
 /// reciben la ruta). Ruta → clases.
-const _deudaPuertasHttp = <String, List<String>>{
-  'cliente/red/cliente_http.dart': ['ClienteHttp'],
-};
+const _deudaPuertasHttp = <String, List<String>>{};
 
 /// Nombres de archivo (sin `.dart`) de los flujos compartidos (ADR 0060 §5,
 /// regla 2).

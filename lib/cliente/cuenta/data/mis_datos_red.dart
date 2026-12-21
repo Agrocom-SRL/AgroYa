@@ -1,14 +1,14 @@
 import '../../../nucleo/cuenta/mis_datos/data/mapeo_mis_datos_cuenta.dart';
 import '../../../nucleo/cuenta/mis_datos/domain/mis_datos.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../domain/mis_datos_repositorio.dart';
 
 /// `GET /api/cuenta/mis-datos` (una sola llamada) y `PATCH` de la empresa.
 class MisDatosClienteRed implements MisDatosClienteRepositorio {
   MisDatosClienteRed(this._http);
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
 
   @override
   Future<MisDatos> cargar() async {

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/moderacion/domain/moderacion.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/mapeo_solicitud.dart';
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
@@ -12,7 +12,7 @@ import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 class ChatRed implements ChatRepositorio {
   ChatRed(this._http);
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
 
   @override
   Future<PaginaMensajes> mensajes(

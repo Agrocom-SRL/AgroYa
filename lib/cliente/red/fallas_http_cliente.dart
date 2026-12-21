@@ -1,103 +1,21 @@
-import 'package:dio/dio.dart' show FormData, MultipartFile;
-
 import '../../nucleo/api/api_client.dart';
 import '../../nucleo/api/api_excepcion.dart';
+import '../../nucleo/api/marketplace_http.dart';
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../ofertas/domain/oferta_recibida.dart';
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 
-/// Puerta de las implementaciones de red del flavor cliente hacia
-/// [ApiClient]: devuelve JSON ya decodificado y traduce los fallos de red a
-/// [FallaMarketplace] (`SinConexion` u `OperacionRechazada` con un mensaje en
-/// español que la pantalla puede mostrar tal cual).
-///
-/// Es el único punto de `cliente/` que conoce `dio`: los repositorios de
-/// cada feature trabajan con mapas JSON y con el dominio.
-class ClienteHttp {
-  ClienteHttp(this._api);
+/// La puerta HTTP del flavor cliente: la común de `nucleo/api`
+/// ([MarketplaceHttp]) con la traducción de fallos del cliente
+/// ([FallasHttpCliente.proteger]).
+MarketplaceHttp httpCliente(ApiClient api) =>
+    MarketplaceHttp(api, proteger: FallasHttpCliente.proteger);
 
-  final ApiClient _api;
-
-  Future<Map<String, dynamic>> obtener(
-    String ruta, {
-    Map<String, dynamic>? query,
-  }) => proteger(() async {
-    final r = await _api.get(ruta, query: query);
-    return _mapa(r.data);
-  });
-
-  /// Como [obtener], pero un `404` devuelve `null` en vez de fallar: sirve
-  /// para recursos que pueden no existir (el reclamo de un servicio).
-  Future<Map<String, dynamic>?> obtenerOpcional(String ruta) =>
-      proteger(() async {
-        try {
-          final r = await _api.get(ruta);
-          return _mapa(r.data);
-        } on ApiExcepcionServidor catch (e) {
-          if (e.codigo == 404) return null;
-          rethrow;
-        }
-      });
-
-  /// Envía un `POST`. Con [conflictoComoExito], un `409` (la operación ya
-  /// estaba registrada) devuelve `{conflicto: true}` en vez de fallar: así un
-  /// reintento idempotente no se ve como error.
-  Future<Map<String, dynamic>> enviar(
-    String ruta, {
-    Object? datos,
-    bool conflictoComoExito = false,
-  }) => proteger(() async {
-    try {
-      final r = await _api.post(ruta, data: datos);
-      return _mapa(r.data);
-    } on ApiExcepcionServidor catch (e) {
-      if (conflictoComoExito && e.codigo == 409) return {claveConflicto: true};
-      rethrow;
-    }
-  });
-
-  /// Sube un archivo (multipart) con sus campos de texto. Con
-  /// [conflictoComoExito], un `409` devuelve `{conflicto: true}`.
-  Future<Map<String, dynamic>> subir(
-    String ruta, {
-    required Map<String, Object?> campos,
-    required String campoArchivo,
-    required List<int> bytes,
-    String nombreArchivo = 'foto.jpg',
-  }) => proteger(() async {
-    final formulario = FormData.fromMap({
-      for (final e in campos.entries)
-        if (e.value != null) e.key: e.value,
-      campoArchivo: MultipartFile.fromBytes(bytes, filename: nombreArchivo),
-    });
-    final r = await _api.post(ruta, data: formulario);
-    return _mapa(r.data);
-  });
-
-  /// Envía un `PATCH` (cambia solo los campos que llegan de un recurso propio).
-  Future<Map<String, dynamic>> parchar(String ruta, {Object? datos}) =>
-      proteger(() async {
-        final r = await _api.patch(ruta, data: datos);
-        return _mapa(r.data);
-      });
-
-  /// Envía un `PUT` (corrige un recurso propio).
-  Future<Map<String, dynamic>> reemplazar(String ruta, {Object? datos}) =>
-      proteger(() async {
-        final r = await _api.put(ruta, data: datos);
-        return _mapa(r.data);
-      });
-
-  static const claveConflicto = 'conflicto';
-
-  /// Descarga el archivo de [ruta] (una foto de avance o del dron).
-  Future<List<int>> descargar(String ruta) =>
-      proteger(() => _api.getBytes(ruta));
-
-  Future<void> borrar(String ruta) => proteger(() async {
-    await _api.delete(ruta);
-  });
-
+/// Cómo el flavor cliente traduce los fallos de red a [FallaMarketplace]
+/// (`SinConexion`, `ChatCerrado`, `OfertaCambio` u `OperacionRechazada` con
+/// un mensaje en español que la pantalla puede mostrar tal cual). No envuelve
+/// [ApiClient]: la única puerta HTTP es [MarketplaceHttp] (ADR 0060, fase 4).
+abstract final class FallasHttpCliente {
   /// Ejecuta [llamada] y convierte cualquier [ApiExcepcion] en la falla de
   /// dominio equivalente. Las fallas de dominio ya traducidas pasan intactas.
   static Future<T> proteger<T>(Future<T> Function() llamada) async {
@@ -143,9 +61,6 @@ class ClienteHttp {
 
   static const _mensajeGenerico =
       'No pudimos completar la operación. Vuelve a intentarlo en un momento.';
-
-  static Map<String, dynamic> _mapa(Object? datos) =>
-      datos is Map ? Map<String, dynamic>.from(datos) : <String, dynamic>{};
 
   /// Mensaje en español para una respuesta de error del servidor. Un `422`
   /// trae el motivo escrito por el servidor; el resto, un texto fijo según

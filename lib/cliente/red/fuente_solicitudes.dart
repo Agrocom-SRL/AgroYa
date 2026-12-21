@@ -6,7 +6,7 @@ import '../../nucleo/ubicacion/data/ubicaciones_red.dart';
 import '../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../solicitudes/domain/resumen_solicitudes.dart';
 import '../solicitudes/domain/solicitud.dart';
-import 'cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'mapeo_solicitud.dart';
 
 /// Solicitudes del cliente leídas de la API, compartidas por los
@@ -19,7 +19,7 @@ import 'mapeo_solicitud.dart';
 class FuenteSolicitudes {
   FuenteSolicitudes(this._http, this._ubicaciones);
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final UbicacionesRed _ubicaciones;
 
   List<Solicitud>? _cache;

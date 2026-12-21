@@ -2,7 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../domain/resumen_solicitudes.dart';
@@ -13,7 +13,7 @@ import '../domain/solicitudes_repositorio.dart';
 class SolicitudesRed implements SolicitudesRepositorio {
   SolicitudesRed(this._http, this._fuente);
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final FuenteSolicitudes _fuente;
 
   @override

@@ -8,7 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../cultivos/data/mapeo_cultivos.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_catalogo.dart';
 import '../../red/mapeo_solicitud.dart';
@@ -31,7 +31,7 @@ class SolicitudRed implements SolicitudRepositorio {
   SolicitudRed(this._http, this._fuente, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid();
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final FuenteSolicitudes _fuente;
   final Uuid _uuid;
 
