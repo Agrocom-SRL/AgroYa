@@ -999,6 +999,11 @@ void main() {
       expect(find.text('Ganadas 0'), findsOneWidget);
       expect(find.text('Tu turno · R4/5'), findsOneWidget);
       expect(find.text('Esperando · R3/5'), findsOneWidget);
+      // La fila de filtros se desliza: Cerradas puede quedar fuera.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('ofertas-filtro-cerradas')),
+      );
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('ofertas-filtro-cerradas')));
       await esperar(tester);
       expect(find.text('Rechazada'), findsOneWidget);

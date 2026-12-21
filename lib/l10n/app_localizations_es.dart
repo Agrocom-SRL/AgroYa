@@ -3505,6 +3505,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionMisOfertas => 'Mis ofertas';
 
   @override
+  String get proveedorNegociacionDisponibles => 'Disponibles';
+
+  @override
   String get proveedorNegociacionActivas => 'Activas';
 
   @override

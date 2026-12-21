@@ -5741,6 +5741,12 @@ abstract class AppLocalizations {
   /// **'Mis ofertas'**
   String get proveedorNegociacionMisOfertas;
 
+  /// No description provided for @proveedorNegociacionDisponibles.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponibles'**
+  String get proveedorNegociacionDisponibles;
+
   /// No description provided for @proveedorNegociacionActivas.
   ///
   /// In es, this message translates to:

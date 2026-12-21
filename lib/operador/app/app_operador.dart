@@ -308,6 +308,7 @@ class _ShellOperadorState extends State<ShellOperador> {
                 : _mapa(),
           1 => MisOfertasPantalla(
             alIrAlMapa: () => setState(() => _indice = 0),
+            estadoCuenta: _estadoCuenta,
           ),
           2 => ContratosPantalla(alIrAlMapa: () => setState(() => _indice = 0)),
           _ => PerfilPantalla(
