@@ -15,6 +15,8 @@ import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
+import 'package:agroya/nucleo/auth/acceso/data/acceso_demo.dart';
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 
 const _ruta = '/api/clientes/registro-por-celular';
 
@@ -53,11 +55,11 @@ const _datos = DatosRegistroConCelular(
 void main() {
   group('red', () {
     late EntornoRed red;
-    late AccesoRed acceso;
+    late AccesoRedCliente acceso;
 
     setUp(() {
       red = EntornoRed(token: null);
-      acceso = AccesoRed(
+      acceso = AccesoRedCliente(
         api: red.api,
         tokenStore: red.tokens,
         dispositivoStore: DispositivoFijo(),
@@ -190,7 +192,7 @@ void main() {
         codigo: 201,
         cuerpo: _cuerpoDe('clientes-registro-celular'),
       );
-      final a = AccesoRed(
+      final a = AccesoRedCliente(
         api: red.api,
         tokenStore: _TokenQueFalla(),
         dispositivoStore: DispositivoFijo(),
@@ -324,11 +326,11 @@ void main() {
 
   group('demo', () {
     late AlmacenDemoCliente almacen;
-    late AccesoDemo demo;
+    late AccesoDemoCliente demo;
 
     setUp(() {
       almacen = AlmacenDemoCliente();
-      demo = AccesoDemo(almacen, latencia: Duration.zero);
+      demo = AccesoDemoCliente(almacen, latencia: Duration.zero);
     });
 
     DatosRegistroConCelular con(String t) => DatosRegistroConCelular(

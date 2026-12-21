@@ -1,4 +1,5 @@
 import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/operador/acceso/presentation/contenido_acceso_operador.dart';
 import 'package:agroya/nucleo/documentos/selector_archivos_file_picker.dart';
 import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
@@ -17,6 +18,10 @@ import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/documentos/versiones_archivo.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_demo.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_red.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion_repositorio.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
@@ -41,13 +46,11 @@ import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/operador/acceso/data/acceso_demo_operador.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agroya/operador/cuenta/data/versiones_documentos_demo.dart';
-import 'package:agroya/operador/cuenta/data/versiones_documentos_red.dart';
-import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
 import 'package:agroya/operador/dron/data/drones_demo.dart';
 import 'package:agroya/operador/dron/data/drones_red.dart';
@@ -77,7 +80,7 @@ class DependenciasProveedor {
     required this.preparadorFoto,
     required this.push,
     CuentaProveedorRepositorio? cuenta,
-    VersionesDocumentosRepositorio? versiones,
+    VerificacionRepositorio? verificacion,
     SelectorArchivos? selectorArchivos,
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
@@ -92,7 +95,7 @@ class DependenciasProveedor {
     this.moderacion,
     this.crearPuenteSocket,
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
-       versiones = versiones ?? VersionesDocumentosDemo(),
+       verificacion = verificacion ?? VerificacionDemo(),
        selectorArchivos = selectorArchivos ?? SelectorArchivosSistema(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
@@ -162,7 +165,14 @@ class DependenciasProveedor {
     perfil: PerfilRed(http),
     fotoPerfil: FotoPerfilRed(http),
     misDatos: MisDatosProveedorRed(http),
-    estadoCuenta: EstadoCuentaRed(() => http.obtener('/api/cuenta/mis-datos')),
+    // `mis-datos` ya dice qué sigue y qué falta subir. `proveedores/mi`
+    // solo se lee con un servidor anterior (v1.0.3) o, con todo subido, para
+    // los pasos del dron, que `mis-datos` no informa.
+    estadoCuenta: EstadoCuentaRed(
+      () => http.obtener('/api/cuenta/mis-datos'),
+      leerPasos: () => http.obtener('/api/proveedores/mi'),
+      leerPasosDelDron: () => http.obtener('/api/proveedores/mi'),
+    ),
     datosPersonales: DatosPersonalesRed(http),
     soporte: SoporteRed(http),
     reclamos: ReclamosRed(http),
@@ -176,7 +186,7 @@ class DependenciasProveedor {
     // push y los avisos se siguen viendo dentro de la app.
     fuentePush: FuenteTokenPushFirebase.segun(ConfigFirebase.operador),
     cuenta: CuentaProveedorRed(http),
-    versiones: VersionesDocumentosRed(http),
+    verificacion: VerificacionRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
     verificacionCodigo: VerificacionCodigoRed(api: api),
@@ -229,8 +239,9 @@ class DependenciasProveedor {
   /// Estado de aprobación, documentos y disponibilidad (ADR 0024).
   final CuentaProveedorRepositorio cuenta;
 
-  /// Documentos con versiones y selector de archivos (ADR 0043).
-  final VersionesDocumentosRepositorio versiones;
+  /// La verificación de identidad, la misma que la del cliente
+  /// (`/api/verificacion`, ADR 0060 fase 3 y ADR 0100 F-F del backend).
+  final VerificacionRepositorio verificacion;
   final SelectorArchivos selectorArchivos;
 
   /// Permisos del sistema con su explicación previa (ADR 0026).
@@ -252,16 +263,14 @@ class DependenciasProveedor {
   List<RepositoryProvider<Object>> get proveedores => [
     ...negociacion.proveedores,
     ...contratos.proveedores,
-    RepositoryProvider<ConfiguracionDeApp>.value(
-      value: const ConfiguracionDeApp(),
-    ),
+    RepositoryProvider<ConfiguracionDeApp>.value(value: configuracionOperador),
     RepositoryProvider<RegistroPush>.value(value: registroPush),
     RepositoryProvider<DronesRepositorio>.value(value: drones),
     RepositoryProvider<PerfilRepositorio>.value(value: perfil),
     RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
     RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
     RepositoryProvider<CuentaProveedorRepositorio>.value(value: cuenta),
-    RepositoryProvider<VersionesDocumentosRepositorio>.value(value: versiones),
+    RepositoryProvider<VerificacionRepositorio>.value(value: verificacion),
     RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
     RepositoryProvider<GestorPermisos>.value(value: permisos),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
@@ -296,10 +305,23 @@ class DependenciasAccesoProveedor {
     required this.registroDrones,
     this.sesionExpirada,
     this.nota,
-    this.renovarSesion,
   });
 
-  final AccesoProveedorRepositorio acceso;
+  /// El acceso en memoria del modo demo (ADR 0010): sin sesión y con la
+  /// presentación por ver, salvo que [conSesion] la abra.
+  factory DependenciasAccesoProveedor.demo({bool conSesion = false}) =>
+      DependenciasAccesoProveedor(
+        acceso: AccesoDemoOperador(
+          onboardingVisto: conSesion,
+          sesionIniciada: conSesion,
+        ),
+        registroDrones: RegistroDronesDemo(),
+        nota:
+            'Modo demo: ingresa con cualquier celular y el código 000000. '
+            'Los datos son ficticios.',
+      );
+
+  final AccesoOperador acceso;
   final RegistroDronesRepositorio registroDrones;
 
   /// Avisa cuando el servidor revocó el token (`401`).
@@ -307,8 +329,4 @@ class DependenciasAccesoProveedor {
 
   /// Host y versión al pie del ingreso.
   final String? nota;
-
-  /// Renueva el token al abrir con sesión guardada si le quedan pocos días
-  /// (`POST /api/auth/renovar`, ADR 0052).
-  final RenovadorSesion? renovarSesion;
 }

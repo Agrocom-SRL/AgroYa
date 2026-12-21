@@ -2,13 +2,12 @@ import 'dart:typed_data';
 
 import 'package:decimal/decimal.dart';
 
-import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 
 /// Quién está dentro: lo mínimo para saludar y saber con qué rol opera.
-class SesionProveedor {
+class SesionProveedor implements SesionDeAcceso {
   const SesionProveedor({
     required this.nombre,
     required this.usuario,
@@ -16,14 +15,15 @@ class SesionProveedor {
     this.enEliminacion = false,
   });
 
+  @override
   final String nombre;
+  @override
   final String usuario;
 
   /// `operador` o `proveedor`.
   final String rol;
 
-  /// La cuenta está en los 7 días de gracia de su eliminación: la sesión es
-  /// restringida (solo ve el estado, conserva la cuenta o cierra sesión).
+  @override
   final bool enEliminacion;
 
   String get primerNombre => nombre.trim().split(RegExp(r'\s+')).first;
@@ -68,30 +68,11 @@ class FotoDronLista {
   final Uint8List bytes;
 }
 
-/// Acceso del operador contra la API: entrada y alta con el celular
-/// verificado por código, y cierre. Requiere red (ADR 0016).
-abstract interface class AccesoProveedorRepositorio {
-  /// La sesión guardada en el dispositivo, o `null`.
-  Future<SesionProveedor?> sesionActual();
-
-  /// Crea la cuenta con el celular ya verificado (sin usuario ni contraseña)
-  /// y deja la sesión iniciada. Lanza una [RegistroConCelularFalla].
-  Future<RegistroProveedorResultado> registrarConCelular(
-    DatosRegistroConCelular datos,
-  );
-
-  /// Entra a la cuenta existente del celular ya verificado, sin usuario ni
-  /// contraseña (ADR 0045, etapa 2). No lanza: devuelve la sesión abierta,
-  /// [EntradaConCelularSinCuenta] (seguir al registro con el mismo [token])
-  /// o [EntradaConCelularFallida] con su motivo.
-  Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
-    TokenDeVerificacion token,
-  );
-
-  /// Revoca el dispositivo, borra el token y descarta lo que el próximo
-  /// usuario no debe ver (lo pendiente de subir se conserva).
-  Future<void> cerrarSesion();
-}
+/// Acceso del operador: el repositorio común de las dos apps (ADR 0060,
+/// fase 1b) con la sesión del proveedor y el `siguiente_paso` del registro.
+/// Las pantallas del operador solo conocen este alias.
+typedef AccesoOperador =
+    AccesoRepositorio<SesionProveedor, SiguientePasoProveedor?>;
 
 /// Alta de drones y de sus fotos para el proveedor de la sesión.
 abstract interface class RegistroDronesRepositorio {

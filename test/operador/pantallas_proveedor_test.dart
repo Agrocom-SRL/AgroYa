@@ -208,10 +208,11 @@ void main() {
       await irA(tester, find.byKey(const Key('perfil-verificacion')));
       await tester.tap(find.byKey(const Key('perfil-verificacion')));
       await tester.pumpAndSettle();
-      // Solo selfie y cédula (anverso y reverso), sin aviso de alerta.
+      // La verificación compartida con el cliente (ADR 0060, fase 3): solo
+      // selfie y cédula (anverso y reverso), sin aviso de alerta.
       expect(find.text('Selfie'), findsOneWidget);
-      expect(find.text('Cédula de identidad, anverso'), findsOneWidget);
-      expect(find.text('Cédula de identidad, reverso'), findsOneWidget);
+      expect(find.text('Cédula, anverso'), findsOneWidget);
+      expect(find.text('Cédula, reverso'), findsOneWidget);
       expect(find.text('Licencia de conducir'), findsNothing);
       expect(find.byKey(const Key('perfil-documentos-accion')), findsNothing);
       Navigator.of(tester.element(find.byType(Scaffold).last)).pop();

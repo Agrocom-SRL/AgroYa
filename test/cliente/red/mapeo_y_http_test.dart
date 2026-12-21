@@ -1,7 +1,7 @@
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agroya/cliente/red/cliente_http.dart';
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
@@ -172,6 +172,22 @@ void main() {
       expect(o.proveedor.dron, 'DJI Agras T40');
       expect(o.proveedor.capacidadLitros, Decimal.parse('40'));
     });
+
+    test(
+      'un servidor viejo que aún manda licencia y categoría no rompe la oferta',
+      () {
+        final json = ofertaJson();
+        final proveedor = Map<String, dynamic>.from(json['proveedor'] as Map)
+          ..addAll({
+            'categoria_habilitacion': 'A',
+            'licencia_numero': 'LIC-123',
+            'licencia_vence': '2027-01-01',
+          });
+        final o = MapeoSolicitud.oferta({...json, 'proveedor': proveedor});
+        expect(o.proveedor.nombre, 'Mamani Agroservicios');
+        expect(o.proveedor.dron, 'DJI Agras T40');
+      },
+    );
 
     test(
       'una oferta vigente espera al cliente solo si la hizo el operador',

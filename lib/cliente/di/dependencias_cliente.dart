@@ -37,6 +37,7 @@ import '../../nucleo/legal/domain/legal.dart';
 import '../../nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import '../../nucleo/marketplace/foto_preparador.dart';
 
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 
@@ -71,6 +72,10 @@ import '../../nucleo/notificaciones/push/token_push_store.dart';
 import '../acceso/data/acceso_demo.dart';
 import '../acceso/data/acceso_red.dart';
 import '../acceso/domain/acceso_repositorio.dart';
+import '../acceso/presentation/contenido_acceso_cliente.dart';
+
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
+
 import '../../nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import '../../nucleo/cuenta/datos/data/datos_personales_red.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales.dart';
@@ -110,10 +115,10 @@ import '../red/cliente_http.dart';
 import '../red/fuente_solicitudes.dart';
 import '../chat/data/chat_demo.dart';
 import '../chat/data/chat_red.dart';
-import '../chat/domain/chat_repositorio.dart';
-import '../verificacion/data/verificacion_demo.dart';
-import '../verificacion/data/verificacion_red.dart';
-import '../verificacion/domain/verificacion_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_demo.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_red.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion_repositorio.dart';
 import '../solicitar/data/solicitud_demo.dart';
 import '../solicitar/data/solicitud_red.dart';
 import '../solicitar/domain/solicitud_repositorio.dart';
@@ -146,6 +151,7 @@ class DependenciasCliente {
     required this.push,
     this.avisos,
     this.preferenciasAvisos,
+    this.preferenciasApp,
     this.contactos,
     this.datosPersonales,
     this.misDatos,
@@ -233,7 +239,7 @@ class DependenciasCliente {
           ? ProblemaDemo(almacen)
           : ProblemaDemo(almacen, latencia: latencia),
       cuenta: CuentaDemo(almacen),
-      acceso: AccesoDemo(
+      acceso: AccesoDemoCliente(
         almacen,
         onboardingVisto: !primerUso || conSesion,
         sesionIniciada: !primerUso || conSesion,
@@ -336,11 +342,13 @@ class DependenciasCliente {
       calificacion: CalificacionRed(http, fuente),
       problema: ProblemaRed(http, fuente),
       cuenta: cuenta,
-      acceso: AccesoRed(
+      acceso: AccesoRedCliente(
         api: api,
         tokenStore: tokenStore,
         dispositivoStore: dispositivoStore,
-        onboarding: onboarding ?? OnboardingStoreLocal(),
+        onboarding:
+            onboarding ??
+            OnboardingStoreLocal(clave: AccesoRedCliente.claveOnboarding),
         alCerrarSesion: olvidar,
         retirarPush: registroPush.alCerrarSesion,
       ),
@@ -354,6 +362,10 @@ class DependenciasCliente {
       push: push,
       registroPush: registroPush,
       preferenciasAvisos: PreferenciasDeAvisosRed(
+        obtener: (ruta) => marketplace.obtener(ruta),
+        guardar: (ruta, {datos}) => marketplace.guardar(ruta, datos: datos),
+      ),
+      preferenciasApp: PreferenciasDeAppRed(
         obtener: (ruta) => marketplace.obtener(ruta),
         guardar: (ruta, {datos}) => marketplace.guardar(ruta, datos: datos),
       ),
@@ -376,8 +388,14 @@ class DependenciasCliente {
       reclamos: ReclamosRed(marketplace),
       moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosClienteRed(http),
+      // `mis-datos` ya dice qué sigue y qué falta subir; la verificación
+      // solo se lee con un servidor anterior (v1.0.3) que no lo informa.
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
+        leerPasos: () async {
+          final v = (await http.obtener('/api/verificacion'))['verificacion'];
+          return v is Map ? v : null;
+        },
       ),
       datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,
@@ -409,7 +427,7 @@ class DependenciasCliente {
   final CalificacionRepositorio calificacion;
   final ProblemaRepositorio problema;
   final CuentaRepositorio cuenta;
-  final AccesoRepositorio acceso;
+  final AccesoCliente acceso;
   final InicioClienteRepositorio inicio;
 
   /// Foto de perfil de la cuenta.
@@ -439,6 +457,10 @@ class DependenciasCliente {
   /// Las preferencias de avisos por categoría (`/api/preferencias/avisos`);
   /// sin ellas (demo y pruebas) Ajustes usa un doble en memoria.
   final PreferenciasDeAvisosRepositorio? preferenciasAvisos;
+
+  /// El tema de la cuenta en el servidor (`/api/preferencias/app`); sin él
+  /// (demo y pruebas) el tema queda solo en el teléfono.
+  final PreferenciasDeAppRepositorio? preferenciasApp;
 
   /// Contactos de referencia del cliente empresa; sin él, el cliente no los
   /// gestiona (las pruebas que no los necesitan lo omiten).
@@ -509,9 +531,7 @@ class DependenciasCliente {
   /// Expone los repositorios al árbol de widgets.
   Widget proveer({required Widget child}) => MultiRepositoryProvider(
     providers: [
-      RepositoryProvider<ConfiguracionDeApp>.value(
-        value: const ConfiguracionDeApp(),
-      ),
+      RepositoryProvider<ConfiguracionDeApp>.value(value: configuracionCliente),
       RepositoryProvider<RegistroPush>.value(value: registroPush),
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
@@ -522,7 +542,7 @@ class DependenciasCliente {
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),
       RepositoryProvider<ProblemaRepositorio>.value(value: problema),
       RepositoryProvider<CuentaRepositorio>.value(value: cuenta),
-      RepositoryProvider<AccesoRepositorio>.value(value: acceso),
+      RepositoryProvider<AccesoCliente>.value(value: acceso),
       RepositoryProvider<InicioClienteRepositorio>.value(value: inicio),
       RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
       RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
@@ -540,6 +560,10 @@ class DependenciasCliente {
       if (preferenciasAvisos != null)
         RepositoryProvider<PreferenciasDeAvisosRepositorio>.value(
           value: preferenciasAvisos!,
+        ),
+      if (preferenciasApp != null)
+        RepositoryProvider<PreferenciasDeAppRepositorio>.value(
+          value: preferenciasApp!,
         ),
       if (preguntaNotificaciones != null)
         RepositoryProvider<PreguntaNotificacionesStore>.value(

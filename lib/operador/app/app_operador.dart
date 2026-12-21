@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
@@ -18,6 +20,7 @@ import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambi
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/negociacion/data/sonido_alerta_audio.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
@@ -28,8 +31,8 @@ import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.dart';
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
-import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
 import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
@@ -176,6 +179,13 @@ class _ShellOperadorState extends State<ShellOperador> {
     // Con sesión se registra el token de push. No bloquea ni falla la
     // entrada.
     unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
+    // El tema de la cuenta en el servidor manda sobre el del teléfono.
+    final preferenciasApp = context.read<PreferenciasDeAppRepositorio?>();
+    if (preferenciasApp != null) {
+      unawaited(
+        context.read<TemaVisualCubit?>()?.sincronizarCon(preferenciasApp),
+      );
+    }
     final bandeja = context.read<BandejaRepositorio>();
     _alertas = AlertasEnVivoCubit(
       cuenta: context.read<CuentaProveedorRepositorio>(),
@@ -230,15 +240,17 @@ class _ShellOperadorState extends State<ShellOperador> {
 
   bool _esOperadorDeProveedor() {
     try {
-      final acceso = context.read<AccesoCubit>().state;
-      return acceso is AccesoDentro && acceso.sesion.rol == 'operador';
+      final arranque = context.read<ArranqueCubit<SesionProveedor>>().state;
+      return arranque.etapa == EtapaArranque.dentro &&
+          arranque.sesion?.rol == 'operador';
     } on ProviderNotFoundException {
       // Sin puerta de acceso (la demo), el titular de la demo gestiona.
       return false;
     }
   }
 
-  /// El mapa; el avatar del saludo abre la pestaña del perfil.
+  /// Solicitudes, la página de inicio: el mapa es solo el medio; el avatar
+  /// del saludo abre la pestaña del perfil.
   Widget _mapa() => MapaSolicitudesPantalla(
     alVerPerfil: () => setState(() => _indice = 3),
     estadoCuenta: _estadoCuenta,
@@ -252,7 +264,7 @@ class _ShellOperadorState extends State<ShellOperador> {
         DestinoCampo(
           icono: Icons.map_outlined,
           iconoActivo: Icons.map_rounded,
-          etiqueta: t.navMapa,
+          etiqueta: t.navSolicitudes,
           // El mapa llega a sangre por detrás de la barra de estado.
           bajoBarraEstado: true,
         ),
@@ -285,6 +297,7 @@ class _ShellOperadorState extends State<ShellOperador> {
           0 =>
             widget.conCuenta
                 ? PuertaAprobacion(
+                    cubit: _estadoCuenta,
                     siAprobada: (mapa) => ConAvisoDePermisosAlarma(
                       evaluador: EvaluadorDePermisosDeAlarma(
                         PlataformaDeAlarmaReal(),
@@ -296,6 +309,7 @@ class _ShellOperadorState extends State<ShellOperador> {
                 : _mapa(),
           1 => MisOfertasPantalla(
             alIrAlMapa: () => setState(() => _indice = 0),
+            estadoCuenta: _estadoCuenta,
           ),
           2 => ContratosPantalla(alIrAlMapa: () => setState(() => _indice = 0)),
           _ => PerfilPantalla(

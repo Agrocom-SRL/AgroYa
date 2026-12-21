@@ -19,8 +19,8 @@ import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
 import 'package:agroya/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/problema/presentation/reportar_problema_pantalla.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
-import 'package:agroya/cliente/chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
@@ -1164,7 +1164,7 @@ void main() {
       await abrir(tester, '4102');
       await tester.tap(find.byKey(const ValueKey('trabajo-chat')));
       await asentar(tester, veces: 10);
-      expect(find.byType(ChatPantalla), findsOneWidget);
+      expect(find.byType(ChatConOperadorPantalla), findsOneWidget);
     });
 
     testWidgets('sin conexión al abrir ofrece reintentar', (tester) async {
@@ -1215,7 +1215,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: id),
+        pantalla: ChatConOperadorPantalla(solicitudId: id),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -1287,7 +1287,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: '4101'),
+        pantalla: ChatConOperadorPantalla(solicitudId: '4101'),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -1304,7 +1304,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: '4101'),
+        pantalla: ChatConOperadorPantalla(solicitudId: '4101'),
         dependencias: dependenciasDePrueba(almacen, chat: _ChatSinMensajes()),
       );
       await asentar(tester);

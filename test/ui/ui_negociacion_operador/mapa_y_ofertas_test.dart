@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
@@ -142,7 +142,7 @@ void main() {
     }) async {
       tester.view.padding = const FakeViewPadding(top: barraEstado * 2);
       addTearDown(tester.view.resetPadding);
-      // Como en el shell: el destino Mapa no recorta la barra de estado.
+      // Como en el shell: el destino Solicitudes no recorta la barra de estado.
       await montar(
         tester,
         Scaffold(body: MapaSolicitudesPantalla(reloj: relojFijo)),
@@ -999,6 +999,11 @@ void main() {
       expect(find.text('Ganadas 0'), findsOneWidget);
       expect(find.text('Tu turno · R4/5'), findsOneWidget);
       expect(find.text('Esperando · R3/5'), findsOneWidget);
+      // La fila de filtros se desliza: Cerradas puede quedar fuera.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('ofertas-filtro-cerradas')),
+      );
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('ofertas-filtro-cerradas')));
       await esperar(tester);
       expect(find.text('Rechazada'), findsOneWidget);
@@ -1082,7 +1087,7 @@ void main() {
     testWidgets('lee la conversación y envía un mensaje', (tester) async {
       await montar(
         tester,
-        const ChatPantalla(solicitudId: 10),
+        const ChatConClientePantalla(solicitudId: 10),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );
@@ -1109,7 +1114,10 @@ void main() {
       (tester) async {
         await montar(
           tester,
-          const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+          const ChatConClientePantalla(
+            solicitudId: 10,
+            subtitulo: 'Lote Norte',
+          ),
           dependencias: entorno.dependencias,
           envolverEnScaffold: false,
         );
@@ -1128,7 +1136,7 @@ void main() {
     testWidgets('sin mensajes, el vacío orienta', (tester) async {
       await montar(
         tester,
-        const ChatPantalla(solicitudId: 9),
+        const ChatConClientePantalla(solicitudId: 9),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
         tamano: telefonoChico,
@@ -1149,14 +1157,14 @@ void main() {
       ) async {
         await montar(
           tester,
-          const AvisosPantalla(),
+          const PreferenciasAvisosPantalla(),
           dependencias: entorno.dependencias,
           tamano: tamano,
           escala: escala,
           envolverEnScaffold: false,
         );
         await esperar(tester);
-        expect(find.text('Nuevas solicitudes'), findsOneWidget);
+        expect(find.text('Recibir notificaciones'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await decodificarImagenes(tester);
         await golden(tester, 'avisos_${sufijo(tamano, escala)}');
@@ -1166,12 +1174,14 @@ void main() {
     testWidgets('apagar las nuevas solicitudes se guarda', (tester) async {
       await montar(
         tester,
-        const AvisosPantalla(),
+        const PreferenciasAvisosPantalla(),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );
       await esperar(tester);
-      await tester.tap(find.byType(Switch).first);
+      // Lo del operador va debajo de las categorías de la cuenta.
+      await irA(tester, find.text('Nuevas solicitudes'));
+      await tester.tap(find.text('Nuevas solicitudes'));
       await esperar(tester);
       expect(
         entorno.almacenNegociacion.preferencias.nuevasSolicitudes,
@@ -1182,11 +1192,12 @@ void main() {
     testWidgets('elegir una región se guarda', (tester) async {
       await montar(
         tester,
-        const AvisosPantalla(),
+        const PreferenciasAvisosPantalla(),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );
       await esperar(tester);
+      await irA(tester, find.widgetWithText(ChipCompactoCampo, 'Valles'));
       await tester.tap(find.widgetWithText(ChipCompactoCampo, 'Valles'));
       await esperar(tester);
       expect(

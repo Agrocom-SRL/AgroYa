@@ -36,6 +36,8 @@ class _ClienteFalso implements MisDatosClienteRepositorio {
   final Future<MisDatos> Function() _leer;
   @override
   Future<MisDatos> cargar() => _leer();
+  @override
+  Future<void> guardarEmpresa(String? empresa) async {}
 }
 
 class _ProveedorFalso implements MisDatosProveedorRepositorio {
@@ -43,6 +45,8 @@ class _ProveedorFalso implements MisDatosProveedorRepositorio {
   final Future<MisDatos> Function() _leer;
   @override
   Future<MisDatos> cargar() => _leer();
+  @override
+  Future<void> guardarEmpresa(String? empresa) async {}
 }
 
 Future<void> _montar(
@@ -256,6 +260,36 @@ void main() {
     });
   });
 
+  test('mapeo: empresa editable según edicion.empresa', () {
+    final m = mapearMisDatosCuenta({
+      'cliente': {'tipo': 'persona', 'empresa': 'Agro Sur'},
+      'edicion': {
+        'empresa': {'editable': true, 'motivo': null},
+      },
+    });
+    expect(m.empresa?.valor, 'Agro Sur');
+    expect(m.empresa?.editable, isTrue);
+    expect(
+      mapearMisDatosCuenta({
+        'cliente': {'tipo': 'persona'},
+      }).empresa,
+      isNull,
+    );
+  });
+
+  testWidgets('cliente: la empresa se rotula «Razón social (opcional)»', (
+    t,
+  ) async {
+    await _montar(
+      t,
+      const MisDatosClientePantalla(),
+      modo: ModoVisualCampo.claro,
+      repos: _repos(MisDatosClienteDemo()),
+      tamano: const Size(412, 2400),
+    );
+    expect(find.text('Razón social (opcional)'), findsOneWidget);
+  });
+
   group('operador', () {
     testWidgets('cuenta aprobada: muestra los datos', (t) async {
       await _montar(
@@ -272,6 +306,46 @@ void main() {
       expect(find.text('Rol'), findsNothing);
       expect(find.text('Empresa'), findsNothing);
       expect(find.text('Documento fiscal'), findsNothing);
+    });
+
+    testWidgets('edita la empresa con la etiqueta del operador', (t) async {
+      final repo = MisDatosProveedorDemo();
+      await _montar(
+        t,
+        const MisDatosProveedorPantalla(),
+        modo: ModoVisualCampo.oscuro,
+        repos: _repos(repo),
+        tamano: const Size(412, 2400),
+      );
+      expect(find.text('Empresa (opcional)'), findsOneWidget);
+      expect(find.text('Agroservicios del Sur'), findsOneWidget);
+      await t.tap(find.byKey(const Key('mis-datos-empresa-referencia')));
+      await t.pumpAndSettle();
+      await t.enterText(
+        find.descendant(
+          of: find.byKey(const Key('mis-datos-empresa-campo')),
+          matching: find.byType(EditableText),
+        ),
+        'Drones del Norte',
+      );
+      await t.tap(find.byKey(const Key('mis-datos-empresa-guardar')));
+      await t.pumpAndSettle();
+      expect(find.text('Drones del Norte'), findsOneWidget);
+    });
+
+    testWidgets('servidor anterior sin edicion.empresa: no se edita', (
+      t,
+    ) async {
+      await _montar(
+        t,
+        const MisDatosProveedorPantalla(),
+        modo: ModoVisualCampo.oscuro,
+        repos: _repos(_ProveedorFalso(() async => _proveedorSinAprobar())),
+      );
+      expect(
+        find.byKey(const Key('mis-datos-empresa-referencia')),
+        findsNothing,
+      );
     });
 
     testWidgets('cuenta sin aprobar: la página abre igual', (t) async {

@@ -25,11 +25,11 @@ Map<String, dynamic> _ok({String rol = 'proveedor'}) => {
 
 void main() {
   late EntornoRed red;
-  late AccesoProveedorRed acceso;
+  late AccesoRedOperador acceso;
 
   setUp(() {
     red = EntornoRed(token: null);
-    acceso = AccesoProveedorRed(
+    acceso = AccesoRedOperador(
       api: red.api,
       tokenStore: red.tokens,
       dispositivoStore: DispositivoFijo(),

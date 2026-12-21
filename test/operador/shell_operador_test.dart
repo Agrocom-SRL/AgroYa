@@ -50,14 +50,16 @@ void main() {
     expect(find.byKey(const Key('perfil-menu')), findsOneWidget);
   });
 
-  testWidgets('el destino Mapa pinta bajo la barra de estado', (tester) async {
+  testWidgets('el destino Solicitudes pinta bajo la barra de estado', (
+    tester,
+  ) async {
     await montar(tester);
     final destinos = tester
         .widget<NavegacionAdaptativaCampo>(
           find.byType(NavegacionAdaptativaCampo),
         )
         .destinos;
-    expect(destinos.first.etiqueta, 'Mapa');
+    expect(destinos.first.etiqueta, 'Solicitudes');
     expect(destinos.first.bajoBarraEstado, isTrue);
   });
 
@@ -129,7 +131,11 @@ void main() {
       expect(find.byKey(const Key('perfil-avisos')), findsNothing);
       await tester.tap(avisos);
       await tester.pumpAndSettle();
-      expect(find.text('Nuevas solicitudes'), findsWidgets);
+      // La pantalla única de Notificaciones, con lo del operador debajo de
+      // las categorías de la cuenta (ADR 0060, fase 5).
+      expect(find.text('Recibir notificaciones'), findsOneWidget);
+      await irA(tester, find.text('Nuevas solicitudes'));
+      expect(find.text('Nuevas solicitudes'), findsOneWidget);
     },
   );
 
@@ -167,7 +173,7 @@ void main() {
     tester,
   ) async {
     await montar(tester);
-    for (final etiqueta in ['Mapa', 'Ofertas', 'Servicios', 'Perfil']) {
+    for (final etiqueta in ['Solicitudes', 'Ofertas', 'Servicios', 'Perfil']) {
       expect(find.text(etiqueta), findsWidgets);
     }
     expect(find.text('Drones'), findsNothing);

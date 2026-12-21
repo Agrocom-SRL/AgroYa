@@ -2,7 +2,6 @@ import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
-import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
 
 /// Macrorregiones de Santa Cruz que el mercado distingue para decidir a
 /// dónde ir (los valles frente a la Chiquitania).
@@ -86,11 +85,16 @@ class SolicitudAbierta {
     this.justificacionPrecio,
     this.diasRestantes,
     this.fotoPortadaUrl,
+    this.enOtroDepartamento = false,
   });
 
   final int id;
   final GeoPunto? centro;
   final Decimal hectareas;
+
+  /// El cliente la amplió a otros departamentos y este no es uno de los que
+  /// declaró el operador. Lo calcula el servidor.
+  final bool enOtroDepartamento;
 
   /// Lo que propone el cliente por hectárea, en bolivianos.
   final Decimal precioHaPropuesto;
@@ -331,115 +335,17 @@ class PaginaSolicitudes {
   final String? siguienteCursor;
 }
 
-/// Mensaje del chat con el cliente (desde la adjudicación).
-/// Qué es un mensaje del chat (`tipo` del contrato).
-enum TipoMensajeChat { texto, foto, sistema }
-
-class MensajeChat {
-  const MensajeChat({
-    required this.id,
-    required this.uuidCliente,
-    required this.solicitudId,
-    required this.propio,
-    required this.texto,
-    required this.creadoEn,
-    this.leido = false,
-    this.tipo = TipoMensajeChat.texto,
-    this.evento,
-    this.ruta,
-    this.oculto = false,
-    this.puedeReportar = false,
-    this.reportadoPorMi = false,
-  });
-
-  final int id;
-  final String uuidCliente;
-  final int solicitudId;
-
-  /// Lo escribí yo (el proveedor).
-  final bool propio;
-  final String texto;
-  final DateTime creadoEn;
-  final bool leido;
-  final TipoMensajeChat tipo;
-
-  /// Solo en los mensajes de sistema: qué pasó (`solicitud_adjudicada`...).
-  final String? evento;
-
-  /// Solo en fotos: la ruta autenticada del archivo (`url`); [texto] es el
-  /// pie y puede ir vacío.
-  final String? ruta;
-
-  /// Soporte ocultó el mensaje al resolver un reporte: se muestra atenuado y
-  /// sin foto.
-  final bool oculto;
-
-  /// El servidor dice que se puede reportar. En el evento en vivo también
-  /// llega `true` para el autor: se combina con [propio].
-  final bool puedeReportar;
-
-  /// Ya lo reporté y el reporte sigue abierto.
-  final bool reportadoPorMi;
-
-  MensajeChat copiarCon({
-    bool? propio,
-    bool? puedeReportar,
-    bool? reportadoPorMi,
-  }) => MensajeChat(
-    id: id,
-    uuidCliente: uuidCliente,
-    solicitudId: solicitudId,
-    propio: propio ?? this.propio,
-    texto: texto,
-    creadoEn: creadoEn,
-    leido: leido,
-    tipo: tipo,
-    evento: evento,
-    ruta: ruta,
-    oculto: oculto,
-    puedeReportar: puedeReportar ?? this.puedeReportar,
-    reportadoPorMi: reportadoPorMi ?? this.reportadoPorMi,
-  );
-}
-
-class PaginaMensajes {
-  const PaginaMensajes({
-    required this.mensajes,
-    this.cursor,
-    this.soloLectura = false,
-    this.cursorAntes,
-    this.moderacion = const EstadoModeracionChat(),
-  });
-
-  final List<MensajeChat> mensajes;
-  final int? cursor;
-
-  /// El `antes` para pedir los mensajes más viejos que estos; `null` si ya
-  /// no hay (`cursor_antes`).
-  final int? cursorAntes;
-
-  /// La solicitud ya cerró: se lee pero no se escribe.
-  final bool soloLectura;
-
-  /// Reportar y bloquear: lo que el servidor permite y si el chat cerró por
-  /// un bloqueo.
-  final EstadoModeracionChat moderacion;
-}
-
-/// Qué avisos recibe el operador. Las categorías obligatorias (adjudicación,
-/// cierre, expiración, cuenta, reclamos, emergencias) no se pueden apagar y
-/// por eso no aparecen aquí.
+/// «Solicitudes que quiero recibir» (`/api/notificaciones/preferencias`): si
+/// el operador recibe las solicitudes nuevas y con qué filtros. Las
+/// categorías de notificación de la cuenta viven en `/api/preferencias/avisos`
+/// (ADR 0099 punto 5).
 class PreferenciasAviso {
   const PreferenciasAviso({
     this.nuevasSolicitudes = true,
     this.macrorregiones = const [],
     this.hectareasMinimas,
-    this.departamentosExcluidos = const [],
+    this.departamentosTrabajo = const [],
     this.tiposAplicacionExcluidos = const [],
-    this.ofertas = true,
-    this.mensajes = true,
-    this.avance = true,
-    this.calificaciones = true,
   });
 
   final bool nuevasSolicitudes;
@@ -448,40 +354,29 @@ class PreferenciasAviso {
   final List<Macrorregion> macrorregiones;
   final Decimal? hectareasMinimas;
 
-  /// Códigos de departamento de los que no se avisa (contrato vigente).
-  final List<String> departamentosExcluidos;
+  /// Códigos de los departamentos donde trabaja el operador. Vacío: aún no
+  /// los declaró. El servidor avisa de lo que está en ellos y de lo que el
+  /// cliente amplió a otros.
+  final List<String> departamentosTrabajo;
 
   /// Tipos de aplicación de los que no se avisa (`herbicida`, `desecante`...).
   final List<String> tiposAplicacionExcluidos;
-  final bool ofertas;
-  final bool mensajes;
-  final bool avance;
-  final bool calificaciones;
 
   PreferenciasAviso copiarCon({
     bool? nuevasSolicitudes,
     List<Macrorregion>? macrorregiones,
     Decimal? Function()? hectareasMinimas,
-    List<String>? departamentosExcluidos,
+    List<String>? departamentosTrabajo,
     List<String>? tiposAplicacionExcluidos,
-    bool? ofertas,
-    bool? mensajes,
-    bool? avance,
-    bool? calificaciones,
   }) => PreferenciasAviso(
     nuevasSolicitudes: nuevasSolicitudes ?? this.nuevasSolicitudes,
     macrorregiones: macrorregiones ?? this.macrorregiones,
     hectareasMinimas: hectareasMinimas != null
         ? hectareasMinimas()
         : this.hectareasMinimas,
-    departamentosExcluidos:
-        departamentosExcluidos ?? this.departamentosExcluidos,
+    departamentosTrabajo: departamentosTrabajo ?? this.departamentosTrabajo,
     tiposAplicacionExcluidos:
         tiposAplicacionExcluidos ?? this.tiposAplicacionExcluidos,
-    ofertas: ofertas ?? this.ofertas,
-    mensajes: mensajes ?? this.mensajes,
-    avance: avance ?? this.avance,
-    calificaciones: calificaciones ?? this.calificaciones,
   );
 
   /// ¿Esta solicitud entra en lo que el operador pidió que le avisen?

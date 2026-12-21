@@ -8,6 +8,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'dobles_red.dart';
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 
 class _OnboardingEnMemoria implements OnboardingStore {
   bool _visto = false;
@@ -443,7 +444,7 @@ void main() {
 
   group('AccesoRed', () {
     late EntornoRed red;
-    late AccesoRed acceso;
+    late AccesoRedCliente acceso;
     late _OnboardingEnMemoria onboarding;
     var sesionesCerradas = 0;
 
@@ -487,7 +488,7 @@ void main() {
           },
         )
         ..responder('DELETE', '/api/auth/token', codigo: 204, cuerpo: {});
-      acceso = AccesoRed(
+      acceso = AccesoRedCliente(
         api: red.api,
         tokenStore: red.tokens,
         dispositivoStore: DispositivoFijo(),

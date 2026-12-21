@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_red.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
@@ -15,6 +16,9 @@ import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/fuente_de_push.dart';
 import 'package:agroya/nucleo/notificaciones/data/preferencias_de_avisos_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_de_avisos.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitudes_que_quiero_recibir.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/push/fuente_de_push_firebase.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
@@ -36,6 +40,7 @@ class DependenciasNegociacion {
     this.permisos,
     this.fuentePush,
     this.preferenciasAvisos,
+    this.preferenciasApp,
   });
 
   /// Datos ficticios en memoria (`MODO_DEMO`, ADR 0010).
@@ -87,6 +92,10 @@ class DependenciasNegociacion {
         obtener: (ruta) => http.obtener(ruta),
         guardar: (ruta, {datos}) => http.guardar(ruta, datos: datos),
       ),
+      preferenciasApp: PreferenciasDeAppRed(
+        obtener: (ruta) => http.obtener(ruta),
+        guardar: (ruta, {datos}) => http.guardar(ruta, datos: datos),
+      ),
       // Sin las claves de Firebase en el entorno la fuente es nula.
       fuentePush: FuenteDePushFirebase.segun(ConfigFirebase.operador),
     );
@@ -94,7 +103,7 @@ class DependenciasNegociacion {
 
   final MercadoRepositorio mercado;
   final NegociacionRepositorio negociacion;
-  final MensajesRepositorio mensajes;
+  final ChatRepositorio mensajes;
   final AvisosRepositorio avisos;
 
   /// «Mis notificaciones»: los avisos propios del servidor.
@@ -121,13 +130,25 @@ class DependenciasNegociacion {
   /// sin ellas (demo y pruebas) Ajustes usa un doble en memoria.
   final PreferenciasDeAvisosRepositorio? preferenciasAvisos;
 
+  /// El tema de la cuenta en el servidor (`/api/preferencias/app`); sin él
+  /// (demo y pruebas) el tema queda solo en el teléfono.
+  final PreferenciasDeAppRepositorio? preferenciasApp;
+
   List<RepositoryProvider<Object>> get proveedores => [
     RepositoryProvider<DependenciasNegociacion>.value(value: this),
     RepositoryProvider<MercadoRepositorio>.value(value: mercado),
     RepositoryProvider<NegociacionRepositorio>.value(value: negociacion),
-    RepositoryProvider<MensajesRepositorio>.value(value: mensajes),
+    RepositoryProvider<ChatRepositorio>.value(value: mensajes),
     RepositoryProvider<AvisosRepositorio>.value(value: avisos),
     RepositoryProvider<BandejaRepositorio>.value(value: bandeja),
+    // Notificaciones lleva «Solicitudes que quieres recibir» (ADR 0060).
+    RepositoryProvider<SeccionPreferenciasDelRol>.value(
+      value: seccionPreferenciasOperador,
+    ),
+    if (preferenciasApp != null)
+      RepositoryProvider<PreferenciasDeAppRepositorio>.value(
+        value: preferenciasApp!,
+      ),
     if (preferenciasAvisos != null)
       RepositoryProvider<PreferenciasDeAvisosRepositorio>.value(
         value: preferenciasAvisos!,

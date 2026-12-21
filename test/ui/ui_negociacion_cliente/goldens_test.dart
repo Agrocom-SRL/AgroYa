@@ -116,7 +116,7 @@ Widget _ofertas(String id) =>
 Widget _seguimiento(String id) =>
     SeguimientoPantalla(solicitudId: id, reloj: () => ahoraDePrueba);
 
-Widget _chat(String id) => ChatPantalla(solicitudId: id);
+Widget _chat(String id) => ChatConOperadorPantalla(solicitudId: id);
 
 /// Una solicitud abierta, recién publicada y sin ofertas.
 Future<Solicitud> _abierta(AlmacenDemoCliente almacen) =>

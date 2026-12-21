@@ -1,11 +1,9 @@
+import 'package:agroya/nucleo/auth/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
-import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
-    show TokenDeVerificacion;
-import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 
 /// Sesión del cliente: lo mínimo que la interfaz necesita para saludar y
 /// para saber que hay alguien dentro. El token nunca sale del repositorio.
-class SesionCliente {
+class SesionCliente implements SesionDeAcceso {
   const SesionCliente({
     required this.nombre,
     required this.usuario,
@@ -14,13 +12,14 @@ class SesionCliente {
     this.enEliminacion = false,
   });
 
+  @override
   final String nombre;
+  @override
   final String usuario;
   final String? empresa;
   final String? telefono;
 
-  /// La cuenta está en los 7 días de gracia de su eliminación: la sesión es
-  /// restringida (solo ve el estado, conserva la cuenta o cierra sesión).
+  @override
   final bool enEliminacion;
 
   /// Primer nombre, para el saludo.
@@ -54,31 +53,8 @@ enum PasoPendienteRegistro {
 typedef RegistroClienteResultado =
     RegistroConCelularResultado<SesionCliente, List<PasoPendienteRegistro>>;
 
-/// Acceso del cliente: primer uso, entrada y registro con el celular
-/// verificado, y cierre. Online-first (ADR 0009): entrar y registrarse
-/// requieren red. Las pantallas solo conocen esta interfaz.
-abstract interface class AccesoRepositorio {
-  /// Sesión guardada en el dispositivo, o `null` si no hay nadie dentro.
-  Future<SesionCliente?> sesionActual();
-
-  /// `true` cuando la persona ya recorrió la presentación inicial.
-  Future<bool> onboardingVisto();
-
-  Future<void> marcarOnboardingVisto();
-
-  /// Crea la cuenta con el celular ya verificado (sin usuario ni contraseña)
-  /// y deja la sesión iniciada. Lanza una [RegistroConCelularFalla].
-  Future<RegistroClienteResultado> registrarConCelular(
-    DatosRegistroConCelular datos,
-  );
-
-  /// Entra a la cuenta existente del celular ya verificado, sin usuario ni
-  /// contraseña (ADR 0045, etapa 2). No lanza: devuelve la sesión abierta,
-  /// [EntradaConCelularSinCuenta] (seguir al registro con el mismo [token])
-  /// o [EntradaConCelularFallida] con su motivo.
-  Future<EntradaConCelularResultado<SesionCliente>> entrarConCelular(
-    TokenDeVerificacion token,
-  );
-
-  Future<void> cerrarSesion();
-}
+/// Acceso del cliente: el repositorio común de las dos apps (ADR 0060,
+/// fase 1b) con la sesión del cliente y los pasos que le faltan tras el
+/// registro. Las pantallas del cliente solo conocen este alias.
+typedef AccesoCliente =
+    AccesoRepositorio<SesionCliente, List<PasoPendienteRegistro>>;

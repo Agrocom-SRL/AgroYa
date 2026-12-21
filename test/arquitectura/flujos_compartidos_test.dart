@@ -20,28 +20,8 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/ofertas/domain/oferta_recibida.dart',
     'operador/negociacion/domain/negociacion.dart',
   ],
-  'ChatCubit': [
-    'cliente/chat/presentation/chat_cubit.dart',
-    'operador/negociacion/presentation/chat_cubit.dart',
-  ],
-  'ChatEstado': [
-    'cliente/chat/presentation/chat_cubit.dart',
-    'operador/negociacion/presentation/chat_cubit.dart',
-  ],
-  'ChatPantalla': [
-    'cliente/chat/presentation/chat_pantalla.dart',
-    'operador/negociacion/presentation/chat_pantalla.dart',
-  ],
   'EstadoOferta': [
     'cliente/ofertas/domain/oferta_recibida.dart',
-    'operador/negociacion/domain/negociacion.dart',
-  ],
-  'MensajeChat': [
-    'cliente/chat/domain/chat.dart',
-    'operador/negociacion/domain/negociacion.dart',
-  ],
-  'PaginaMensajes': [
-    'cliente/chat/domain/chat.dart',
     'operador/negociacion/domain/negociacion.dart',
   ],
   'PaginaSolicitudes': [
@@ -56,14 +36,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart',
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
   ],
-  'TipoMensajeChat': [
-    'cliente/chat/domain/chat.dart',
-    'operador/negociacion/domain/negociacion.dart',
-  ],
-  '_Cabecera': [
-    'cliente/chat/presentation/chat_pantalla.dart',
-    'operador/acceso/presentation/registro_proveedor_pantalla.dart',
-  ],
   '_Cargando': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
@@ -74,7 +46,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/solicitudes/presentation/historial_pantalla.dart',
     'cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart',
     'operador/cuenta/presentation/disponibilidad_pantalla.dart',
-    'operador/negociacion/presentation/avisos_pantalla.dart',
     'operador/perfil/presentation/perfil_pantalla.dart',
   ],
   '_Cifra': [
@@ -91,12 +62,8 @@ const _deudaClasesGemelas = <String, List<String>>{
     'operador/perfil/presentation/perfil_pantalla.dart',
   ],
   '_Cuerpo': [
-    'cliente/chat/presentation/chat_pantalla.dart',
     'cliente/propiedades/presentation/propiedad_detalle_pantalla.dart',
-    'cliente/verificacion/presentation/verificacion_pantalla.dart',
     'operador/cuenta/presentation/disponibilidad_pantalla.dart',
-    'operador/cuenta/presentation/documentos_pantalla.dart',
-    'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
   ],
   '_Datos': [
@@ -106,10 +73,6 @@ const _deudaClasesGemelas = <String, List<String>>{
   '_Encabezado': [
     'cliente/solicitar/presentation/solicitar_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
-  ],
-  '_EntradaFallida': [
-    'cliente/acceso/data/acceso_red.dart',
-    'operador/acceso/data/acceso_proveedor_red.dart',
   ],
   '_FilaDato': [
     'cliente/propiedades/presentation/propiedad_detalle_pantalla.dart',
@@ -136,21 +99,10 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/propiedades/presentation/propiedades_pantalla.dart',
     'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
   ],
-  '_Pagina': [
-    'cliente/acceso/presentation/onboarding_pantalla.dart',
-    'cliente/cultivos/presentation/cultivos_pantalla.dart',
-    'cliente/verificacion/presentation/verificacion_pantalla.dart',
-    'operador/cuenta/presentation/documentos_pantalla.dart',
-  ],
   '_Pie': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
-  ],
-  '_Resumen': [
-    'cliente/solicitudes/presentation/historial_pantalla.dart',
-    'cliente/verificacion/presentation/verificacion_pantalla.dart',
-    'operador/cuenta/presentation/documentos_pantalla.dart',
   ],
   '_RutaAlarma': [
     'cliente/en_vivo/presentation/alertas_cliente_host.dart',
@@ -164,17 +116,11 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
   ],
-  '_TarjetaFoto': [
-    'cliente/verificacion/presentation/verificacion_pantalla.dart',
-    'operador/acceso/presentation/registro_proveedor_pantalla.dart',
-    'operador/dron/presentation/dron_formulario_pantalla.dart',
-  ],
   '_Terreno': [
     'cliente/solicitar/presentation/nueva_propiedad_pantalla.dart',
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
   ],
   '_Vista': [
-    'cliente/acceso/presentation/onboarding_pantalla.dart',
     'cliente/contactos/presentation/contactos_pantalla.dart',
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
     'cliente/problema/presentation/reportar_problema_pantalla.dart',
@@ -186,7 +132,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
   ],
   '_VistaState': [
-    'cliente/acceso/presentation/onboarding_pantalla.dart',
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
     'cliente/solicitar/presentation/nueva_propiedad_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
@@ -199,28 +144,12 @@ const _deudaClasesGemelas = <String, List<String>>{
 /// archivo o por las clases que declaran) y no son un envoltorio fino de la
 /// pantalla de `nucleo`.
 const _deudaFlujosEnApps = <String>[
-  'cliente/acceso/presentation/puerta_acceso_cliente.dart',
-  'cliente/acceso/presentation/registro_celular_cubit.dart',
-  'cliente/acceso/presentation/registro_celular_pantalla.dart',
-  'cliente/chat/presentation/chat_cubit.dart',
-  'cliente/chat/presentation/chat_pantalla.dart',
   'cliente/cuenta/data/mis_datos_demo.dart',
   'cliente/cuenta/data/mis_datos_red.dart',
   'cliente/cuenta/domain/mis_datos_repositorio.dart',
-  'cliente/verificacion/presentation/tarjeta_estado_cuenta.dart',
-  'cliente/verificacion/presentation/verificacion_pantalla.dart',
-  'operador/acceso/presentation/acceso_pantallas.dart',
-  'operador/acceso/presentation/registro_cubit.dart',
-  'operador/acceso/presentation/registro_proveedor_pantalla.dart',
   'operador/cuenta/data/mis_datos_demo.dart',
   'operador/cuenta/data/mis_datos_red.dart',
   'operador/cuenta/domain/mis_datos_repositorio.dart',
-  'operador/cuenta/presentation/documentos_pantalla.dart',
-  'operador/cuenta/presentation/estado_cuenta_cubit.dart',
-  'operador/cuenta/presentation/estado_cuenta_pantalla.dart',
-  'operador/negociacion/presentation/avisos_pantalla.dart',
-  'operador/negociacion/presentation/chat_cubit.dart',
-  'operador/negociacion/presentation/chat_pantalla.dart',
   'operador/perfil/presentation/documentos_pantalla.dart',
 ];
 

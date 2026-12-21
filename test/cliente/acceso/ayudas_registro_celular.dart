@@ -18,7 +18,8 @@ Future<void> _tocar(WidgetTester tester, Finder f) async {
   await asentarRegistro(tester);
 }
 
-/// Nombre y apellido, y «Continuar».
+/// Nombre y apellido, las casillas legales (van en el primer paso, ADR 0060)
+/// y «Continuar».
 Future<void> escribirNombreRegistro(
   WidgetTester tester, {
   String nombre = 'Ana',
@@ -30,13 +31,14 @@ Future<void> escribirNombreRegistro(
     apellido,
   );
   await tester.pump();
+  await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
+  await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
   await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
 }
 
-/// Casillas legales, correo y celular de contacto; deja la pantalla en «Escribe el código».
+/// Correo, celular de contacto y cédula; deja la pantalla en «Escribe el
+/// código».
 Future<void> enviarCodigoRegistro(WidgetTester tester) async {
-  await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-  await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
   await tester.enterText(
     find.byKey(const Key('paso-celular-correo')),
     'ana@example.com',

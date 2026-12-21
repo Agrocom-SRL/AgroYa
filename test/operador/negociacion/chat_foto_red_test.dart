@@ -7,7 +7,7 @@ import 'dart:typed_data';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_red.dart';
-import 'package:agroya/operador/negociacion/domain/negociacion.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,8 +45,8 @@ void main() {
   test('enviarFoto sube multipart con uuid_cliente, pie y archivo', () async {
     e.servidor.responder('POST', _ruta, codigo: 201, cuerpo: _mensajeFoto());
     final m = await repo.enviarFoto(
-      10,
-      uuidCliente: 'u-1',
+      '10',
+      claveCliente: 'u-1',
       bytes: bytes,
       pie: '  Así queda  ',
     );
@@ -62,7 +62,7 @@ void main() {
 
   test('sin pie no manda «texto»', () async {
     e.servidor.responder('POST', _ruta, codigo: 201, cuerpo: _mensajeFoto());
-    await repo.enviarFoto(10, uuidCliente: 'u-1', bytes: bytes, pie: '  ');
+    await repo.enviarFoto('10', claveCliente: 'u-1', bytes: bytes, pie: '  ');
     expect(_campos(e.servidor.de('POST', _ruta).single), {
       'uuid_cliente': 'u-1',
     });
@@ -78,11 +78,11 @@ void main() {
       ],
     );
     await expectLater(
-      repo.enviarFoto(10, uuidCliente: 'u-1', bytes: bytes),
+      repo.enviarFoto('10', claveCliente: 'u-1', bytes: bytes),
       throwsA(isA<OperacionRechazada>()),
     );
-    final m = await repo.enviarFoto(10, uuidCliente: 'u-1', bytes: bytes);
-    expect(m.uuidCliente, 'u-1');
+    final m = await repo.enviarFoto('10', claveCliente: 'u-1', bytes: bytes);
+    expect(m.claveCliente, 'u-1');
     final claves = e.servidor
         .de('POST', _ruta)
         .map((p) => _campos(p)['uuid_cliente'])
@@ -101,7 +101,7 @@ void main() {
       },
     );
     await expectLater(
-      repo.enviarFoto(10, uuidCliente: 'u-1', bytes: bytes),
+      repo.enviarFoto('10', claveCliente: 'u-1', bytes: bytes),
       throwsA(
         isA<OperacionRechazada>()
             .having((x) => x.mensaje, 'mensaje', 'La foto pesa demasiado.')
@@ -110,7 +110,7 @@ void main() {
     );
   });
 
-  test('409 chat_cerrado llega como motivo', () async {
+  test('409 chat_cerrado llega como ChatCerrado', () async {
     e.servidor.responder(
       'POST',
       _ruta,
@@ -118,21 +118,15 @@ void main() {
       cuerpo: {'message': 'El chat está cerrado.', 'codigo': 'chat_cerrado'},
     );
     await expectLater(
-      repo.enviarFoto(10, uuidCliente: 'u-1', bytes: bytes),
-      throwsA(
-        isA<OperacionRechazada>().having(
-          (x) => x.motivo,
-          'motivo',
-          'chat_cerrado',
-        ),
-      ),
+      repo.enviarFoto('10', claveCliente: 'u-1', bytes: bytes),
+      throwsA(isA<ChatCerrado>()),
     );
   });
 
   test('sin red, enviarFoto lanza SinConexion', () async {
     e.servidor.sinRed = true;
     await expectLater(
-      repo.enviarFoto(10, uuidCliente: 'u-1', bytes: bytes),
+      repo.enviarFoto('10', claveCliente: 'u-1', bytes: bytes),
       throwsA(isA<SinConexion>()),
     );
   });

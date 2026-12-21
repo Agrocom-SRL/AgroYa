@@ -4,7 +4,7 @@ import '../../../nucleo/cuenta/mis_datos/domain/mis_datos.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../domain/mis_datos_repositorio.dart';
 
-/// `GET /api/cuenta/mis-datos` (una sola llamada).
+/// `GET /api/cuenta/mis-datos` (una sola llamada) y `PATCH` de la empresa.
 class MisDatosProveedorRed implements MisDatosProveedorRepositorio {
   MisDatosProveedorRed(this._http);
 
@@ -18,5 +18,10 @@ class MisDatosProveedorRed implements MisDatosProveedorRepositorio {
       throw const OperacionRechazada('No pudimos leer los datos de tu cuenta.');
     }
     return mapearMisDatosCuenta(datos);
+  }
+
+  @override
+  Future<void> guardarEmpresa(String? empresa) async {
+    await _http.parchar('/api/cuenta/mis-datos', datos: {'empresa': empresa});
   }
 }

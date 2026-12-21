@@ -9,7 +9,7 @@ import 'dart:typed_data';
 import 'package:agroya/cliente/contactos/data/contactos_red.dart';
 import 'package:agroya/cliente/contactos/domain/contacto.dart';
 import 'package:agroya/cliente/chat/data/chat_red.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

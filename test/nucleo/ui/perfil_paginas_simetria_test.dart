@@ -27,11 +27,10 @@ const _paginas = [
   'lib/nucleo/marketplace/ui/calificaciones_pantalla.dart',
   'lib/cliente/contactos/presentation/contactos_pantalla.dart',
   'lib/nucleo/ui/ajustes/apariencia_pantalla.dart',
+  'lib/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart',
   'lib/nucleo/notificaciones/presentation/canales_pantalla.dart',
   // Las del perfil del operador.
   'lib/operador/cuenta/presentation/disponibilidad_pantalla.dart',
-  'lib/operador/cuenta/presentation/documentos_pantalla.dart',
-  'lib/operador/cuenta/presentation/estado_cuenta_pantalla.dart',
   'lib/operador/dron/presentation/drones_pantalla.dart',
   'lib/operador/perfil/presentation/actividad_pantalla.dart',
   'lib/operador/perfil/presentation/documentos_pantalla.dart',

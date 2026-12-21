@@ -13,11 +13,9 @@ import 'grafo_importaciones.dart';
 
 /// Archivos de `nucleo/` que solo usa una app (deuda conocida, ADR 0033).
 /// El operador y lo exclusivo del cliente ya se movieron a sus carpetas; lo
-/// que queda es ubicación y la pantalla «Ya tienes una cuenta» (solo el
-/// operador; el cliente lo avisa en el paso del celular). El paso «celular →
-/// código» ya lo usan las dos (ADR 0047).
+/// que queda es ubicación. El paso «celular → código» y el registro ya los
+/// usan las dos (ADR 0047 y ADR 0060, fase 1c).
 const _pendientesDeMover = <String>[
-  'nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',
   'nucleo/ubicacion/domain/buscador_lugares.dart',

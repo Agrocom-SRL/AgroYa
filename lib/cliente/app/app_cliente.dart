@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/hoja_cuenta_en_revision.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -31,8 +34,9 @@ import 'package:agroya/nucleo/version/presentation/version_cubit.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
-import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
-import 'package:agroya/cliente/acceso/presentation/puerta_acceso_cliente.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/puerta_acceso.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/cliente/inicio/presentation/inicio_cliente_cubit.dart';
@@ -96,13 +100,17 @@ class AppCliente extends StatelessWidget {
             ),
           ),
         ),
-        // La puerta decide entre splash, presentación, acceso y navegación.
-        home: PuertaAccesoCliente(
-          notaAcceso: dependencias.notaAcceso,
+        // La puerta común decide entre splash, presentación, acceso,
+        // registro y navegación (ADR 0060, fases 1b y 1c).
+        home: PuertaAcceso<SesionCliente>(
+          acceso: dependencias.acceso,
+          nota: dependencias.notaAcceso,
           sesionExpirada: dependencias.sesionExpirada,
-          dentro: (context) => ShellCliente(
+          dentro: (context, sesion) => ShellCliente(
             conectividad: dependencias.conectividad,
-            alCerrarSesion: context.read<ArranqueCubit>().cerrarSesion,
+            alCerrarSesion: context
+                .read<ArranqueCubit<SesionCliente>>()
+                .cerrarSesion,
           ),
         ),
       ),
@@ -155,6 +163,13 @@ class _ShellClienteState extends State<ShellCliente> {
     // Esta navegación solo existe con sesión: acá se registra el token de
     // push. No bloquea ni falla la entrada.
     unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
+    // El tema de la cuenta en el servidor manda sobre el del teléfono.
+    final preferenciasApp = context.read<PreferenciasDeAppRepositorio?>();
+    if (preferenciasApp != null) {
+      unawaited(
+        context.read<TemaVisualCubit?>()?.sincronizarCon(preferenciasApp),
+      );
+    }
     // Canal en vivo (si hay configuración): avisa cambios por el bus.
     _socket = context.read<PuenteSocket?>();
     final repoCuenta = context.read<EstadoCuentaRepositorio?>();
@@ -201,6 +216,22 @@ class _ShellClienteState extends State<ShellCliente> {
   /// «Ver mi solicitud» lo cierra y abre el detalle (desde donde se ven las
   /// ofertas) y «Volver al inicio» lo cierra sobre la pestaña Inicio.
   Future<void> _publicarLote({Lote? lote}) async {
+    // La cuenta que el servidor todavía no aprobó no publica (ADR 0058):
+    // la hoja lo explica y lleva al Estado de cuenta, sin llenar el
+    // formulario en vano. El servidor decide (`puede_publicar`); sin dato,
+    // deja seguir y el servidor responde `403 cuenta_no_aprobada`.
+    final servidor = _estadoCuenta?.state;
+    if (servidor != null &&
+        servidor.aprobacion != null &&
+        !servidor.aprobada &&
+        !servidor.puedePublicar) {
+      await mostrarHojaCuentaEnRevision(
+        context,
+        detalle: AppLocalizations.of(context).cuentaEnRevisionPublicar,
+        alVerEstado: () => unawaited(EstadoCuentaPantalla.abrir(context)),
+      );
+      return;
+    }
     final navegador = Navigator.of(context);
     final estado = _inicio.state;
     final cuenta = estado is InicioClienteListo
@@ -277,15 +308,20 @@ class _ShellClienteState extends State<ShellCliente> {
       cuerpo: ConBannerDeRed(
         servicio: _conectividad,
         child: switch (_indice) {
-          0 => BlocProvider.value(
-            value: _inicio,
-            child: InicioClientePantalla(
-              alSolicitar: _publicarLote,
-              alVerServicios: () => setState(() => _indice = 2),
-              alVerLotes: () => setState(() => _indice = 1),
-              alVerCampo: _verPropiedad,
-              alVerPerfil: () => setState(() => _indice = 3),
-              estadoCuenta: _estadoCuenta,
+          // Mientras le falte algo para operar, la raíz es el estado de la
+          // cuenta (ADR 0060, fase 2).
+          0 => PuertaAprobacion(
+            cubit: _estadoCuenta,
+            child: BlocProvider.value(
+              value: _inicio,
+              child: InicioClientePantalla(
+                alSolicitar: _publicarLote,
+                alVerServicios: () => setState(() => _indice = 2),
+                alVerLotes: () => setState(() => _indice = 1),
+                alVerCampo: _verPropiedad,
+                alVerPerfil: () => setState(() => _indice = 3),
+                estadoCuenta: _estadoCuenta,
+              ),
             ),
           ),
           1 => PropiedadesPantalla(

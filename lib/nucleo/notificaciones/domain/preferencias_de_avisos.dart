@@ -57,22 +57,97 @@ class PreferenciaDeCategoria {
       Object.hash(id, titulo, descripcion, activo, ignoraGeneral);
 }
 
-/// Las preferencias de avisos de la cuenta: el interruptor general y una por
-/// categoría, en el orden en que el servidor las manda. Solo callan el push;
+/// El horario de silencio de la cuenta. Lo guarda y lo aplica el servidor: la
+/// app solo lo muestra y lo edita. Apagado por defecto (22:00 a 06:00).
+@immutable
+class SilencioDeAvisos {
+  const SilencioDeAvisos({
+    this.activo = false,
+    this.desde = '22:00',
+    this.hasta = '06:00',
+    this.zona,
+  });
+
+  final bool activo;
+
+  /// Hora de inicio `HH:MM`.
+  final String desde;
+
+  /// Hora de fin `HH:MM`.
+  final String hasta;
+
+  /// Zona horaria que informa el servidor; solo se lee.
+  final String? zona;
+
+  SilencioDeAvisos copiarCon({bool? activo, String? desde, String? hasta}) =>
+      SilencioDeAvisos(
+        activo: activo ?? this.activo,
+        desde: desde ?? this.desde,
+        hasta: hasta ?? this.hasta,
+        zona: zona,
+      );
+
+  /// Lo que se envía en el `PUT`: la zona no viaja.
+  Map<String, Object> aJson() => {
+    'activo': activo,
+    'desde': desde,
+    'hasta': hasta,
+  };
+
+  static SilencioDeAvisos deJson(Object? json) {
+    if (json is! Map) return const SilencioDeAvisos();
+    return SilencioDeAvisos(
+      activo: json['activo'] == true,
+      desde: json['desde']?.toString() ?? '22:00',
+      hasta: json['hasta']?.toString() ?? '06:00',
+      zona: json['zona']?.toString(),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SilencioDeAvisos &&
+      other.activo == activo &&
+      other.desde == desde &&
+      other.hasta == hasta &&
+      other.zona == zona;
+
+  @override
+  int get hashCode => Object.hash(activo, desde, hasta, zona);
+}
+
+/// Las preferencias de avisos de la cuenta: el interruptor general, el
+/// horario de silencio y una por categoría, en el orden en que el servidor las manda. Solo callan el push;
 /// el aviso sigue en la campana.
 @immutable
 class PreferenciasDeAvisos {
-  const PreferenciasDeAvisos({required this.general, required this.categorias});
+  const PreferenciasDeAvisos({
+    required this.general,
+    required this.categorias,
+    this.silencio = const SilencioDeAvisos(),
+  });
 
   final bool general;
+  final SilencioDeAvisos silencio;
   final List<PreferenciaDeCategoria> categorias;
 
-  PreferenciasDeAvisos conGeneral(bool valor) =>
-      PreferenciasDeAvisos(general: valor, categorias: categorias);
+  PreferenciasDeAvisos conGeneral(bool valor) => PreferenciasDeAvisos(
+    general: valor,
+    categorias: categorias,
+    silencio: silencio,
+  );
+
+  PreferenciasDeAvisos conSilencio(SilencioDeAvisos valor) =>
+      PreferenciasDeAvisos(
+        general: general,
+        categorias: categorias,
+        silencio: valor,
+      );
 
   PreferenciasDeAvisos conCategoria(String id, {required bool activo}) =>
       PreferenciasDeAvisos(
         general: general,
+        silencio: silencio,
         categorias: [
           for (final c in categorias) c.id == id ? c.conActivo(activo) : c,
         ],
@@ -82,6 +157,7 @@ class PreferenciasDeAvisos {
     final lista = json['categorias'];
     return PreferenciasDeAvisos(
       general: json['general'] != false,
+      silencio: SilencioDeAvisos.deJson(json['silencio']),
       categorias: [
         if (lista is List)
           for (final c in lista) ?PreferenciaDeCategoria.deJson(c),
@@ -93,10 +169,12 @@ class PreferenciasDeAvisos {
   bool operator ==(Object other) =>
       other is PreferenciasDeAvisos &&
       other.general == general &&
+      other.silencio == silencio &&
       listEquals(other.categorias, categorias);
 
   @override
-  int get hashCode => Object.hash(general, Object.hashAll(categorias));
+  int get hashCode =>
+      Object.hash(general, silencio, Object.hashAll(categorias));
 }
 
 /// `GET` y `PUT /api/preferencias/avisos`.
@@ -107,6 +185,7 @@ abstract interface class PreferenciasDeAvisosRepositorio {
   /// catálogo completo ya actualizado.
   Future<PreferenciasDeAvisos> guardar({
     bool? general,
+    SilencioDeAvisos? silencio,
     Map<String, bool>? categorias,
   });
 }

@@ -4,6 +4,7 @@ import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 
 /// Traducción del JSON de la API (`SolicitudAbierta`, `Oferta`, `Mensaje`,
@@ -103,6 +104,7 @@ abstract final class MapeoNegociacion {
       productoIndicado: j['producto_indicado'] as String?,
       aportaProducto: j['aporta_producto'] as String?,
       urgente: j['urgente'] == true,
+      enOtroDepartamento: j['en_otro_departamento'] == true,
       observaciones: j['observaciones'] as String?,
       terreno: lote,
       accesoDificil: terreno is Map && terreno['acceso_dificil'] == true,
@@ -174,9 +176,8 @@ abstract final class MapeoNegociacion {
   );
 
   static MensajeChat mensaje(Map<String, dynamic> j) => MensajeChat(
-    id: j['id'] as int,
-    uuidCliente: '${j['uuid_cliente']}',
-    solicitudId: j['solicitud_id'] as int,
+    id: '${j['id'] as int}',
+    claveCliente: j['uuid_cliente'] as String?,
     propio: j['propio'] == true,
     texto: '${j['texto']}',
     creadoEn: fecha(j['creado_en']) ?? DateTime.now(),
@@ -203,8 +204,8 @@ abstract final class MapeoNegociacion {
           ?Macrorregion.deCodigo('$m'),
       ],
       hectareasMinimas: decimalOpcional(mapa['hectareas_minimas']),
-      departamentosExcluidos: [
-        for (final d in (mapa['departamentos_excluidos'] as List? ?? const []))
+      departamentosTrabajo: [
+        for (final d in (mapa['departamentos_trabajo'] as List? ?? const []))
           '$d',
       ],
       tiposAplicacionExcluidos: [
@@ -212,10 +213,6 @@ abstract final class MapeoNegociacion {
             in (mapa['tipos_aplicacion_excluidos'] as List? ?? const []))
           '$t',
       ],
-      ofertas: j['ofertas'] != false,
-      mensajes: j['mensajes'] != false,
-      avance: j['avance'] != false,
-      calificaciones: j['calificaciones'] != false,
     );
   }
 
@@ -225,13 +222,13 @@ abstract final class MapeoNegociacion {
       // El contrato vigente no conoce `macrorregiones` (un 422 rechazaría
       // todo el guardado); los filtros son por departamento y tipo.
       'hectareas_minimas': p.hectareasMinimas?.toString(),
-      'departamentos_excluidos': p.departamentosExcluidos,
+      // Lista vacía no se envía: el servidor la rechaza (`filtro_invalido`);
+      // `null` quita el filtro.
+      'departamentos_trabajo': p.departamentosTrabajo.isEmpty
+          ? null
+          : p.departamentosTrabajo,
       'tipos_aplicacion_excluidos': p.tiposAplicacionExcluidos,
     },
-    'ofertas': p.ofertas,
-    'mensajes': p.mensajes,
-    'avance': p.avance,
-    'calificaciones': p.calificaciones,
   };
 
   /// Parámetros de consulta del mapa a partir de los filtros.

@@ -92,7 +92,7 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
     version: version,
     proveedor: proveedor,
     acceso: DependenciasAccesoProveedor(
-      acceso: AccesoProveedorRed(
+      acceso: AccesoRedOperador(
         api: api,
         tokenStore: tokenStore,
         dispositivoStore: DispositivoStoreSeguro(),
@@ -102,7 +102,6 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
       ),
       registroDrones: RegistroDronesRed(http),
       sesionExpirada: expiracion.stream,
-      renovarSesion: seguridad.renovarSiCorresponde,
     ),
     selectorImagen: SelectorImagenImagePicker(),
   );

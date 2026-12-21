@@ -3,7 +3,7 @@
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
@@ -19,7 +19,7 @@ import 'ayudas_registro_celular.dart';
 import '../dobles_cliente.dart';
 
 /// Acceso demo cuyo primer registro falla por falta de red.
-class _FallaUnaVez extends AccesoDemo {
+class _FallaUnaVez extends AccesoDemoCliente {
   _FallaUnaVez(super.almacen)
     : super(
         latencia: Duration.zero,
@@ -234,26 +234,8 @@ void main() {
     await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
     await tester.pumpAndSettle();
 
+    // Las casillas legales van en el primer paso, con el nombre.
     await escribirNombreRegistro(tester);
-    // Sin las casillas no se envía el código, aunque el correo y el celular
-    // estén escritos.
-    await tester.enterText(
-      find.byKey(const Key('paso-celular-correo')),
-      'ana@example.com',
-    );
-    await tester.enterText(
-      find.byKey(const Key('registro-otro-celular')),
-      '70000000',
-    );
-    await tester.enterText(
-      find.byKey(const Key('registro-cedula')),
-      '1234567 LP',
-    );
-    await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('paso-celular-enviar')));
-    await tester.tap(find.byKey(const Key('paso-celular-enviar')));
-    await asentarRegistro(tester);
-    expect(find.byKey(const Key('campo-codigo-celular')), findsNothing);
     await enviarCodigoRegistro(tester);
     await escribirCodigoRegistro(tester);
 

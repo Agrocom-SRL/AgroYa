@@ -1,6 +1,7 @@
-// Registro del cliente por celular (ADR 0045, T13): flujo completo, casillas
-// legales, fallas con su salida y goldens en claro y oscuro a 360x640 y
-// 412x915 con la fuente real. Regenerar solo estos:
+// Registro común (ADR 0060, fase 1c) en el cliente (ADR 0045, T13): flujo
+// completo, casillas legales en el primer paso, empresa opcional, fallas con
+// su salida y goldens en claro y oscuro a 360x640 y 412x915 con la fuente
+// real. Regenerar solo estos:
 //   flutter test --update-goldens test/cliente/acceso/registro_celular_pantalla_test.dart
 //
 // Los goldens solo corren en macOS: el render de texto difiere en Linux (CI).
@@ -9,12 +10,14 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/registro_celular_pantalla.dart';
+import 'package:agroya/cliente/acceso/presentation/contenido_acceso_cliente.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
+import 'package:agroya/nucleo/auth/registro/presentation/registro_pantalla.dart';
+import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -27,16 +30,18 @@ import 'package:flutter_test/flutter_test.dart';
 final _reloj = DateTime(2026, 11, 24, 9);
 DateTime _ahora() => _reloj;
 
-class _Acceso implements AccesoRepositorio {
+class _Acceso implements AccesoCliente {
   Object? falla;
   Completer<void>? puerta;
   int llamadas = 0;
+  DatosRegistroConCelular? ultimos;
 
   @override
   Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async {
     llamadas++;
+    ultimos = datos;
     await puerta?.future;
     final f = falla;
     if (f != null) throw f;
@@ -142,7 +147,9 @@ void main() {
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
-          RepositoryProvider<AccesoRepositorio>.value(value: acceso),
+          RepositoryProvider<ConfiguracionDeApp>.value(
+            value: configuracionCliente,
+          ),
           RepositoryProvider<LegalRepositorio>.value(value: legal),
           RepositoryProvider<VerificacionCodigoRepositorio>.value(
             value: VerificacionCodigoDemo(ahora: _ahora),
@@ -156,7 +163,8 @@ void main() {
           theme: AgrocomThemeCampo.construir(
             modo: oscuro ? ModoVisualCampo.oscuro : ModoVisualCampo.claro,
           ),
-          home: RegistroCelularPantalla(
+          home: RegistroPantalla<SesionCliente>(
+            acceso: acceso,
             alEntrar: (s) => entro = s,
             alVolver: () => salio++,
             prerregistro: store,
@@ -184,24 +192,36 @@ void main() {
     await asentar(tester);
   }
 
-  Future<void> alNombre(WidgetTester tester) async {
-    await tester.enterText(find.byKey(const Key('paso-nombre-nombre')), 'Ana');
-    await tester.enterText(
-      find.byKey(const Key('paso-nombre-apellido')),
-      'Pérez',
-    );
-    await tester.pump();
-    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
-  }
-
   Future<void> marcar(WidgetTester tester) async {
     await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
     await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
   }
 
-  Future<void> alCodigo(WidgetTester tester, {bool aceptar = true}) async {
-    await alNombre(tester);
+  /// Nombre, apellido y, si [empresa], la razón social; con [aceptar], las
+  /// casillas legales del primer paso; y «Continuar».
+  Future<void> alNombre(
+    WidgetTester tester, {
+    bool aceptar = true,
+    String? empresa,
+  }) async {
+    await tester.enterText(find.byKey(const Key('paso-nombre-nombre')), 'Ana');
+    await tester.enterText(
+      find.byKey(const Key('paso-nombre-apellido')),
+      'Pérez',
+    );
+    if (empresa != null) {
+      await tester.enterText(
+        find.byKey(const Key('paso-nombre-empresa')),
+        empresa,
+      );
+    }
+    await tester.pump();
     if (aceptar) await marcar(tester);
+    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
+  }
+
+  Future<void> alCodigo(WidgetTester tester, {String? empresa}) async {
+    await alNombre(tester, empresa: empresa);
     await tester.enterText(
       find.byKey(const Key('paso-celular-correo')),
       'ana@example.com',
@@ -235,8 +255,20 @@ void main() {
     expect(find.byKey(const Key('campo-codigo-celular')), findsOneWidget);
     await escribirCodigo(tester);
     expect(acceso.llamadas, 1);
+    expect(acceso.ultimos?.empresa, isNull);
     expect(entro?.nombre, 'Ana Pérez');
     expect(store.valor, isNull);
+    await cerrar(tester);
+  });
+
+  testWidgets('la razón social opcional viaja al crear la cuenta', (
+    tester,
+  ) async {
+    await montar(tester, tamano: const Size(412, 1200));
+    expect(find.text(l10n(tester).registroEmpresaCliente), findsOneWidget);
+    await alCodigo(tester, empresa: '  Agropecuaria Los Andes ');
+    await escribirCodigo(tester);
+    expect(acceso.ultimos?.empresa, 'Agropecuaria Los Andes');
     await cerrar(tester);
   });
 
@@ -254,17 +286,17 @@ void main() {
     },
   );
 
-  testWidgets('sin las casillas no se envía el código y se avisa', (
+  testWidgets('sin las casillas del primer paso no se sigue y se avisa', (
     tester,
   ) async {
-    // Alto de sobra: con la cédula el formulario es más largo.
+    // Alto de sobra: con las casillas el formulario es más largo.
     await montar(tester, tamano: const Size(412, 1200));
-    await alCodigo(tester, aceptar: false);
-    expect(find.byKey(const Key('campo-codigo-celular')), findsNothing);
+    await alNombre(tester, aceptar: false);
+    expect(find.byKey(const Key('paso-celular-enviar')), findsNothing);
     expect(find.text(l10n(tester).registroLegalAceptoFalta), findsOneWidget);
     await marcar(tester);
-    await tocar(tester, find.byKey(const Key('paso-celular-enviar')));
-    expect(find.byKey(const Key('campo-codigo-celular')), findsOneWidget);
+    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
+    expect(find.byKey(const Key('paso-celular-enviar')), findsOneWidget);
     await cerrar(tester);
   });
 
@@ -387,9 +419,9 @@ void main() {
   testWidgets('texto al 200 % sin desbordes en los pasos', (tester) async {
     await montar(tester, escala: 2);
     expect(tester.takeException(), isNull);
-    await alNombre(tester);
-    expect(tester.takeException(), isNull);
     await marcar(tester);
+    expect(tester.takeException(), isNull);
+    await alNombre(tester, aceptar: false);
     expect(tester.takeException(), isNull);
     await cerrar(tester);
   });
@@ -402,7 +434,7 @@ void main() {
           '${oscuro ? 'oscuro' : 'claro'}_${tamano.width.toInt()}x${tamano.height.toInt()}';
       Future<void> comparar(WidgetTester tester, String nombre) async {
         await expectLater(
-          find.byType(RegistroCelularPantalla),
+          find.byType(RegistroPantalla<SesionCliente>),
           matchesGoldenFile('goldens/registro_celular_${nombre}_$sufijo.png'),
         );
       }

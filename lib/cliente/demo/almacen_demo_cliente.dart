@@ -6,7 +6,7 @@ import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../acceso/domain/acceso_repositorio.dart';
 import '../ofertas/domain/oferta_recibida.dart';
-import '../chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import '../solicitudes/domain/solicitud.dart';
 
 Decimal _d(String v) => Decimal.parse(v);

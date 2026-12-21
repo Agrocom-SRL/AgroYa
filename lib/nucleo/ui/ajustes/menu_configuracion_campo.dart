@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../notificaciones/data/preferencias_de_avisos_red.dart';
-import '../../notificaciones/domain/preferencias_de_avisos.dart';
 import '../../notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import '../componentes/menu_acciones_campo.dart';
 import '../paleta_campo.dart';
@@ -51,13 +48,7 @@ class MenuConfiguracionCampo extends StatelessWidget {
           clave: claves[1],
           texto: t.ajustesNotificaciones,
           icono: Icons.notifications_none_rounded,
-          onElegir: () => abrir(
-            PreferenciasAvisosPantalla(
-              repositorio:
-                  context.read<PreferenciasDeAvisosRepositorio?>() ??
-                  PreferenciasDeAvisosDemo(),
-            ),
-          ),
+          onElegir: () => abrir(const PreferenciasAvisosPantalla()),
         ),
         AccionMenuCampo(
           clave: claves[2],

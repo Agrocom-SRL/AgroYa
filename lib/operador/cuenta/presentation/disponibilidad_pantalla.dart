@@ -6,7 +6,7 @@ import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/textos_cuenta.dart';
@@ -145,8 +145,8 @@ class _Cuerpo extends StatelessWidget {
                 ),
                 FilaAjusteCampo(
                   icono: Icons.map_outlined,
-                  titulo: l10n.disponibilidadDepartamentosExcluidos(
-                    p.departamentosExcluidos.length,
+                  titulo: l10n.disponibilidadDepartamentosTrabajo(
+                    p.departamentosTrabajo.length,
                   ),
                 ),
                 FilaAjusteCampo(
@@ -162,7 +162,7 @@ class _Cuerpo extends StatelessWidget {
                   alToque: () async {
                     await Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const AvisosPantalla(),
+                        builder: (_) => const PreferenciasAvisosPantalla(),
                       ),
                     );
                     if (context.mounted) {

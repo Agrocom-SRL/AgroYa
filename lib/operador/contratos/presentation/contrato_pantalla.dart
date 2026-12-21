@@ -460,7 +460,7 @@ class _Contacto extends StatelessWidget {
       alChat: conChat
           ? () => Navigator.of(context).push(
               TransicionesCampo.detalle<void>(
-                (_) => ChatPantalla(
+                (_) => ChatConClientePantalla(
                   solicitudId: s.id,
                   subtitulo: s.terreno?.nombre,
                 ),
