@@ -13,12 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// aparece un uso nuevo y también si un archivo de la lista baja su cuenta
 /// (o deja de existir), para que se actualice en el mismo PR. Los paga la
 /// fase de paleta (ADR 0060 §4, fase 6).
-const _deudaColoresCampo = <String, int>{
-  'lib/cliente/propiedades/presentation/mapa_punto_central_campo.dart': 1,
-  'lib/nucleo/auth/presentation/portada_acceso_pantalla.dart': 1,
-  'lib/nucleo/marketplace/ui/configuracion_mapa.dart': 2,
-  'lib/operador/negociacion/presentation/mapa_solicitudes_google.dart': 1,
-};
+const _deudaColoresCampo = <String, int>{};
 
 void main() {
   final archivos = Directory('lib')

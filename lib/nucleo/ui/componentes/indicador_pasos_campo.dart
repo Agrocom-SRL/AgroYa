@@ -6,10 +6,12 @@ import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 
 /// Molécula «indicador de pasos» de un flujo corto (Publicar solicitud: 4
-/// pasos). Una columna por paso, separadas por 6: barra de 6 de alto (acento
-/// en los hechos y el actual, borde en los pendientes) y la etiqueta 12/700
-/// debajo; los hechos llevan un ícono de check delante, así el avance no
-/// depende solo del color. El lector de pantalla anuncia «Paso N de M: etiqueta».
+/// pasos). Una columna por paso, separadas por 6: barra de 6 de alto y la
+/// etiqueta 12/700 debajo. Los hechos van en verde (`acento`) con un check
+/// delante; el paso en curso es el acento ámbar (ADR 0060): barra `ambar` y
+/// un círculo `ambar` con el número en `sobreAmbar` delante de la etiqueta,
+/// que va en peso 800; los pendientes, barra de `borde`. El avance no depende
+/// solo del color. El lector de pantalla anuncia «Paso N de M: etiqueta».
 ///
 /// Con [soloBarras] no dibuja las etiquetas: para el texto muy ampliado,
 /// cuando la pantalla nombra el paso en curso en otro lugar.
@@ -56,7 +58,11 @@ class IndicadorPasosCampo extends StatelessWidget {
                     Container(
                       height: 6,
                       decoration: BoxDecoration(
-                        color: i <= actual ? paleta.acento : paleta.borde,
+                        color: i < actual
+                            ? paleta.acento
+                            : i == actual
+                            ? paleta.ambar
+                            : paleta.borde,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -64,13 +70,18 @@ class IndicadorPasosCampo extends StatelessWidget {
                       const SizedBox(height: EspaciadoCampo.xs + 2),
                       _Rotulo(
                         texto: pasos[i],
-                        conCheck: i < actual,
+                        marca: i < actual
+                            ? _Marca.hecho
+                            : i == actual
+                            ? _Marca.enCurso
+                            : _Marca.ninguna,
+                        numero: i + 1,
                         estilo: estiloBase.copyWith(
                           color: i <= actual
                               ? paleta.texto
                               : paleta.textoSecundario,
+                          fontWeight: i == actual ? FontWeight.w800 : null,
                         ),
-                        colorCheck: paleta.acentoTexto,
                       ),
                     ],
                   ],
@@ -84,22 +95,25 @@ class IndicadorPasosCampo extends StatelessWidget {
   }
 }
 
+/// Qué va delante del rótulo de un paso.
+enum _Marca { ninguna, hecho, enCurso }
+
 /// Rótulo de un paso: siempre una sola línea, alineada a la misma base. La
-/// marca de «hecho» va delante solo si cabe entera junto al texto; si no, se
-/// omite (la barra llena y la etiqueta semántica ya lo dicen). Si ni el texto
-/// cabe, se corta con elipsis.
+/// marca (el check de «hecho» o el número del paso en curso) va delante solo
+/// si cabe entera junto al texto; si no, se omite (la barra y la etiqueta
+/// semántica ya lo dicen). Si ni el texto cabe, se corta con elipsis.
 class _Rotulo extends StatelessWidget {
   const _Rotulo({
     required this.texto,
-    required this.conCheck,
+    required this.marca,
+    required this.numero,
     required this.estilo,
-    required this.colorCheck,
   });
 
   final String texto;
-  final bool conCheck;
+  final _Marca marca;
+  final int numero;
   final TextStyle estilo;
-  final Color colorCheck;
 
   static const double _lado = 14;
   static const double _separacion = 2;
@@ -109,7 +123,7 @@ class _Rotulo extends StatelessWidget {
     final escala = MediaQuery.textScalerOf(context);
     return LayoutBuilder(
       builder: (context, c) {
-        var conMarca = conCheck;
+        var conMarca = marca != _Marca.ninguna;
         if (conMarca) {
           final medida = TextPainter(
             text: TextSpan(text: texto, style: estilo),
@@ -128,10 +142,32 @@ class _Rotulo extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         );
         if (!conMarca) return rotulo;
+        final paleta = context.paleta;
         return Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(Icons.check_rounded, size: _lado, color: colorCheck),
+            if (marca == _Marca.hecho)
+              Icon(Icons.check_rounded, size: _lado, color: paleta.acentoTexto)
+            else
+              Container(
+                width: _lado,
+                height: _lado,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: paleta.ambar,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$numero',
+                  textScaler: TextScaler.noScaling,
+                  style: estilo.copyWith(
+                    color: paleta.sobreAmbar,
+                    fontSize: 10,
+                    height: 1,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
             const SizedBox(width: _separacion),
             Expanded(child: rotulo),
           ],

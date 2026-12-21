@@ -11,6 +11,10 @@ abstract final class SobreFotoCampo {
   static const Color fondoDistintivo = Color(0x99101418);
   static const Color puntoInactivo = Color(0x80FFFFFF);
 
+  /// Fondo de una pantalla de foto a sangre (la portada): negro, por si la
+  /// foto tarda o no cubre todo.
+  static const Color fondo = Color(0xFF000000);
+
   /// Velo superior: oscurece la barra de estado.
   static const List<Color> veloSuperior = [
     Color(0xA6050A06),

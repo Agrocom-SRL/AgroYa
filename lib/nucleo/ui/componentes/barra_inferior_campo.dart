@@ -12,6 +12,9 @@ import 'navegacion_adaptativa_campo.dart';
 /// demás, ícono de línea y etiqueta 12/600 atenuados. En el `operador` la
 /// píldora es tonal (56); en el `cliente`, verde profundo con el ícono blanco
 /// (64).
+/// Sobre la píldora del destino activo va una línea `ambar` de
+/// [anchoMarcaAmbar] × [altoMarcaAmbar] al pie (el acento, ADR 0060; ≥ 3:1
+/// sobre `navegacionActiva`); la píldora sigue siendo la señal principal.
 /// Cada destino mide al menos 64 de alto, por encima del objetivo táctil
 /// mínimo, y su etiqueta crece con el texto escalado.
 class BarraInferiorCampo extends StatelessWidget {
@@ -29,6 +32,10 @@ class BarraInferiorCampo extends StatelessWidget {
   /// Alto del indicador (sistema visual, «Barra inferior»); el ancho sale
   /// del `TemaCampo`.
   static const double altoIndicador = 30;
+
+  /// Línea ámbar de la pestaña activa, al pie de la píldora.
+  static const double anchoMarcaAmbar = 16;
+  static const double altoMarcaAmbar = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -109,12 +116,40 @@ class _Destino extends StatelessWidget {
                       BarraInferiorCampo.altoIndicador / 2,
                     ),
                   ),
-                  child: Icon(
-                    activo ? destino.iconoActivo : destino.icono,
-                    size: 22,
-                    color: activo
-                        ? paleta.sobreNavegacionActiva
-                        : paleta.textoSecundario,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Activo, el ícono sube para dejar aire a la línea.
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: activo
+                              ? BarraInferiorCampo.altoMarcaAmbar * 2
+                              : 0,
+                        ),
+                        child: Icon(
+                          activo ? destino.iconoActivo : destino.icono,
+                          size: 22,
+                          color: activo
+                              ? paleta.sobreNavegacionActiva
+                              : paleta.textoSecundario,
+                        ),
+                      ),
+                      if (activo)
+                        Positioned(
+                          bottom: BarraInferiorCampo.altoMarcaAmbar,
+                          child: Container(
+                            key: const Key('barra-inferior-marca-ambar'),
+                            width: BarraInferiorCampo.anchoMarcaAmbar,
+                            height: BarraInferiorCampo.altoMarcaAmbar,
+                            decoration: BoxDecoration(
+                              color: paleta.ambar,
+                              borderRadius: BorderRadius.circular(
+                                BarraInferiorCampo.altoMarcaAmbar / 2,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),

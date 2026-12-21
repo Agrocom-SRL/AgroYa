@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 
-import 'package:agroya/nucleo/ui/colores_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
@@ -133,7 +132,7 @@ class PinCentralMapaCampo extends StatelessWidget {
                       ..style = PaintingStyle.stroke
                       ..strokeWidth = borde * 2
                       ..strokeJoin = StrokeJoin.round
-                      ..color = ColoresCampo.textoPrincipal,
+                      ..color = context.paleta.superficie,
                     shadows: [
                       Shadow(
                         color: context.paleta.texto.withValues(alpha: 0.3),

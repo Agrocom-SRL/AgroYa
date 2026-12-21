@@ -256,6 +256,7 @@ class _EstadoCuentaPantallaState extends State<EstadoCuentaPantalla> {
                 for (final requisito in cuenta.requisitos)
                   FilaAjusteCampo(
                     clave: Key('cuenta-falta-$requisito'),
+                    accionRequerida: true,
                     icono: iconoRequisitoCuenta(requisito),
                     titulo: etiquetaRequisitoCuenta(l10n, requisito),
                     detalle: switch (requisito) {

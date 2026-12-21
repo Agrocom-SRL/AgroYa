@@ -197,6 +197,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
       fondo: paleta.ambar,
       tinta: paleta.sobreAmbar,
       borde: activo ? paleta.texto : paleta.superficie,
+      sombra: paleta.sombraPinMapa,
       activo: activo,
       escala: activo ? _escalaActivoPin : 1,
     );
@@ -438,6 +439,7 @@ class PinSolicitudGoogle implements DibujoMapaGoogle {
     required this.fondo,
     required this.tinta,
     required this.borde,
+    required this.sombra,
     required this.activo,
     required this.escala,
   });
@@ -461,6 +463,7 @@ class PinSolicitudGoogle implements DibujoMapaGoogle {
       fondo: paleta.ambar,
       tinta: paleta.sobreAmbar,
       borde: activo ? paleta.texto : paleta.superficie,
+      sombra: paleta.sombraPinMapa,
       activo: activo,
       escala: escala,
     );
@@ -471,6 +474,9 @@ class PinSolicitudGoogle implements DibujoMapaGoogle {
   final Color fondo;
   final Color tinta;
   final Color borde;
+
+  /// Sombra difusa bajo la pastilla.
+  final Color sombra;
   final bool activo;
 
   /// 1 en reposo, [_escalaActivoPin] el elegido; intermedia mientras
@@ -539,7 +545,7 @@ class PinSolicitudGoogle implements DibujoMapaGoogle {
         ..drawRRect(
           forma,
           Paint()
-            ..color = ColoresCampo.sombraPastilla
+            ..color = sombra
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
         )
         ..drawRRect(forma, Paint()..color = fondo)
