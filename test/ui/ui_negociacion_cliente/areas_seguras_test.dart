@@ -290,7 +290,9 @@ void main() {
         matching: find.byType(Scrollable),
       ),
     );
-    lista.position.jumpTo(0);
+    // La lista va al revés (lo último junto al redactor): el principio del
+    // chat está al final del desplazamiento.
+    lista.position.jumpTo(lista.position.maxScrollExtent);
     await tester.pumpAndSettle();
     final primero = find.textContaining('Empezamos por el lado oeste');
     expect(primero, findsOneWidget);
