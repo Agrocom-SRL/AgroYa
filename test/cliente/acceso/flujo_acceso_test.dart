@@ -234,26 +234,8 @@ void main() {
     await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
     await tester.pumpAndSettle();
 
+    // Las casillas legales van en el primer paso, con el nombre.
     await escribirNombreRegistro(tester);
-    // Sin las casillas no se envía el código, aunque el correo y el celular
-    // estén escritos.
-    await tester.enterText(
-      find.byKey(const Key('paso-celular-correo')),
-      'ana@example.com',
-    );
-    await tester.enterText(
-      find.byKey(const Key('registro-otro-celular')),
-      '70000000',
-    );
-    await tester.enterText(
-      find.byKey(const Key('registro-cedula')),
-      '1234567 LP',
-    );
-    await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('paso-celular-enviar')));
-    await tester.tap(find.byKey(const Key('paso-celular-enviar')));
-    await asentarRegistro(tester);
-    expect(find.byKey(const Key('campo-codigo-celular')), findsNothing);
     await enviarCodigoRegistro(tester);
     await escribirCodigoRegistro(tester);
 

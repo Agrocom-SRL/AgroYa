@@ -5021,22 +5021,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaYaRegistradaTitulo => 'Ya tienes una cuenta';
 
   @override
-  String get cuentaYaRegistradaComoOperador =>
-      'Ese teléfono o documento ya está registrado como operador. Usa la app de AgroYa que le corresponde.';
-
-  @override
-  String get cuentaYaRegistradaComoCliente =>
-      'Ese teléfono o documento ya está registrado como cliente. Usa la app de AgroYa que le corresponde.';
-
-  @override
-  String get cuentaYaRegistradaDetalle =>
-      'Ese teléfono o documento ya está registrado en AgroYa, así que no creamos otra cuenta. Inicia sesión o recupera tu acceso.';
-
-  @override
-  String get cuentaYaRegistradaRegistroIncompleto =>
-      'Si no terminaste tu registro, al iniciar sesión continuarás donde lo dejaste.';
-
-  @override
   String get cuentaVolver => 'Volver';
 
   @override
@@ -8581,7 +8565,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get entradaCelularCuentaAjena =>
-      'Este correo no tiene una cuenta de cliente.';
+      'Este correo no tiene una cuenta en esta app.';
+
+  @override
+  String get registroEmpresaCliente => 'Razón social (opcional)';
+
+  @override
+  String get registroEmpresaOperador => 'Empresa (opcional)';
 
   @override
   String registroRetomarTitulo(String nombre) {

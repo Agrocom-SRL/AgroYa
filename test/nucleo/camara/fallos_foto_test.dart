@@ -5,15 +5,13 @@
 
 import 'dart:typed_data';
 
+import 'package:decimal/decimal.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
-import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
-import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/alta_dron_cubit.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
@@ -44,20 +42,14 @@ class _CompresorQueFalla implements CompresorEvidencia {
   Future<Uint8List> comprimir(Uint8List bytes) async => throw StateError('x');
 }
 
-class _AccesoQueRevienta implements AccesoOperador {
-  @override
-  Future<bool> onboardingVisto() async => true;
-
-  @override
-  Future<void> marcarOnboardingVisto() async {}
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw StateError('inesperado');
-}
-
 class _Drones implements RegistroDronesRepositorio {
+  _Drones({this.revienta = false});
+
+  final bool revienta;
+
   @override
-  Future<int> registrarDron(DatosDron datos) async => 1;
+  Future<int> registrarDron(DatosDron datos) async =>
+      revienta ? throw StateError('x') : 1;
 
   @override
   Future<void> subirFoto(int dronId, FotoDronLista foto) async {}
@@ -159,14 +151,13 @@ void main() {
     );
   });
 
-  group('RegistroCubit', () {
-    RegistroCubit crear({
+  group('AltaDronCubit', () {
+    AltaDronCubit crear({
       SelectorImagen? selector,
       CompresorEvidencia? compresor,
-      AccesoOperador? acceso,
-    }) => RegistroCubit(
-      acceso: acceso ?? _AccesoQueRevienta(),
-      drones: _Drones(),
+      bool dronRevienta = false,
+    }) => AltaDronCubit(
+      drones: _Drones(revienta: dronRevienta),
       selector: selector ?? SelectorImagenFalso(),
       compresor: compresor ?? CompresorFalso(),
       l10n: _l10n,
@@ -203,21 +194,18 @@ void main() {
     });
 
     test(
-      'una excepción inesperada al crear la cuenta libera el envío',
+      'una excepción inesperada al guardar el dron libera el envío',
       () async {
-        final c = crear();
-        await c.crearCuenta(
-          DatosRegistroConCelular(
-            token: const TokenDeVerificacion('tok'),
-            nombre: 'Carlos',
-            apellido: 'Mamani',
-            aceptacion: const AceptacionLegal(
-              terminosVersion: '2026-3',
-              privacidadVersion: '2026-3',
-            ),
+        final c = crear(dronRevienta: true);
+        await c.guardarDron(
+          DatosDron(
+            marca: 'DJI',
+            modelo: 'Agras T40',
+            capacidadTanqueL: Decimal.fromInt(40),
           ),
         );
         expect(c.state.enviando, isFalse);
+        expect(c.state.paso, PasoAltaDron.dron);
         expect(
           c.state.mensaje,
           _l10n.proveedorAccesoPudimosCompletarRegistroIntenta,

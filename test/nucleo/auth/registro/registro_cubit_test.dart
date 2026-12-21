@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/registro_celular_cubit.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
+import 'package:agroya/nucleo/auth/registro/presentation/registro_cubit.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,13 +90,13 @@ void main() {
   late _Acceso acceso;
   late _Legal legal;
   late _Store store;
-  late RegistroCelularCubit cubit;
+  late RegistroCubit<SesionCliente> cubit;
 
   setUp(() {
     acceso = _Acceso();
     legal = _Legal();
     store = _Store();
-    cubit = RegistroCelularCubit(
+    cubit = RegistroCubit<SesionCliente>(
       acceso: acceso,
       legal: legal,
       prerregistro: store,
@@ -111,20 +111,33 @@ void main() {
     cubit.aceptar(mayorDeEdad: true, terminos: true, privacidad: true);
   }
 
-  test('flujo feliz: borra el prerregistro y entrega sesión y falta', () async {
-    await hastaCodigo();
-    expect(cubit.state.paso, PasoRegistroCelular.codigo);
-    expect(store.valor?.nombre, 'Ana');
-    await cubit.codigoVerificado(_token);
-    expect(cubit.state.paso, PasoRegistroCelular.listo);
-    expect(cubit.state.sesion?.nombre, 'Ana Pérez');
-    expect(cubit.state.falta, hasLength(2));
-    expect(store.valor, isNull);
-    expect(acceso.ultimo?.nombre, 'Ana');
-    expect(acceso.ultimo?.aceptacion.terminosVersion, '2026-3');
-    expect(cubit.state.toString(), isNot(contains('Ana')));
-  });
+  test(
+    'flujo feliz: borra el prerregistro y entrega la sesión creada',
+    () async {
+      await hastaCodigo();
+      expect(cubit.state.paso, PasoRegistro.codigo);
+      expect(store.valor?.nombre, 'Ana');
+      await cubit.codigoVerificado(_token);
+      expect(cubit.state.paso, PasoRegistro.listo);
+      expect(cubit.state.sesion?.nombre, 'Ana Pérez');
+      expect(cubit.state.cuentaCreada, isTrue);
+      expect(acceso.ultimo?.empresa, isNull);
+      expect(store.valor, isNull);
+      expect(acceso.ultimo?.nombre, 'Ana');
+      expect(acceso.ultimo?.aceptacion.terminosVersion, '2026-3');
+      expect(cubit.state.toString(), isNot(contains('Ana')));
+    },
+  );
 
+  test('la empresa opcional viaja recortada y sin ella no se envía', () async {
+    await cubit.cargar();
+    cubit.empresa('  Agroservicios del Sur ');
+    await cubit.confirmarNombre('Ana', 'Pérez');
+    cubit.confirmarCelular('+59171234567');
+    cubit.aceptar(mayorDeEdad: true, terminos: true, privacidad: true);
+    await cubit.codigoVerificado(_token);
+    expect(acceso.ultimo?.empresa, 'Agroservicios del Sur');
+  });
   test('envía el otro contacto opcional según el tipo (ADR 0087)', () async {
     await hastaCodigo();
     cubit.otroContacto('ana@example.com');
@@ -147,7 +160,7 @@ void main() {
   test('cargar retoma con el nombre guardado', () async {
     store.valor = const Prerregistro(nombre: 'Luis', apellido: 'Rojas');
     await cubit.cargar();
-    expect(cubit.state.paso, PasoRegistroCelular.celular);
+    expect(cubit.state.paso, PasoRegistro.celular);
     expect(cubit.state.nombre, 'Luis');
     expect(cubit.state.vigentes, isNotNull);
   });
@@ -160,14 +173,14 @@ void main() {
     expect(store.valor?.telefono, '+59171234567');
 
     // Al volver a abrir la app, «Continuar» retoma en el celular.
-    final otro = RegistroCelularCubit(
+    final otro = RegistroCubit<SesionCliente>(
       acceso: acceso,
       legal: legal,
       prerregistro: store,
     );
     addTearDown(otro.close);
     await otro.cargar();
-    expect(otro.state.paso, PasoRegistroCelular.celular);
+    expect(otro.state.paso, PasoRegistro.celular);
     expect(otro.state.nombre, 'Ana');
     expect(otro.state.telefono, '+59171234567');
   });
@@ -178,7 +191,7 @@ void main() {
       apellido: 'Rojas',
       telefono: '+59171234567',
     );
-    final editar = RegistroCelularCubit(
+    final editar = RegistroCubit<SesionCliente>(
       acceso: acceso,
       legal: legal,
       prerregistro: store,
@@ -186,11 +199,11 @@ void main() {
     );
     addTearDown(editar.close);
     await editar.cargar();
-    expect(editar.state.paso, PasoRegistroCelular.nombre);
+    expect(editar.state.paso, PasoRegistro.nombre);
     expect(editar.state.nombre, 'Luis');
     expect(editar.state.apellido, 'Rojas');
     await editar.confirmarNombre('Luis Alberto', 'Rojas');
-    expect(editar.state.paso, PasoRegistroCelular.celular);
+    expect(editar.state.paso, PasoRegistro.celular);
     expect(editar.state.telefono, '+59171234567');
     expect(store.valor?.nombre, 'Luis Alberto');
     expect(store.valor?.telefono, '+59171234567');
@@ -202,7 +215,7 @@ void main() {
       apellido: 'Rojas',
       telefono: '+59171234567',
     );
-    final entrada = RegistroCelularCubit(
+    final entrada = RegistroCubit<SesionCliente>(
       acceso: acceso,
       legal: legal,
       prerregistro: store,
@@ -221,8 +234,8 @@ void main() {
   test('cargar sin nombre empieza en nombre; sin red avisa', () async {
     legal.falla = const LegalExcepcion(MotivoFalloLegal.sinConexion);
     await cubit.cargar();
-    expect(cubit.state.paso, PasoRegistroCelular.nombre);
-    expect(cubit.state.falla, FallaRegistroCelular.sinConexion);
+    expect(cubit.state.paso, PasoRegistro.nombre);
+    expect(cubit.state.falla, FallaRegistro.sinConexion);
   });
 
   test('sin aceptar no llama al servidor', () async {
@@ -231,7 +244,7 @@ void main() {
     cubit.confirmarCelular('+59171234567');
     await cubit.codigoVerificado(_token);
     expect(acceso.llamadas, 0);
-    expect(cubit.state.falla, FallaRegistroCelular.aceptacionIncompleta);
+    expect(cubit.state.falla, FallaRegistro.aceptacionIncompleta);
   });
 
   test('ya tiene cuenta: conserva el prerregistro', () async {
@@ -239,7 +252,7 @@ void main() {
     acceso.falla = const RegistroCuentaYaRegistrada();
     await cubit.codigoVerificado(_token);
     expect(cubit.state.yaTieneCuenta, isTrue);
-    expect(cubit.state.paso, PasoRegistroCelular.celular);
+    expect(cubit.state.paso, PasoRegistro.celular);
     expect(store.valor, isNotNull);
     expect(store.borrados, 0);
   });
@@ -248,8 +261,8 @@ void main() {
     await hastaCodigo();
     acceso.falla = const RegistroTokenInvalido();
     await cubit.codigoVerificado(_token);
-    expect(cubit.state.paso, PasoRegistroCelular.celular);
-    expect(cubit.state.falla, FallaRegistroCelular.tokenInvalido);
+    expect(cubit.state.paso, PasoRegistro.celular);
+    expect(cubit.state.falla, FallaRegistro.tokenInvalido);
     expect(store.valor, isNotNull);
   });
 
@@ -263,27 +276,24 @@ void main() {
       await cubit.codigoVerificado(_token);
       expect(cubit.state.vigentes, LegalDemo.vigentesNuevasDemo);
       expect(cubit.state.aceptado, isFalse);
-      expect(
-        cubit.state.falla,
-        FallaRegistroCelular.versionLegalDesactualizada,
-      );
-      expect(cubit.state.paso, PasoRegistroCelular.codigo);
+      expect(cubit.state.falla, FallaRegistro.versionLegalDesactualizada);
+      expect(cubit.state.paso, PasoRegistro.codigo);
       acceso.falla = null;
       cubit.aceptar(mayorDeEdad: true, terminos: true, privacidad: true);
       await cubit.reintentar();
-      expect(cubit.state.paso, PasoRegistroCelular.listo);
+      expect(cubit.state.paso, PasoRegistro.listo);
       expect(acceso.ultimo?.aceptacion.terminosVersion, '2026-4');
     },
   );
 
-  for (final c in <(RegistroConCelularFalla, FallaRegistroCelular)>[
+  for (final c in <(RegistroConCelularFalla, FallaRegistro)>[
     (
       const RegistroDemasiadosIntentos(esperaSegundos: 30),
-      FallaRegistroCelular.demasiadosIntentos,
+      FallaRegistro.demasiadosIntentos,
     ),
-    (const RegistroNoDisponible(), FallaRegistroCelular.noDisponible),
-    (const RegistroSinConexion(), FallaRegistroCelular.sinConexion),
-    (const RegistroDesconocido(), FallaRegistroCelular.desconocida),
+    (const RegistroNoDisponible(), FallaRegistro.noDisponible),
+    (const RegistroSinConexion(), FallaRegistro.sinConexion),
+    (const RegistroDesconocido(), FallaRegistro.desconocida),
   ]) {
     test('falla ${c.$2.name} y reintentar funciona', () async {
       await hastaCodigo();
@@ -291,13 +301,13 @@ void main() {
       await cubit.codigoVerificado(_token);
       expect(cubit.state.falla, c.$2);
       expect(cubit.state.enviando, isFalse);
-      if (c.$2 == FallaRegistroCelular.demasiadosIntentos) {
+      if (c.$2 == FallaRegistro.demasiadosIntentos) {
         expect(cubit.state.esperaSegundos, 30);
       }
       expect(store.valor, isNotNull);
       acceso.falla = null;
       await cubit.reintentar();
-      expect(cubit.state.paso, PasoRegistroCelular.listo);
+      expect(cubit.state.paso, PasoRegistro.listo);
     });
   }
 
@@ -314,13 +324,13 @@ void main() {
   test('volver y cambiarNumero conservan lo escrito', () async {
     await hastaCodigo();
     cubit.volver();
-    expect(cubit.state.paso, PasoRegistroCelular.celular);
+    expect(cubit.state.paso, PasoRegistro.celular);
     expect(cubit.state.telefono, '+59171234567');
     cubit.confirmarCelular('+59171234567');
     cubit.cambiarNumero();
-    expect(cubit.state.paso, PasoRegistroCelular.celular);
+    expect(cubit.state.paso, PasoRegistro.celular);
     cubit.volver();
-    expect(cubit.state.paso, PasoRegistroCelular.nombre);
+    expect(cubit.state.paso, PasoRegistro.nombre);
     expect(cubit.state.nombre, 'Ana');
   });
 
@@ -328,34 +338,34 @@ void main() {
     await hastaCodigo();
     acceso.puerta = Completer();
     final f = cubit.codigoVerificado(_token);
-    final emitidos = <RegistroCelularEstado>[];
+    final emitidos = <RegistroEstado<SesionCliente>>[];
     final sub = cubit.stream.listen(emitidos.add);
     await cubit.close();
     acceso.puerta!.complete();
     await f;
     await sub.cancel();
-    expect(emitidos.where((e) => e.paso == PasoRegistroCelular.listo), isEmpty);
+    expect(emitidos.where((e) => e.paso == PasoRegistro.listo), isEmpty);
   });
 
   test('borrar() que lanza no pierde el estado listo', () async {
     await hastaCodigo();
     store.lanza = true;
     await cubit.codigoVerificado(_token);
-    expect(cubit.state.paso, PasoRegistroCelular.listo);
+    expect(cubit.state.paso, PasoRegistro.listo);
     expect(cubit.state.sesion, isNotNull);
   });
 
   test('leer() que lanza se trata como sin prerregistro', () async {
     store.lanza = true;
     await cubit.cargar();
-    expect(cubit.state.paso, PasoRegistroCelular.nombre);
+    expect(cubit.state.paso, PasoRegistro.nombre);
     expect(cubit.state.vigentes, isNotNull);
   });
 
   test('falla de vigentes distinta de sin conexión', () async {
     legal.falla = StateError('x');
     await cubit.cargar();
-    expect(cubit.state.falla, FallaRegistroCelular.versionesNoDisponibles);
+    expect(cubit.state.falla, FallaRegistro.versionesNoDisponibles);
   });
 
   test('volver, cambiarNumero y cuenta existente descartan el token', () async {
@@ -402,6 +412,6 @@ void main() {
     await cubit.codigoVerificado(_token);
     await cubit.reintentar();
     expect(acceso.llamadas, 1);
-    expect(cubit.state.falla, FallaRegistroCelular.aceptacionIncompleta);
+    expect(cubit.state.falla, FallaRegistro.aceptacionIncompleta);
   });
 }

@@ -1,40 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart';
-import '../../../nucleo/auth/cuenta/presentation/campo_otro_contacto.dart';
-import '../../../nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
-import '../../../nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
-import '../../../nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
-import '../../../nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
-import '../../../nucleo/auth/prerregistro_store.dart';
-import '../../../nucleo/auth/presentation/tarjeta_paso_acceso.dart';
-import '../../../nucleo/legal/domain/legal.dart';
-import '../../../nucleo/legal/presentation/bloque_legal_registro.dart';
-import '../../../nucleo/legal/presentation/legal_cubit.dart';
-import '../../../nucleo/marketplace/ui/aviso_marketplace.dart';
-import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
-import '../../../nucleo/ui/imagenes_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
-import '../domain/acceso_repositorio.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/campo_otro_contacto.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/presentation/lienzo_acceso.dart';
-import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart'
-    show RolApp;
-import 'registro_celular_cubit.dart';
+import 'package:agroya/nucleo/auth/presentation/tarjeta_paso_acceso.dart';
+import 'package:agroya/nucleo/auth/registro/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/legal/presentation/bloque_legal_registro.dart';
+import 'package:agroya/nucleo/legal/presentation/legal_cubit.dart';
+import 'package:agroya/nucleo/marketplace/ui/aviso_marketplace.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 
-/// Registro del cliente con celular verificado, sin usuario ni contraseña
-/// (ADR 0045): nombre, celular con las casillas legales, código de verificación y
-/// creación de la cuenta, un paso por pantalla. El servidor decide todo; la
-/// pantalla solo muestra el estado del [RegistroCelularCubit] y entrega la
-/// sesión en [alEntrar]. «Atrás» retrocede un paso; en el primero, [alVolver].
+/// Registro con el contacto verificado, sin usuario ni contraseña
+/// (ADR 0045), común a las dos apps (ADR 0060, fase 1c): nombre con la
+/// empresa opcional, la mayoría de edad y la aceptación legal (la
+/// aceptación va antes de pedir datos, ADR 0099 A.4), el contacto, el código
+/// y la creación de la cuenta, un paso por pantalla. Después, los pasos
+/// propios de la app (`ContenidoRegistro.pasosTrasCrearCuenta`: el dron y
+/// sus fotos en el operador). El servidor decide todo; la pantalla solo
+/// muestra el estado del [RegistroCubit] y entrega la sesión en [alEntrar].
+/// «Atrás» retrocede un paso; en el primero, [alVolver].
 ///
-/// [RegistroCelularPantalla.entrada] es la entrada del cliente (ADR 0045,
-/// etapa 3): pide primero el celular, verifica el código y abre la sesión; si
-/// el número no tiene cuenta, pide el nombre y la crea con la misma
-/// verificación.
-class RegistroCelularPantalla extends StatefulWidget {
-  const RegistroCelularPantalla({
+/// Lo que cambia de una app a otra lo lee de `ConfiguracionDeApp`.
+///
+/// [RegistroPantalla.entrada] es la entrada (ADR 0045, etapa 3): pide
+/// primero el contacto, verifica el código y abre la sesión; si no tiene
+/// cuenta, pide el nombre y la crea con la misma verificación.
+class RegistroPantalla<S extends SesionDeAcceso> extends StatefulWidget {
+  const RegistroPantalla({
+    required this.acceso,
     required this.alEntrar,
     required VoidCallback this.alVolver,
     this.prerregistro = const PrerregistroStore(),
@@ -45,9 +49,10 @@ class RegistroCelularPantalla extends StatefulWidget {
        alCrearCuenta = null,
        nota = null;
 
-  const RegistroCelularPantalla.entrada({
+  const RegistroPantalla.entrada({
+    required this.acceso,
     required this.alEntrar,
-    required VoidCallback this.alCrearCuenta,
+    this.alCrearCuenta,
     this.alVolver,
     this.nota,
     this.prerregistro = const PrerregistroStore(),
@@ -56,17 +61,19 @@ class RegistroCelularPantalla extends StatefulWidget {
   }) : entrar = true,
        editarNombre = false;
 
-  /// La cuenta ya existe y la sesión está abierta.
-  final ValueChanged<SesionCliente> alEntrar;
+  final AccesoRepositorio<S, Object?> acceso;
 
-  /// Sale del registro (a la entrada) o de la entrada (a la portada), como en
-  /// el operador.
+  /// La cuenta existe y la sesión está abierta (tras los pasos propios de
+  /// la app, si la cuenta se acaba de crear).
+  final ValueChanged<S> alEntrar;
+
+  /// Sale del registro (a la entrada) o de la entrada (a la portada).
   final VoidCallback? alVolver;
 
-  /// Entrada por celular en lugar del registro.
+  /// Entrada por el contacto en lugar del registro.
   final bool entrar;
 
-  /// Entrada: abre el registro (nombre, celular y código).
+  /// Entrada: abre el registro. Sin él no se ofrece «Crear cuenta».
   final VoidCallback? alCrearCuenta;
 
   /// Entrada: aviso sobre el título (p. ej. sesión vencida).
@@ -81,13 +88,15 @@ class RegistroCelularPantalla extends StatefulWidget {
   final DateTime Function()? ahora;
 
   @override
-  State<RegistroCelularPantalla> createState() =>
-      _RegistroCelularPantallaState();
+  State<RegistroPantalla<S>> createState() => _RegistroPantallaState<S>();
 }
 
-class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
-  late final RegistroCelularCubit _registro = RegistroCelularCubit(
-    acceso: context.read<AccesoCliente>(),
+class _RegistroPantallaState<S extends SesionDeAcceso>
+    extends State<RegistroPantalla<S>> {
+  late final ConfiguracionDeApp _configuracion = context
+      .read<ConfiguracionDeApp>();
+  late final RegistroCubit<S> _registro = RegistroCubit<S>(
+    acceso: widget.acceso,
     legal: context.read<LegalRepositorio>(),
     prerregistro: widget.prerregistro,
     entrar: widget.entrar,
@@ -100,14 +109,28 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
 
   bool _cargado = false;
 
-  /// La persona intentó enviar el código sin marcar las casillas.
+  /// La persona intentó seguir sin marcar las casillas.
   bool _intentado = false;
+
+  /// Se retomó un registro a medias directo en el contacto: la aceptación
+  /// no se guarda en el teléfono, así que las casillas se piden ahí.
+  bool _legalEnContacto = false;
+
+  /// La cuenta se creó y la app tiene pasos propios: se muestran antes de
+  /// entrar.
+  S? _creada;
 
   @override
   void initState() {
     super.initState();
     _registro.cargar().whenComplete(() {
-      if (mounted) setState(() => _cargado = true);
+      if (!mounted) return;
+      final e = _registro.state;
+      setState(() {
+        _cargado = true;
+        _legalEnContacto =
+            !widget.entrar && e.paso == PasoRegistro.celular && !e.aceptado;
+      });
     });
   }
 
@@ -118,40 +141,56 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     super.dispose();
   }
 
-  void _alCambiarPaso(BuildContext context, RegistroCelularEstado estado) {
+  void _alCambiarPaso(BuildContext context, RegistroEstado<S> estado) {
     switch (estado.paso) {
-      case PasoRegistroCelular.listo:
+      case PasoRegistro.listo:
         HapticaCampo.confirmacion();
-        // La cuenta nace con el celular verificado. Si [falta] trae el
-        // documento o el correo, el perfil los pide ya dentro de la app.
         final sesion = estado.sesion;
-        if (sesion != null) widget.alEntrar(sesion);
-      case PasoRegistroCelular.codigo:
-        // Con el celular ya verificado (entrada sin cuenta) no se reenvía.
-        if (!_registro.conToken) {
-          _codigo.iniciar(estado.telefono, AppCuenta.cliente);
+        if (sesion == null) return;
+        final pasos = _configuracion.registro.pasosTrasCrearCuenta;
+        if (estado.cuentaCreada && pasos != null) {
+          setState(() => _creada = sesion);
+        } else {
+          widget.alEntrar(sesion);
         }
-      case PasoRegistroCelular.nombre || PasoRegistroCelular.celular:
+      case PasoRegistro.codigo:
+        // Con el contacto ya verificado (entrada sin cuenta) no se reenvía.
+        if (!_registro.conToken) {
+          _codigo.iniciar(estado.telefono, _configuracion.registro.app);
+        }
+      case PasoRegistro.nombre || PasoRegistro.celular:
         _codigo.cambiarNumero();
-      case PasoRegistroCelular.creando:
+      case PasoRegistro.creando:
         break;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final creada = _creada;
+    final pasos = _configuracion.registro.pasosTrasCrearCuenta;
+    if (creada != null && pasos != null) {
+      // La cuenta ya existe: no se vuelve a los datos.
+      return PopScope(
+        canPop: false,
+        child: KeyedSubtree(
+          key: const Key('registro-pasos-de-la-app'),
+          child: pasos(context, () => widget.alEntrar(creada)),
+        ),
+      );
+    }
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _registro),
         BlocProvider.value(value: _codigo),
       ],
-      child: BlocConsumer<RegistroCelularCubit, RegistroCelularEstado>(
+      child: BlocConsumer<RegistroCubit<S>, RegistroEstado<S>>(
         listenWhen: (antes, ahora) =>
             antes.paso != ahora.paso &&
-            !(antes.paso == PasoRegistroCelular.codigo &&
-                ahora.paso == PasoRegistroCelular.creando) &&
-            !(antes.paso == PasoRegistroCelular.creando &&
-                ahora.paso == PasoRegistroCelular.codigo),
+            !(antes.paso == PasoRegistro.codigo &&
+                ahora.paso == PasoRegistro.creando) &&
+            !(antes.paso == PasoRegistro.creando &&
+                ahora.paso == PasoRegistro.codigo),
         listener: _alCambiarPaso,
         builder: (context, estado) {
           return PopScope(
@@ -159,28 +198,27 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
             onPopInvokedWithResult: (salio, _) {
               if (salio || estado.enviando) return;
               if (widget.entrar) {
-                if (estado.paso == PasoRegistroCelular.celular &&
-                    !estado.sinCuenta) {
+                if (estado.paso == PasoRegistro.celular && !estado.sinCuenta) {
                   widget.alVolver?.call();
                 } else if (estado.sinCuenta &&
-                    estado.paso == PasoRegistroCelular.nombre) {
+                    estado.paso == PasoRegistro.nombre) {
                   _registro.cambiarNumero();
                 } else {
                   _registro.volver();
                 }
-              } else if (estado.paso == PasoRegistroCelular.nombre) {
+              } else if (estado.paso == PasoRegistro.nombre) {
                 widget.alVolver?.call();
               } else {
                 _registro.volver();
               }
             },
             child: LienzoAcceso(
-              rol: RolApp.cliente,
-              foto: ImagenesCampo.perfilCliente,
+              rol: _configuracion.rol,
+              foto: _configuracion.registro.foto,
               conVolver:
                   !widget.entrar ||
                   widget.alVolver != null ||
-                  estado.paso != PasoRegistroCelular.celular,
+                  estado.paso != PasoRegistro.celular,
               desplazable: false,
               child: AnimatedSwitcher(
                 duration: MovimientoCampo.duracion(
@@ -205,32 +243,44 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     );
   }
 
-  String _clave(RegistroCelularEstado e) {
+  String _clave(RegistroEstado<S> e) {
     if (!_cargado) return 'cargando';
     if (_sinVersiones(e)) return 'error-versiones';
     return switch (e.paso) {
       // La vista del código no se reconstruye al crear la cuenta: repetiría
       // el aviso de «verificado».
-      PasoRegistroCelular.creando || PasoRegistroCelular.listo => 'codigo',
+      PasoRegistro.creando || PasoRegistro.listo => 'codigo',
       final p => p.name,
     };
   }
 
   /// No hay versiones legales que mostrar: no se puede seguir sin ellas.
   /// La entrada no las necesita hasta crear una cuenta.
-  bool _sinVersiones(RegistroCelularEstado e) =>
+  bool _sinVersiones(RegistroEstado<S> e) =>
       !widget.entrar &&
       e.vigentes == null &&
-      (e.falla == FallaRegistroCelular.versionesNoDisponibles ||
-          e.falla == FallaRegistroCelular.sinConexion);
+      (e.falla == FallaRegistro.versionesNoDisponibles ||
+          e.falla == FallaRegistro.sinConexion);
 
-  Widget _cuerpo(BuildContext context, RegistroCelularEstado estado) {
+  /// Las casillas legales, con la falta marcada si ya se intentó seguir.
+  Widget _legal(RegistroEstado<S> estado) => _Legal(
+    estado: estado,
+    mostrarFaltantes: _intentado,
+    alCambiar: (v) => _registro.aceptar(
+      mayorDeEdad: v.mayorDeEdad,
+      terminos: v.legal,
+      privacidad: v.legal,
+    ),
+    alReintentar: _registro.cargar,
+  );
+
+  Widget _cuerpo(BuildContext context, RegistroEstado<S> estado) {
     final l10n = AppLocalizations.of(context);
     if (!_cargado) {
       return _Progreso(texto: l10n.registroLegalCargando);
     }
     if (_sinVersiones(estado)) {
-      final sinRed = estado.falla == FallaRegistroCelular.sinConexion;
+      final sinRed = estado.falla == FallaRegistro.sinConexion;
       return _PanelFalla(
         mensaje: sinRed
             ? l10n.registroLegalSinConexion
@@ -241,7 +291,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
       );
     }
     return switch (estado.paso) {
-      PasoRegistroCelular.nombre => PasoNombreVista(
+      PasoRegistro.nombre => PasoNombreVista(
         nombreInicial: estado.nombre,
         apellidoInicial: estado.apellido,
         // Entrada sin cuenta: el correo ya se verificó, así que el celular
@@ -257,40 +307,57 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
         otroContactoInicial: estado.otroContacto,
         alCedula: _registro.cedula,
         cedulaInicial: estado.cedula,
-        alContinuar: _registro.confirmarNombre,
+        etiquetaEmpresa: _configuracion.registro.etiquetaEmpresa(l10n),
+        alEmpresa: _registro.empresa,
+        empresaInicial: estado.empresa,
+        // La aceptación legal va en el primer paso, antes de pedir el
+        // contacto (ADR 0099 A.4).
+        antesDelBoton: _legal(estado),
+        alContinuar: (nombre, apellido) {
+          // Sin las casillas no se sigue: así nadie queda atascado después
+          // de usar un código.
+          if (!_registro.state.aceptado) {
+            setState(() => _intentado = true);
+            return;
+          }
+          _registro.confirmarNombre(nombre, apellido);
+        },
       ),
-      PasoRegistroCelular.celular => _celular(context, estado),
-      PasoRegistroCelular.codigo ||
-      PasoRegistroCelular.creando ||
-      PasoRegistroCelular.listo => _codigoOCreando(context, estado),
+      PasoRegistro.celular => _celular(context, estado),
+      PasoRegistro.codigo ||
+      PasoRegistro.creando ||
+      PasoRegistro.listo => _codigoOCreando(context, estado),
     };
   }
 
-  Widget _celular(BuildContext context, RegistroCelularEstado estado) {
+  Widget _celular(BuildContext context, RegistroEstado<S> estado) {
     final l10n = AppLocalizations.of(context);
     if (widget.entrar && !estado.sinCuenta) {
       final nota = widget.nota;
+      final alCrearCuenta = widget.alCrearCuenta;
       return PasoCelularVista(
         key: const Key('entrada-celular'),
         titulo: l10n.entradaCelularTitulo,
         apoyo: l10n.entradaCelularApoyo,
         telefonoInicial: estado.telefono,
-        errorDelServidor: estado.falla == FallaRegistroCelular.tokenInvalido
+        errorDelServidor: estado.falla == FallaRegistro.tokenInvalido
             ? l10n.entradaCelularTokenInvalido
             : null,
         encabezado: nota == null
             ? null
             : AvisoMarketplace(mensaje: nota, tono: TonoAviso.alerta),
-        despuesDelBoton: TextButton(
-          key: const Key('entrada-crear-cuenta'),
-          style: TextButton.styleFrom(
-            minimumSize: const Size.fromHeight(
-              BotonPrincipalMarketplace.altoMinimo,
-            ),
-          ),
-          onPressed: widget.alCrearCuenta,
-          child: Text(l10n.entradaCelularCrearCuenta),
-        ),
+        despuesDelBoton: alCrearCuenta == null
+            ? null
+            : TextButton(
+                key: const Key('entrada-crear-cuenta'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(
+                    BotonPrincipalMarketplace.altoMinimo,
+                  ),
+                ),
+                onPressed: alCrearCuenta,
+                child: Text(l10n.entradaCelularCrearCuenta),
+              ),
         alEnviar: _registro.confirmarCelular,
       );
     }
@@ -301,28 +368,22 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
       alCedula: _registro.cedula,
       cedulaInicial: estado.cedula,
       yaTieneCuenta: estado.yaTieneCuenta,
-      errorDelServidor: estado.falla == FallaRegistroCelular.tokenInvalido
+      errorDelServidor: estado.falla == FallaRegistro.tokenInvalido
           ? l10n.registroCelularTokenInvalido
           : null,
       alVolver: _registro.volver,
       alIniciarSesion: widget.entrar
           ? _registro.cambiarNumero
           : widget.alVolver,
-      antesDelBoton: _Legal(
-        estado: estado,
-        mostrarFaltantes: _intentado,
-        alCambiar: (v) => _registro.aceptar(
-          mayorDeEdad: v.mayorDeEdad,
-          terminos: v.legal,
-          privacidad: v.legal,
-        ),
-        alReintentar: _registro.cargar,
-      ),
+      antesDelBoton: _legalEnContacto ? _legal(estado) : null,
       alEnviar: (telefono) {
-        // Sin las tres casillas no se verifica el celular: así nadie queda
+        // Sin las casillas no se verifica el contacto: así nadie queda
         // atascado después de usar un código.
         if (!estado.aceptado) {
-          setState(() => _intentado = true);
+          setState(() {
+            _intentado = true;
+            _legalEnContacto = true;
+          });
           return;
         }
         _registro.confirmarCelular(telefono);
@@ -330,20 +391,20 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     );
   }
 
-  Widget _codigoOCreando(BuildContext context, RegistroCelularEstado estado) {
+  Widget _codigoOCreando(BuildContext context, RegistroEstado<S> estado) {
     final l10n = AppLocalizations.of(context);
-    final creando = estado.paso == PasoRegistroCelular.creando;
+    final creando = estado.paso == PasoRegistro.creando;
     final falla = estado.falla;
     final legalNueva =
-        falla == FallaRegistroCelular.versionLegalDesactualizada ||
-        falla == FallaRegistroCelular.aceptacionIncompleta;
+        falla == FallaRegistro.versionLegalDesactualizada ||
+        falla == FallaRegistro.aceptacionIncompleta;
     final Widget? panel;
-    if (creando || estado.paso == PasoRegistroCelular.listo) {
+    if (creando || estado.paso == PasoRegistro.listo) {
       panel = _Progreso(texto: l10n.envioCreandoCuenta);
     } else if (legalNueva) {
       panel = _LegalNueva(
         estado: estado,
-        cambiaron: falla == FallaRegistroCelular.versionLegalDesactualizada,
+        cambiaron: falla == FallaRegistro.versionLegalDesactualizada,
         alCambiar: (v) => _registro.aceptar(
           mayorDeEdad: v.mayorDeEdad,
           terminos: v.legal,
@@ -355,10 +416,10 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     } else if (falla != null) {
       panel = _PanelFalla(
         mensaje: _mensajeDeFalla(l10n, estado),
-        tono: falla == FallaRegistroCelular.desconocida
+        tono: falla == FallaRegistro.desconocida
             ? TonoAviso.error
             : TonoAviso.alerta,
-        icono: falla == FallaRegistroCelular.sinConexion
+        icono: falla == FallaRegistro.sinConexion
             ? Icons.wifi_off_rounded
             : null,
         alReintentar: _registro.reintentar,
@@ -388,30 +449,27 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     );
   }
 
-  String _mensajeDeFalla(AppLocalizations l10n, RegistroCelularEstado e) {
+  String _mensajeDeFalla(AppLocalizations l10n, RegistroEstado<S> e) {
     return switch (e.falla) {
-      FallaRegistroCelular.sinConexion => l10n.cuentaFallaSinConexion,
-      FallaRegistroCelular.demasiadosIntentos => _espera(
-        l10n,
-        e.esperaSegundos,
-      ),
-      FallaRegistroCelular.noDisponible => l10n.codigoCelularCanalNoDisponible,
-      FallaRegistroCelular.tokenInvalido => l10n.registroCelularTokenInvalido,
-      FallaRegistroCelular.versionesNoDisponibles => l10n.registroLegalError,
-      FallaRegistroCelular.cuentaDeshabilitada =>
+      FallaRegistro.sinConexion => l10n.cuentaFallaSinConexion,
+      FallaRegistro.demasiadosIntentos => _espera(l10n, e.esperaSegundos),
+      FallaRegistro.noDisponible => l10n.codigoCelularCanalNoDisponible,
+      FallaRegistro.tokenInvalido => l10n.registroCelularTokenInvalido,
+      FallaRegistro.versionesNoDisponibles => l10n.registroLegalError,
+      FallaRegistro.cuentaDeshabilitada =>
         l10n.entradaCelularCuentaDeshabilitada,
-      FallaRegistroCelular.telefonoEnConflicto =>
+      FallaRegistro.telefonoEnConflicto =>
         l10n.entradaCelularTelefonoEnConflicto,
-      FallaRegistroCelular.cuentaAjena => l10n.entradaCelularCuentaAjena,
+      FallaRegistro.cuentaAjena => l10n.entradaCelularCuentaAjena,
       _ => l10n.cuentaFallaDesconocida,
     };
   }
 
-  /// Reintentar con el mismo número no cambia la respuesta del servidor.
-  bool _sinSalida(FallaRegistroCelular f) =>
-      f == FallaRegistroCelular.cuentaDeshabilitada ||
-      f == FallaRegistroCelular.telefonoEnConflicto ||
-      f == FallaRegistroCelular.cuentaAjena;
+  /// Reintentar con el mismo contacto no cambia la respuesta del servidor.
+  bool _sinSalida(FallaRegistro f) =>
+      f == FallaRegistro.cuentaDeshabilitada ||
+      f == FallaRegistro.telefonoEnConflicto ||
+      f == FallaRegistro.cuentaAjena;
 
   String _espera(AppLocalizations l10n, int? segundos) {
     if (segundos == null || segundos <= 0) {
@@ -436,7 +494,7 @@ class _Legal extends StatelessWidget {
     required this.alReintentar,
   });
 
-  final RegistroCelularEstado estado;
+  final RegistroEstado<SesionDeAcceso> estado;
   final bool mostrarFaltantes;
   final ValueChanged<_CasillasLegales> alCambiar;
   final VoidCallback alReintentar;
@@ -469,7 +527,7 @@ class _LegalNueva extends StatefulWidget {
     required this.alReintentar,
   });
 
-  final RegistroCelularEstado estado;
+  final RegistroEstado<SesionDeAcceso> estado;
 
   /// Los textos cambiaron mientras se verificaba (si no, faltaba aceptarlos,
   /// como al crear la cuenta desde la entrada).

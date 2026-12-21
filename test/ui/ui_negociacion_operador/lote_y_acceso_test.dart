@@ -11,19 +11,13 @@ import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/auth/acceso/presentation/puerta_acceso.dart';
-import 'package:agroya/operador/acceso/presentation/entrada_celular_pantalla.dart';
-import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart'
-    as registro
-    show abrirRegistro;
-import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
-import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/nucleo/auth/registro/presentation/registro_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/contratos/data/contratos_demo.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:decimal/decimal.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
-import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,10 +49,22 @@ class _AccesoFalso implements AccesoOperador {
     return null;
   }
 
+  final registros = <DatosRegistroConCelular>[];
+
   @override
   Future<RegistroProveedorResultado> registrarConCelular(
     DatosRegistroConCelular datos,
-  ) => throw UnimplementedError();
+  ) async {
+    registros.add(datos);
+    return RegistroProveedorResultado(
+      sesion: SesionProveedor(
+        nombre: '${datos.nombre} ${datos.apellido}',
+        usuario: '',
+        rol: 'proveedor',
+      ),
+      siguiente: null,
+    );
+  }
 
   @override
   Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
@@ -339,17 +345,11 @@ void main() {
           child: hijo,
         );
 
-    /// La puerta común con la entrada y el registro del operador, como en
-    /// `AppProveedor`.
+    /// La puerta común con la entrada y el registro comunes (ADR 0060,
+    /// fase 1c), como en `AppProveedor`.
     Widget puerta(AccesoOperador acceso) => PuertaAcceso<SesionProveedor>(
       acceso: acceso,
-      entrada: (_, control) => EntradaCelularOperadorPantalla(control: control),
-      abrirRegistro: (context, control) => registro.abrirRegistro(
-        context,
-        telefono: control.telefono,
-        token: control.token,
-        alRegistrado: control.alRegistrado,
-      ),
+      prerregistro: _PrerregistroFalso(),
       dentro: (_, _) => const Text('superficie-operador'),
     );
 
@@ -392,7 +392,7 @@ void main() {
           tamano: tamano,
           escala: escala,
         );
-        expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
+        expect(find.byKey(const Key('entrada-celular')), findsOneWidget);
         expect(find.byKey(const Key('entrada-crear-cuenta')), findsOneWidget);
         expect(find.text('Usuario'), findsNothing);
         expect(tester.takeException(), isNull);
@@ -406,7 +406,7 @@ void main() {
       final acceso = _AccesoFalso(sinRed: true);
       await montarPuerta(tester, acceso);
       expect(find.byKey(const Key('reintentar-sesion')), findsOneWidget);
-      expect(find.byKey(const Key('verificacion-celular')), findsNothing);
+      expect(find.byKey(const Key('entrada-celular')), findsNothing);
       expect(find.text('superficie-operador'), findsNothing);
       expect(tester.takeException(), isNull);
       await golden(tester, 'sin_senal_412x915_x1');
@@ -433,9 +433,8 @@ void main() {
     ) async {
       await montarEntrada(tester, const EntradaConCelularSinCuenta());
       await verificarCelularEnRegistro(tester);
-      expect(find.byType(RegistroProveedorPantalla), findsOneWidget);
-      expect(find.textContaining('1 de 3'), findsOneWidget);
-      expect(find.byKey(const Key('verificacion-celular')), findsNothing);
+      expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
+      expect(find.byKey(const Key('entrada-celular')), findsNothing);
     });
 
     testWidgets('si la entrada falla vuelve a pedir el número con el aviso', (
@@ -449,10 +448,13 @@ void main() {
       );
       await verificarCelularEnRegistro(tester);
       expect(
-        find.text(AppLocalizationsEs().proveedorEntradaCuentaDeshabilitada),
+        find.text(AppLocalizationsEs().entradaCelularCuentaDeshabilitada),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
+      expect(
+        find.byKey(const Key('registro-celular-cambiar-numero')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('sin señal la entrada lo avisa y deja reintentar', (
@@ -465,18 +467,29 @@ void main() {
         ),
       );
       await verificarCelularEnRegistro(tester);
-      expect(find.textContaining('Sin conexión'), findsOneWidget);
-      expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
+      expect(
+        find.text(AppLocalizationsEs().cuentaFallaSinConexion),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('registro-celular-reintentar')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('«Crear cuenta» abre el registro por celular', (tester) async {
       await montarEntrada(tester, const EntradaConCelularSinCuenta());
       await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
-      await tester.pumpAndSettle();
-      expect(find.byType(RegistroProveedorPantalla), findsOneWidget);
+      await esperar(tester);
+      expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
     });
 
-    Future<void> escribirNombre(WidgetTester tester) async {
+    /// Nombre y apellido; con [aceptar], las casillas legales del primer
+    /// paso (ADR 0060, fase 1c); y «Continuar».
+    Future<void> escribirNombre(
+      WidgetTester tester, {
+      bool aceptar = true,
+    }) async {
       expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
       await tester.enterText(
         find.descendant(
@@ -493,13 +506,24 @@ void main() {
         'Rojas',
       );
       await tester.pump();
+      if (aceptar) {
+        for (final casilla in const [
+          'registro-mayor-de-edad',
+          'registro-acepta-legal',
+        ]) {
+          await tester.ensureVisible(find.byKey(Key(casilla)));
+          await tester.tap(find.byKey(Key(casilla)));
+          await tester.pump();
+        }
+      }
       await tester.ensureVisible(
         find.byKey(const Key('paso-nombre-continuar')),
       );
       await tester.tap(find.byKey(const Key('paso-nombre-continuar')));
-      await tester.pumpAndSettle();
+      await esperar(tester);
     }
 
+    /// El registro común del operador en su primer paso.
     Future<void> abrirRegistro(
       WidgetTester tester, {
       Size tamano = telefonoGrande,
@@ -508,27 +532,19 @@ void main() {
     }) async {
       await montar(
         tester,
-        BlocProvider(
-          create: (_) => RegistroCubit(
-            acceso: _AccesoFalso(),
-            drones: _DronesFalso(),
-            selector: _Imagenes(),
-            l10n: AppLocalizationsEs(),
-          ),
-          child: RegistroProveedorPantalla(
-            alTerminar: () {},
-            prerregistro: prerregistro ?? _PrerregistroFalso(),
-          ),
+        RegistroPantalla<SesionProveedor>(
+          acceso: _AccesoFalso(),
+          alEntrar: (_) {},
+          alVolver: () {},
+          prerregistro: prerregistro ?? _PrerregistroFalso(),
         ),
         dependencias: entorno.dependencias,
         tamano: tamano,
         escala: escala,
         envolverEnScaffold: false,
+        envoltorios: [conAcceso],
       );
       await esperar(tester);
-      // El registro empieza por el nombre y sigue con el correo (ADR 0047, 0053).
-      await escribirNombre(tester);
-      await verificarCelularEnRegistro(tester);
     }
 
     testWidgets(
@@ -536,13 +552,12 @@ void main() {
       (tester) async {
         final store = _PrerregistroFalso();
         await abrirRegistro(tester, prerregistro: store);
+        await escribirNombre(tester);
         expect(
           store.valor,
           const Prerregistro(nombre: 'Ana', apellido: 'Rojas'),
         );
-        // Los datos personales vienen llenos con lo que escribió al empezar.
-        expect(find.text('Ana'), findsOneWidget);
-        expect(find.text('Rojas'), findsOneWidget);
+        expect(find.byKey(const Key('paso-celular-enviar')), findsOneWidget);
       },
     );
 
@@ -551,46 +566,31 @@ void main() {
         tester,
       ) async {
         await abrirRegistro(tester, tamano: tamano, escala: escala);
-        expect(find.textContaining('1 de 3'), findsOneWidget);
-        expect(find.text('Datos personales'), findsOneWidget);
+        expect(find.text('Empresa (opcional)'), findsOneWidget);
+        expect(find.byKey(const Key('registro-acepta-legal')), findsOneWidget);
         expect(tester.takeException(), isNull);
         await golden(tester, 'registro_paso1_${sufijo(tamano, escala)}');
       });
     }
 
-    testWidgets('no avanza con datos faltantes y marca cada campo', (
+    testWidgets('sin las casillas no avanza y marca lo que falta', (
       tester,
     ) async {
       await abrirRegistro(tester);
-      // Borra el nombre que traía del primer paso.
-      await tester.enterText(
-        find.byWidgetPredicate(
-          (w) => w is EditableText && w.controller.text == 'Ana',
-        ),
-        '',
+      await escribirNombre(tester, aceptar: false);
+      expect(
+        find.text(AppLocalizationsEs().registroLegalAceptoFalta),
+        findsOneWidget,
       );
-      await tester.enterText(
-        find.byWidgetPredicate(
-          (w) => w is EditableText && w.controller.text == 'Rojas',
-        ),
-        '',
-      );
-      await tester.pump();
-      // «Crear cuenta» va anclado al pie, siempre a la vista.
-      await tester.tap(find.text('Crear cuenta'));
-      await tester.pump();
-      // El campo marca su estado de error un cuadro después de validar.
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Este dato es obligatorio.'), findsWidgets);
-      expect(find.text('1 de 3'), findsOneWidget);
+      expect(find.byKey(const Key('paso-celular-enviar')), findsNothing);
       await golden(tester, 'registro_errores_412x915_x1');
     });
 
     testWidgets('el registro abierto desde la portada vuelve a la entrada', (
       tester,
     ) async {
-      // Volver desde el nombre hace pop hasta la puerta: debe quedar la
-      // entrada por celular, no otra vez la portada.
+      // Volver desde el nombre deja la entrada por correo, no otra vez la
+      // portada.
       await montar(
         tester,
         puerta(_AccesoFalso()),
@@ -600,58 +600,46 @@ void main() {
       );
       await esperar(tester);
       await tester.tap(find.byKey(const Key('portada-operador-registro')));
-      await tester.pumpAndSettle();
+      await esperar(tester);
       // El registro empieza por el nombre, como en el cliente (ADR 0047).
       expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
       await tester.tap(find.byKey(const Key('acceso-volver')).last);
-      await tester.pumpAndSettle();
-      expect(find.byType(RegistroProveedorPantalla), findsNothing);
+      await esperar(tester);
+      expect(find.byKey(const Key('paso-nombre-nombre')), findsNothing);
       expect(find.byKey(const Key('entrada-crear-cuenta')), findsOneWidget);
     });
 
-    testWidgets('la ✕ cierra el registro y la flecha vuelve un paso', (
-      tester,
-    ) async {
-      await montar(
-        tester,
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => BlocProvider(
-                  create: (_) => RegistroCubit(
-                    acceso: _AccesoFalso(),
-                    drones: _DronesFalso(),
-                    selector: _Imagenes(),
-                    l10n: AppLocalizationsEs(),
-                  ),
-                  child: RegistroProveedorPantalla(alTerminar: () {}),
-                ),
-              ),
-            ),
-            child: const Text('abrir'),
-          ),
-        ),
-        dependencias: entorno.dependencias,
-      );
-      await tester.tap(find.text('abrir'));
-      await tester.pumpAndSettle();
-      // Primero el nombre y después el correo: solo la ✕, sin flecha.
-      await escribirNombre(tester);
-      expect(find.text('¿Cuál es tu correo?'), findsOneWidget);
-      expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
+    testWidgets('con la cuenta creada siguen el dron y sus fotos, sin ✕, y '
+        '«Agregar después» entra a la app', (tester) async {
+      final acceso = _AccesoFalso();
+      await montarPuerta(tester, acceso);
       await verificarCelularEnRegistro(tester);
-      expect(find.text('Registro de operador'), findsOneWidget);
-      expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
-      final cerrar = find.byKey(const Key('registro-operador-cerrar'));
-      expect(
-        tester.getSize(cerrar).height,
-        greaterThanOrEqualTo(ObjetivoTactilCampo.guantes),
+      // El correo ya se verificó: el celular de contacto y la cédula van
+      // junto al nombre.
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('registro-otro-celular')),
+          matching: find.byType(EditableText),
+        ),
+        '70000000',
       );
-      await tester.tap(cerrar);
-      await tester.pumpAndSettle();
-      expect(find.text('Registro de operador'), findsNothing);
-      expect(find.text('abrir'), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('registro-cedula')),
+          matching: find.byType(EditableText),
+        ),
+        '1234567 LP',
+      );
+      await escribirNombre(tester);
+      expect(acceso.registros, hasLength(1));
+      expect(find.text('2 de 3'), findsOneWidget);
+      expect(find.text('Registro de operador'), findsOneWidget);
+      expect(find.byKey(const Key('registro-operador-cerrar')), findsNothing);
+      await tester.tap(find.byKey(const Key('registro-operador-despues')));
+      await esperar(tester);
+      await tester.tap(find.byKey(const Key('registro-operador-entrar-app')));
+      await esperar(tester);
+      expect(find.text('superficie-operador'), findsOneWidget);
     });
   });
 }

@@ -1,7 +1,10 @@
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/onboarding/contenido_onboarding.dart';
+import 'package:agroya/nucleo/auth/registro/contenido_registro.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/operador/acceso/presentation/alta_dron_pasos.dart';
 import 'package:agroya/operador/acceso/presentation/portada_operador_pantalla.dart';
 import 'package:agroya/operador/cuenta/presentation/requisitos_cuenta_operador.dart';
 
@@ -32,10 +35,21 @@ final contenidoOnboardingOperador = ContenidoOnboarding(
   ],
 );
 
+/// El registro del operador (ADR 0060, fase 1c): tras crear la cuenta,
+/// sus pasos propios del dron y sus fotos ([AltaDronPasos]).
+final contenidoRegistroOperador = ContenidoRegistro(
+  app: AppCuenta.proveedor,
+  foto: ImagenesCampo.portadaOperador,
+  etiquetaEmpresa: (l10n) => l10n.registroEmpresaOperador,
+  pasosTrasCrearCuenta: (context, alTerminar) =>
+      AltaDronPasos(alTerminar: alTerminar),
+);
+
 /// Lo que el operador aporta a los flujos compartidos (ADR 0060, punto 2).
 final configuracionOperador = ConfiguracionDeApp(
   rol: RolApp.operador,
   portada: contenidoPortadaOperador,
   onboarding: contenidoOnboardingOperador,
   estadoCuenta: contenidoEstadoCuentaOperador,
+  registro: contenidoRegistroOperador,
 );

@@ -1,19 +1,20 @@
-import '../../../nucleo/legal/domain/legal.dart';
-import '../domain/acceso_repositorio.dart';
+import 'package:agroya/nucleo/auth/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
 
-/// Pasos del registro del cliente por celular (ADR 0045).
-enum PasoRegistroCelular { nombre, celular, codigo, creando, listo }
+/// Pasos del registro y la entrada por el contacto verificado (ADR 0045),
+/// comunes a las dos apps (ADR 0060, fase 1c).
+enum PasoRegistro { nombre, celular, codigo, creando, listo }
 
 /// Por qué el registro no avanza. Son tipos, no textos: la pantalla los
 /// traduce con l10n.
-enum FallaRegistroCelular {
+enum FallaRegistro {
   /// El servidor pide verificar el celular de nuevo.
   tokenInvalido,
 
   /// Sin red; lo escrito se conserva.
   sinConexion,
 
-  /// `429`; ver [RegistroCelularEstado.esperaSegundos].
+  /// `429`; ver [RegistroEstado.esperaSegundos].
   demasiadosIntentos,
 
   /// El acceso por celular está apagado.
@@ -37,20 +38,22 @@ enum FallaRegistroCelular {
   /// Entrada: `409 telefono_en_conflicto`; lo resuelve soporte.
   telefonoEnConflicto,
 
-  /// Entrada: el número tiene cuenta, pero no de cliente.
+  /// Entrada: el contacto tiene cuenta, pero de la otra app.
   cuentaAjena,
 }
 
 /// Estado inmutable del registro. No lleva textos, token ni código. No
-/// define `toString`, así que no expone nombre ni teléfono.
-class RegistroCelularEstado {
-  const RegistroCelularEstado({
-    this.paso = PasoRegistroCelular.nombre,
+/// define `toString`, así que no expone nombre ni teléfono. [S] es la sesión
+/// de la app.
+class RegistroEstado<S extends SesionDeAcceso> {
+  const RegistroEstado({
+    this.paso = PasoRegistro.nombre,
     this.nombre = '',
     this.apellido = '',
     this.telefono = '',
     this.otroContacto = '',
     this.cedula = '',
+    this.empresa = '',
     this.mayorDeEdad = false,
     this.aceptaTerminos = false,
     this.aceptaPrivacidad = false,
@@ -61,10 +64,10 @@ class RegistroCelularEstado {
     this.yaTieneCuenta = false,
     this.sinCuenta = false,
     this.sesion,
-    this.falta = const [],
+    this.cuentaCreada = false,
   });
 
-  final PasoRegistroCelular paso;
+  final PasoRegistro paso;
   final String nombre;
   final String apellido;
 
@@ -78,6 +81,9 @@ class RegistroCelularEstado {
   /// Cédula de identidad escrita en el registro (obligatoria, ADR 0056).
   final String cedula;
 
+  /// Empresa o razón social de referencia, opcional (`''` si no se escribió).
+  final String empresa;
+
   final bool mayorDeEdad;
   final bool aceptaTerminos;
   final bool aceptaPrivacidad;
@@ -86,7 +92,7 @@ class RegistroCelularEstado {
   final VersionesLegales? vigentes;
 
   final bool enviando;
-  final FallaRegistroCelular? falla;
+  final FallaRegistro? falla;
   final int? esperaSegundos;
 
   /// `409 cuenta_ya_registrada`: la pantalla ofrece «Iniciar sesión».
@@ -96,38 +102,43 @@ class RegistroCelularEstado {
   /// registro con el mismo token (no se vuelve a pedir el celular).
   final bool sinCuenta;
 
-  /// Solo en [PasoRegistroCelular.listo].
-  final SesionCliente? sesion;
-  final List<PasoPendienteRegistro> falta;
+  /// Solo en [PasoRegistro.listo].
+  final S? sesion;
+
+  /// La sesión de [sesion] es de una cuenta recién creada (no de una entrada
+  /// a una cuenta que ya existía): la app puede sumar sus pasos propios.
+  final bool cuentaCreada;
 
   bool get aceptado => mayorDeEdad && aceptaTerminos && aceptaPrivacidad;
 
-  RegistroCelularEstado copiarCon({
-    PasoRegistroCelular? paso,
+  RegistroEstado<S> copiarCon({
+    PasoRegistro? paso,
     String? nombre,
     String? apellido,
     String? telefono,
     String? otroContacto,
     String? cedula,
+    String? empresa,
     bool? mayorDeEdad,
     bool? aceptaTerminos,
     bool? aceptaPrivacidad,
     VersionesLegales? vigentes,
     bool? enviando,
-    FallaRegistroCelular? falla,
+    FallaRegistro? falla,
     bool quitarFalla = false,
     int? esperaSegundos,
     bool? yaTieneCuenta,
     bool? sinCuenta,
-    SesionCliente? sesion,
-    List<PasoPendienteRegistro>? falta,
-  }) => RegistroCelularEstado(
+    S? sesion,
+    bool? cuentaCreada,
+  }) => RegistroEstado<S>(
     paso: paso ?? this.paso,
     nombre: nombre ?? this.nombre,
     apellido: apellido ?? this.apellido,
     telefono: telefono ?? this.telefono,
     otroContacto: otroContacto ?? this.otroContacto,
     cedula: cedula ?? this.cedula,
+    empresa: empresa ?? this.empresa,
     mayorDeEdad: mayorDeEdad ?? this.mayorDeEdad,
     aceptaTerminos: aceptaTerminos ?? this.aceptaTerminos,
     aceptaPrivacidad: aceptaPrivacidad ?? this.aceptaPrivacidad,
@@ -140,6 +151,6 @@ class RegistroCelularEstado {
     yaTieneCuenta: yaTieneCuenta ?? this.yaTieneCuenta,
     sinCuenta: sinCuenta ?? this.sinCuenta,
     sesion: sesion ?? this.sesion,
-    falta: falta ?? this.falta,
+    cuentaCreada: cuentaCreada ?? this.cuentaCreada,
   );
 }

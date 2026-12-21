@@ -15,8 +15,6 @@ import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart'
 import 'package:agroya/nucleo/version/presentation/compuerta_version.dart';
 import 'package:agroya/nucleo/version/presentation/version_cubit.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/operador/acceso/presentation/entrada_celular_pantalla.dart';
-import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 
 /// La app real de `operador`: la puerta de acceso común ([PuertaAcceso],
 /// ADR 0060 fase 1b) y, con sesión, la superficie que arma [construirShell]. Los repositorios van por
@@ -27,7 +25,6 @@ class AppProveedor extends StatelessWidget {
     required this.acceso,
     required this.selectorImagen,
     required this.construirShell,
-    this.permiteRegistro = true,
     this.version,
     super.key,
   });
@@ -38,7 +35,6 @@ class AppProveedor extends StatelessWidget {
 
   /// Versión mínima y recomendada (ADR 0099); nulo en demo y pruebas.
   final VersionCubit? version;
-  final bool permiteRegistro;
 
   /// Arma la navegación del flavor; recibe cómo cerrar la sesión.
   final Widget Function(BuildContext, VoidCallback alSalir) construirShell;
@@ -78,20 +74,6 @@ class AppProveedor extends StatelessWidget {
             acceso: acceso.acceso,
             nota: acceso.nota,
             sesionExpirada: acceso.sesionExpirada,
-            entrada: (context, control) => EntradaCelularOperadorPantalla(
-              control: control,
-              permiteRegistro: permiteRegistro,
-            ),
-            // El alta se apila sobre la entrada por celular: cerrarla
-            // vuelve a la entrada, no a la portada.
-            abrirRegistro: permiteRegistro
-                ? (context, control) => abrirRegistro(
-                    context,
-                    telefono: control.telefono,
-                    token: control.token,
-                    alRegistrado: control.alRegistrado,
-                  )
-                : null,
             dentro: (context, sesion) => construirShell(
               context,
               () =>
