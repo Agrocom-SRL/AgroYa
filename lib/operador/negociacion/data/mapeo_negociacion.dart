@@ -213,10 +213,6 @@ abstract final class MapeoNegociacion {
             in (mapa['tipos_aplicacion_excluidos'] as List? ?? const []))
           '$t',
       ],
-      ofertas: j['ofertas'] != false,
-      mensajes: j['mensajes'] != false,
-      avance: j['avance'] != false,
-      calificaciones: j['calificaciones'] != false,
     );
   }
 
@@ -233,10 +229,6 @@ abstract final class MapeoNegociacion {
           : p.departamentosTrabajo,
       'tipos_aplicacion_excluidos': p.tiposAplicacionExcluidos,
     },
-    'ofertas': p.ofertas,
-    'mensajes': p.mensajes,
-    'avance': p.avance,
-    'calificaciones': p.calificaciones,
   };
 
   /// Parámetros de consulta del mapa a partir de los filtros.

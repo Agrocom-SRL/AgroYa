@@ -264,7 +264,6 @@ void main() {
       const p = PreferenciasAviso(
         departamentosTrabajo: ['07', '09'],
         tiposAplicacionExcluidos: ['desecante'],
-        mensajes: false,
       );
       final json = MapeoNegociacion.preferenciasAJson(p);
       expect(
@@ -286,8 +285,12 @@ void main() {
       final vuelta = MapeoNegociacion.preferencias(json);
       expect(vuelta.departamentosTrabajo, ['07', '09']);
       expect(vuelta.tiposAplicacionExcluidos, ['desecante']);
-      expect(vuelta.mensajes, isFalse);
       expect(vuelta.nuevasSolicitudes, isTrue);
+      expect(
+        json.keys,
+        ['nuevas_solicitudes'],
+        reason: 'las categorías booleanas salieron del servidor (ADR 0099)',
+      );
     });
 
     test('sin departamentos declarados el filtro viaja como null', () {

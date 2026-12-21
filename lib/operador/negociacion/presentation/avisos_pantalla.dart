@@ -248,34 +248,6 @@ class AvisosVista extends StatelessWidget {
               const SizedBox(height: EspaciadoCampo.m),
               _Filtros(preferencias: p),
             ],
-            const SizedBox(height: PaginaPerfilCampo.separacion),
-            GrupoFilasCampo(
-              titulo: l10n.trabajoNotificacionesTuTrabajo,
-              filas: [
-                _Interruptor(
-                  icono: Icons.handshake_outlined,
-                  titulo: l10n.proveedorNegociacionOfertasContraofertas,
-                  detalle: l10n.proveedorNegociacionCuandoClienteRespondeOferta,
-                  valor: p.ofertas,
-                  alCambiar: (v) => cubit.cambiar(p.copiarCon(ofertas: v)),
-                ),
-                _Interruptor(
-                  icono: Icons.chat_bubble_outline_rounded,
-                  titulo: l10n.proveedorNegociacionMensajes,
-                  detalle: l10n.proveedorNegociacionCuandoClienteEscribeChat,
-                  valor: p.mensajes,
-                  alCambiar: (v) => cubit.cambiar(p.copiarCon(mensajes: v)),
-                ),
-                _Interruptor(
-                  icono: Icons.star_outline_rounded,
-                  titulo: l10n.proveedorNegociacionCalificaciones,
-                  detalle: l10n.proveedorNegociacionCuandoClienteCalifica,
-                  valor: p.calificaciones,
-                  alCambiar: (v) =>
-                      cubit.cambiar(p.copiarCon(calificaciones: v)),
-                ),
-              ],
-            ),
             if (estado.guardando)
               Padding(
                 padding: const EdgeInsets.only(top: EspaciadoCampo.m),

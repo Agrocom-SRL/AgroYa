@@ -431,9 +431,10 @@ class PaginaMensajes {
   final EstadoModeracionChat moderacion;
 }
 
-/// Qué avisos recibe el operador. Las categorías obligatorias (adjudicación,
-/// cierre, expiración, cuenta, reclamos, emergencias) no se pueden apagar y
-/// por eso no aparecen aquí.
+/// «Solicitudes que quiero recibir» (`/api/notificaciones/preferencias`): si
+/// el operador recibe las solicitudes nuevas y con qué filtros. Las
+/// categorías de notificación de la cuenta viven en `/api/preferencias/avisos`
+/// (ADR 0099 punto 5).
 class PreferenciasAviso {
   const PreferenciasAviso({
     this.nuevasSolicitudes = true,
@@ -441,10 +442,6 @@ class PreferenciasAviso {
     this.hectareasMinimas,
     this.departamentosTrabajo = const [],
     this.tiposAplicacionExcluidos = const [],
-    this.ofertas = true,
-    this.mensajes = true,
-    this.avance = true,
-    this.calificaciones = true,
   });
 
   final bool nuevasSolicitudes;
@@ -460,10 +457,6 @@ class PreferenciasAviso {
 
   /// Tipos de aplicación de los que no se avisa (`herbicida`, `desecante`...).
   final List<String> tiposAplicacionExcluidos;
-  final bool ofertas;
-  final bool mensajes;
-  final bool avance;
-  final bool calificaciones;
 
   PreferenciasAviso copiarCon({
     bool? nuevasSolicitudes,
@@ -471,10 +464,6 @@ class PreferenciasAviso {
     Decimal? Function()? hectareasMinimas,
     List<String>? departamentosTrabajo,
     List<String>? tiposAplicacionExcluidos,
-    bool? ofertas,
-    bool? mensajes,
-    bool? avance,
-    bool? calificaciones,
   }) => PreferenciasAviso(
     nuevasSolicitudes: nuevasSolicitudes ?? this.nuevasSolicitudes,
     macrorregiones: macrorregiones ?? this.macrorregiones,
@@ -484,10 +473,6 @@ class PreferenciasAviso {
     departamentosTrabajo: departamentosTrabajo ?? this.departamentosTrabajo,
     tiposAplicacionExcluidos:
         tiposAplicacionExcluidos ?? this.tiposAplicacionExcluidos,
-    ofertas: ofertas ?? this.ofertas,
-    mensajes: mensajes ?? this.mensajes,
-    avance: avance ?? this.avance,
-    calificaciones: calificaciones ?? this.calificaciones,
   );
 
   /// ¿Esta solicitud entra en lo que el operador pidió que le avisen?
