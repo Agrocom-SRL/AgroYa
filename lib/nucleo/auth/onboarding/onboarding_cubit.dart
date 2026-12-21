@@ -1,39 +1,49 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../domain/acceso_repositorio.dart';
-
 class OnboardingEstado {
-  const OnboardingEstado({this.paso = 0, this.terminado = false});
+  const OnboardingEstado({
+    required this.pasos,
+    this.paso = 0,
+    this.terminado = false,
+  });
 
+  /// Cuántas páginas tiene la presentación.
+  final int pasos;
   final int paso;
   final bool terminado;
 
-  bool get esUltimo => paso == OnboardingCubit.pasos - 1;
+  bool get esUltimo => paso == pasos - 1;
 
   @override
   bool operator ==(Object other) =>
       other is OnboardingEstado &&
+      other.pasos == pasos &&
       other.paso == paso &&
       other.terminado == terminado;
 
   @override
-  int get hashCode => Object.hash(paso, terminado);
+  int get hashCode => Object.hash(pasos, paso, terminado);
 }
 
-/// Presentación inicial de tres pasos. Al terminar (o saltar) deja anotado
-/// que ya se vio, para no repetirla.
+/// Presentación inicial de las dos apps (ADR 0060, fase 1b), de [pasos]
+/// páginas. Al terminar (o saltar) deja anotado que ya se vio
+/// ([marcarVisto]), para no repetirla.
 class OnboardingCubit extends Cubit<OnboardingEstado> {
-  OnboardingCubit(this._acceso) : super(const OnboardingEstado());
+  OnboardingCubit({
+    required int pasos,
+    required Future<void> Function() marcarVisto,
+  }) : _marcarVisto = marcarVisto,
+       super(OnboardingEstado(pasos: pasos));
 
-  static const int pasos = 3;
+  final Future<void> Function() _marcarVisto;
 
-  final AccesoRepositorio _acceso;
+  int get pasos => state.pasos;
 
   /// Avanza un paso; en el último, termina.
   Future<void> siguiente() async {
     if (state.terminado) return;
     if (state.esUltimo) return terminar();
-    emit(OnboardingEstado(paso: state.paso + 1));
+    emit(OnboardingEstado(pasos: pasos, paso: state.paso + 1));
   }
 
   /// Salta a la pantalla [indice] (los puntos del carrusel, el deslizar y el
@@ -41,22 +51,22 @@ class OnboardingCubit extends Cubit<OnboardingEstado> {
   void irA(int indice) {
     if (state.terminado || indice < 0 || indice >= pasos) return;
     if (indice == state.paso) return;
-    emit(OnboardingEstado(paso: indice));
+    emit(OnboardingEstado(pasos: pasos, paso: indice));
   }
 
   void anterior() {
     if (state.terminado || state.paso == 0) return;
-    emit(OnboardingEstado(paso: state.paso - 1));
+    emit(OnboardingEstado(pasos: pasos, paso: state.paso - 1));
   }
 
   Future<void> terminar() async {
     if (state.terminado) return;
     try {
-      await _acceso.marcarOnboardingVisto();
+      await _marcarVisto();
     } on Object {
       // Si no se pudo guardar, la presentación se repite en el próximo
       // arranque; no bloquea la entrada.
     }
-    emit(OnboardingEstado(paso: state.paso, terminado: true));
+    emit(OnboardingEstado(pasos: pasos, paso: state.paso, terminado: true));
   }
 }

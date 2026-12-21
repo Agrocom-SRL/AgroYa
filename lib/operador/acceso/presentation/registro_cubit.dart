@@ -100,7 +100,7 @@ class RegistroEstado {
 class RegistroCubit extends Cubit<RegistroEstado> {
   RegistroCubit({
     required AppLocalizations l10n,
-    required AccesoProveedorRepositorio acceso,
+    required AccesoOperador acceso,
     required RegistroDronesRepositorio drones,
     required SelectorImagen selector,
     CompresorEvidencia? compresor,
@@ -112,7 +112,7 @@ class RegistroCubit extends Cubit<RegistroEstado> {
        super(const RegistroEstado());
 
   final AppLocalizations _l10n;
-  final AccesoProveedorRepositorio _acceso;
+  final AccesoOperador _acceso;
   final RegistroDronesRepositorio _drones;
   final SelectorImagen _selector;
   final CompresorEvidencia _compresor;

@@ -7,6 +7,7 @@ import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:agroya/nucleo/auth/presentation/portada_acceso_pantalla.dart';
 
 Widget _app(Widget home, {double escala = 1}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -27,7 +28,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
+      _app(
+        PortadaAccesoPantalla(
+          contenido: contenidoPortadaOperador,
+          alEntrar: () {},
+          alRegistrarse: () {},
+        ),
+      ),
     );
     expect(find.text('AgroYa'), findsOneWidget);
     expect(find.text('Operador'), findsOneWidget);
@@ -41,7 +48,8 @@ void main() {
     var registro = 0;
     await tester.pumpWidget(
       _app(
-        PortadaOperadorPantalla(
+        PortadaAccesoPantalla(
+          contenido: contenidoPortadaOperador,
           alEntrar: () => entrar++,
           alRegistrarse: () => registro++,
         ),
@@ -57,7 +65,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
+      _app(
+        PortadaAccesoPantalla(
+          contenido: contenidoPortadaOperador,
+          alEntrar: () {},
+          alRegistrarse: () {},
+        ),
+      ),
     );
     expect(
       find.textContaining('Habla con el cliente por el chat'),
@@ -76,7 +90,13 @@ void main() {
     'el texto va sobre la foto con su velo, sin semántica de imagen',
     (tester) async {
       await tester.pumpWidget(
-        _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
+        _app(
+          PortadaAccesoPantalla(
+            contenido: contenidoPortadaOperador,
+            alEntrar: () {},
+            alRegistrarse: () {},
+          ),
+        ),
       );
       final foto = tester.widget<Image>(
         find.byWidgetPredicate(
@@ -95,13 +115,26 @@ void main() {
   );
 
   testWidgets('sin registro abierto no ofrece el alta', (tester) async {
-    await tester.pumpWidget(_app(PortadaOperadorPantalla(alEntrar: () {})));
+    await tester.pumpWidget(
+      _app(
+        PortadaAccesoPantalla(
+          contenido: contenidoPortadaOperador,
+          alEntrar: () {},
+        ),
+      ),
+    );
     expect(find.byKey(const Key('portada-operador-registro')), findsNothing);
   });
 
   testWidgets('los botones miden 56 dp o más', (tester) async {
     await tester.pumpWidget(
-      _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
+      _app(
+        PortadaAccesoPantalla(
+          contenido: contenidoPortadaOperador,
+          alEntrar: () {},
+          alRegistrarse: () {},
+        ),
+      ),
     );
     for (final clave in [
       'portada-operador-entrar',
@@ -121,7 +154,11 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {}),
+          PortadaAccesoPantalla(
+            contenido: contenidoPortadaOperador,
+            alEntrar: () {},
+            alRegistrarse: () {},
+          ),
           escala: 2,
         ),
       );

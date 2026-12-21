@@ -31,24 +31,24 @@ import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/nucleo/permisos/permiso_app.dart';
 import 'package:agroya/nucleo/permisos/presentation/asegurar_permiso.dart';
 
 /// Abre el alta del operador independiente sobre el ingreso. Al terminar, la
-/// sesión ya quedó iniciada y la puerta de acceso muestra la app.
+/// sesión ya quedó iniciada: [alRegistrado] avisa a la puerta de acceso, que
+/// muestra la app.
 ///
 /// Si llega desde la entrada por celular con un número sin cuenta,
 /// [telefono] y [token] son los de esa verificación: el registro salta el
 /// paso del celular y crea la cuenta con el mismo token.
 Future<void> abrirRegistro(
   BuildContext context, {
+  required Future<void> Function() alRegistrado,
   String? telefono,
   String? token,
 }) {
-  final acceso = context.read<AccesoCubit>();
-  final repoAcceso = context.read<AccesoProveedorRepositorio>();
+  final repoAcceso = context.read<AccesoOperador>();
   final drones = context.read<RegistroDronesRepositorio>();
   final selector = context.read<SelectorImagen>();
   final l10n = AppLocalizations.of(context);
@@ -66,7 +66,7 @@ Future<void> abrirRegistro(
           tokenDeVerificacion: token,
           alTerminar: () {
             Navigator.of(context).popUntil((r) => r.isFirst);
-            acceso.alRegistrarse();
+            alRegistrado();
           },
         ),
       ),

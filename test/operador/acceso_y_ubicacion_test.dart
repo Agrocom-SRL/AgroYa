@@ -14,7 +14,9 @@ import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/nucleo/api/api_excepcion.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/entrada_celular_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:decimal/decimal.dart';
@@ -23,7 +25,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../cliente/red/dobles_red.dart';
 
-class _AccesoFalso implements AccesoProveedorRepositorio {
+class _AccesoFalso implements AccesoOperador {
+  @override
+  Future<bool> onboardingVisto() async => true;
+
+  @override
+  Future<void> marcarOnboardingVisto() async {}
+
   SesionProveedor? sesion;
   Object? falla;
   final llamadas = <String>[];
@@ -150,7 +158,7 @@ void main() {
     test('cerrar sesión borra el token aunque no haya red', () async {
       e.tokens.token = 'abc';
       e.servidor.sinRed = true;
-      final a = AccesoProveedorRed(
+      final a = AccesoRedOperador(
         api: e.api,
         tokenStore: e.tokens,
         dispositivoStore: DispositivoFijo(),
@@ -199,10 +207,25 @@ void main() {
   });
 
   group('puerta de acceso', () {
+    ArranqueCubit<SesionProveedor> arranque(
+      _AccesoFalso acceso, {
+      Stream<void>? sesionExpirada,
+    }) =>
+        ArranqueCubit<SesionProveedor>(acceso, sesionExpirada: sesionExpirada);
+
+    EntradaCelularCubit entrada(
+      _AccesoFalso acceso,
+      ArranqueCubit<SesionProveedor> c,
+    ) => EntradaCelularCubit(
+      acceso,
+      AppLocalizationsEs(),
+      alEntrar: c.sesionIniciada,
+    );
+
     test('sin sesión guardada muestra el ingreso', () async {
-      final cubit = AccesoCubit(_AccesoFalso(), AppLocalizationsEs());
-      await cubit.iniciar();
-      expect(cubit.state, isA<AccesoSinSesion>());
+      final cubit = arranque(_AccesoFalso());
+      await cubit.resolver();
+      expect(cubit.state.etapa, EtapaArranque.acceso);
       await cubit.close();
     });
 
@@ -213,31 +236,35 @@ void main() {
           usuario: 'rodrigo',
           rol: 'operador',
         );
-      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
-      await cubit.iniciar();
-      expect(cubit.state, isA<AccesoDentro>());
+      final cubit = arranque(acceso);
+      await cubit.resolver();
+      expect(cubit.state.etapa, EtapaArranque.dentro);
       await cubit.close();
     });
 
     test('entrar con el celular abre la sesión con el token', () async {
       final acceso = _AccesoFalso();
-      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
-      final sinCuenta = await cubit.entrarConCelular('tok-1');
+      final cubit = arranque(acceso);
+      final e = entrada(acceso, cubit);
+      final sinCuenta = await e.entrarConCelular('tok-1');
       expect(sinCuenta, isFalse);
       expect(acceso.tokensDeEntrada, ['tok-1']);
-      expect(cubit.state, isA<AccesoDentro>());
+      expect(cubit.state.etapa, EtapaArranque.dentro);
+      await e.close();
       await cubit.close();
     });
 
     test('un número sin cuenta sigue al registro sin abrir sesión', () async {
       final acceso = _AccesoFalso()
         ..entrada = const EntradaConCelularSinCuenta();
-      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
-      final sinCuenta = await cubit.entrarConCelular('tok-1');
+      final cubit = arranque(acceso);
+      final e = entrada(acceso, cubit);
+      final sinCuenta = await e.entrarConCelular('tok-1');
       expect(sinCuenta, isTrue);
-      final estado = cubit.state as AccesoSinSesion;
-      expect(estado.mensaje, isNull);
-      expect(estado.enviando, isFalse);
+      expect(e.state.mensaje, isNull);
+      expect(e.state.enviando, isFalse);
+      expect(cubit.state.etapa, isNot(EtapaArranque.dentro));
+      await e.close();
       await cubit.close();
     });
 
@@ -246,14 +273,16 @@ void main() {
         ..entrada = const EntradaConCelularFallida(
           MotivoFallaEntradaConCelular.tokenInvalido,
         );
-      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
-      await cubit.entrarConCelular('tok-1');
+      final cubit = arranque(acceso);
+      final e = entrada(acceso, cubit);
+      await e.entrarConCelular('tok-1');
       expect(
-        (cubit.state as AccesoSinSesion).mensaje,
+        e.state.mensaje,
         AppLocalizationsEs().proveedorEntradaVerificacionVencida,
       );
-      await cubit.entrarConCelular('tok-2');
-      expect(cubit.state, isA<AccesoDentro>());
+      await e.entrarConCelular('tok-2');
+      expect(cubit.state.etapa, EtapaArranque.dentro);
+      await e.close();
       await cubit.close();
     });
 
@@ -262,9 +291,11 @@ void main() {
         ..entrada = const EntradaConCelularFallida(
           MotivoFallaEntradaConCelular.sinConexion,
         );
-      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
-      await cubit.entrarConCelular('tok-1');
-      expect((cubit.state as AccesoSinSesion).sinConexion, isTrue);
+      final cubit = arranque(acceso);
+      final e = entrada(acceso, cubit);
+      await e.entrarConCelular('tok-1');
+      expect(e.state.sinConexion, isTrue);
+      await e.close();
       await cubit.close();
     });
 
@@ -276,26 +307,37 @@ void main() {
           usuario: 'r',
           rol: 'operador',
         );
-      final cubit = AccesoCubit(
-        acceso,
-        AppLocalizationsEs(),
-        sesionExpirada: vencida.stream,
-      );
-      await cubit.iniciar();
+      final cubit = arranque(acceso, sesionExpirada: vencida.stream);
+      await cubit.resolver();
       vencida.add(null);
       await Future<void>.delayed(Duration.zero);
-      expect((cubit.state as AccesoSinSesion).sesionVencida, isTrue);
+      expect(cubit.state.etapa, EtapaArranque.acceso);
+      expect(cubit.state.sesionVencida, isTrue);
+      // La entrada lo explica.
+      final e = EntradaCelularCubit(
+        acceso,
+        AppLocalizationsEs(),
+        alEntrar: cubit.sesionIniciada,
+        sesionVencida: cubit.state.sesionVencida,
+      );
+      expect(
+        e.state.mensaje,
+        AppLocalizationsEs().proveedorAccesoSesionVencioEntraNuevo,
+      );
+      await e.close();
       await vencida.close();
       await cubit.close();
     });
 
     test('salir cierra la sesión', () async {
       final acceso = _AccesoFalso();
-      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
-      await cubit.entrarConCelular('tok-1');
-      await cubit.salir();
+      final cubit = arranque(acceso);
+      final e = entrada(acceso, cubit);
+      await e.entrarConCelular('tok-1');
+      await cubit.cerrarSesion();
       expect(acceso.sesion, isNull);
-      expect(cubit.state, isA<AccesoSinSesion>());
+      expect(cubit.state.etapa, EtapaArranque.acceso);
+      await e.close();
       await cubit.close();
     });
   });
@@ -422,19 +464,19 @@ void main() {
   test('sin red al abrir con sesión guardada: «Sin señal», no el ingreso '
       '(ADR 0049)', () async {
     final acceso = _AccesoFalso()
-      ..fallaSesion = Exception('sin red')
+      ..fallaSesion = const ApiExcepcionRed()
       ..sesion = const SesionProveedor(
         nombre: 'Carlos Mamani',
         usuario: '',
         rol: 'proveedor',
       );
-    final cubit = AccesoCubit(acceso, AppLocalizationsEs());
+    final cubit = ArranqueCubit<SesionProveedor>(acceso);
     addTearDown(cubit.close);
-    await cubit.iniciar();
-    expect(cubit.state, isA<AccesoSinSenal>());
+    await cubit.resolver();
+    expect(cubit.state.etapa, EtapaArranque.sinSenal);
 
     acceso.fallaSesion = null;
-    await cubit.reintentarSesion();
-    expect(cubit.state, isA<AccesoDentro>());
+    await cubit.reintentar();
+    expect(cubit.state.etapa, EtapaArranque.dentro);
   });
 }

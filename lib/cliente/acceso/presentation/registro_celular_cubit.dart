@@ -18,7 +18,7 @@ export 'registro_celular_estado.dart';
 /// `CodigoCelularCubit` de la pantalla, que entrega el token a
 /// [codigoVerificado]. El servidor decide todo lo demás.
 ///
-/// El uuid y el nombre del dispositivo los resuelve [AccesoRepositorio]; las
+/// El uuid y el nombre del dispositivo los resuelve [AccesoCliente]; las
 /// versiones legales salen de [LegalRepositorio]. El token vive solo en la
 /// memoria de este cubit: no va al estado, a logs ni a preferencias.
 ///
@@ -28,7 +28,7 @@ export 'registro_celular_estado.dart';
 /// la cuenta con el mismo token.
 class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
   RegistroCelularCubit({
-    required AccesoRepositorio acceso,
+    required AccesoCliente acceso,
     required LegalRepositorio legal,
     required PrerregistroStore prerregistro,
     this.entrar = false,
@@ -38,7 +38,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
        _prerregistro = prerregistro,
        super(const RegistroCelularEstado());
 
-  final AccesoRepositorio _acceso;
+  final AccesoCliente _acceso;
   final LegalRepositorio _legal;
   final PrerregistroStore _prerregistro;
 

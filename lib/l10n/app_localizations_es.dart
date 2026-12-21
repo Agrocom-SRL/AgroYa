@@ -2656,6 +2656,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'El monto es las hectáreas solicitadas por el precio acordado. El pago es directo con el operador.';
 
   @override
+  String get accesoPortadaOperadorRecibeTitulo => 'Recibe solicitudes';
+
+  @override
+  String get accesoPortadaOperadorRecibeDetalle =>
+      'Te avisamos de las solicitudes de fumigación de los departamentos donde trabajas, con las hectáreas, el cultivo y las fotos del terreno.';
+
+  @override
+  String get accesoPortadaOperadorOfreceTitulo => 'Ofrece tu precio';
+
+  @override
+  String get accesoPortadaOperadorOfreceDetalle =>
+      'Acepta el precio por hectárea del cliente o envía tu contraoferta. El cliente elige con quién trabajar.';
+
+  @override
+  String get accesoPortadaOperadorCobraTitulo => 'Cobras lo acordado';
+
+  @override
+  String get accesoPortadaOperadorCobraDetalle =>
+      'El monto es las hectáreas solicitadas por el precio acordado. El cliente te paga directo, fuera de la app.';
+
+  @override
   String get historialMesEne => 'Ene';
 
   @override

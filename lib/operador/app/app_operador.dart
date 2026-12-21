@@ -28,7 +28,8 @@ import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.dart';
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
@@ -230,8 +231,9 @@ class _ShellOperadorState extends State<ShellOperador> {
 
   bool _esOperadorDeProveedor() {
     try {
-      final acceso = context.read<AccesoCubit>().state;
-      return acceso is AccesoDentro && acceso.sesion.rol == 'operador';
+      final arranque = context.read<ArranqueCubit<SesionProveedor>>().state;
+      return arranque.etapa == EtapaArranque.dentro &&
+          arranque.sesion?.rol == 'operador';
     } on ProviderNotFoundException {
       // Sin puerta de acceso (la demo), el titular de la demo gestiona.
       return false;

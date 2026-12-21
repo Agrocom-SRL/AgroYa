@@ -47,10 +47,10 @@ const _datos = DatosRegistroConCelular(
 
 void main() {
   late EntornoRed red;
-  late AccesoProveedorRed acceso;
+  late AccesoRedOperador acceso;
 
-  AccesoProveedorRed crear(EntornoRed r, TokenEnMemoria tokens) =>
-      AccesoProveedorRed(
+  AccesoRedOperador crear(EntornoRed r, TokenEnMemoria tokens) =>
+      AccesoRedOperador(
         api: r.api,
         tokenStore: tokens,
         dispositivoStore: DispositivoFijo(),

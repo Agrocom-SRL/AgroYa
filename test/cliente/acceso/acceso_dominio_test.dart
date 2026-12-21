@@ -7,9 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AccesoDemo', () {
-    late AccesoDemo acceso;
+    late AccesoDemoCliente acceso;
     setUp(
-      () => acceso = AccesoDemo(AlmacenDemoCliente(), latencia: Duration.zero),
+      () => acceso = AccesoDemoCliente(
+        AlmacenDemoCliente(),
+        latencia: Duration.zero,
+      ),
     );
 
     test('arranca sin sesión y sin presentación vista', () async {
@@ -24,7 +27,7 @@ void main() {
         const TokenDeVerificacion('token-demo'),
       );
       expect(resultado, isA<EntradaConCelularAbierta<SesionCliente>>());
-      expect(await acceso.sesionActual(), AccesoDemo.sesionBase);
+      expect(await acceso.sesionActual(), AccesoDemoCliente.sesionDemo);
       await acceso.cerrarSesion();
       expect(await acceso.sesionActual(), isNull);
     });

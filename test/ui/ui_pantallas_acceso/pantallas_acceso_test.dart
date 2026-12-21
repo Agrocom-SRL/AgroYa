@@ -15,9 +15,10 @@ import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/acceso/presentation/contenido_acceso_cliente.dart';
 import 'package:agroya/cliente/acceso/presentation/registro_celular_pantalla.dart';
-import 'package:agroya/cliente/acceso/presentation/onboarding_cubit.dart';
-import 'package:agroya/cliente/acceso/presentation/onboarding_pantalla.dart';
+import 'package:agroya/nucleo/auth/onboarding/onboarding_cubit.dart';
+import 'package:agroya/nucleo/auth/onboarding/onboarding_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
@@ -26,9 +27,10 @@ import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
-import 'package:agroya/operador/acceso/presentation/portada_operador_pantalla.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/puerta_acceso.dart';
+import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/operador/acceso/presentation/contenido_acceso_operador.dart';
+import 'package:agroya/operador/acceso/presentation/entrada_celular_pantalla.dart';
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
@@ -41,6 +43,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:agroya/nucleo/auth/presentation/portada_acceso_pantalla.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 
@@ -57,13 +60,22 @@ const _fotos = [
   ImagenesCampo.dronPulverizando,
   ImagenesCampo.dronPulverizandoVertical,
   ImagenesCampo.equipoDron,
+  ImagenesCampo.mandoRc,
+  ImagenesCampo.operadorCargandoDron,
+  ImagenesCampo.dronPreparacion,
   ImagenesCampo.portadaOperador,
   ImagenesCampo.portadaOperadorAncha,
   ImagenesCampo.simbolo,
   ImagenesCampo.simboloOscuro,
 ];
 
-class _AccesoFalso implements AccesoProveedorRepositorio {
+class _AccesoFalso implements AccesoOperador {
+  @override
+  Future<bool> onboardingVisto() async => true;
+
+  @override
+  Future<void> marcarOnboardingVisto() async {}
+
   @override
   Future<SesionProveedor?> sesionActual() async => null;
 
@@ -150,13 +162,23 @@ Future<void> _montar(
 }
 
 Widget _portadas({VoidCallback? alTerminar, VoidCallback? alComenzar}) =>
-    RepositoryProvider<AccesoRepositorio>.value(
-      value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
+    RepositoryProvider<AccesoCliente>.value(
+      value: AccesoDemoCliente(almacenFijo(), latencia: Duration.zero),
       child: OnboardingPantalla(
+        contenido: contenidoOnboardingCliente,
+        marcarVisto: () async {},
         alTerminar: alTerminar ?? () {},
         alComenzar: alComenzar,
       ),
     );
+
+/// La presentación del operador: la misma pantalla común con su contenido
+/// (ADR 0060, fase 1b).
+Widget _portadasOperador() => OnboardingPantalla(
+  contenido: contenidoOnboardingOperador,
+  marcarVisto: () async {},
+  alTerminar: () {},
+);
 
 Future<void> _golden(WidgetTester tester, String nombre) async {
   if (!_conGoldens) return;
@@ -200,22 +222,40 @@ Future<void> _montarRegistro(
 
 String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
 
-/// La puerta de acceso del operador, sin sesión: la portada o la entrada
-/// por celular.
-Widget _puertaOperador({bool conPortada = false}) => MultiRepositoryProvider(
+/// Lo que el operador necesita para su acceso, sin sesión.
+Widget _conAccesoOperador(Widget child) => MultiRepositoryProvider(
   providers: [
+    RepositoryProvider<ConfiguracionDeApp>.value(value: configuracionOperador),
     RepositoryProvider<VerificacionCodigoRepositorio>.value(
       value: VerificacionCodigoDemo(),
     ),
-    RepositoryProvider<AccesoProveedorRepositorio>.value(value: _AccesoFalso()),
+    RepositoryProvider<AccesoOperador>.value(value: _AccesoFalso()),
     RepositoryProvider<RegistroDronesRepositorio>.value(value: _DronesFalso()),
     RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
   ],
-  child: BlocProvider(
-    create: (_) => AccesoCubit(_AccesoFalso(), AppLocalizationsEs())..iniciar(),
-    child: PuertaAcceso(
-      conPortada: conPortada,
-      construir: (_, _) => const SizedBox(),
+  child: child,
+);
+
+/// La puerta de acceso común con el contenido del operador, sin sesión: tras
+/// la splash, la portada.
+Widget _puertaOperador() => _conAccesoOperador(
+  PuertaAcceso<SesionProveedor>(
+    acceso: _AccesoFalso(),
+    entrada: (_, control) => EntradaCelularOperadorPantalla(control: control),
+    // Como la app con el registro habilitado: la portada ofrece el alta.
+    abrirRegistro: (_, _) {},
+    dentro: (_, _) => const SizedBox(),
+  ),
+);
+
+/// La entrada por celular del operador, como la muestra la puerta.
+Widget _entradaOperador() => _conAccesoOperador(
+  EntradaCelularOperadorPantalla(
+    control: ControlAcceso<SesionProveedor>(
+      alEntrar: (_) {},
+      alRegistrado: () async {},
+      alCrearCuenta: ({telefono, token}) {},
+      alVolver: () {},
     ),
   ),
 );
@@ -395,6 +435,29 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('portadas del operador, claro $t', (tester) async {
+        await _montar(tester, _portadasOperador(), tamano: tamano);
+        await _golden(tester, 'onboarding_operador_1_claro_$t');
+        await tester.tap(find.byKey(const Key('onboarding-punto-1')));
+        await tester.pump(const Duration(milliseconds: 50));
+        await _golden(tester, 'onboarding_operador_2_claro_$t');
+        await tester.tap(find.byKey(const Key('onboarding-punto-2')));
+        await tester.pump(const Duration(milliseconds: 50));
+        await _golden(tester, 'onboarding_operador_3_claro_$t');
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('portadas del operador, oscuro $t', (tester) async {
+        await _montar(
+          tester,
+          _portadasOperador(),
+          tamano: tamano,
+          modo: ModoVisualCampo.oscuro,
+        );
+        await _golden(tester, 'onboarding_operador_1_oscuro_$t');
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('registro del operador: datos y equipo, campo $t', (
         tester,
       ) async {
@@ -463,13 +526,13 @@ void main() {
         testWidgets('portada del operador, $nombre $t', (tester) async {
           await _montar(
             tester,
-            _puertaOperador(conPortada: true),
+            _puertaOperador(),
             modo: modo,
             tamano: tamano,
             escala: escala,
           );
           await tester.pump(const Duration(milliseconds: 50));
-          expect(find.byType(PortadaOperadorPantalla), findsOneWidget);
+          expect(find.byType(PortadaAccesoPantalla), findsOneWidget);
           expect(tester.takeException(), isNull);
           await _golden(tester, 'portada_operador_${nombre}_$t');
         });
@@ -477,7 +540,7 @@ void main() {
         testWidgets('entrada del operador, $nombre $t', (tester) async {
           await _montar(
             tester,
-            _puertaOperador(),
+            _entradaOperador(),
             modo: modo,
             tamano: tamano,
             escala: escala,
@@ -542,8 +605,8 @@ void main() {
 /// Entrada del cliente solo con el celular (ADR 0045, etapa 3).
 Widget _entradaCliente() => MultiRepositoryProvider(
   providers: [
-    RepositoryProvider<AccesoRepositorio>.value(
-      value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
+    RepositoryProvider<AccesoCliente>.value(
+      value: AccesoDemoCliente(almacenFijo(), latencia: Duration.zero),
     ),
     RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
     RepositoryProvider<VerificacionCodigoRepositorio>.value(
@@ -570,7 +633,7 @@ void _accesoConFotoDeFondo() {
   group('acceso como página completa', () {
     final pantallas = <String, (Widget Function(), RolApp)>{
       'entrada del cliente': (_entradaCliente, RolApp.cliente),
-      'entrada del operador': (_puertaOperador, RolApp.operador),
+      'entrada del operador': (_entradaOperador, RolApp.operador),
       'registro del operador': (_registro, RolApp.operador),
       'cuenta ya registrada del cliente': (
         () => _yaRegistrada(AppCuenta.cliente),
@@ -650,7 +713,7 @@ void _accesoConFotoDeFondo() {
 
     for (final (nombre, construir) in <(String, Widget Function())>[
       ('entrada del cliente', _entradaCliente),
-      ('entrada del operador', _puertaOperador),
+      ('entrada del operador', _entradaOperador),
       ('registro del operador', _registro),
     ]) {
       testWidgets('$nombre se lee con el texto al 200 %', (tester) async {

@@ -24,7 +24,7 @@ DateTime _ahora() => _reloj;
 
 const _sesion = SesionCliente(nombre: 'Hugo Vaca', usuario: '');
 
-class _Acceso implements AccesoRepositorio {
+class _Acceso implements AccesoCliente {
   EntradaConCelularResultado<SesionCliente> entrada =
       const EntradaConCelularAbierta(sesion: _sesion, falta: []);
   final tokensDeEntrada = <String>[];
@@ -115,7 +115,7 @@ void main() {
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
-          RepositoryProvider<AccesoRepositorio>.value(value: acceso),
+          RepositoryProvider<AccesoCliente>.value(value: acceso),
           RepositoryProvider<LegalRepositorio>.value(value: _Legal()),
           RepositoryProvider<VerificacionCodigoRepositorio>.value(
             value: VerificacionCodigoDemo(ahora: _ahora),

@@ -29,7 +29,13 @@ DatosRegistroConCelular _datos({String terminos = '2026-3'}) =>
       ),
     );
 
-class _AccesoQueRechaza implements AccesoProveedorRepositorio {
+class _AccesoQueRechaza implements AccesoOperador {
+  @override
+  Future<bool> onboardingVisto() async => true;
+
+  @override
+  Future<void> marcarOnboardingVisto() async {}
+
   _AccesoQueRechaza(this.falla);
 
   Object? falla;
@@ -86,7 +92,7 @@ class _Imagenes implements SelectorImagen {
   Future<Uint8List?> tomarSelfie() async => null;
 }
 
-RegistroCubit _cubit(AccesoProveedorRepositorio acceso) => RegistroCubit(
+RegistroCubit _cubit(AccesoOperador acceso) => RegistroCubit(
   l10n: AppLocalizationsEs(),
   acceso: acceso,
   drones: _Drones(),

@@ -1,20 +1,27 @@
 import 'package:flutter/material.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/ui/componentes/componentes_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 
 /// Pantalla de arranque: el logo entra (opacidad y escala desde 0,95), una
 /// línea verde se extiende debajo y aparece la propuesta en una frase. La
 /// secuencia corre una sola vez y avisa con [alTerminar]; mientras tanto la
 /// app lee la sesión guardada.
 ///
+/// El distintivo es el de la app ([rol]).
+///
 /// Con movimiento reducido todo aparece en su lugar y [alTerminar] se llama
 /// en el siguiente cuadro.
 class SplashPantalla extends StatefulWidget {
-  const SplashPantalla({required this.alTerminar, super.key});
+  const SplashPantalla({
+    required this.rol,
+    required this.alTerminar,
+    super.key,
+  });
 
+  final RolApp rol;
   final VoidCallback alTerminar;
 
   /// Duración de la secuencia completa.
@@ -92,7 +99,7 @@ class _SplashPantallaState extends State<SplashPantalla>
                 const SizedBox(height: EspaciadoCampo.m),
                 FadeTransition(
                   opacity: _logo,
-                  child: const DistintivoRol(rol: RolApp.cliente),
+                  child: DistintivoRol(rol: widget.rol),
                 ),
                 const SizedBox(height: EspaciadoCampo.xl),
                 ScaleTransition(

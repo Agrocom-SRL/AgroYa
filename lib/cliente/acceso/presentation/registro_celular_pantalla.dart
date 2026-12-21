@@ -87,7 +87,7 @@ class RegistroCelularPantalla extends StatefulWidget {
 
 class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
   late final RegistroCelularCubit _registro = RegistroCelularCubit(
-    acceso: context.read<AccesoRepositorio>(),
+    acceso: context.read<AccesoCliente>(),
     legal: context.read<LegalRepositorio>(),
     prerregistro: widget.prerregistro,
     entrar: widget.entrar,

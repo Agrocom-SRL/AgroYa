@@ -4,20 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
-import '../../../nucleo/ui/colores_campo.dart';
-import '../../../nucleo/ui/componentes/encabezado_de_marca.dart';
-import '../../../nucleo/ui/componentes/hoja_inferior_campo.dart';
-import '../../../nucleo/ui/componentes/lista_de_capacidades.dart';
-import '../../../nucleo/ui/componentes/logo_agroya.dart';
-import '../../../nucleo/ui/imagenes_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/sobre_foto_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
-import '../domain/acceso_repositorio.dart';
-import 'onboarding_cubit.dart';
-import '../../../nucleo/ui/componentes/barras_sistema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/onboarding/contenido_onboarding.dart';
+import 'package:agroya/nucleo/auth/onboarding/onboarding_cubit.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/barras_sistema_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
+import 'package:agroya/nucleo/ui/componentes/hoja_inferior_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/lista_de_capacidades.dart';
+import 'package:agroya/nucleo/ui/componentes/logo_agroya.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/sobre_foto_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 
 /// Tiempo que se queda cada portada antes de avanzar sola.
 const Duration _intervaloAutoavance = Duration(milliseconds: 3500);
@@ -35,51 +33,26 @@ const double _escalaMaximaTextoPantallaBaja = 1.3;
 const Color _textoSobreFoto = SobreFotoCampo.texto;
 const Color _textoSecundarioSobreFoto = SobreFotoCampo.textoSecundario;
 
-class _Portada {
-  const _Portada(this.titulo, this.detalle, this.foto, this.fotoAncha);
-
-  final String Function(AppLocalizations l10n) titulo;
-  final String Function(AppLocalizations l10n) detalle;
-
-  /// Foto en teléfono vertical y foto en pantalla ancha (iPad, horizontal).
-  final String foto;
-  final String fotoAncha;
-}
-
-final _portadas = <_Portada>[
-  _Portada(
-    (l10n) => l10n.accesoPortadaPublicaTitulo,
-    (l10n) => l10n.accesoPortadaPublicaDetalle,
-    ImagenesCampo.dronPulverizandoVertical,
-    ImagenesCampo.dronPulverizando,
-  ),
-  _Portada(
-    (l10n) => l10n.accesoPortadaNegociaTitulo,
-    (l10n) => l10n.accesoPortadaNegociaDetalle,
-    ImagenesCampo.dronAgrasT50,
-    ImagenesCampo.dronAgrasT50,
-  ),
-  _Portada(
-    (l10n) => l10n.accesoPortadaPagasTitulo,
-    (l10n) => l10n.accesoPortadaPagasDetalle,
-    ImagenesCampo.equipoDron,
-    ImagenesCampo.equipoDron,
-  ),
-];
-
-/// Portadas del primer uso: carrusel de tres pantallas que avanza solo cada
+/// Presentación del primer uso, la misma en las dos apps (ADR 0060,
+/// fase 1b): carrusel de las páginas de [contenido] que avanza solo cada
 /// 3,5 s. Se pausa mientras la persona toca o arrastra, se puede deslizar o
 /// tocar un punto, y con «reducir movimiento» no avanza solo.
 ///
 /// «Comenzar» lleva al registro ([alComenzar]; si es nulo, a [alTerminar]);
-/// «Ya tengo cuenta» y «Saltar» llevan al ingreso ([alTerminar]).
+/// «Ya tengo cuenta» y «Saltar» llevan al ingreso ([alTerminar]). Al
+/// terminar, [marcarVisto] anota que ya se vio.
 class OnboardingPantalla extends StatefulWidget {
   const OnboardingPantalla({
+    required this.contenido,
+    required this.marcarVisto,
     required this.alTerminar,
     this.alComenzar,
     super.key,
   });
 
+  /// Las páginas y el distintivo de la app.
+  final ContenidoOnboarding contenido;
+  final Future<void> Function() marcarVisto;
   final VoidCallback alTerminar;
   final VoidCallback? alComenzar;
 
@@ -98,7 +71,10 @@ class _OnboardingPantallaState extends State<OnboardingPantalla> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => OnboardingCubit(context.read<AccesoRepositorio>()),
+      create: (_) => OnboardingCubit(
+        pasos: widget.contenido.paginas.length,
+        marcarVisto: widget.marcarVisto,
+      ),
       child: BlocListener<OnboardingCubit, OnboardingEstado>(
         listenWhen: (antes, ahora) => !antes.terminado && ahora.terminado,
         listener: (context, estado) {
@@ -111,6 +87,7 @@ class _OnboardingPantallaState extends State<OnboardingPantalla> {
         },
         child: Builder(
           builder: (context) => _Vista(
+            contenido: widget.contenido,
             alComenzar: () =>
                 _terminar(context.read<OnboardingCubit>(), registro: true),
             alTenerCuenta: () =>
@@ -123,8 +100,13 @@ class _OnboardingPantallaState extends State<OnboardingPantalla> {
 }
 
 class _Vista extends StatefulWidget {
-  const _Vista({required this.alComenzar, required this.alTenerCuenta});
+  const _Vista({
+    required this.contenido,
+    required this.alComenzar,
+    required this.alTenerCuenta,
+  });
 
+  final ContenidoOnboarding contenido;
   final VoidCallback alComenzar;
   final VoidCallback alTenerCuenta;
 
@@ -158,9 +140,8 @@ class _VistaState extends State<_Vista> {
 
   void _avanzar() {
     if (!mounted || _pausado || !_controlador.hasClients) return;
-    final siguiente =
-        (context.read<OnboardingCubit>().state.paso + 1) %
-        OnboardingCubit.pasos;
+    final cubit = context.read<OnboardingCubit>();
+    final siguiente = (cubit.state.paso + 1) % cubit.pasos;
     _ir(siguiente);
   }
 
@@ -201,14 +182,14 @@ class _VistaState extends State<_Vista> {
   final _clave = GlobalKey();
   double _altoControles = 0;
 
-  /// «Qué puedes hacer como cliente», en una hoja: la portada sigue siendo
-  /// de tres fotos y la lista se abre a pedido. Pausa el autoavance mientras
+  /// «Qué puedes hacer como cliente / operador», en una hoja: la portada
+  /// sigue siendo de fotos y la lista se abre a pedido. Pausa el autoavance mientras
   /// está abierta.
   Future<void> _verCapacidades(BuildContext context) async {
     _pausar(true);
     await mostrarHojaInferiorCampo<void>(
       context: context,
-      builder: (_) => const ListaDeCapacidades(rol: RolApp.cliente),
+      builder: (_) => ListaDeCapacidades(rol: widget.contenido.rol),
     );
     _pausar(false);
   }
@@ -227,6 +208,7 @@ class _VistaState extends State<_Vista> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<OnboardingCubit>();
+    final paginas = widget.contenido.paginas;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _medirControles();
     });
@@ -234,7 +216,8 @@ class _VistaState extends State<_Vista> {
       // Íconos claros de la barra de estado: la foto es oscura arriba.
       value: BarrasSistemaCampo.estilo(Brightness.dark),
       child: Scaffold(
-        backgroundColor: ColoresCampo.fondoProfundo,
+        // Fondo oscuro neutro bajo la foto, en claro y en oscuro.
+        backgroundColor: context.paleta.grafito,
         body: LayoutBuilder(
           builder: (context, c) {
             final ancho = ClasePantallaCampo.deAncho(c.maxWidth);
@@ -252,10 +235,10 @@ class _VistaState extends State<_Vista> {
               onPointerCancel: (_) => _pausar(false),
               child: PageView.builder(
                 controller: _controlador,
-                itemCount: _portadas.length,
+                itemCount: paginas.length,
                 onPageChanged: cubit.irA,
                 itemBuilder: (context, i) => _Pagina(
-                  portada: _portadas[i],
+                  portada: paginas[i],
                   ancha: c.maxWidth > c.maxHeight,
                   lateral: lateral,
                   reservaInferior: _altoControles,
@@ -281,8 +264,11 @@ class _VistaState extends State<_Vista> {
                     children: [
                       BlocBuilder<OnboardingCubit, OnboardingEstado>(
                         buildWhen: (a, b) => a.paso != b.paso,
-                        builder: (context, estado) =>
-                            _Puntos(paso: estado.paso, alElegir: _irPorPunto),
+                        builder: (context, estado) => _Puntos(
+                          paso: estado.paso,
+                          total: paginas.length,
+                          alElegir: _irPorPunto,
+                        ),
                       ),
                       TextButton.icon(
                         key: const Key('onboarding-capacidades'),
@@ -341,7 +327,7 @@ class _VistaState extends State<_Vista> {
                         margen,
                         margen,
                       ),
-                      child: const _SelloAgrocom(),
+                      child: _SelloAgrocom(rol: widget.contenido.rol),
                     ),
                   ),
                 ),
@@ -383,7 +369,7 @@ class _Pagina extends StatelessWidget {
     required this.reservaInferior,
   });
 
-  final _Portada portada;
+  final PaginaOnboarding portada;
   final bool ancha;
   final double lateral;
 
@@ -502,16 +488,18 @@ class _Pagina extends StatelessWidget {
 /// El logo de Agrocom (PNG transparente) directo sobre la foto, sin caja y
 /// con la sombra del componente, que cae solo hacia abajo y sigue la silueta.
 class _SelloAgrocom extends StatelessWidget {
-  const _SelloAgrocom();
+  const _SelloAgrocom({required this.rol});
+
+  final RolApp rol;
 
   @override
-  Widget build(BuildContext context) => const Column(
+  Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      LogoAgroYa(ancho: 112, sobreOscuro: true),
-      SizedBox(height: EspaciadoCampo.xs),
-      DistintivoRol(rol: RolApp.cliente, sobreFoto: true),
+      const LogoAgroYa(ancho: 112, sobreOscuro: true),
+      const SizedBox(height: EspaciadoCampo.xs),
+      DistintivoRol(rol: rol, sobreFoto: true),
     ],
   );
 }
@@ -558,9 +546,14 @@ class _PastillaSaltar extends StatelessWidget {
 /// Puntos del carrusel: el activo es una píldora más ancha (no depende solo
 /// del color) y cada uno se puede tocar con un objetivo de 48 dp.
 class _Puntos extends StatelessWidget {
-  const _Puntos({required this.paso, required this.alElegir});
+  const _Puntos({
+    required this.paso,
+    required this.total,
+    required this.alElegir,
+  });
 
   final int paso;
+  final int total;
   final ValueChanged<int> alElegir;
 
   @override
@@ -569,11 +562,11 @@ class _Puntos extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < _portadas.length; i++)
+        for (var i = 0; i < total; i++)
           Semantics(
             button: true,
             selected: i == paso,
-            label: l10n.accesoPortada(i + 1, _portadas.length),
+            label: l10n.accesoPortada(i + 1, total),
             excludeSemantics: true,
             child: InkResponse(
               key: Key('onboarding-punto-$i'),

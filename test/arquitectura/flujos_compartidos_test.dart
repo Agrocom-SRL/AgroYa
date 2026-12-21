@@ -107,10 +107,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/solicitar/presentation/solicitar_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
   ],
-  '_EntradaFallida': [
-    'cliente/acceso/data/acceso_red.dart',
-    'operador/acceso/data/acceso_proveedor_red.dart',
-  ],
   '_FilaDato': [
     'cliente/propiedades/presentation/propiedad_detalle_pantalla.dart',
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
@@ -137,7 +133,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
   ],
   '_Pagina': [
-    'cliente/acceso/presentation/onboarding_pantalla.dart',
     'cliente/cultivos/presentation/cultivos_pantalla.dart',
     'cliente/verificacion/presentation/verificacion_pantalla.dart',
     'operador/cuenta/presentation/documentos_pantalla.dart',
@@ -174,7 +169,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
   ],
   '_Vista': [
-    'cliente/acceso/presentation/onboarding_pantalla.dart',
     'cliente/contactos/presentation/contactos_pantalla.dart',
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
     'cliente/problema/presentation/reportar_problema_pantalla.dart',
@@ -186,7 +180,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
   ],
   '_VistaState': [
-    'cliente/acceso/presentation/onboarding_pantalla.dart',
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
     'cliente/solicitar/presentation/nueva_propiedad_pantalla.dart',
     'operador/negociacion/presentation/negociacion_pantalla.dart',
@@ -199,7 +192,6 @@ const _deudaClasesGemelas = <String, List<String>>{
 /// archivo o por las clases que declaran) y no son un envoltorio fino de la
 /// pantalla de `nucleo`.
 const _deudaFlujosEnApps = <String>[
-  'cliente/acceso/presentation/puerta_acceso_cliente.dart',
   'cliente/acceso/presentation/registro_celular_cubit.dart',
   'cliente/acceso/presentation/registro_celular_pantalla.dart',
   'cliente/chat/presentation/chat_cubit.dart',
@@ -209,7 +201,6 @@ const _deudaFlujosEnApps = <String>[
   'cliente/cuenta/domain/mis_datos_repositorio.dart',
   'cliente/verificacion/presentation/tarjeta_estado_cuenta.dart',
   'cliente/verificacion/presentation/verificacion_pantalla.dart',
-  'operador/acceso/presentation/acceso_pantallas.dart',
   'operador/acceso/presentation/registro_cubit.dart',
   'operador/acceso/presentation/registro_proveedor_pantalla.dart',
   'operador/cuenta/data/mis_datos_demo.dart',

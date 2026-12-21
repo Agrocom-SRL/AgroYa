@@ -31,8 +31,11 @@ import 'package:agroya/nucleo/version/presentation/version_cubit.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
-import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
-import 'package:agroya/cliente/acceso/presentation/puerta_acceso_cliente.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/acceso/presentation/registro_celular_pantalla.dart';
+import 'package:agroya/cliente/acceso/presentation/retomar_registro_pantalla.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/puerta_acceso.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/cliente/inicio/presentation/inicio_cliente_cubit.dart';
@@ -96,13 +99,39 @@ class AppCliente extends StatelessWidget {
             ),
           ),
         ),
-        // La puerta decide entre splash, presentación, acceso y navegación.
-        home: PuertaAccesoCliente(
-          notaAcceso: dependencias.notaAcceso,
+        // La puerta común decide entre splash, presentación, acceso y
+        // navegación (ADR 0060, fase 1b).
+        home: PuertaAcceso<SesionCliente>(
+          acceso: dependencias.acceso,
+          nota: dependencias.notaAcceso,
           sesionExpirada: dependencias.sesionExpirada,
-          dentro: (context) => ShellCliente(
+          // Entrada solo con el celular (ADR 0045, etapa 3); vuelve a la
+          // portada.
+          entrada: (context, control) => RegistroCelularPantalla.entrada(
+            alEntrar: control.alEntrar,
+            alCrearCuenta: control.alCrearCuenta,
+            alVolver: control.alVolver,
+            nota: control.sesionVencida
+                ? AppLocalizations.of(context).accesoSesionVencioEntraNuevo
+                : control.nota,
+          ),
+          // El alta se cierra sobre la entrada.
+          registro: (context, control) => RegistroCelularPantalla(
+            alEntrar: control.alEntrar,
+            editarNombre: control.editarNombre,
+            alVolver: control.alVolver,
+          ),
+          retomar: (context, r) => RetomarRegistroPantalla(
+            nombre: r.nombre,
+            alContinuar: r.alContinuar,
+            alEditar: r.alEditar,
+            alNoSoyYo: r.alNoSoyYo,
+          ),
+          dentro: (context, sesion) => ShellCliente(
             conectividad: dependencias.conectividad,
-            alCerrarSesion: context.read<ArranqueCubit>().cerrarSesion,
+            alCerrarSesion: context
+                .read<ArranqueCubit<SesionCliente>>()
+                .cerrarSesion,
           ),
         ),
       ),

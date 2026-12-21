@@ -44,7 +44,13 @@ class _CompresorQueFalla implements CompresorEvidencia {
   Future<Uint8List> comprimir(Uint8List bytes) async => throw StateError('x');
 }
 
-class _AccesoQueRevienta implements AccesoProveedorRepositorio {
+class _AccesoQueRevienta implements AccesoOperador {
+  @override
+  Future<bool> onboardingVisto() async => true;
+
+  @override
+  Future<void> marcarOnboardingVisto() async {}
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw StateError('inesperado');
 }
@@ -157,7 +163,7 @@ void main() {
     RegistroCubit crear({
       SelectorImagen? selector,
       CompresorEvidencia? compresor,
-      AccesoProveedorRepositorio? acceso,
+      AccesoOperador? acceso,
     }) => RegistroCubit(
       acceso: acceso ?? _AccesoQueRevienta(),
       drones: _Drones(),

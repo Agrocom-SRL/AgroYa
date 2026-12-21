@@ -111,7 +111,7 @@ Future<void> _ingresar(WidgetTester tester) =>
     _tocar(tester, find.byKey(const Key('portada-cliente-entrar')));
 
 /// Acceso demo cuyo registro falla por falta de red.
-class _RegistroSinRed extends AccesoDemo {
+class _RegistroSinRed extends AccesoDemoCliente {
   _RegistroSinRed(super.almacen)
     : super(latencia: Duration.zero, onboardingVisto: true);
 
@@ -136,7 +136,7 @@ void main() {
 
   DependenciasCliente primerUso() => dependenciasDePrueba(primerUso: true);
   DependenciasCliente sinSesion() => dependenciasDePrueba(
-    acceso: AccesoDemo(
+    acceso: AccesoDemoCliente(
       almacenFijo(),
       latencia: Duration.zero,
       onboardingVisto: true,

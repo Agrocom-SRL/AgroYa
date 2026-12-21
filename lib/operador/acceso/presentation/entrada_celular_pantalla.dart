@@ -2,50 +2,80 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/operador/acceso/presentation/verificacion_celular_paso.dart';
-import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/puerta_acceso.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
-import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/acceso/presentation/entrada_celular_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/verificacion_celular_paso.dart';
 
 /// La entrada del operador (ADR 0045, etapas 2 y 3): primero el celular,
 /// luego el código de verificación, y con el token la sesión
 /// (`POST /api/sesion/por-celular`). Sin usuario ni contraseña. Si el número
 /// no tiene cuenta, sigue al registro con el mismo token; si la entrada
-/// falla, vuelve a pedir el número con el aviso de por qué.
-class EntradaCelularOperadorPantalla extends StatefulWidget {
+/// falla, vuelve a pedir el número con el aviso de por qué. La muestra la
+/// puerta común ([PuertaAcceso]) mientras no hay sesión.
+class EntradaCelularOperadorPantalla extends StatelessWidget {
   const EntradaCelularOperadorPantalla({
-    required this.estado,
-    required this.alCerrar,
+    required this.control,
     this.permiteRegistro = true,
     super.key,
   });
 
-  final AccesoSinSesion estado;
-
-  /// «Atrás» desde el número: vuelve a la portada.
-  final VoidCallback alCerrar;
+  final ControlAcceso<SesionProveedor> control;
 
   /// «Crear cuenta» abre el registro por celular del operador.
   final bool permiteRegistro;
 
   @override
-  State<EntradaCelularOperadorPantalla> createState() =>
-      _EntradaCelularOperadorPantallaState();
+  Widget build(BuildContext context) {
+    // Fuera de `create`: el proveedor no admite depender de un
+    // `InheritedWidget` mientras crea su valor.
+    final l10n = AppLocalizations.of(context);
+    return BlocProvider(
+      create: (context) => EntradaCelularCubit(
+        context.read<AccesoOperador>(),
+        l10n,
+        alEntrar: control.alEntrar,
+        sesionVencida: control.sesionVencida,
+      ),
+      child: BlocBuilder<EntradaCelularCubit, EntradaEstado>(
+        builder: (context, estado) => _Entrada(
+          estado: estado,
+          control: control,
+          permiteRegistro: permiteRegistro,
+        ),
+      ),
+    );
+  }
 }
 
-class _EntradaCelularOperadorPantallaState
-    extends State<EntradaCelularOperadorPantalla> {
+class _Entrada extends StatefulWidget {
+  const _Entrada({
+    required this.estado,
+    required this.control,
+    required this.permiteRegistro,
+  });
+
+  final EntradaEstado estado;
+  final ControlAcceso<SesionProveedor> control;
+  final bool permiteRegistro;
+
+  @override
+  State<_Entrada> createState() => _EntradaState();
+}
+
+class _EntradaState extends State<_Entrada> {
   /// Cambia tras cada intento: la verificación vuelve a pedir el número.
   int _intento = 0;
 
   Future<void> _entrar(String telefono, String token) async {
-    final acceso = context.read<AccesoCubit>();
-    final sinCuenta = await acceso.entrarConCelular(token);
+    final entrada = context.read<EntradaCelularCubit>();
+    final sinCuenta = await entrada.entrarConCelular(token);
     if (!mounted) return;
     setState(() => _intento++);
     if (sinCuenta && widget.permiteRegistro) {
-      await abrirRegistro(context, telefono: telefono, token: token);
+      widget.control.alCrearCuenta(telefono: telefono, token: token);
     }
   }
 
@@ -66,7 +96,7 @@ class _EntradaCelularOperadorPantallaState
       titulo: l10n.entradaCelularTitulo,
       apoyo: l10n.entradaCelularApoyo,
       aviso: e.mensaje,
-      alVolver: widget.alCerrar,
+      alVolver: widget.control.alVolver,
       alVerificado: _entrar,
       despuesDelBoton: widget.permiteRegistro
           ? TextButton(
@@ -76,7 +106,7 @@ class _EntradaCelularOperadorPantallaState
                   BotonPrincipalMarketplace.altoMinimo,
                 ),
               ),
-              onPressed: () => abrirRegistro(context),
+              onPressed: () => widget.control.alCrearCuenta(),
               child: Text(l10n.entradaCelularCrearCuenta),
             )
           : null,
