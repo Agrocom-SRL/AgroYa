@@ -13,6 +13,7 @@ import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/aviso_calificar_host.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/banner_aviso_campo.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/revisor_en_primer_plano.dart';
+import 'package:agroya/nucleo/ui/organismos/ruta_alarma_campo.dart';
 
 /// Pone en marcha la revisión en primer plano del cliente y muestra lo que
 /// encuentra.
@@ -93,8 +94,10 @@ class _AlertasClienteHostState extends State<AlertasClienteHost> {
     final respuesta = await Navigator.of(context).push<RespuestaAlarmaCliente>(
       MaterialPageRoute<RespuestaAlarmaCliente>(
         fullscreenDialog: true,
-        builder: (_) =>
-            BlocProvider.value(value: widget.cubit, child: const _RutaAlarma()),
+        builder: (_) => BlocProvider.value(
+          value: widget.cubit,
+          child: const _RutaAlarmaOferta(),
+        ),
       ),
     );
     final alerta = widget.cubit.state.actual;
@@ -175,55 +178,23 @@ class _AlertasClienteHostState extends State<AlertasClienteHost> {
   }
 }
 
-/// La pantalla de la alarma con unos pulsos de vibración mientras sigue a la
-/// vista.
-class _RutaAlarma extends StatefulWidget {
-  const _RutaAlarma();
-
-  @override
-  State<_RutaAlarma> createState() => _RutaAlarmaState();
-}
-
-class _RutaAlarmaState extends State<_RutaAlarma> {
-  Timer? _pulsos;
-  int _cuenta = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(HapticFeedback.vibrate());
-    _pulsos = Timer.periodic(const Duration(milliseconds: 1500), (t) {
-      if (++_cuenta > 6) {
-        t.cancel();
-        return;
-      }
-      unawaited(HapticFeedback.vibrate());
-    });
-  }
-
-  @override
-  void dispose() {
-    _pulsos?.cancel();
-    super.dispose();
-  }
+/// La pantalla de la alarma de una oferta nueva, sobre el armazón común.
+class _RutaAlarmaOferta extends StatelessWidget {
+  const _RutaAlarmaOferta();
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AlertasClienteCubit, AlertasClienteEstado>(
       builder: (context, estado) {
         final alerta = estado.actual;
-        if (alerta == null) return const SizedBox.shrink();
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (volvio, _) {
-            if (!volvio) {
-              Navigator.of(context).pop(RespuestaAlarmaCliente.ahoraNo);
-            }
-          },
-          child: AlarmaOfertaPantalla(
-            alerta: alerta,
-            alResponder: (r) => Navigator.of(context).pop(r),
-          ),
+        return RutaAlarmaCampo<RespuestaAlarmaCliente>(
+          respuestaAlVolver: RespuestaAlarmaCliente.ahoraNo,
+          contenido: alerta == null
+              ? null
+              : AlarmaOfertaPantalla(
+                  alerta: alerta,
+                  alResponder: (r) => Navigator.of(context).pop(r),
+                ),
         );
       },
     );
