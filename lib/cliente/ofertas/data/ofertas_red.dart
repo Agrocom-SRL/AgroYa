@@ -3,7 +3,7 @@ import 'package:decimal/decimal.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 import '../../../nucleo/paginacion/cursor_api.dart';
 import '../../../nucleo/paginacion/pagina_de.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../domain/comparador_ofertas.dart';
@@ -16,7 +16,7 @@ import '../domain/ofertas_repositorio.dart';
 class OfertasRed implements OfertasRepositorio {
   OfertasRed(this._http, this._fuente);
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final FuenteSolicitudes _fuente;
 
   /// Una página de las ofertas; [desde] es el cursor de la anterior. Sin

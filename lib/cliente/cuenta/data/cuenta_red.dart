@@ -1,5 +1,5 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../domain/cuenta_repositorio.dart';
 
 /// Datos de la cuenta del cliente: el usuario (`GET /api/auth/sesion`) y su
@@ -7,7 +7,7 @@ import '../domain/cuenta_repositorio.dart';
 class CuentaRed implements CuentaRepositorio {
   CuentaRed(this._http);
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
 
   @override
   Future<CuentaCliente> cuenta() async {

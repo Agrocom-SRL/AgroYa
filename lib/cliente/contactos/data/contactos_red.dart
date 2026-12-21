@@ -1,7 +1,7 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/paginacion/cursor_api.dart';
 import '../../../nucleo/paginacion/pagina_de.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../domain/contacto.dart';
 import '../domain/contactos_repositorio.dart';
 
@@ -9,7 +9,7 @@ import '../domain/contactos_repositorio.dart';
 class ContactosRed implements ContactosRepositorio {
   ContactosRed(this._http);
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
 
   static const _ruta = '/api/clientes/mi/contactos';
 
@@ -63,7 +63,7 @@ class ContactosRed implements ContactosRepositorio {
 
   @override
   Future<ContactoCliente> actualizar(int id, DatosContacto datos) async =>
-      _uno(await _http.reemplazar('$_ruta/$id', datos: datos.aApi()));
+      _uno(await _http.guardar('$_ruta/$id', datos: datos.aApi()));
 
   @override
   Future<void> darDeBaja(int id) => _http.borrar('$_ruta/$id');

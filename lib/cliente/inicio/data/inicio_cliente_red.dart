@@ -1,6 +1,6 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/inicio_cliente_repositorio.dart';
@@ -19,7 +19,7 @@ class InicioClienteRed implements InicioClienteRepositorio {
   }) : _solicitud = solicitud;
 
   final FuenteSolicitudes _fuente;
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final CuentaRepositorio _cuenta;
   final SolicitudRepositorio? _solicitud;
 
