@@ -20,7 +20,9 @@ Guía de diseño viva del proyecto. Cualquier cambio de UI la consulta antes y l
 Regla 60 / 30 / 10:
 - 60 %: fondo y superficies neutras.
 - 30 %: grafito para estructura (cabeceras de ticket, filtros activos, FAB secundario).
-- 10 %: verde para acciones y ámbar para alertas.
+- 10 %: el ámbar `#F5A524` como único acento (ADR 0060): la acción principal, el paso en curso, el indicador de la pestaña activa, el distintivo de la app, las insignias de «acción requerida» y el marcador de la propiedad. Un acento por bloque como máximo. El verde sigue en los botones secundarios, la selección y los estados.
+
+El ámbar mide 2,04:1 sobre blanco y 1,86:1 sobre el fondo: **nunca es texto** sobre fondos claros ni el único indicador de un estado; va como relleno con `sobreAmbar` (7,57:1), como `ambarContenedor` con `sobreAmbarContenedor`, o como gráfico sobre el verde de la cabecera o de la pestaña activa (5,98:1). El texto ámbar usa `ambarTexto` (AA en el cliente, AAA en el claro del operador y en el oscuro). El naranja `#FF6A00` del logo no es un color de la interfaz: queda en el símbolo, el ícono y el splash.
 
 No uses fondos completamente verdes, neón ni degradados decorativos.
 
@@ -56,7 +58,7 @@ El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `
 | border | #DDE3DC | Divisores | `borde` |
 | border-card | #B8C2BA | Borde de 1 px de toda tarjeta, cuadro y grupo de filas (1,83:1 sobre la superficie blanca y 1,67:1 sobre el fondo) | `bordeTarjeta` |
 | skeleton | #E6EAE4 / #EEF1EC | Bloques de carga | `esqueleto`, `esqueletoBrillo` |
-| amber | #F5A524 | Acción principal y el 10 % que resalta: la marca de lo elegido, el contador de notificaciones, los contadores que piden una acción en una lista («3 ofertas»), urgente y pendiente (siempre como relleno con `sobreAmbar`), más el mes actual del gráfico de «Mis solicitudes» | `ambar` |
+| amber | #F5A524 | Acción principal y el 10 % que resalta (el acento, ADR 0060): el paso en curso, el indicador de la pestaña activa, el distintivo de la app, «acción requerida», la marca de lo elegido, el contador de notificaciones, los contadores que piden una acción en una lista («3 ofertas»), urgente y pendiente (siempre como relleno con `sobreAmbar`), más el mes actual del gráfico de «Mis solicitudes» | `ambar` |
 | amber-text | #8A5A00 | Advertencia («Muchos obstáculos») | `alerta` |
 | star | #B87A00 | Estrella de calificación | `estrella` |
 
@@ -164,7 +166,7 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 - **Banner de red** (`BannerSinSenalCampo`): fondo ámbar y texto "Sin señal · …" en la parte superior.
 - **Catálogo del cliente** (átomos, moléculas y organismos; detalle en `docs/diseno/componentes.md`): `BotonPrimarioCampo`, `BotonSecundarioCampo`, `ContadorCampo`, `OpcionSeleccionableCampo`, `ChipEstadoMarketplace` (pastilla, con `TonoEstado.sobreFoto`), `AvatarFoto`, `CampoFormularioMarketplace` (con «(opcional)»), `GrupoOpcionesCampo`, `IndicadorPasosCampo`, `AccesoRapidoCampo`, `BotonIconoContadorCampo`, `TarjetaFotoProgresoCampo`, `TarjetaMiniaturaFotoCampo`, `SelectorCantidadCampo` (−/+ de 48 o 52 sobre un `Decimal`), `TarjetaTotalCampo` (total en green-900), `TarjetaResumenCampo` con `FilaResumenCampo` (con encabezado de foto opcional), `FilaSeleccionableCampo` (con ícono o miniatura), `SelectorFechaTresCuadrosCampo` (año, mes y día), `TarjetaOfertaCampo` y `BarraInferiorCampo`.
 - **Botones del cliente:** la acción principal es ámbar (`BotonPrimarioCampo`, una por pantalla); las secundarias van en verde, contorno de 1,5 y texto green-700 (`BotonSecundarioCampo` con `TemaCampo.cliente`). Ningún botón del cliente va en grafito; el operador conserva su secundario neutro.
-- **Piezas de Propiedades y Agregar propiedad** (cliente, 1d y 1e): Propiedades es solo el mapa a sangre (sin cabecera ni conmutador de lista) con la variante compacta de `MapaConHojaCampo`; `TarjetaFotoFilaCampo` (foto de 84, cifra mono, nota con ícono y chevron), `CampoSelectorCampo` (campo que abre una lista), `MapaPuntosCampo` (un pin por propiedad: cada propiedad es un punto) y `MapaPuntoCentralCampo` (la persona toca el mapa y ahí queda el marcador naranja de marca `ColoresCampo.naranjaMarca` #FF6A00, único uso del naranja: no es acento de botones ni texto; con el lector de pantalla, la acción «Marcar el centro del mapa» marca el centro; el marcador de Google se dibuja con ese color exacto).
+- **Piezas de Propiedades y Agregar propiedad** (cliente, 1d y 1e): Propiedades es solo el mapa a sangre (sin cabecera ni conmutador de lista) con la variante compacta de `MapaConHojaCampo`; `TarjetaFotoFilaCampo` (foto de 84, cifra mono, nota con ícono y chevron), `CampoSelectorCampo` (campo que abre una lista), `MapaPuntosCampo` (un pin por propiedad: cada propiedad es un punto) y `MapaPuntoCentralCampo` (la persona toca el mapa y ahí queda el marcador ámbar de la propiedad, `paleta.ambar` con contorno de `superficie`, como todos los marcadores (ADR 0060); con el lector de pantalla, la acción «Marcar el centro del mapa» marca el centro).
 
 ### Acceso con ondas (ingreso)
 
