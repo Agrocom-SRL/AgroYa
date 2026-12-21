@@ -19,8 +19,6 @@ import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
 import 'package:agroya/operador/di/dependencias_proveedor.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
-import 'package:agroya/operador/perfil/presentation/documentos_pantalla.dart'
-    as demo;
 import 'package:agroya/operador/perfil/presentation/perfil_pantalla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -140,11 +138,6 @@ void main() {
     ),
     'disponibilidad_operador': () => const _Anfitrion(DisponibilidadPantalla()),
     'drones_operador': () => const _Anfitrion(DronesPantalla()),
-    'documentos_demo_operador': () => _Anfitrion(
-      demo.DocumentosPantalla(
-        proveedor: DatosDemo(reloj: _ahora).proveedores.first,
-      ),
-    ),
     'estado_cuenta_operador': () => Scaffold(
       body: PuertaAprobacion(
         cubit: EstadoCuentaCubit(const _CuentaPorCompletar())..cargar(),

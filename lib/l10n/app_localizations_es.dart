@@ -519,13 +519,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las hectáreas de cada mes aparecen aquí después de tu primer servicio.';
 
   @override
-  String get perfilProveedorDocumentos => 'Documentos';
-
-  @override
-  String get perfilProveedorDocumentosVacio =>
-      'Todavía no subiste documentos. Sin ellos no se puede aprobar tu perfil.';
-
-  @override
   String get perfilProveedorCalificaciones => 'Calificaciones recibidas';
 
   @override
@@ -3070,16 +3063,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorPerfilCancelacion => 'CANCELACIÓN';
-
-  @override
-  String proveedorPerfilVencio(String vence) {
-    return 'Venció el $vence';
-  }
-
-  @override
-  String proveedorPerfilVence(String vence) {
-    return 'Vence el $vence';
-  }
 
   @override
   String proveedorPerfilCalificacionPromedioSobreCalificaciones(

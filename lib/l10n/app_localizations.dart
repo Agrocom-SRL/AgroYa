@@ -970,18 +970,6 @@ abstract class AppLocalizations {
   /// **'Las hectáreas de cada mes aparecen aquí después de tu primer servicio.'**
   String get perfilProveedorHectareasMesVacio;
 
-  /// No description provided for @perfilProveedorDocumentos.
-  ///
-  /// In es, this message translates to:
-  /// **'Documentos'**
-  String get perfilProveedorDocumentos;
-
-  /// No description provided for @perfilProveedorDocumentosVacio.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no subiste documentos. Sin ellos no se puede aprobar tu perfil.'**
-  String get perfilProveedorDocumentosVacio;
-
   /// No description provided for @perfilProveedorCalificaciones.
   ///
   /// In es, this message translates to:
@@ -5044,18 +5032,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'CANCELACIÓN'**
   String get proveedorPerfilCancelacion;
-
-  /// No description provided for @proveedorPerfilVencio.
-  ///
-  /// In es, this message translates to:
-  /// **'Venció el {vence}'**
-  String proveedorPerfilVencio(String vence);
-
-  /// No description provided for @proveedorPerfilVence.
-  ///
-  /// In es, this message translates to:
-  /// **'Vence el {vence}'**
-  String proveedorPerfilVence(String vence);
 
   /// No description provided for @proveedorPerfilCalificacionPromedioSobreCalificaciones.
   ///
