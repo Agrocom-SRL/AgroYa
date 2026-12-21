@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
@@ -1149,7 +1149,7 @@ void main() {
       ) async {
         await montar(
           tester,
-          const AvisosPantalla(),
+          const PreferenciasAvisosPantalla(),
           dependencias: entorno.dependencias,
           tamano: tamano,
           escala: escala,
@@ -1166,7 +1166,7 @@ void main() {
     testWidgets('apagar las nuevas solicitudes se guarda', (tester) async {
       await montar(
         tester,
-        const AvisosPantalla(),
+        const PreferenciasAvisosPantalla(),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );
@@ -1182,7 +1182,7 @@ void main() {
     testWidgets('elegir una región se guarda', (tester) async {
       await montar(
         tester,
-        const AvisosPantalla(),
+        const PreferenciasAvisosPantalla(),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );

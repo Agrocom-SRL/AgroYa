@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:agroya/nucleo/permisos/presentation/hoja_permiso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -19,8 +20,8 @@ import 'package:agroya/operador/negociacion/presentation/pedir_precio_hoja.dart'
 
 // ------------------------------------------------------------------- cubit
 
-class AvisosEstado {
-  const AvisosEstado({
+class SolicitudesQueQuieroRecibirEstado {
+  const SolicitudesQueQuieroRecibirEstado({
     this.cargando = true,
     this.preferencias = const PreferenciasAviso(),
     this.guardando = false,
@@ -34,13 +35,13 @@ class AvisosEstado {
   final String? aviso;
   final bool error;
 
-  AvisosEstado copiarCon({
+  SolicitudesQueQuieroRecibirEstado copiarCon({
     bool? cargando,
     PreferenciasAviso? preferencias,
     bool? guardando,
     String? Function()? aviso,
     bool? error,
-  }) => AvisosEstado(
+  }) => SolicitudesQueQuieroRecibirEstado(
     cargando: cargando ?? this.cargando,
     preferencias: preferencias ?? this.preferencias,
     guardando: guardando ?? this.guardando,
@@ -49,13 +50,17 @@ class AvisosEstado {
   );
 }
 
-/// Preferencias de aviso del operador. Activar las nuevas solicitudes pide el
+/// «Solicitudes que quieres recibir» del operador. Activar las nuevas solicitudes pide el
 /// permiso de notificaciones del sistema, con el motivo a la vista; cada
 /// cambio se guarda al momento y, si falla, se revierte y se dice por qué.
-class AvisosCubit extends Cubit<AvisosEstado> {
-  AvisosCubit(this._repositorio, this._l10n, {NotificadorLocal? notificador})
-    : _notificador = notificador,
-      super(const AvisosEstado());
+class SolicitudesQueQuieroRecibirCubit
+    extends Cubit<SolicitudesQueQuieroRecibirEstado> {
+  SolicitudesQueQuieroRecibirCubit(
+    this._repositorio,
+    this._l10n, {
+    NotificadorLocal? notificador,
+  }) : _notificador = notificador,
+       super(const SolicitudesQueQuieroRecibirEstado());
 
   final AvisosRepositorio _repositorio;
   final AppLocalizations _l10n;
@@ -146,65 +151,72 @@ class AvisosCubit extends Cubit<AvisosEstado> {
   }
 }
 
-// ---------------------------------------------------------------- pantalla
+// ----------------------------------------------------------------- sección
 
-/// «Notificaciones» del operador: de qué quiere enterarse. Página del perfil
-/// (`PaginaPerfilCampo`) con grupos de filas del catálogo: cada fila con su
-/// casilla, título, detalle y el interruptor; los filtros de las solicitudes
-/// nuevas (regiones y hectáreas mínimas) en una tarjeta bajo su fila. Cada
-/// cambio se guarda al momento.
-class AvisosPantalla extends StatelessWidget {
-  const AvisosPantalla({super.key});
+/// Lo propio del operador en Notificaciones (ADR 0060 fase 5): la sección
+/// «Solicitudes que quieres recibir» que la pantalla única de `nucleo`
+/// (`PreferenciasAvisosPantalla`) pone sobre las categorías de la cuenta.
+/// La provee [DependenciasNegociacion] para que la abra cualquier entrada.
+const seccionPreferenciasOperador = SeccionPreferenciasDelRol(
+  _construirSeccion,
+);
+
+Widget _construirSeccion(BuildContext context) =>
+    const SolicitudesQueQuieroRecibir();
+
+/// Si le llegan las solicitudes nuevas y con qué filtros
+/// (`/api/notificaciones/preferencias`). Cada cambio se guarda al momento.
+class SolicitudesQueQuieroRecibir extends StatelessWidget {
+  const SolicitudesQueQuieroRecibir({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final dependencias = context.read<DependenciasNegociacion>();
     return BlocProvider(
-      create: (context) => AvisosCubit(
+      create: (context) => SolicitudesQueQuieroRecibirCubit(
         context.read<AvisosRepositorio>(),
         l10n,
         // Con el gestor de permisos, la explicación y el aviso del sistema
         // salen de la pantalla (ADR 0026) y el cubit no vuelve a pedirlo.
-        notificador: context.read<DependenciasNegociacion>().permisos == null
-            ? context.read<DependenciasNegociacion>().notificador
+        notificador: dependencias.permisos == null
+            ? dependencias.notificador
             : null,
       )..cargar(),
-      child: PaginaPerfilCampo(
-        titulo: l10n.proveedorNegociacionAvisos,
-        cuerpo: const AvisosVista(),
-      ),
+      child: const _SeccionSolicitudes(),
     );
   }
 }
 
-class AvisosVista extends StatelessWidget {
-  const AvisosVista({super.key});
+class _SeccionSolicitudes extends StatelessWidget {
+  const _SeccionSolicitudes();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<AvisosCubit, AvisosEstado>(
+    return BlocBuilder<
+      SolicitudesQueQuieroRecibirCubit,
+      SolicitudesQueQuieroRecibirEstado
+    >(
       builder: (context, estado) {
-        final cubit = context.read<AvisosCubit>();
+        final cubit = context.read<SolicitudesQueQuieroRecibirCubit>();
         final p = estado.preferencias;
-        if (estado.cargando) return const _Cargando();
+        if (estado.cargando) {
+          return const EsqueletoGrupoFilasCampo(filas: 1);
+        }
         if (estado.error &&
             estado.aviso != null &&
             p == const PreferenciasAviso()) {
           return EstadoErrorMarketplace(
             titulo: l10n.proveedorNegociacionPudimosCargarTusAvisos,
             detalle: estado.aviso,
+            compacto: true,
             onReintentar: cubit.cargar,
           );
         }
-        return ListView(
-          padding: PaginaPerfilCampo.relleno,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.proveedorNegociacionEligeQueQuieresEnterarte,
-              style: EscalaPaginaCampo.cuerpo(context),
-            ),
-            const SizedBox(height: PaginaPerfilCampo.separacion),
             if (estado.aviso != null) ...[
               Semantics(
                 liveRegion: true,
@@ -213,11 +225,12 @@ class AvisosVista extends StatelessWidget {
                   tono: TonoAviso.alerta,
                 ),
               ),
-              const SizedBox(height: PaginaPerfilCampo.separacion),
+              const SizedBox(height: EspaciadoCampo.m),
             ],
             GrupoFilasCampo(
+              titulo: l10n.trabajoNotificacionesFiltros,
               filas: [
-                _Interruptor(
+                _InterruptorSolicitudes(
                   icono: Icons.campaign_outlined,
                   titulo: l10n.proveedorNegociacionNuevasSolicitudes,
                   detalle:
@@ -266,26 +279,6 @@ class AvisosVista extends StatelessWidget {
   }
 }
 
-class _Cargando extends StatelessWidget {
-  const _Cargando();
-
-  @override
-  Widget build(BuildContext context) => const SingleChildScrollView(
-    // No se desplaza: solo evita el desborde cuando el texto crece y el
-    // esqueleto, de la forma real de la página, ya no cabe en la pantalla.
-    physics: NeverScrollableScrollPhysics(),
-    padding: PaginaPerfilCampo.relleno,
-    child: EsqueletoColumnaCampo(
-      separacion: PaginaPerfilCampo.separacion,
-      hijos: [
-        EsqueletoGrupoFilasCampo(filas: 1, conTitulo: false),
-        EsqueletoGrupoFilasCampo(filas: 2),
-        EsqueletoGrupoFilasCampo(filas: 3),
-      ],
-    ),
-  );
-}
-
 /// Regiones y hectáreas mínimas de las solicitudes nuevas que le llegan.
 class _Filtros extends StatelessWidget {
   const _Filtros({required this.preferencias});
@@ -295,20 +288,12 @@ class _Filtros extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cubit = context.read<AvisosCubit>();
+    final cubit = context.read<SolicitudesQueQuieroRecibirCubit>();
     final p = preferencias;
     return TarjetaPaginaCampo(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.trabajoNotificacionesFiltros,
-              style: EscalaPaginaCampo.rotuloGrupo(context),
-            ),
-          ),
-          const SizedBox(height: EspaciadoCampo.m),
           Text(
             l10n.proveedorNegociacionRegiones,
             style: EscalaPaginaCampo.tituloFila(context),
@@ -404,8 +389,8 @@ class _Filtros extends StatelessWidget {
 
 /// Una fila del catálogo con su interruptor. Se anuncia como interruptor
 /// encendido o apagado; tocar la fila o el interruptor lo cambia.
-class _Interruptor extends StatelessWidget {
-  const _Interruptor({
+class _InterruptorSolicitudes extends StatelessWidget {
+  const _InterruptorSolicitudes({
     required this.icono,
     required this.titulo,
     required this.detalle,

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
@@ -177,6 +179,13 @@ class _ShellOperadorState extends State<ShellOperador> {
     // Con sesión se registra el token de push. No bloquea ni falla la
     // entrada.
     unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
+    // El tema de la cuenta en el servidor manda sobre el del teléfono.
+    final preferenciasApp = context.read<PreferenciasDeAppRepositorio?>();
+    if (preferenciasApp != null) {
+      unawaited(
+        context.read<TemaVisualCubit?>()?.sincronizarCon(preferenciasApp),
+      );
+    }
     final bandeja = context.read<BandejaRepositorio>();
     _alertas = AlertasEnVivoCubit(
       cuenta: context.read<CuentaProveedorRepositorio>(),

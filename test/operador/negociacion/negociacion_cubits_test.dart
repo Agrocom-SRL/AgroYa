@@ -6,7 +6,7 @@ import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitudes_que_quiero_recibir.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_cubit.dart';
@@ -386,7 +386,7 @@ void main() {
     test('activar las nuevas solicitudes se guarda', () async {
       final almacen = _almacen()
         ..preferencias = const PreferenciasAviso(nuevasSolicitudes: false);
-      final cubit = AvisosCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      final cubit = SolicitudesQueQuieroRecibirCubit(AvisosDemo(almacen), AppLocalizationsEs());
       await cubit.cargar();
       expect(cubit.state.preferencias.nuevasSolicitudes, isFalse);
       await cubit.cambiar(
@@ -398,7 +398,7 @@ void main() {
 
     test('marcar y desmarcar departamentos donde trabaja', () async {
       final almacen = _almacen();
-      final cubit = AvisosCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      final cubit = SolicitudesQueQuieroRecibirCubit(AvisosDemo(almacen), AppLocalizationsEs());
       await cubit.cargar();
       await cubit.alternarDepartamento('09');
       await cubit.alternarDepartamento('07');
@@ -411,7 +411,7 @@ void main() {
     test('no deja quitar el último departamento y lo explica', () async {
       final almacen = _almacen()
         ..preferencias = const PreferenciasAviso(departamentosTrabajo: ['07']);
-      final cubit = AvisosCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      final cubit = SolicitudesQueQuieroRecibirCubit(AvisosDemo(almacen), AppLocalizationsEs());
       await cubit.cargar();
       await cubit.alternarDepartamento('07');
       expect(almacen.preferencias.departamentosTrabajo, ['07']);
@@ -421,7 +421,7 @@ void main() {
 
     test('si no se puede guardar, vuelve atrás y dice por qué', () async {
       final almacen = _almacen();
-      final cubit = AvisosCubit(AvisosDemo(almacen), AppLocalizationsEs());
+      final cubit = SolicitudesQueQuieroRecibirCubit(AvisosDemo(almacen), AppLocalizationsEs());
       await cubit.cargar();
       almacen.enLinea = false;
       await cubit.cambiar(

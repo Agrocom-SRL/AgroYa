@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../flavor.dart';
+import '../../preferencias/preferencias_de_app.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
 
@@ -53,11 +54,14 @@ class AlmacenTemaVisualMemoria implements AlmacenTemaVisual {
 }
 
 /// El tema que eligió la persona (Claro o Oscuro). `null` es «sin
-/// elegir»: los dos flavors arrancan en claro.
+/// elegir»: los dos flavors arrancan en claro. Se guarda en el teléfono y,
+/// con sesión, también en el servidor (`/api/preferencias/app`, ADR 0099
+/// punto 5): así el tema sigue a la cuenta en cualquier teléfono.
 class TemaVisualCubit extends Cubit<ModoVisualCampo?> {
   TemaVisualCubit(this._almacen) : super(null);
 
   final AlmacenTemaVisual _almacen;
+  PreferenciasDeAppRepositorio? _servidor;
 
   Future<void> cargar() async {
     try {
@@ -68,6 +72,21 @@ class TemaVisualCubit extends Cubit<ModoVisualCampo?> {
     }
   }
 
+  /// Con sesión: adopta el tema que la cuenta guardó en el servidor (manda
+  /// sobre el del teléfono) y, desde ahí, cada elección se guarda también
+  /// allá. Sin red se queda el del teléfono.
+  Future<void> sincronizarCon(PreferenciasDeAppRepositorio servidor) async {
+    _servidor = servidor;
+    try {
+      final remoto = await servidor.leerTema();
+      if (isClosed || remoto == null || remoto == state) return;
+      emit(remoto);
+      await _almacen.guardar(remoto);
+    } on Object {
+      // Sin servidor se queda el tema del teléfono.
+    }
+  }
+
   Future<void> elegir(ModoVisualCampo modo) async {
     emit(modo);
     try {
@@ -75,6 +94,12 @@ class TemaVisualCubit extends Cubit<ModoVisualCampo?> {
     } on Object {
       // El tema ya cambió en pantalla; si no se pudo guardar, vuelve a
       // preguntarse la próxima vez.
+    }
+    try {
+      await _servidor?.guardarTema(modo);
+    } on Object {
+      // Sin red queda en este teléfono; el servidor lo recibe en la
+      // próxima elección.
     }
   }
 }

@@ -7,6 +7,7 @@ import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/pagina_perfil_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../data/ajustes_de_avisos_nativos.dart';
+import '../data/preferencias_de_avisos_red.dart';
 import '../domain/ajustes_de_avisos.dart';
 import '../domain/categoria_aviso.dart';
 import '../domain/preferencias_de_avisos.dart';
@@ -14,33 +15,56 @@ import '../presentation/canales_pantalla.dart';
 import 'cuadro_hora_campo.dart';
 import 'preferencias_avisos_cubit.dart';
 
-/// Ajustes → Notificaciones: el interruptor general y uno por categoría de
-/// aviso, tal como los entrega `GET /api/preferencias/avisos` (la app pinta
-/// lo que el servidor manda). Cada cambio se guarda al momento con `PUT`: el
-/// interruptor se mueve enseguida y vuelve a su valor si falla. Apagar un
-/// aviso solo calla el push; sigue en la campana de la app.
+/// Lo propio de un rol en Notificaciones, que la pantalla pone entre la
+/// introducción y el interruptor general. El operador lleva ahí «Solicitudes
+/// que quieres recibir»; el cliente no lleva nada. La app lo provee en su
+/// árbol para que lo reciba cualquier entrada a la pantalla (el perfil o el
+/// menú ⋮).
+class SeccionPreferenciasDelRol {
+  const SeccionPreferenciasDelRol(this.construir);
+
+  final WidgetBuilder construir;
+}
+
+/// Ajustes → Notificaciones, la misma pantalla en las dos apps (ADR 0060
+/// fase 5): el interruptor general y uno por categoría de notificación, tal
+/// como los entrega `GET /api/preferencias/avisos` (la app pinta lo que el
+/// servidor manda). Cada cambio se guarda al momento con `PUT`: el
+/// interruptor se mueve enseguida y vuelve a su valor si falla. Apagar una
+/// categoría solo calla el push; sigue en la campana de la app.
 ///
 /// En Android cada categoría enlaza a los ajustes de su canal en el sistema
 /// (sonido e importancia). Entre el general y las categorías va el horario de
 /// silencio, que guarda y aplica el servidor. Al final, el enlace a los
-/// canales de este teléfono.
+/// canales de este teléfono. Lo propio del rol llega por [seccionDelRol].
 class PreferenciasAvisosPantalla extends StatelessWidget {
   const PreferenciasAvisosPantalla({
-    required this.repositorio,
+    this.repositorio,
     this.ajustes,
+    this.seccionDelRol,
     super.key,
   });
 
-  final PreferenciasDeAvisosRepositorio repositorio;
+  /// Por defecto, el que provee la app; sin él (demo), uno en memoria.
+  final PreferenciasDeAvisosRepositorio? repositorio;
 
   /// Los ajustes del sistema; por defecto, los del teléfono.
   final AjustesDeAvisos? ajustes;
 
+  /// Lo propio del rol; por defecto, la [SeccionPreferenciasDelRol] que
+  /// provee la app, si hay una.
+  final SeccionPreferenciasDelRol? seccionDelRol;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final repo =
+        repositorio ??
+        context.read<PreferenciasDeAvisosRepositorio?>() ??
+        PreferenciasDeAvisosDemo();
+    final seccion = seccionDelRol ?? context.read<SeccionPreferenciasDelRol?>();
     return BlocProvider(
-      create: (_) => PreferenciasAvisosCubit(repositorio)..cargar(),
+      create: (_) => PreferenciasAvisosCubit(repo)..cargar(),
       child: BlocListener<PreferenciasAvisosCubit, PreferenciasAvisosEstado>(
         listenWhen: (a, b) => b.fallosAlGuardar > a.fallosAlGuardar,
         listener: (context, estado) => ScaffoldMessenger.of(context)
@@ -53,7 +77,10 @@ class PreferenciasAvisosPantalla extends StatelessWidget {
         child: PaginaPerfilCampo(
           titulo: l10n.prefAvisosTitulo,
           etiquetaVolver: l10n.componentesVolver,
-          cuerpo: _Cuerpo(ajustes: ajustes ?? const AjustesDeAvisosNativos()),
+          cuerpo: _Cuerpo(
+            ajustes: ajustes ?? const AjustesDeAvisosNativos(),
+            seccion: seccion,
+          ),
         ),
       ),
     );
@@ -61,9 +88,10 @@ class PreferenciasAvisosPantalla extends StatelessWidget {
 }
 
 class _Cuerpo extends StatelessWidget {
-  const _Cuerpo({required this.ajustes});
+  const _Cuerpo({required this.ajustes, this.seccion});
 
   final AjustesDeAvisos ajustes;
+  final SeccionPreferenciasDelRol? seccion;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +124,10 @@ class _Cuerpo extends StatelessWidget {
               style: EscalaPaginaCampo.cuerpo(context),
             ),
             const SizedBox(height: PaginaPerfilCampo.separacion),
+            if (seccion != null) ...[
+              seccion!.construir(context),
+              const SizedBox(height: PaginaPerfilCampo.separacion),
+            ],
             TarjetaPaginaCampo(
               child: _FilaInterruptor(
                 clave: const Key('pref-general'),

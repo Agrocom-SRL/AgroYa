@@ -8,7 +8,7 @@ import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/contratos/data/contratos_demo.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/chip_estado_marketplace.dart';
@@ -104,7 +104,7 @@ void main() {
       false,
     ),
     'chat': (() => const ChatPantalla(solicitudId: 10), false),
-    'notificaciones': (() => const AvisosPantalla(), false),
+    'notificaciones': (() => const PreferenciasAvisosPantalla(), false),
     'bandeja': (
       () => BlocProvider(
         create: (_) => BandejaCubit(
@@ -379,7 +379,7 @@ void main() {
       tester,
     ) async {
       final manejador = tester.ensureSemantics();
-      await montarEn(tester, const AvisosPantalla(), conScaffold: false);
+      await montarEn(tester, const PreferenciasAvisosPantalla(), conScaffold: false);
       expect(find.text('Notificaciones'), findsOneWidget);
       expect(find.textContaining(RegExp('[Aa]visos')), findsNothing);
       expect(find.byType(Switch), findsNWidgets(4));
@@ -396,7 +396,7 @@ void main() {
     testWidgets('tocar la fila cambia el interruptor y se guarda', (
       tester,
     ) async {
-      await montarEn(tester, const AvisosPantalla(), conScaffold: false);
+      await montarEn(tester, const PreferenciasAvisosPantalla(), conScaffold: false);
       final antes = entorno.almacenNegociacion.preferencias.mensajes;
       await irA(tester, find.text('Mensajes'));
       await tester.tap(find.text('Mensajes'));

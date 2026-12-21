@@ -37,6 +37,7 @@ import '../../nucleo/legal/domain/legal.dart';
 import '../../nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import '../../nucleo/marketplace/foto_preparador.dart';
 
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 
@@ -150,6 +151,7 @@ class DependenciasCliente {
     required this.push,
     this.avisos,
     this.preferenciasAvisos,
+    this.preferenciasApp,
     this.contactos,
     this.datosPersonales,
     this.misDatos,
@@ -363,6 +365,10 @@ class DependenciasCliente {
         obtener: (ruta) => marketplace.obtener(ruta),
         guardar: (ruta, {datos}) => marketplace.guardar(ruta, datos: datos),
       ),
+      preferenciasApp: PreferenciasDeAppRed(
+        obtener: (ruta) => marketplace.obtener(ruta),
+        guardar: (ruta, {datos}) => marketplace.guardar(ruta, datos: datos),
+      ),
       avisos: AvisosDeLaCuenta(
         control: notificador,
         fuentePush: FuenteDePushFirebase.segun(ConfigFirebase.cliente),
@@ -451,6 +457,10 @@ class DependenciasCliente {
   /// Las preferencias de avisos por categoría (`/api/preferencias/avisos`);
   /// sin ellas (demo y pruebas) Ajustes usa un doble en memoria.
   final PreferenciasDeAvisosRepositorio? preferenciasAvisos;
+
+  /// El tema de la cuenta en el servidor (`/api/preferencias/app`); sin él
+  /// (demo y pruebas) el tema queda solo en el teléfono.
+  final PreferenciasDeAppRepositorio? preferenciasApp;
 
   /// Contactos de referencia del cliente empresa; sin él, el cliente no los
   /// gestiona (las pruebas que no los necesitan lo omiten).
@@ -550,6 +560,10 @@ class DependenciasCliente {
       if (preferenciasAvisos != null)
         RepositoryProvider<PreferenciasDeAvisosRepositorio>.value(
           value: preferenciasAvisos!,
+        ),
+      if (preferenciasApp != null)
+        RepositoryProvider<PreferenciasDeAppRepositorio>.value(
+          value: preferenciasApp!,
         ),
       if (preguntaNotificaciones != null)
         RepositoryProvider<PreguntaNotificacionesStore>.value(
