@@ -36,6 +36,8 @@ class _ClienteFalso implements MisDatosClienteRepositorio {
   final Future<MisDatos> Function() _leer;
   @override
   Future<MisDatos> cargar() => _leer();
+  @override
+  Future<void> guardarEmpresa(String? empresa) async {}
 }
 
 class _ProveedorFalso implements MisDatosProveedorRepositorio {
@@ -43,6 +45,8 @@ class _ProveedorFalso implements MisDatosProveedorRepositorio {
   final Future<MisDatos> Function() _leer;
   @override
   Future<MisDatos> cargar() => _leer();
+  @override
+  Future<void> guardarEmpresa(String? empresa) async {}
 }
 
 Future<void> _montar(

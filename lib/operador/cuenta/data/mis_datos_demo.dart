@@ -3,6 +3,11 @@ import '../../../nucleo/cuenta/mis_datos/domain/mis_datos.dart';
 import '../domain/mis_datos_repositorio.dart';
 
 class MisDatosProveedorDemo implements MisDatosProveedorRepositorio {
+  String? _empresa = 'Agroservicios del Sur';
+
+  @override
+  Future<void> guardarEmpresa(String? empresa) async => _empresa = empresa;
+
   @override
   Future<MisDatos> cargar() async => mapearMisDatosCuenta({
     'tipo_cuenta': 'proveedor',
@@ -30,6 +35,10 @@ class MisDatosProveedorDemo implements MisDatosProveedorRepositorio {
       'tipo': 'independiente',
       'razon_social': 'Mamani Agroservicios',
       'documento_fiscal': '4587123 SC',
+      'empresa': _empresa,
+    },
+    'edicion': {
+      'empresa': {'editable': true, 'motivo': null},
     },
   });
 }

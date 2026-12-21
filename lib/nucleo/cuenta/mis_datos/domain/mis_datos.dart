@@ -34,10 +34,30 @@ class GrupoDatosCuenta {
 /// muestra: nunca incluye selfie ni documento escaneado. El estado de la
 /// cuenta no va aquí: se ve en el perfil (ADR 0056).
 class MisDatos {
-  const MisDatos({required this.grupos});
+  const MisDatos({required this.grupos, this.empresa});
 
   final List<GrupoDatosCuenta> grupos;
+
+  /// La empresa de referencia opcional (ADR 0096): `null` si el servidor no
+  /// la informa (servidor anterior) o la cuenta no tiene una propia.
+  final EmpresaMisDatos? empresa;
 }
+
+/// La empresa de referencia que la persona declaró al registrarse y que
+/// edita desde «Mis datos» (`PATCH /api/cuenta/mis-datos`). La etiqueta la
+/// pone la página según la app.
+class EmpresaMisDatos {
+  const EmpresaMisDatos({this.valor, this.editable = false, this.motivo});
+
+  final String? valor;
+  final bool editable;
+
+  /// Por qué no se edita, listo para mostrar (lo da el servidor).
+  final String? motivo;
+}
+
+/// Largo máximo de la empresa, igual que en el registro y el servidor.
+const int largoMaximoEmpresaMisDatos = 150;
 
 /// Textos fijos de «Mis datos» que las dos apps repiten.
 abstract final class TextosMisDatos {

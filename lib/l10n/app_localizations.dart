@@ -12760,6 +12760,24 @@ abstract class AppLocalizations {
   /// **'Lo que tu cuenta tiene registrado'**
   String get misDatosFilaDetalle;
 
+  /// Botón de la hoja que edita la empresa de referencia en «Mis datos».
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get misDatosEmpresaGuardar;
+
+  /// Ayuda bajo el campo de la empresa de referencia en «Mis datos».
+  ///
+  /// In es, this message translates to:
+  /// **'Es un dato de referencia. Déjalo vacío si no tienes una.'**
+  String get misDatosEmpresaAyuda;
+
+  /// Error al guardar la empresa de referencia en «Mis datos» sin un motivo del servidor.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar. Vuelve a intentarlo.'**
+  String get misDatosEmpresaErrorGuardar;
+
   /// No description provided for @datoSinRegistrar.
   ///
   /// In es, this message translates to:
