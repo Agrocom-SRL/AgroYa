@@ -36,14 +36,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/ofertas/domain/oferta_recibida.dart',
     'operador/negociacion/domain/negociacion.dart',
   ],
-  'MensajeChat': [
-    'cliente/chat/domain/chat.dart',
-    'operador/negociacion/domain/negociacion.dart',
-  ],
-  'PaginaMensajes': [
-    'cliente/chat/domain/chat.dart',
-    'operador/negociacion/domain/negociacion.dart',
-  ],
   'PaginaSolicitudes': [
     'cliente/solicitudes/domain/resumen_solicitudes.dart',
     'operador/negociacion/domain/negociacion.dart',
@@ -55,10 +47,6 @@ const _deudaClasesGemelas = <String, List<String>>{
   'SolicitudDetallePantalla': [
     'cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart',
     'operador/negociacion/presentation/solicitud_detalle_pantalla.dart',
-  ],
-  'TipoMensajeChat': [
-    'cliente/chat/domain/chat.dart',
-    'operador/negociacion/domain/negociacion.dart',
   ],
   '_Cabecera': [
     'cliente/chat/presentation/chat_pantalla.dart',

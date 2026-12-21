@@ -19,7 +19,7 @@ import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/cuenta/presentation/cuenta_pantalla.dart';
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agroya/cliente/ofertas/presentation/perfil_proveedor_pantalla.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/calificaciones_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/estado_error_marketplace.dart';

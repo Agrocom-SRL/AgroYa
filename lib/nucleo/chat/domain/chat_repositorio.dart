@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 
 /// Chat de un servicio adjudicado entre el cliente y su operador. Online-first
 /// (ADR 0017): el cliente consulta con sondeo corto y escribe en línea; sin

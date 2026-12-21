@@ -1,7 +1,7 @@
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agroya/cliente/red/cliente_http.dart';
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';

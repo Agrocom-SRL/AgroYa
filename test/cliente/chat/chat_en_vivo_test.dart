@@ -1,5 +1,5 @@
-import 'package:agroya/cliente/chat/domain/chat.dart';
-import 'package:agroya/cliente/chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
 import 'package:agroya/nucleo/envivo/domain/canal_en_vivo.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';

@@ -21,7 +21,7 @@ import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
-import '../../chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../verificacion/presentation/boton_verificar_identidad.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';

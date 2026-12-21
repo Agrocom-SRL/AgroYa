@@ -1,4 +1,4 @@
-import '../../../nucleo/moderacion/domain/moderacion.dart';
+import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
 
 /// Qué es un mensaje del chat (`tipo` del contrato).
 enum TipoMensajeChat { texto, foto, sistema }

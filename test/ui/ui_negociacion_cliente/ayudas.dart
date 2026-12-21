@@ -18,7 +18,7 @@ import 'package:agroya/cliente/problema/data/problema_demo.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
 import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
 import 'package:agroya/cliente/chat/data/chat_demo.dart';
-import 'package:agroya/cliente/chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';

@@ -23,8 +23,8 @@ import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
-import '../domain/chat.dart';
-import '../domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'chat_cubit.dart';
 
 /// Chat de texto con el operador adjudicado. Los mensajes llegan por el bus de

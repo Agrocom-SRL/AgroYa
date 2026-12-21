@@ -7,8 +7,8 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/envivo/domain/puente_socket.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/moderacion/domain/moderacion.dart';
-import '../domain/chat.dart';
-import '../domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 
 enum FaseChat { cargando, lista, error }
 

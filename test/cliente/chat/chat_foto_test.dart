@@ -1,4 +1,4 @@
-import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
