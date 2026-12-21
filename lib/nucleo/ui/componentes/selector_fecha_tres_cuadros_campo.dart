@@ -110,6 +110,34 @@ class _SelectorFechaTresCuadrosCampoState
     if (nuevo != _valor) widget.alCambiar(nuevo);
   }
 
+  @override
+  void initState() {
+    super.initState();
+    _corregirFueraDeRango();
+  }
+
+  @override
+  void didUpdateWidget(SelectorFechaTresCuadrosCampo anterior) {
+    super.didUpdateWidget(anterior);
+    _corregirFueraDeRango();
+  }
+
+  /// Una fecha completa fuera de [primerDia] … [ultimoDia] (la de un día que
+  /// ya pasó, o un rango que avanzó) no se muestra como elegida: se lleva al
+  /// día elegible más próximo y se avisa por [alCambiar] tras este cuadro.
+  void _corregirFueraDeRango() {
+    final f = _valor.fecha;
+    if (f == null || (!f.isBefore(_primero) && !f.isAfter(_ultimo))) return;
+    if (_primero.isAfter(_ultimo)) return;
+    final original = _valor;
+    final ajustada = original.ajustadaA(_primero, _ultimo);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.valor == original && ajustada != original) {
+        widget.alCambiar(ajustada);
+      }
+    });
+  }
+
   /// El primer día del mes de [anio]/[mes], sin salir del rango (los
   /// calendarios exigen que lo que muestran esté dentro).
   DateTime _vista(int anio, int mes) {
@@ -474,6 +502,14 @@ DatePickerPlusTheme temaCalendarioCampo(BuildContext context) {
     fontSize: 15,
     color: paleta.texto,
   );
+  // Lo que no se puede elegir (días pasados, meses o años fuera del rango)
+  // no debe parecer elegible: tenue, liviano y tachado.
+  TextStyle fueraDeRango(TextStyle base) => base.copyWith(
+    color: paleta.textoSecundario.withValues(alpha: 0.38),
+    fontWeight: FontWeight.w400,
+    decoration: TextDecoration.lineThrough,
+    decorationColor: paleta.textoSecundario.withValues(alpha: 0.38),
+  );
   const aire = EdgeInsets.all(3);
   final flecha = paleta.acentoTexto;
   return DatePickerPlusTheme(
@@ -522,7 +558,7 @@ DatePickerPlusTheme temaCalendarioCampo(BuildContext context) {
       ),
       enabledCellsTextStyle: cifra(16),
       enabledCellsDecoration: sinFondo,
-      disabledCellsTextStyle: cifra(16).copyWith(color: paleta.bordeFuerte),
+      disabledCellsTextStyle: fueraDeRango(cifra(16)),
       disabledCellsDecoration: sinFondo,
       currentDateTextStyle: cifra(
         16,
@@ -538,7 +574,7 @@ DatePickerPlusTheme temaCalendarioCampo(BuildContext context) {
     monthsPickerTheme: MonthsPickerTheme(
       enabledCellsTextStyle: palabra,
       enabledCellsDecoration: sinFondo,
-      disabledCellsTextStyle: palabra.copyWith(color: paleta.bordeFuerte),
+      disabledCellsTextStyle: fueraDeRango(palabra),
       disabledCellsDecoration: sinFondo,
       currentDateTextStyle: palabra.copyWith(color: paleta.acentoTexto),
       currentDateDecoration: hoy,
@@ -553,7 +589,7 @@ DatePickerPlusTheme temaCalendarioCampo(BuildContext context) {
     yearsPickerTheme: YearsPickerTheme(
       enabledCellsTextStyle: cifra(17),
       enabledCellsDecoration: sinFondo,
-      disabledCellsTextStyle: cifra(17).copyWith(color: paleta.bordeFuerte),
+      disabledCellsTextStyle: fueraDeRango(cifra(17)),
       disabledCellsDecoration: sinFondo,
       currentDateTextStyle: cifra(17).copyWith(color: paleta.acentoTexto),
       currentDateDecoration: hoy,
