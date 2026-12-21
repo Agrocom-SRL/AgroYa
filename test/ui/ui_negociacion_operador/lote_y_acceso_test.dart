@@ -396,6 +396,9 @@ void main() {
         expect(find.byKey(const Key('entrada-crear-cuenta')), findsOneWidget);
         expect(find.text('Usuario'), findsNothing);
         expect(tester.takeException(), isNull);
+        // La foto del encabezado debe estar decodificada: el primer caso del
+        // grupo la capturaba sin foto (#463).
+        await decodificarImagenes(tester);
         await golden(tester, 'entrada_${sufijo(tamano, escala)}');
       });
     }
