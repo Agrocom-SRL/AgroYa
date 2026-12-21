@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/nucleo/documentos/selector_archivos_file_picker.dart';
 import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
@@ -251,6 +252,9 @@ class DependenciasProveedor {
   List<RepositoryProvider<Object>> get proveedores => [
     ...negociacion.proveedores,
     ...contratos.proveedores,
+    RepositoryProvider<ConfiguracionDeApp>.value(
+      value: const ConfiguracionDeApp(),
+    ),
     RepositoryProvider<RegistroPush>.value(value: registroPush),
     RepositoryProvider<DronesRepositorio>.value(value: drones),
     RepositoryProvider<PerfilRepositorio>.value(value: perfil),

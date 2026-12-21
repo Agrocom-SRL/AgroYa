@@ -37,6 +37,7 @@ import '../../nucleo/legal/domain/legal.dart';
 import '../../nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import '../../nucleo/marketplace/foto_preparador.dart';
 
+import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 
 import '../../nucleo/notificaciones/data/almacenes_locales.dart';
@@ -508,6 +509,9 @@ class DependenciasCliente {
   /// Expone los repositorios al árbol de widgets.
   Widget proveer({required Widget child}) => MultiRepositoryProvider(
     providers: [
+      RepositoryProvider<ConfiguracionDeApp>.value(
+        value: const ConfiguracionDeApp(),
+      ),
       RepositoryProvider<RegistroPush>.value(value: registroPush),
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
