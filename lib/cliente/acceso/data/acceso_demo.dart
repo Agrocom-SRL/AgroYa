@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
     show TokenDeVerificacion;
@@ -53,7 +54,7 @@ class AccesoDemo implements AccesoRepositorio {
   Future<void> marcarOnboardingVisto() async => _onboardingVisto = true;
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async {
     await Future<void>.delayed(latencia);
@@ -69,9 +70,9 @@ class AccesoDemo implements AccesoRepositorio {
       telefono: sesionBase.telefono,
     );
     _almacen.sesion = sesion;
-    return RegistroConCelularResultado(
+    return RegistroClienteResultado(
       sesion: sesion,
-      falta: const [
+      siguiente: const [
         PasoPendienteRegistro.documento,
         PasoPendienteRegistro.correo,
       ],

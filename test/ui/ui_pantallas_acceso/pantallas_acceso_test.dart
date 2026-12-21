@@ -14,14 +14,14 @@ import 'package:agroya/l10n/app_localizations_es.dart';
 import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
-import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart'
-    hide RegistroConCelularResultado, DatosRegistroConCelular;
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/acceso/presentation/registro_celular_pantalla.dart';
 import 'package:agroya/cliente/acceso/presentation/onboarding_cubit.dart';
 import 'package:agroya/cliente/acceso/presentation/onboarding_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
@@ -68,7 +68,7 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   Future<SesionProveedor?> sesionActual() async => null;
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroProveedorResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) => throw UnimplementedError();
 

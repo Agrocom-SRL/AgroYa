@@ -6,6 +6,7 @@ import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/legal/data/legal_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
@@ -114,7 +115,7 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
   }
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroProveedorResultado> registrarConCelular(
     DatosRegistroConCelular d,
   ) async {
     try {
@@ -145,11 +146,9 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
         throw const RegistroDesconocido();
       }
       await _tokenStore.guardarToken(token);
-      return RegistroConCelularResultado(
+      return RegistroProveedorResultado(
         sesion: sesion,
-        siguientePaso: SiguientePasoProveedor.deCodigo(
-          cuerpo['siguiente_paso'],
-        ),
+        siguiente: SiguientePasoProveedor.deCodigo(cuerpo['siguiente_paso']),
       );
     } on RegistroConCelularFalla {
       rethrow;

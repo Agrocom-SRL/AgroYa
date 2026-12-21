@@ -17,6 +17,7 @@ import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -115,7 +116,7 @@ class _RegistroSinRed extends AccesoDemo {
     : super(latencia: Duration.zero, onboardingVisto: true);
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async => throw const RegistroSinConexion();
 }

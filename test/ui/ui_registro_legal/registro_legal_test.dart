@@ -15,6 +15,7 @@ import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/nucleo/flavor.dart';
@@ -42,23 +43,23 @@ const _grande = Size(412, 915);
 final bool _conGoldens = Platform.isMacOS;
 
 class _AccesoOperador implements proveedor.AccesoProveedorRepositorio {
-  final enviados = <proveedor.DatosRegistroConCelular>[];
+  final enviados = <DatosRegistroConCelular>[];
 
   @override
   Future<proveedor.SesionProveedor?> sesionActual() async => null;
 
   @override
-  Future<proveedor.RegistroConCelularResultado> registrarConCelular(
-    proveedor.DatosRegistroConCelular datos,
+  Future<proveedor.RegistroProveedorResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
   ) async {
     enviados.add(datos);
-    return proveedor.RegistroConCelularResultado(
+    return proveedor.RegistroProveedorResultado(
       sesion: proveedor.SesionProveedor(
         nombre: '${datos.nombre} ${datos.apellido}',
         usuario: '',
         rol: 'operador',
       ),
-      siguientePaso: null,
+      siguiente: null,
     );
   }
 

@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 
 import '../../../nucleo/api/api_client.dart';
 import '../../../nucleo/api/api_excepcion.dart';
@@ -117,7 +118,7 @@ class AccesoRed implements AccesoRepositorio {
   }
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async {
     final Map<String, dynamic> cuerpo;
@@ -170,9 +171,9 @@ class AccesoRed implements AccesoRepositorio {
       throw const RegistroDesconocido();
     }
     final falta = cuerpo['falta'];
-    return RegistroConCelularResultado(
+    return RegistroClienteResultado(
       sesion: await _sesionTrasRegistro(cuerpo),
-      falta: [
+      siguiente: [
         if (falta is List)
           for (final t in falta)
             switch (t) {

@@ -6,7 +6,9 @@ import '../../../nucleo/ui/componentes/boton_primario_campo.dart';
 import '../../../nucleo/ui/componentes/boton_secundario_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import 'lienzo_acceso.dart';
+import 'package:agroya/nucleo/auth/presentation/lienzo_acceso.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart'
+    show RolApp;
 
 /// Aviso al abrir la app con un registro a medias guardado en el teléfono
 /// (ADR 0045, nota 2026-12-15): «¿Deseas continuar con el registro de
@@ -35,6 +37,7 @@ class RetomarRegistroPantalla extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
     return LienzoAcceso(
+      rol: RolApp.cliente,
       child: Padding(
         padding: const EdgeInsets.all(EspaciadoCampo.l),
         child: Column(

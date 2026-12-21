@@ -32,10 +32,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/chat/presentation/chat_pantalla.dart',
     'operador/negociacion/presentation/chat_pantalla.dart',
   ],
-  'DatosRegistroConCelular': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
   'EstadoOferta': [
     'cliente/ofertas/domain/oferta_recibida.dart',
     'operador/negociacion/domain/negociacion.dart',
@@ -55,42 +51,6 @@ const _deudaClasesGemelas = <String, List<String>>{
   'PantallaDestino': [
     'cliente/solicitudes/domain/destino_cliente.dart',
     'operador/negociacion/presentation/enrutador_operador.dart',
-  ],
-  'RegistroConCelularFalla': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
-  'RegistroConCelularResultado': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
-  'RegistroCuentaYaRegistrada': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
-  'RegistroDemasiadosIntentos': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
-  'RegistroDesconocido': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
-  'RegistroNoDisponible': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
-  'RegistroSinConexion': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
-  'RegistroTokenInvalido': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
-  ],
-  'RegistroVersionLegalDesactualizada': [
-    'cliente/acceso/domain/acceso_repositorio.dart',
-    'operador/acceso/domain/acceso_proveedor.dart',
   ],
   'SolicitudDetallePantalla': [
     'cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart',
@@ -239,7 +199,6 @@ const _deudaClasesGemelas = <String, List<String>>{
 /// archivo o por las clases que declaran) y no son un envoltorio fino de la
 /// pantalla de `nucleo`.
 const _deudaFlujosEnApps = <String>[
-  'cliente/acceso/presentation/lienzo_acceso.dart',
   'cliente/acceso/presentation/puerta_acceso_cliente.dart',
   'cliente/acceso/presentation/registro_celular_cubit.dart',
   'cliente/acceso/presentation/registro_celular_pantalla.dart',
@@ -251,7 +210,6 @@ const _deudaFlujosEnApps = <String>[
   'cliente/verificacion/presentation/tarjeta_estado_cuenta.dart',
   'cliente/verificacion/presentation/verificacion_pantalla.dart',
   'operador/acceso/presentation/acceso_pantallas.dart',
-  'operador/acceso/presentation/lienzo_acceso_operador.dart',
   'operador/acceso/presentation/registro_cubit.dart',
   'operador/acceso/presentation/registro_proveedor_pantalla.dart',
   'operador/cuenta/data/mis_datos_demo.dart',

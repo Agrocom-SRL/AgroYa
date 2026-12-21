@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
@@ -38,7 +39,7 @@ class _AccesoQueRechaza implements AccesoProveedorRepositorio {
   Future<SesionProveedor?> sesionActual() async => null;
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroProveedorResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async {
     enviados.add(datos);
@@ -47,13 +48,13 @@ class _AccesoQueRechaza implements AccesoProveedorRepositorio {
       falla = null;
       throw f;
     }
-    return const RegistroConCelularResultado(
+    return const RegistroProveedorResultado(
       sesion: SesionProveedor(
         nombre: 'Carlos Mamani',
         usuario: '',
         rol: 'operador',
       ),
-      siguientePaso: null,
+      siguiente: null,
     );
   }
 

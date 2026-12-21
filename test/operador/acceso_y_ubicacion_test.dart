@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
@@ -39,7 +40,7 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   }
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroProveedorResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async {
     llamadas.add('registrar');
@@ -48,13 +49,13 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
       falla = null;
       throw f;
     }
-    return RegistroConCelularResultado(
+    return RegistroProveedorResultado(
       sesion: sesion = const SesionProveedor(
         nombre: 'Carlos Mamani',
         usuario: '',
         rol: 'proveedor',
       ),
-      siguientePaso: null,
+      siguiente: null,
     );
   }
 
