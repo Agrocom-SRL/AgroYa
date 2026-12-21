@@ -1,4 +1,4 @@
-import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/contenido_estado_cuenta.dart';
 
 /// Lo que el cliente aporta al estado de la cuenta (ADR 0060, fase 2): todo

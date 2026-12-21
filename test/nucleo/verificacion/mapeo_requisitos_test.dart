@@ -2,8 +2,8 @@
 // estado de la cuenta es la común de `nucleo` (ADR 0060, fase 2) y se prueba
 // en `test/nucleo/cuenta/puerta_aprobacion_test.dart`.
 
-import 'package:agroya/cliente/verificacion/data/mapeo_verificacion.dart';
-import 'package:agroya/cliente/verificacion/domain/verificacion.dart';
+import 'package:agroya/nucleo/verificacion/data/mapeo_verificacion.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> _requisitoSinSubir(String tipo) => {

@@ -1,11 +1,9 @@
-import 'dart:typed_data';
-
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 
-/// Los tipos de documento que se piden al operador (`POST
-/// /api/proveedores/documentos`): su selfie y las dos caras de su cédula de
-/// identidad, las tres obligatorias y siempre como foto.
+/// Los tipos de documento que se piden al operador (los `documentos_faltantes`
+/// de `GET /api/proveedores/mi`): su selfie y las dos caras de su cédula de
+/// identidad. Se suben por la verificación compartida (`/api/verificacion`).
 enum TipoDocumentoProveedor {
   selfie('selfie'),
   cedulaAnverso('cedula_anverso'),
@@ -27,41 +25,6 @@ enum TipoDocumentoProveedor {
     }
     return null;
   }
-}
-
-enum EstadoDocumentoEnviado {
-  enRevision,
-  aprobado,
-  rechazado,
-  vencido;
-
-  static EstadoDocumentoEnviado deCodigo(String? c) => switch (c) {
-    'aprobado' => aprobado,
-    'rechazado' => rechazado,
-    'vencido' => vencido,
-    _ => enRevision,
-  };
-}
-
-/// Un documento que el servidor ya recibió. El archivo no se descarga.
-class DocumentoEnviado {
-  const DocumentoEnviado({
-    required this.id,
-    required this.tipo,
-    required this.estado,
-    this.venceEn,
-    this.motivoRechazo,
-    this.siguientePaso,
-  });
-
-  final int id;
-  final TipoDocumentoProveedor tipo;
-  final EstadoDocumentoEnviado estado;
-  final DateTime? venceEn;
-  final String? motivoRechazo;
-
-  /// Lo que respondió la subida (`inicio`: ya no queda nada por subir).
-  final SiguientePasoProveedor? siguientePaso;
 }
 
 /// Interruptor manual de la cuenta (`ocupado` y `en_trabajo` no reciben avisos).
@@ -193,27 +156,11 @@ class EstadoCuentaProveedor {
   bool get aprobada => aprobacion == EstadoAprobacion.aprobado;
 }
 
-/// Un documento ya comprimido (<300 KB), solo en memoria hasta subirlo.
-class DocumentoPorSubir {
-  const DocumentoPorSubir({required this.tipo, required this.bytes});
-
-  final TipoDocumentoProveedor tipo;
-  final Uint8List bytes;
-}
-
-/// Estado de la cuenta del proveedor, sus documentos y su disponibilidad.
+/// Estado de la cuenta del proveedor y su disponibilidad.
 /// Requiere red: son trámites de alta y de operación en línea, sin outbox
 /// (ADR 0024).
 abstract interface class CuentaProveedorRepositorio {
   Future<EstadoCuentaProveedor> estado();
-
-  Future<List<DocumentoEnviado>> documentos(int proveedorId);
-
-  /// Sube un documento (HTTPS, multipart). Queda `en_revision`.
-  Future<DocumentoEnviado> subirDocumento(
-    int proveedorId,
-    DocumentoPorSubir documento,
-  );
 
   /// Tras un rechazo, vuelve a la cola de revisión.
   Future<void> reenviarARevision();

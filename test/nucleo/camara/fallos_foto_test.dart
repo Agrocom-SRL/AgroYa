@@ -12,9 +12,6 @@ import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/alta_dron_cubit.dart';
-import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
-import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,71 +81,6 @@ void main() {
         throwsA(isA<FotoNoProcesable>()),
       );
     });
-  });
-
-  group('DocumentosCubit', () {
-    Future<DocumentosCubit> crear(SelectorImagen selector) async {
-      final cubit = DocumentosCubit(
-        CuentaProveedorDemo(),
-        preparadorDePrueba(selector),
-        _l10n,
-      );
-      await cubit.cargar();
-      return cubit;
-    }
-
-    test('tomar con un PlatformException muestra el aviso', () async {
-      final cubit = await crear(
-        _SelectorQueFalla(FotoNoProcesable(PlatformException(code: 'boom'))),
-      );
-      final foto = await cubit.tomar(
-        TipoDocumentoProveedor.selfie,
-        alDenegar: () => fail('no era un permiso'),
-      );
-      expect(foto, isNull);
-      expect(cubit.state.aviso, _l10n.fotoNoProcesable);
-      await cubit.close();
-    });
-
-    test('tomar con una excepción cualquiera muestra el aviso', () async {
-      final cubit = await crear(_SelectorQueFalla(StateError('nativo')));
-      final foto = await cubit.tomar(
-        TipoDocumentoProveedor.cedulaAnverso,
-        alDenegar: () {},
-      );
-      expect(foto, isNull);
-      expect(cubit.state.aviso, _l10n.fotoNoProcesable);
-      await cubit.close();
-    });
-
-    test(
-      'enviar con una excepción inesperada deja error y reintento',
-      () async {
-        final repo = CuentaProveedorDemo()
-          ..fallaProximaSubida = StateError('x');
-        final cubit = DocumentosCubit(repo, preparadorDePrueba(), _l10n);
-        await cubit.cargar();
-        await cubit.enviar(
-          DocumentoPorSubir(
-            tipo: TipoDocumentoProveedor.selfie,
-            bytes: fotoDePrueba,
-          ),
-        );
-        final item = cubit.state.items.firstWhere(
-          (i) => i.tipo == TipoDocumentoProveedor.selfie,
-        );
-        expect(item.etapa, EtapaDocumento.errorEnvio);
-        expect(item.mensaje, _l10n.documentosErrorEnvio);
-        await cubit.reintentar(TipoDocumentoProveedor.selfie);
-        expect(
-          cubit.state.items
-              .firstWhere((i) => i.tipo == TipoDocumentoProveedor.selfie)
-              .etapa,
-          EtapaDocumento.enRevision,
-        );
-        await cubit.close();
-      },
-    );
   });
 
   group('AltaDronCubit', () {

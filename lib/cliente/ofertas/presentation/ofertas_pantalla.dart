@@ -23,7 +23,7 @@ import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
 import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
-import '../../verificacion/presentation/boton_verificar_identidad.dart';
+import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';

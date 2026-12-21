@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/cliente/solicitudes/presentation/abrir_solicitud.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
-import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/datos/presentation/abrir_datos_personales.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_avisos_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';

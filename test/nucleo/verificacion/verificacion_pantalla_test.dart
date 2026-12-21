@@ -7,12 +7,12 @@
 import 'dart:typed_data';
 
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
-import 'package:agroya/cliente/verificacion/data/verificacion_demo.dart';
-import 'package:agroya/cliente/verificacion/domain/verificacion.dart';
-import 'package:agroya/cliente/verificacion/domain/verificacion_repositorio.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_demo.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion_repositorio.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
-import 'package:agroya/cliente/verificacion/presentation/verificacion_cubit.dart';
-import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_cubit.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
