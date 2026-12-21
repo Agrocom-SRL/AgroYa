@@ -277,9 +277,9 @@ void main() {
         );
         expect(File('ios/Runner/Sonidos/${c.sonidoIos}').existsSync(), isTrue);
         expect(
-          File('ios/Runner.xcodeproj/project.pbxproj')
-              .readAsStringSync()
-              .contains('${c.sonidoIos} in Resources'),
+          File(
+            'ios/Runner.xcodeproj/project.pbxproj',
+          ).readAsStringSync().contains('${c.sonidoIos} in Resources'),
           isTrue,
           reason: '${c.sonidoIos} no está en el target Runner',
         );
@@ -288,13 +288,15 @@ void main() {
 
     test('la alarma solo se empaqueta en el operador', () {
       expect(
-        File('android/app/src/operador/res/raw/agroya_nueva_solicitud.wav')
-            .existsSync(),
+        File(
+          'android/app/src/operador/res/raw/agroya_nueva_solicitud.wav',
+        ).existsSync(),
         isTrue,
       );
       expect(
-        File('android/app/src/main/res/raw/agroya_nueva_solicitud.wav')
-            .existsSync(),
+        File(
+          'android/app/src/main/res/raw/agroya_nueva_solicitud.wav',
+        ).existsSync(),
         isFalse,
       );
     });
