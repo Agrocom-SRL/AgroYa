@@ -411,6 +411,25 @@ void main() {
       expect(cubit.state.motivoUrgencia, isNull);
     });
 
+    test('la disposición de los lotes viaja si se eligió', () async {
+      await completarHastaPrecio(cubit);
+      cubit
+        ..elegirDisposicionLotes(DisposicionLotes.separados)
+        ..elegirDisposicionLotes(DisposicionLotes.distantes)
+        ..cambiarPrecio('120');
+      expect(cubit.state.disposicionLotes, DisposicionLotes.distantes);
+      await cubit.avanzar();
+      final enviada = repo.enviadas.single;
+      expect(enviada.disposicionLotes, DisposicionLotes.distantes);
+    });
+
+    test('tocar la disposición elegida la quita', () async {
+      await cubit.cargar();
+      cubit.elegirDisposicionLotes(DisposicionLotes.continuos);
+      cubit.elegirDisposicionLotes(DisposicionLotes.continuos);
+      expect(cubit.state.disposicionLotes, isNull);
+    });
+
     test('se envía urgente con su fecha límite y su motivo', () async {
       await completarHastaPrecio(cubit, urgente: true);
       cubit
