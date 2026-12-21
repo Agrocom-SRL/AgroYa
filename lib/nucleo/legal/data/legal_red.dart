@@ -1,6 +1,7 @@
 import '../../api/api_client.dart';
 import '../../api/api_excepcion.dart';
 import '../domain/legal.dart';
+import 'cache_documentos_legales_preferencias.dart';
 
 /// Traduce las respuestas de la API sobre las versiones legales: el cuerpo de
 /// `GET /api/legal/vigentes` y el `422 version_legal_desactualizada` del
@@ -57,6 +58,70 @@ abstract final class MapeoLegal {
     return pendiente.vacio ? null : pendiente;
   }
 
+  /// El cuerpo de `GET /api/legal/documentos/{clave}` (esquema
+  /// `DocumentoLegal`): `null` si no trae clave, versión y un título.
+  static TextoLegal? texto(Object? cuerpo) {
+    if (cuerpo is! Map) return null;
+    final clave = cuerpo['clave'];
+    final version = cuerpo['version'];
+    final contenido = cuerpo['contenido'];
+    if (clave is! String || version is! String || version.isEmpty) {
+      return null;
+    }
+    if (contenido is! Map) return null;
+    final titulo = contenido['titulo'];
+    if (titulo is! String || titulo.trim().isEmpty) return null;
+    final secciones = contenido['secciones'];
+    final desde = cuerpo['vigente_desde'];
+    return TextoLegal(
+      clave: clave,
+      version: version,
+      vigenteDesde: desde is String ? desde : null,
+      titulo: titulo.trim(),
+      introduccion: _textos(contenido['introduccion']),
+      secciones: [
+        if (secciones is List)
+          for (final s in secciones)
+            if (s is Map) _seccion(s),
+      ].whereType<SeccionLegal>().toList(),
+    );
+  }
+
+  /// El mapa de `GET /api/legal/documentos` (clave => documento); omite lo
+  /// que no se pudo leer.
+  static Map<String, TextoLegal> documentos(Object? cuerpo) {
+    if (cuerpo is! Map) return const {};
+    return {
+      for (final entrada in cuerpo.entries)
+        '${entrada.key}': ?texto(entrada.value),
+    };
+  }
+
+  static SeccionLegal? _seccion(Map<dynamic, dynamic> s) {
+    final titulo = s['titulo'];
+    final seccion = SeccionLegal(
+      titulo: titulo is String && titulo.trim().isNotEmpty
+          ? titulo.trim()
+          : null,
+      parrafos: _textos(s['parrafos']),
+      items: _textos(s['items']),
+    );
+    return seccion.titulo == null &&
+            seccion.parrafos.isEmpty &&
+            seccion.items.isEmpty
+        ? null
+        : seccion;
+  }
+
+  /// Un texto o una lista de textos; descarta vacíos y lo que no es texto.
+  static List<String> _textos(Object? valor) {
+    final lista = valor is List ? valor : [valor];
+    return [
+      for (final v in lista)
+        if (v is String && v.trim().isNotEmpty) v.trim(),
+    ];
+  }
+
   static DocumentoLegal? _documento(Object? valor) {
     if (valor is! Map) return null;
     final version = valor['version'];
@@ -72,10 +137,56 @@ abstract final class MapeoLegal {
 }
 
 /// `GET /api/legal/vigentes` contra la API. Es pública: no necesita sesión.
-class LegalRed implements LegalRepositorio, ReaceptacionLegalRepositorio {
-  LegalRed(this._api);
+class LegalRed
+    implements
+        LegalRepositorio,
+        ReaceptacionLegalRepositorio,
+        DocumentosLegalesRepositorio {
+  LegalRed(this._api, {CacheDocumentosLegales? cache})
+    : _cache = cache ?? CacheDocumentosLegalesPreferencias();
 
   final ApiClient _api;
+  final CacheDocumentosLegales _cache;
+
+  /// `GET /api/legal/documentos/{clave}`. Guarda el cuerpo para mostrarlo
+  /// sin conexión; sin red (o con un error del servidor) devuelve lo último
+  /// guardado, y si no hay nada lanza [LegalExcepcion].
+  @override
+  Future<TextoLegal> documento(String clave) async {
+    try {
+      final r = await _api.get(
+        '/api/legal/documentos/${Uri.encodeComponent(clave)}',
+      );
+      final texto = MapeoLegal.texto(r.data);
+      if (texto == null) {
+        throw const LegalExcepcion(MotivoFalloLegal.desconocido);
+      }
+      try {
+        await _cache.guardar(clave, r.data as Object);
+      } on Object {
+        // Sin cache el documento se muestra igual.
+      }
+      return texto;
+    } on ApiExcepcionRed {
+      return _desdeCache(clave, MotivoFalloLegal.sinConexion);
+    } on ApiExcepcion {
+      return _desdeCache(clave, MotivoFalloLegal.desconocido);
+    } on LegalExcepcion catch (e) {
+      return _desdeCache(clave, e.motivo);
+    }
+  }
+
+  Future<TextoLegal> _desdeCache(String clave, MotivoFalloLegal motivo) async {
+    Object? guardado;
+    try {
+      guardado = await _cache.leer(clave);
+    } on Object {
+      guardado = null;
+    }
+    final texto = MapeoLegal.texto(guardado);
+    if (texto == null) throw LegalExcepcion(motivo);
+    return texto.comoCache();
+  }
 
   @override
   Future<VersionesLegales> vigentes() async {

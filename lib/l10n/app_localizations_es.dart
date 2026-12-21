@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -804,6 +805,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroLegalReintentar => 'Reintentar';
+
+  @override
+  String get documentoLegalCargando => 'Cargando el documento';
+
+  @override
+  String get documentoLegalSinConexion =>
+      'Sin conexión no podemos mostrar este documento. Conéctate a internet y vuelve a intentarlo.';
+
+  @override
+  String get documentoLegalError =>
+      'No pudimos cargar el documento. Vuelve a intentarlo.';
+
+  @override
+  String get documentoLegalDesdeCache =>
+      'Sin conexión: ves la última versión guardada en tu teléfono. Conéctate para ver si hay una más reciente.';
 
   @override
   String get reaceptacionTitulo => 'Actualizamos los términos';

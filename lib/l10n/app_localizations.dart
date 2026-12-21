@@ -1444,6 +1444,30 @@ abstract class AppLocalizations {
   /// **'Reintentar'**
   String get registroLegalReintentar;
 
+  /// No description provided for @documentoLegalCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el documento'**
+  String get documentoLegalCargando;
+
+  /// No description provided for @documentoLegalSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión no podemos mostrar este documento. Conéctate a internet y vuelve a intentarlo.'**
+  String get documentoLegalSinConexion;
+
+  /// No description provided for @documentoLegalError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar el documento. Vuelve a intentarlo.'**
+  String get documentoLegalError;
+
+  /// No description provided for @documentoLegalDesdeCache.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: ves la última versión guardada en tu teléfono. Conéctate para ver si hay una más reciente.'**
+  String get documentoLegalDesdeCache;
+
   /// No description provided for @reaceptacionTitulo.
   ///
   /// In es, this message translates to:

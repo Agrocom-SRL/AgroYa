@@ -34,18 +34,20 @@ class ReaceptacionLegalPantalla extends StatelessWidget {
     final pendiente = estado.pendiente;
     final aceptando = estado.fase == FaseReaceptacion.aceptando;
     final falla = estado.falla;
-    final documentos = <(String, DocumentoLegal, Key)>[
+    final documentos = <(String, DocumentoLegal, Key, String)>[
       if (pendiente?.terminos != null)
         (
           l10n.registroLegalTerminos,
           pendiente!.terminos!,
           const Key('reaceptacion-terminos'),
+          ClavesLegales.terminos,
         ),
       if (pendiente?.privacidad != null)
         (
           l10n.registroLegalPrivacidad,
           pendiente!.privacidad!,
           const Key('reaceptacion-privacidad'),
+          ClavesLegales.privacidad,
         ),
     ];
     return PopScope(
@@ -74,7 +76,8 @@ class ReaceptacionLegalPantalla extends StatelessWidget {
               ),
             ],
             const SizedBox(height: EspaciadoCampo.l),
-            for (final (titulo, documento, clave) in documentos) ...[
+            for (final (titulo, documento, clave, claveLegal)
+                in documentos) ...[
               _FilaDocumento(
                 key: clave,
                 titulo: titulo,
@@ -83,6 +86,7 @@ class ReaceptacionLegalPantalla extends StatelessWidget {
                   context,
                   titulo: titulo,
                   documento: documento,
+                  clave: claveLegal,
                 ),
               ),
               const SizedBox(height: EspaciadoCampo.s),
