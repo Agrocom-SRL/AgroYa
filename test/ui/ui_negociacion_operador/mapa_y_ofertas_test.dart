@@ -160,14 +160,25 @@ void main() {
       await tester.pump();
     }
 
-    /// Desliza la franja de filtros hasta [texto] y lo toca.
-    Future<void> tocarFiltro(WidgetTester tester, String texto) async {
+    /// Lleva la franja de filtros al principio y la desliza hasta [texto].
+    Future<void> verFiltro(WidgetTester tester, String texto) async {
+      final franja = find.descendant(
+        of: find.byKey(const ValueKey('mercado-filtros')),
+        matching: find.byType(Scrollable),
+      );
+      tester.state<ScrollableState>(franja.first).position.jumpTo(0);
+      await tester.pump();
       await tester.dragUntilVisible(
         chip(texto),
         find.byKey(const ValueKey('mercado-filtros')),
         const Offset(-200, 0),
       );
       await tester.pump();
+    }
+
+    /// Desliza la franja de filtros hasta [texto] y lo toca.
+    Future<void> tocarFiltro(WidgetTester tester, String texto) async {
+      await verFiltro(tester, texto);
       await tester.tap(chip(texto));
       await esperar(tester);
     }
@@ -467,6 +478,7 @@ void main() {
         'Vence hoy',
         'Valles',
       ]) {
+        await verFiltro(tester, f);
         expect(chip(f), findsOneWidget, reason: f);
       }
       // La de Warnes vence hoy y lo dice con una pastilla.
@@ -634,8 +646,7 @@ void main() {
 
     testWidgets('«Vence hoy» deja solo lo que vence hoy', (tester) async {
       await abrir(tester);
-      await tester.tap(chip('Vence hoy'));
-      await esperar(tester);
+      await tocarFiltro(tester, 'Vence hoy');
       expect(tarjeta(1), findsOneWidget);
       expect(tarjeta(6), findsNothing);
     });
@@ -765,7 +776,7 @@ void main() {
                           .widget<DecoratedBox>(
                             find
                                 .ancestor(
-                                  of: chip('Vence hoy'),
+                                  of: chip('Urgente'),
                                   matching: find.byWidgetPredicate(
                                     (w) =>
                                         w is DecoratedBox &&
@@ -794,7 +805,7 @@ void main() {
     ) async {
       await abrir(tester);
       final chipDeco = find.ancestor(
-        of: chip('Vence hoy'),
+        of: chip('Urgente'),
         matching: find.byWidgetPredicate(
           (w) => w is DecoratedBox && w.decoration is ShapeDecoration,
         ),
@@ -806,7 +817,7 @@ void main() {
               as StadiumBorder;
       expect(forma.side.color, paleta(tester).borde);
       expect(forma.side.width, 1);
-      await tester.tap(chip('Vence hoy'));
+      await tester.tap(chip('Urgente'));
       await esperar(tester);
       final activo =
           (tester.widget<DecoratedBox>(chipDeco.first).decoration
