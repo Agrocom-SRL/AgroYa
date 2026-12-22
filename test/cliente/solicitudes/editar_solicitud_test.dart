@@ -37,7 +37,7 @@ Solicitud _solicitud({
   String? disposicion,
 }) => MapeoSolicitud.solicitud({
   ...solicitudJson(id: 7, estado: estado),
-  if (disposicion != null) 'disposicion_lotes': disposicion,
+  'disposicion_lotes': ?disposicion,
   if (fecha != null) 'ventana_desde': _dia(fecha),
   if (fecha != null) 'ventana_hasta': _dia(fecha),
   'acciones': {
