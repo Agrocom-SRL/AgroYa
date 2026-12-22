@@ -6392,12 +6392,6 @@ abstract class AppLocalizations {
   /// **'Motivo'**
   String get contratoMotivo;
 
-  /// No description provided for @contratoMotivoAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuéntale al cliente qué pasó, de {minimo} a {maximo} caracteres.'**
-  String contratoMotivoAyuda(int minimo, int maximo);
-
   /// No description provided for @contratoMotivoCorto.
   ///
   /// In es, this message translates to:
@@ -8086,7 +8080,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaBajaMotivoAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Entre 10 y 500 caracteres. Lo verá cada cliente.'**
+  /// **'Entre 10 y 500 caracteres. Lo verá el equipo de AgroYa, no los clientes.'**
   String get cuentaBajaMotivoAyuda;
 
   /// No description provided for @cuentaBajaConfirmar.
@@ -10793,12 +10787,6 @@ abstract class AppLocalizations {
   /// **'Motivo'**
   String get seguimientoRescindirMotivo;
 
-  /// No description provided for @seguimientoRescindirMotivoAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuéntale al operador por qué rescindes (10 a 500 caracteres).'**
-  String get seguimientoRescindirMotivoAyuda;
-
   /// No description provided for @seguimientoRescindirMotivoCorto.
   ///
   /// In es, this message translates to:
@@ -12145,7 +12133,7 @@ abstract class AppLocalizations {
   /// No description provided for @trabajoRescindirMotivoAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Cuéntale a la otra parte por qué rescindes (10 a 500 caracteres).'**
+  /// **'Cuéntale al equipo de AgroYa por qué rescindes (10 a 500 caracteres). La otra parte no lo verá.'**
   String get trabajoRescindirMotivoAyuda;
 
   /// No description provided for @trabajoRescindirSinRedDetalle.

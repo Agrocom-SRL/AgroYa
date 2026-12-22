@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3901,11 +3902,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contratoMotivo => 'Motivo';
 
   @override
-  String contratoMotivoAyuda(int minimo, int maximo) {
-    return 'Cuéntale al cliente qué pasó, de $minimo a $maximo caracteres.';
-  }
-
-  @override
   String contratoMotivoCorto(int minimo) {
     return 'Escribe al menos $minimo caracteres.';
   }
@@ -4991,7 +4987,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaBajaMotivoAyuda =>
-      'Entre 10 y 500 caracteres. Lo verá cada cliente.';
+      'Entre 10 y 500 caracteres. Lo verá el equipo de AgroYa, no los clientes.';
 
   @override
   String get cuentaBajaConfirmar => 'Confirmar la baja';
@@ -6681,10 +6677,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoRescindirMotivo => 'Motivo';
 
   @override
-  String get seguimientoRescindirMotivoAyuda =>
-      'Cuéntale al operador por qué rescindes (10 a 500 caracteres).';
-
-  @override
   String get seguimientoRescindirMotivoCorto =>
       'Escribe al menos 10 caracteres.';
 
@@ -7500,7 +7492,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trabajoRescindirMotivoAyuda =>
-      'Cuéntale a la otra parte por qué rescindes (10 a 500 caracteres).';
+      'Cuéntale al equipo de AgroYa por qué rescindes (10 a 500 caracteres). La otra parte no lo verá.';
 
   @override
   String get trabajoRescindirSinRedDetalle =>
