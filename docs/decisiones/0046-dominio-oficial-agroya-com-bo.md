@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-15 · **Decide:** el dueño · **Contraparte:** ADR 0084 de `agroya-web` (`docs/decisiones/`, dominio oficial de producción) · **Sustituye:** el dominio `drones.agrocom.com.bo` que figuraba en `config/env.produccion.json.example`, en los metadatos de las tiendas y en `docs/seguridad/` · **Precisa:** ADR 0004 (el valor de producción de `API_BASE_URL`) y ADR 0034 (los secrets de los environments de release).
 
+> **Enmienda (2026-12-22, el dueño):** el servidor de producción es **`app.agroya.com.bo`**. Donde este ADR dice `agroya.com.bo` como dirección de la API, del canal en vivo o de las páginas legales y de soporte, se lee `app.agroya.com.bo`: `API_BASE_URL=https://app.agroya.com.bo`, `REVERB_HOST=app.agroya.com.bo`, `https://app.agroya.com.bo/privacidad`. El dominio raíz es otro sitio y responde 404 en esas rutas.
+
 ## Contexto
 
 Las apps apuntaban en producción a `drones.agrocom.com.bo`, un subdominio del sitio de la empresa. El 2026-12-15 el dueño decidió que el producto tiene dominio propio: **`agroya.com.bo`**. La API, el panel, el canal en vivo y las páginas legales se sirven desde ese mismo dominio (ADR 0084 de `agroya-web`). El contrato de API no cambia de forma: `docs/api/openapi.yaml` declara `servers.url: /` y solo cambian sus `example` de URL.

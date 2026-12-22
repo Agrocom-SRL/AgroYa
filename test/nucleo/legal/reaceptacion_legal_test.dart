@@ -37,10 +37,13 @@ Object? _respuesta(String nombre) =>
 /// `LegalPendiente`): versiones y direcciones del propio YAML.
 const _sesionPendiente = {
   'legal_pendiente': {
-    'terminos': {'version': '2026-6', 'url': 'https://agroya.com.bo/terminos'},
+    'terminos': {
+      'version': '2026-6',
+      'url': 'https://app.agroya.com.bo/terminos',
+    },
     'privacidad': {
       'version': '2026-7',
-      'url': 'https://agroya.com.bo/privacidad',
+      'url': 'https://app.agroya.com.bo/privacidad',
     },
   },
 };
@@ -86,7 +89,7 @@ void main() {
       expect(MapeoLegal.pendiente(_sesionPendiente), isNotNull);
       final p = MapeoLegal.pendiente(_sesionPendiente)!;
       expect(p.terminos!.version, '2026-6');
-      expect(p.privacidad!.url, 'https://agroya.com.bo/privacidad');
+      expect(p.privacidad!.url, 'https://app.agroya.com.bo/privacidad');
     });
 
     test('con un solo documento pendiente trae solo ese', () {

@@ -31,5 +31,5 @@ ANTES DE DESCARGAR
 • Puedes reportar o bloquear a la otra parte desde el chat, y eliminar tu cuenta desde Perfil, Privacidad y datos.
 
 AgroYa es un servicio de Agrocom, Santa Cruz de la Sierra, Bolivia.
-Soporte: https://agroya.com.bo/soporte
-Privacidad: https://agroya.com.bo/privacidad
+Soporte: https://app.agroya.com.bo/soporte
+Privacidad: https://app.agroya.com.bo/privacidad

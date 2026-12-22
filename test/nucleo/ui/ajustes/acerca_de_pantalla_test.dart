@@ -131,12 +131,12 @@ void main() {
     (
       'acerca-terminos',
       'Términos y condiciones',
-      'https://agroya.com.bo/terminos',
+      'https://app.agroya.com.bo/terminos',
     ),
     (
       'acerca-privacidad',
       'Política de privacidad',
-      'https://agroya.com.bo/privacidad',
+      'https://app.agroya.com.bo/privacidad',
     ),
   ]) {
     testWidgets('«$titulo» abre la hoja con la dirección vigente', (t) async {
