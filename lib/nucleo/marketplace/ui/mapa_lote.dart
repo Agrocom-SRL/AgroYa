@@ -26,7 +26,9 @@ class MapaLote extends StatelessWidget {
 
   final List<Lote> lotes;
 
-  /// Propiedad resaltada con el acento; el resto va atenuada.
+  /// Propiedad elegida: su pin va en el rojo de ubicación
+  /// (`paleta.pinUbicacion`) y más grande; el resto, en ámbar. Sin elegida,
+  /// todos los pines van en `pinUbicacion`.
   final Lote? seleccionado;
   final bool interactivo;
 
