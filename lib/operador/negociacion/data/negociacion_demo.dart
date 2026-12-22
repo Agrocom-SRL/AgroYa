@@ -177,6 +177,7 @@ class AlmacenNegociacionDemo {
     bool accesoDificil = false,
     String? disposicionLotes,
     Duration vence = const Duration(days: 6),
+    int? diasRestantes,
   }) => SolicitudAbierta(
     id: id,
     centro: centro,
@@ -199,6 +200,10 @@ class AlmacenNegociacionDemo {
     accesoDificil: accesoDificil,
     referenciasAcceso: 'Camino vecinal a 3 km de la ruta principal.',
     disposicionLotes: disposicionLotes,
+    // Urgente es la que trae fecha límite: así el filtro «Urgente» muestra
+    // algo en modo demo.
+    urgente: diasRestantes != null,
+    diasRestantes: diasRestantes,
   );
 
   static List<SolicitudAbierta> _sembrar(DateTime ahora) => [
@@ -238,6 +243,7 @@ class AlmacenNegociacionDemo {
       centro: const GeoPunto(-18.49, -64.08),
       ahora: ahora,
       accesoDificil: true,
+      diasRestantes: 3,
       observaciones: 'Terreno con pendiente. Acceso por camino de ripio.',
       disposicionLotes: 'distantes',
     ),
@@ -274,6 +280,7 @@ class AlmacenNegociacionDemo {
       precio: '118',
       centro: const GeoPunto(-17.846, -60.74),
       ahora: ahora,
+      diasRestantes: 1,
     ),
   ];
 }
