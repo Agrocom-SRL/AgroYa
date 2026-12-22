@@ -271,6 +271,10 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                               estado.filtros,
                               l10n,
                             ),
+                            filtrado:
+                                estado.filtros.hayFiltros ||
+                                _soloHoy ||
+                                _consulta.text.trim().isNotEmpty,
                             alVerTodas: _verTodas,
                             saludo: _Saludo(
                               ahora: _ahora,
@@ -305,6 +309,7 @@ class _MapaConLista extends StatefulWidget {
     required this.alAbrir,
     this.filtros,
     this.filtrosActivos = const [],
+    this.filtrado = false,
     this.alVerTodas,
     this.saludo,
     super.key,
@@ -323,6 +328,11 @@ class _MapaConLista extends StatefulWidget {
   /// Etiquetas de los filtros rápidos activos y cómo quitarlos, para el
   /// estado vacío.
   final List<String> filtrosActivos;
+
+  /// Si hay filtros o búsqueda acotando la lista: con la lista vacía el
+  /// encabezado dice «0 solicitudes con estos filtros» y no que no hay
+  /// solicitudes abiertas; con resultados sigue contando las abiertas.
+  final bool filtrado;
   final VoidCallback? alVerTodas;
 
   /// Saludo por hora sobre el mapa.
@@ -378,7 +388,9 @@ class _MapaConListaState extends State<_MapaConLista> {
     ].firstOrNull;
     return MapaConHojaCampo(
       controlador: _hoja,
-      titulo: l10n.operadorMercadoAbiertas(widget.visibles.length),
+      titulo: widget.filtrado && widget.visibles.isEmpty
+          ? l10n.operadorMercadoConFiltros(widget.visibles.length)
+          : l10n.operadorMercadoAbiertas(widget.visibles.length),
       // Como Apple Maps: controles chicos y translúcidos (el área de toque
       // sigue siendo la del operador) y tres alturas de hoja, la mínima con el
       // mapa casi entero a la vista.

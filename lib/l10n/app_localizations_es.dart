@@ -5885,6 +5885,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String operadorMercadoConFiltros(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad solicitudes con estos filtros',
+      one: '1 solicitud con estos filtros',
+      zero: '0 solicitudes con estos filtros',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String operadorMercadoPinGrupo(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,

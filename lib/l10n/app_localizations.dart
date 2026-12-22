@@ -9521,6 +9521,12 @@ abstract class AppLocalizations {
   /// **'{cantidad, plural, =0{Sin solicitudes abiertas} =1{1 solicitud abierta} other{{cantidad} solicitudes abiertas}}'**
   String operadorMercadoAbiertas(int cantidad);
 
+  /// No description provided for @operadorMercadoConFiltros.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =0{0 solicitudes con estos filtros} =1{1 solicitud con estos filtros} other{{cantidad} solicitudes con estos filtros}}'**
+  String operadorMercadoConFiltros(int cantidad);
+
   /// No description provided for @operadorMercadoPinGrupo.
   ///
   /// In es, this message translates to:
