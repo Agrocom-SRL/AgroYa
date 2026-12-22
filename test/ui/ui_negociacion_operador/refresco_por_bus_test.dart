@@ -51,7 +51,10 @@ class _MercadoContado extends MercadoDemo {
   bool ausente = false;
 
   @override
-  Future<PaginaSolicitudes> solicitudes(FiltrosMapa filtros, {String? cursor}) {
+  Future<PaginaSolicitudesAbiertas> solicitudes(
+    FiltrosMapa filtros, {
+    String? cursor,
+  }) {
     lecturas++;
     return super.solicitudes(filtros, cursor: cursor);
   }

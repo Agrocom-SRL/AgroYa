@@ -8,7 +8,10 @@ import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 /// (ADR 0016).
 abstract interface class MercadoRepositorio {
   /// Solicitudes `abierta` y `con_ofertas` que cumplen los filtros.
-  Future<PaginaSolicitudes> solicitudes(FiltrosMapa filtros, {String? cursor});
+  Future<PaginaSolicitudesAbiertas> solicitudes(
+    FiltrosMapa filtros, {
+    String? cursor,
+  });
 
   /// El detalle previo a ofertar: lotes, estado del terreno, cultivo y
   /// observaciones.

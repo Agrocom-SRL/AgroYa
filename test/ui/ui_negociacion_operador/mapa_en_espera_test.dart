@@ -27,7 +27,10 @@ class _Rechaza extends MercadoDemo {
   _Rechaza(super.almacen);
 
   @override
-  Future<PaginaSolicitudes> solicitudes(FiltrosMapa filtros, {String? cursor}) {
+  Future<PaginaSolicitudesAbiertas> solicitudes(
+    FiltrosMapa filtros, {
+    String? cursor,
+  }) {
     throw const OperacionRechazada(
       'Tu cuenta está en espera.',
       codigo: 403,

@@ -317,7 +317,7 @@ class MercadoDemo implements MercadoRepositorio {
   final AlmacenNegociacionDemo _a;
 
   @override
-  Future<PaginaSolicitudes> solicitudes(
+  Future<PaginaSolicitudesAbiertas> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
   }) => _conRed(_a, () async {
@@ -335,7 +335,7 @@ class MercadoDemo implements MercadoRepositorio {
       case OrdenMapa.reciente:
         break;
     }
-    return PaginaSolicitudes(solicitudes: lista);
+    return PaginaSolicitudesAbiertas(solicitudes: lista);
   });
 
   @override

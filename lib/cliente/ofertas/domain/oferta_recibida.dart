@@ -1,31 +1,22 @@
 import 'package:decimal/decimal.dart';
 
+import 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
+
 import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 
-/// Quién escribió una oferta. En cada ronda alterna: el operador abre y el
-/// cliente responde.
-enum AutorOferta { proveedor, cliente }
+export 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
 
-enum EstadoOferta {
-  vigente('Vigente'),
-  aceptada('Aceptada'),
-  reemplazada('Contraofertada'),
-  rechazada('Rechazada'),
-  retirada('Retirada'),
-  vencida('Vencida'),
-  cerrada('Cerrada');
-
-  const EstadoOferta(this.etiqueta);
-  final String etiqueta;
-
-  static EstadoOferta desdeApi(String? valor) => switch (valor) {
-    'aceptada' => aceptada,
-    'reemplazada' => reemplazada,
-    'rechazada' => rechazada,
-    'retirada' => retirada,
-    'vencida' => vencida,
-    'cerrada' => cerrada,
-    _ => vigente,
+/// Texto del estado de una oferta como lo lee el cliente: una oferta que el
+/// cliente respondió con otra figura como «Contraofertada».
+extension EtiquetaEstadoOfertaCliente on EstadoOferta {
+  String get etiqueta => switch (this) {
+    EstadoOferta.vigente => 'Vigente',
+    EstadoOferta.aceptada => 'Aceptada',
+    EstadoOferta.reemplazada => 'Contraofertada',
+    EstadoOferta.rechazada => 'Rechazada',
+    EstadoOferta.retirada => 'Retirada',
+    EstadoOferta.vencida => 'Vencida',
+    EstadoOferta.cerrada => 'Cerrada',
   };
 }
 

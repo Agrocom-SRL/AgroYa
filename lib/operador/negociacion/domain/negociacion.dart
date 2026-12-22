@@ -1,7 +1,10 @@
 import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
+
+export 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
 
 /// Macrorregiones de Santa Cruz que el mercado distingue para decidir a
 /// dónde ir (los valles frente a la Chiquitania).
@@ -264,22 +267,17 @@ class FiltrosMapa {
 
 enum TipoOferta { aceptaPropuesta, contraoferta }
 
-enum AutorOferta { proveedor, cliente }
-
-enum EstadoOferta {
-  vigente('Vigente', activa: true),
-  aceptada('Aceptada', activa: false),
-  reemplazada('Respondida', activa: false),
-  rechazada('Rechazada', activa: false),
-  retirada('Retirada', activa: false),
-  vencida('Vencida', activa: false),
-  cerrada('Cerrada', activa: false);
-
-  const EstadoOferta(this.etiqueta, {required this.activa});
-  final String etiqueta;
-
-  /// Solo una oferta vigente admite responder.
-  final bool activa;
+/// Texto del estado de una oferta como lo lee el operador.
+extension EtiquetaEstadoOferta on EstadoOferta {
+  String get etiqueta => switch (this) {
+    EstadoOferta.vigente => 'Vigente',
+    EstadoOferta.aceptada => 'Aceptada',
+    EstadoOferta.reemplazada => 'Respondida',
+    EstadoOferta.rechazada => 'Rechazada',
+    EstadoOferta.retirada => 'Retirada',
+    EstadoOferta.vencida => 'Vencida',
+    EstadoOferta.cerrada => 'Cerrada',
+  };
 }
 
 /// Una oferta o contraoferta de la negociación. La app no replica las reglas
@@ -356,9 +354,14 @@ class OfertaNegociada {
   }
 }
 
-/// Resultado de leer el mapa: la página y el cursor de la siguiente.
-class PaginaSolicitudes {
-  const PaginaSolicitudes({required this.solicitudes, this.siguienteCursor});
+/// Una página del mapa de solicitudes abiertas y el cursor de la siguiente.
+/// No es la página de «Mis solicitudes» del cliente: lista solicitudes
+/// abiertas de otros, con cursor y sin resumen.
+class PaginaSolicitudesAbiertas {
+  const PaginaSolicitudesAbiertas({
+    required this.solicitudes,
+    this.siguienteCursor,
+  });
 
   final List<SolicitudAbierta> solicitudes;
   final String? siguienteCursor;

@@ -16,18 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// privadas, declaradas a la vez en `lib/cliente` y en `lib/operador`.
 /// Nombre → rutas (relativas a `lib/`) que lo declaran.
 const _deudaClasesGemelas = <String, List<String>>{
-  'AutorOferta': [
-    'cliente/ofertas/domain/oferta_recibida.dart',
-    'operador/negociacion/domain/negociacion.dart',
-  ],
-  'EstadoOferta': [
-    'cliente/ofertas/domain/oferta_recibida.dart',
-    'operador/negociacion/domain/negociacion.dart',
-  ],
-  'PaginaSolicitudes': [
-    'cliente/solicitudes/domain/resumen_solicitudes.dart',
-    'operador/negociacion/domain/negociacion.dart',
-  ],
   'PantallaDestino': [
     'cliente/solicitudes/domain/destino_cliente.dart',
     'operador/negociacion/presentation/enrutador_operador.dart',

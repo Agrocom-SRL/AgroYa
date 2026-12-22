@@ -23,7 +23,7 @@ class _Rechaza extends MercadoDemo {
   final OperacionRechazada falla;
 
   @override
-  Future<PaginaSolicitudes> solicitudes(
+  Future<PaginaSolicitudesAbiertas> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
   }) => throw falla;
