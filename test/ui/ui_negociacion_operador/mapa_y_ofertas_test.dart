@@ -160,6 +160,29 @@ void main() {
       await tester.pump();
     }
 
+    /// Lleva la franja de filtros al principio y la desliza hasta [texto].
+    Future<void> verFiltro(WidgetTester tester, String texto) async {
+      final franja = find.descendant(
+        of: find.byKey(const ValueKey('mercado-filtros')),
+        matching: find.byType(Scrollable),
+      );
+      tester.state<ScrollableState>(franja.first).position.jumpTo(0);
+      await tester.pump();
+      await tester.dragUntilVisible(
+        chip(texto),
+        find.byKey(const ValueKey('mercado-filtros')),
+        const Offset(-200, 0),
+      );
+      await tester.pump();
+    }
+
+    /// Desliza la franja de filtros hasta [texto] y lo toca.
+    Future<void> tocarFiltro(WidgetTester tester, String texto) async {
+      await verFiltro(tester, texto);
+      await tester.tap(chip(texto));
+      await esperar(tester);
+    }
+
     PaletaCampo paleta(WidgetTester tester) =>
         tester.element(find.byType(MapaSolicitudes)).paleta;
 
@@ -378,9 +401,9 @@ void main() {
       expect(find.byKey(const ValueKey('mapa-acercar')), findsNothing);
       expect(find.byKey(const ValueKey('mapa-alejar')), findsNothing);
       // El chip de filtro se ve chico, pero se toca en todo el alto de 56.
-      await verEnHoja(tester, chip('Valles'));
+      await verEnHoja(tester, chip('Todos'));
       final toqueChip = find
-          .ancestor(of: chip('Valles'), matching: find.byType(GestureDetector))
+          .ancestor(of: chip('Todos'), matching: find.byType(GestureDetector))
           .first;
       expect(tester.getSize(toqueChip).height, greaterThanOrEqualTo(56));
     });
@@ -443,9 +466,21 @@ void main() {
     ) async {
       await abrir(tester);
       expect(find.textContaining('Bs 121/ha'), findsWidgets);
-      expect(chip('+50 ha'), findsOneWidget);
-      expect(chip('Vence hoy'), findsOneWidget);
-      expect(chip('Valles'), findsOneWidget);
+      for (final f in [
+        'Todos',
+        'Urgente',
+        '-100 ha',
+        '-200 ha',
+        '+200 ha',
+        'Soya',
+        'Maíz',
+        'Potrero',
+        'Vence hoy',
+        'Valles',
+      ]) {
+        await verFiltro(tester, f);
+        expect(chip(f), findsOneWidget, reason: f);
+      }
       // La de Warnes vence hoy y lo dice con una pastilla.
       expect(
         find.descendant(of: tarjeta(1), matching: find.text('Vence hoy')),
@@ -575,18 +610,43 @@ void main() {
       tester,
     ) async {
       await abrir(tester);
-      await tester.tap(chip('Valles'));
-      await esperar(tester);
+      await tocarFiltro(tester, 'Valles');
       expect(find.textContaining('60 ha'), findsWidgets);
       expect(find.textContaining('250 ha'), findsNothing);
       await decodificarImagenes(tester);
       await golden(tester, 'mapa_filtrado_valles_412x915_x1');
     });
 
+    testWidgets('«+200 ha» deja solo las grandes y «Todos» las devuelve', (
+      tester,
+    ) async {
+      await abrir(tester);
+      await tocarFiltro(tester, '+200 ha');
+      expect(find.textContaining('250 ha'), findsWidgets);
+      expect(find.textContaining('90 ha'), findsNothing);
+      // Los tramos se excluyen: «-100 ha» reemplaza a «+200 ha».
+      await tocarFiltro(tester, '-100 ha');
+      expect(find.textContaining('90 ha'), findsWidgets);
+      expect(find.textContaining('250 ha'), findsNothing);
+      await tocarFiltro(tester, 'Todos');
+      expect(find.text('6 solicitudes abiertas'), findsOneWidget);
+    });
+
+    testWidgets('el cultivo deja solo las de ese cultivo', (tester) async {
+      await abrir(tester);
+      await tocarFiltro(tester, 'Maíz');
+      expect(find.text('1 solicitud abierta'), findsOneWidget);
+    });
+
+    testWidgets('«Urgente» deja solo las urgentes', (tester) async {
+      await abrir(tester);
+      await tocarFiltro(tester, 'Urgente');
+      expect(find.text('Sin solicitudes abiertas'), findsOneWidget);
+    });
+
     testWidgets('«Vence hoy» deja solo lo que vence hoy', (tester) async {
       await abrir(tester);
-      await tester.tap(chip('Vence hoy'));
-      await esperar(tester);
+      await tocarFiltro(tester, 'Vence hoy');
       expect(tarjeta(1), findsOneWidget);
       expect(tarjeta(6), findsNothing);
     });
@@ -716,7 +776,7 @@ void main() {
                           .widget<DecoratedBox>(
                             find
                                 .ancestor(
-                                  of: chip('Vence hoy'),
+                                  of: chip('Urgente'),
                                   matching: find.byWidgetPredicate(
                                     (w) =>
                                         w is DecoratedBox &&
@@ -745,7 +805,7 @@ void main() {
     ) async {
       await abrir(tester);
       final chipDeco = find.ancestor(
-        of: chip('Vence hoy'),
+        of: chip('Urgente'),
         matching: find.byWidgetPredicate(
           (w) => w is DecoratedBox && w.decoration is ShapeDecoration,
         ),
@@ -757,7 +817,7 @@ void main() {
               as StadiumBorder;
       expect(forma.side.color, paleta(tester).borde);
       expect(forma.side.width, 1);
-      await tester.tap(chip('Vence hoy'));
+      await tester.tap(chip('Urgente'));
       await esperar(tester);
       final activo =
           (tester.widget<DecoratedBox>(chipDeco.first).decoration

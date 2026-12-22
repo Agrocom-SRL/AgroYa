@@ -3199,10 +3199,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionBuscarUbicacion => 'Buscar lugar o cultivo';
 
   @override
-  String get proveedorNegociacion50Ha => '+50 ha';
+  String get proveedorNegociacionVenceHoy => 'Vence hoy';
 
   @override
-  String get proveedorNegociacionVenceHoy => 'Vence hoy';
+  String get operadorMercadoFiltroTodos => 'Todos';
+
+  @override
+  String get operadorMercadoFiltroUrgente => 'Urgente';
+
+  @override
+  String get operadorMercadoFiltroHasta100 => '-100 ha';
+
+  @override
+  String get operadorMercadoFiltroHasta200 => '-200 ha';
+
+  @override
+  String get operadorMercadoFiltroMas200 => '+200 ha';
+
+  @override
+  String get operadorMercadoFiltroSoya => 'Soya';
+
+  @override
+  String get operadorMercadoFiltroMaiz => 'Maíz';
+
+  @override
+  String get operadorMercadoFiltroPotrero => 'Potrero';
 
   @override
   String get proveedorNegociacionAbierta => 'Abierta';
@@ -3525,7 +3546,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionAbreUnaSolicitudMapa =>
-      'Abre una solicitud en el mapa y acepta el precio del cliente o propón el tuyo.';
+      'En Solicitudes, abre una y acepta el precio del cliente o propón el tuyo.';
 
   @override
   String get proveedorNegociacionTienesNegociacionesActivas =>
@@ -3533,7 +3554,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionCuandoOfertesMapaConversacion =>
-      'Cuando ofertes en el mapa, la conversación aparece aquí.';
+      'Cuando ofertes en Solicitudes, la conversación aparece aquí.';
 
   @override
   String get proveedorNegociacionAunGanasteNinguna => 'Aún no ganaste ninguna';
@@ -3596,7 +3617,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionYaNoDisponibleDetalle =>
-      'El cliente la cerró o se la dieron a otro operador. Puedes ver otras solicitudes en el mapa.';
+      'El cliente la cerró o se la dieron a otro operador. Puedes ver otras en Solicitudes.';
 
   @override
   String get proveedorNegociacionNegociacionConCliente =>

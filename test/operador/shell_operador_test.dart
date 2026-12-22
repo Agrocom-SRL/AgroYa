@@ -37,7 +37,24 @@ void main() {
     expect(find.byType(MapaSolicitudes), findsOneWidget);
     expect(find.text('Lista'), findsNothing);
     expect(find.text('Buscar lugar o cultivo'), findsOneWidget);
-    expect(find.text('Vence hoy'), findsWidgets);
+    // «Vence hoy» vive en la franja de filtros rápidos, que se desplaza en
+    // horizontal: se recorre hasta él y debe quedar visible.
+    final franja = find.byKey(const ValueKey('mercado-filtros'));
+    final venceHoy = find.descendant(
+      of: franja,
+      matching: find.text('Vence hoy'),
+    );
+    await tester.scrollUntilVisible(
+      venceHoy,
+      150,
+      scrollable: find.descendant(
+        of: franja,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(venceHoy);
+    await tester.pump();
+    expect(venceHoy.hitTestable(), findsOneWidget);
   });
 
   testWidgets('el avatar del saludo abre la pestaña del perfil', (

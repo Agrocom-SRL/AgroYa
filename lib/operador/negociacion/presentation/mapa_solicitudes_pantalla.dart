@@ -31,7 +31,7 @@ import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 
-/// El inicio del operador (pestaña «Mapa»): el mapa de solicitudes abiertas a
+/// El inicio del operador (pestaña «Solicitudes»): el mapa de solicitudes abiertas a
 /// pantalla completa, a sangre por detrás de la barra de estado, con un pin
 /// de precio por solicitud. Como en Apple Maps, encima flotan controles
 /// chicos y translúcidos (44 visibles, con el área de toque de guantes
@@ -123,6 +123,7 @@ class MapaSolicitudesVista extends StatefulWidget {
 class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   final _consulta = TextEditingController();
   bool _soloHoy = false;
+  bool _soloUrgente = false;
 
   /// Dónde está el operador, solo si lo pidió con «Usar mi ubicación». Vive en
   /// memoria de la pantalla: no se guarda ni se envía.
@@ -136,13 +137,17 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     super.dispose();
   }
 
-  /// Lo que se ve: lo cargado, acotado por la búsqueda y por «Vence hoy».
+  /// Lo que se ve: lo cargado, acotado por la búsqueda, «Vence hoy» y
+  /// «Urgente». El servidor no filtra por urgencia y su lista no trae
+  /// `urgente` (solo el detalle): una solicitud con `dias_restantes` también
+  /// lo es, porque el servidor solo los cuenta para las urgentes.
   List<SolicitudAbierta> _visibles(List<SolicitudAbierta> todas) {
     final q = _consulta.text.trim().toLowerCase();
     final ahora = _ahora;
     return [
       for (final s in todas)
         if ((!_soloHoy || venceHoy(s, ahora)) &&
+            (!_soloUrgente || s.urgente || s.diasRestantes != null) &&
             (q.isEmpty ||
                 [
                   s.lugar,
@@ -174,8 +179,20 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
       _FranjaFiltros(
         filtros: estado.filtros,
         soloHoy: _soloHoy,
+        soloUrgente: _soloUrgente,
         alCambiarHoy: () => setState(() => _soloHoy = !_soloHoy),
+        alCambiarUrgente: () => setState(() => _soloUrgente = !_soloUrgente),
         alCambiarFiltros: context.read<MapaSolicitudesCubit>().aplicarFiltros,
+        alVerTodos: () {
+          setState(() {
+            _soloHoy = false;
+            _soloUrgente = false;
+          });
+          final cubit = context.read<MapaSolicitudesCubit>();
+          if (cubit.state.filtros.hayFiltros) {
+            cubit.aplicarFiltros(FiltrosMapa(orden: cubit.state.filtros.orden));
+          }
+        },
       ),
     ],
   );
@@ -688,26 +705,61 @@ class _BusquedaState extends State<_Busqueda> {
   }
 }
 
-/// Filtros rápidos: lo que más se decide en el campo, de un toque.
+/// Tramo de hectáreas de los filtros rápidos: se elige uno a la vez.
+enum _TramoHectareas {
+  hasta100(null, 100),
+  hasta200(null, 200),
+  mas200(200, null);
+
+  const _TramoHectareas(this._min, this._max);
+  final int? _min;
+  final int? _max;
+
+  Decimal? get min => _min == null ? null : Decimal.fromInt(_min);
+  Decimal? get max => _max == null ? null : Decimal.fromInt(_max);
+
+  bool esDe(FiltrosMapa f) => f.hectareasMin == min && f.hectareasMax == max;
+
+  String etiqueta(AppLocalizations l10n) => switch (this) {
+    hasta100 => l10n.operadorMercadoFiltroHasta100,
+    hasta200 => l10n.operadorMercadoFiltroHasta200,
+    mas200 => l10n.operadorMercadoFiltroMas200,
+  };
+}
+
+String _etiquetaCultivo(CultivoFiltro c, AppLocalizations l10n) => switch (c) {
+  CultivoFiltro.soya => l10n.operadorMercadoFiltroSoya,
+  CultivoFiltro.maiz => l10n.operadorMercadoFiltroMaiz,
+  CultivoFiltro.potrero => l10n.operadorMercadoFiltroPotrero,
+};
+
+/// Filtros rápidos: lo que más se decide en el campo, de un toque. Las
+/// hectáreas, el cultivo y la región los filtra el servidor
+/// (`/api/solicitudes-abiertas`); «Urgente» y «Vence hoy», la pantalla sobre
+/// lo cargado. Todos se aplican al mapa y a la lista a la vez.
 class _FranjaFiltros extends StatelessWidget {
   const _FranjaFiltros({
     required this.filtros,
     required this.soloHoy,
+    required this.soloUrgente,
     required this.alCambiarHoy,
+    required this.alCambiarUrgente,
     required this.alCambiarFiltros,
+    required this.alVerTodos,
   });
 
   final FiltrosMapa filtros;
   final bool soloHoy;
+  final bool soloUrgente;
   final VoidCallback alCambiarHoy;
+  final VoidCallback alCambiarUrgente;
   final ValueChanged<FiltrosMapa> alCambiarFiltros;
-
-  static final _cincuenta = Decimal.fromInt(50);
+  final VoidCallback alVerTodos;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final grandes = filtros.hectareasMin == _cincuenta;
+    final todos = !filtros.hayFiltros && !soloHoy && !soloUrgente;
     final alto = ladoTactilOperador(context);
     // La fila crece con el texto ampliado en vez de cortar las etiquetas;
     // el chip se ve chico, pero su área de toque es la del operador.
@@ -726,20 +778,48 @@ class _FranjaFiltros extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         children: [
           _FiltroChip(
-            etiqueta: l10n.proveedorNegociacion50Ha,
-            activo: grandes,
-            alToque: () => alCambiarFiltros(
-              filtros.copiarCon(
-                hectareasMin: () => grandes ? null : _cincuenta,
+            etiqueta: l10n.operadorMercadoFiltroTodos,
+            activo: todos,
+            alToque: alVerTodos,
+          ),
+          _FiltroChip(
+            etiqueta: l10n.operadorMercadoFiltroUrgente,
+            activo: soloUrgente,
+            alToque: alCambiarUrgente,
+          ),
+          for (final t in _TramoHectareas.values)
+            _FiltroChip(
+              etiqueta: t.etiqueta(l10n),
+              activo: t.esDe(filtros),
+              alToque: () {
+                final quitar = t.esDe(filtros);
+                alCambiarFiltros(
+                  filtros.copiarCon(
+                    hectareasMin: () => quitar ? null : t.min,
+                    hectareasMax: () => quitar ? null : t.max,
+                  ),
+                );
+              },
+            ),
+          for (final c in CultivoFiltro.values)
+            _FiltroChip(
+              etiqueta: _etiquetaCultivo(c, l10n),
+              activo: filtros.cultivo == c.nombreCatalogo,
+              alToque: () => alCambiarFiltros(
+                filtros.copiarCon(
+                  cultivo: () => filtros.cultivo == c.nombreCatalogo
+                      ? null
+                      : c.nombreCatalogo,
+                ),
               ),
             ),
-          ),
           _FiltroChip(
             etiqueta: l10n.proveedorNegociacionVenceHoy,
             activo: soloHoy,
             alToque: alCambiarHoy,
           ),
-          // Valles y Chiquitania primero: es la decisión que más se toma.
+          // Las regiones cierran la franja, en el orden del mapa (Valles y
+          // Chiquitania primero entre ellas).
           for (final m in Macrorregion.ordenDeMapa)
             _FiltroChip(
               etiqueta: m.etiqueta,
