@@ -52,6 +52,8 @@ class ListaSolicitudesMercado extends StatelessWidget {
     required this.alAbrir,
     this.claveDe,
     this.alVolverDeDocumentos,
+    this.filtrosActivos = const [],
+    this.alVerTodas,
     super.key,
   });
 
@@ -66,6 +68,11 @@ class ListaSolicitudesMercado extends StatelessWidget {
 
   /// Relee el estado de la cuenta al volver de «Mis documentos».
   final VoidCallback? alVolverDeDocumentos;
+
+  /// Las etiquetas de los filtros rápidos activos: si dejan la lista vacía,
+  /// el estado vacío las nombra y ofrece «Ver todas» con [alVerTodas].
+  final List<String> filtrosActivos;
+  final VoidCallback? alVerTodas;
 
   @override
   Widget build(BuildContext context) {
@@ -125,11 +132,19 @@ class ListaSolicitudesMercado extends StatelessWidget {
               descripcion: l10n.proveedorNegociacionActivaLosAvisosPerfil,
             );
           }
+          final nombrados = filtrosActivos.isNotEmpty;
           return EstadoVacioMarketplace(
+            key: const ValueKey('mercado-vacio-filtros'),
             icono: Icons.filter_alt_off_outlined,
             ilustracion: IlustracionCampo.vacioMapaOperador,
-            titulo: l10n.proveedorNegociacionNingunaSolicitudConEstos,
+            titulo: nombrados
+                ? l10n.operadorMercadoVacioConFiltro(filtrosActivos.join(', '))
+                : l10n.proveedorNegociacionNingunaSolicitudConEstos,
             detalle: l10n.proveedorNegociacionQuitaAlgunFiltroPrueba,
+            etiquetaAccion: alVerTodas == null
+                ? null
+                : l10n.operadorMercadoVerTodas,
+            alAccion: alVerTodas,
           );
         }
         return Column(

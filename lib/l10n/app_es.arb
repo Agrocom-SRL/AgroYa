@@ -1045,6 +1045,16 @@
   "operadorMercadoFiltroSoya": "Soya",
   "operadorMercadoFiltroMaiz": "Maíz",
   "operadorMercadoFiltroPotrero": "Potrero",
+  "operadorMercadoVacioConFiltro": "Ninguna solicitud con «{filtros}»",
+  "@operadorMercadoVacioConFiltro": {
+    "description": "Estado vacío del mercado cuando los filtros rápidos lo dejan sin solicitudes; nombra los filtros activos.",
+    "placeholders": {
+      "filtros": {
+        "type": "String"
+      }
+    }
+  },
+  "operadorMercadoVerTodas": "Ver todas",
   "proveedorNegociacionAbierta": "Abierta",
   "proveedorNegociacionSolicitudAbierta": "Solicitud abierta",
   "proveedorNegociacionLote": "Lote de {cultivo}",

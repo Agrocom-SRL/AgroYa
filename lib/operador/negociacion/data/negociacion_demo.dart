@@ -276,6 +276,7 @@ class AlmacenNegociacionDemo {
 
 bool _coincide(SolicitudAbierta s, FiltrosMapa f) {
   if (f.macrorregion != null && s.macrorregion != f.macrorregion) return false;
+  if (f.urgente && !s.urgente) return false;
   if (f.hectareasMin != null && s.hectareas < f.hectareasMin!) return false;
   if (f.hectareasMax != null && s.hectareas > f.hectareasMax!) return false;
   if (f.precioHaMin != null && s.precioHaPropuesto < f.precioHaMin!) {

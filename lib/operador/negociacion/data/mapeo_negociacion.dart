@@ -239,6 +239,7 @@ abstract final class MapeoNegociacion {
     if (f.precioHaMin != null) 'precio_ha_min': f.precioHaMin.toString(),
     if (f.precioHaMax != null) 'precio_ha_max': f.precioHaMax.toString(),
     if (f.cultivo != null && f.cultivo!.isNotEmpty) 'cultivo': f.cultivo,
+    if (f.urgente) 'urgente': '1',
     'orden': f.orden.codigo,
     'cursor': ?cursor,
   };

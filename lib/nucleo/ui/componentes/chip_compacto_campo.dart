@@ -22,7 +22,7 @@ import 'contador_campo.dart';
 /// [contador] (por ejemplo, las notificaciones sin leer de un grupo) va a la
 /// derecha en un [ContadorCampo] ámbar: lo pendiente es el 10 %. Se anuncia
 /// como botón seleccionable con [etiqueta] y, si hay, «N sin leer» según
-/// [etiquetaContador].
+/// [etiquetaContador]. Al tocarlo da la háptica de selección.
 class ChipCompactoCampo extends StatelessWidget {
   const ChipCompactoCampo({
     required this.etiqueta,
@@ -67,6 +67,13 @@ class ChipCompactoCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
+    final alTocar = this.alTocar;
+    final toque = alTocar == null
+        ? null
+        : () {
+            HapticaCampo.seleccion();
+            alTocar();
+          };
     final color = seleccionado
         ? paleta.sobreAcentoContenedor
         : paleta.textoSecundario;
@@ -121,14 +128,14 @@ class ChipCompactoCampo extends StatelessWidget {
     return Semantics(
       button: true,
       selected: seleccionado,
-      enabled: alTocar != null,
+      enabled: toque != null,
       label: etiquetaSemantica,
       excludeSemantics: true,
-      onTap: alTocar,
+      onTap: toque,
       // Toda el área táctil responde, no solo la píldora visible.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: alTocar,
+        onTap: toque,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: ladoTactil(context),
@@ -140,11 +147,7 @@ class ChipCompactoCampo extends StatelessWidget {
             child: Material(
               color: Colors.transparent,
               borderRadius: forma,
-              child: InkWell(
-                borderRadius: forma,
-                onTap: alTocar,
-                child: pildora,
-              ),
+              child: InkWell(borderRadius: forma, onTap: toque, child: pildora),
             ),
           ),
         ),

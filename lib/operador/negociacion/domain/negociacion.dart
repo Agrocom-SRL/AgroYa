@@ -187,6 +187,7 @@ class FiltrosMapa {
     this.precioHaMin,
     this.precioHaMax,
     this.cultivo,
+    this.urgente = false,
     this.orden = OrdenMapa.reciente,
   });
 
@@ -196,6 +197,9 @@ class FiltrosMapa {
   final Decimal? precioHaMin;
   final Decimal? precioHaMax;
   final String? cultivo;
+
+  /// Solo las urgentes: lo filtra el servidor (`urgente=1`).
+  final bool urgente;
   final OrdenMapa orden;
 
   bool get hayFiltros =>
@@ -204,7 +208,8 @@ class FiltrosMapa {
       hectareasMax != null ||
       precioHaMin != null ||
       precioHaMax != null ||
-      (cultivo != null && cultivo!.isNotEmpty);
+      (cultivo != null && cultivo!.isNotEmpty) ||
+      urgente;
 
   FiltrosMapa copiarCon({
     Macrorregion? Function()? macrorregion,
@@ -213,6 +218,7 @@ class FiltrosMapa {
     Decimal? Function()? precioHaMin,
     Decimal? Function()? precioHaMax,
     String? Function()? cultivo,
+    bool? urgente,
     OrdenMapa? orden,
   }) => FiltrosMapa(
     macrorregion: macrorregion != null ? macrorregion() : this.macrorregion,
@@ -221,6 +227,7 @@ class FiltrosMapa {
     precioHaMin: precioHaMin != null ? precioHaMin() : this.precioHaMin,
     precioHaMax: precioHaMax != null ? precioHaMax() : this.precioHaMax,
     cultivo: cultivo != null ? cultivo() : this.cultivo,
+    urgente: urgente ?? this.urgente,
     orden: orden ?? this.orden,
   );
 
@@ -233,6 +240,7 @@ class FiltrosMapa {
       other.precioHaMin == precioHaMin &&
       other.precioHaMax == precioHaMax &&
       other.cultivo == cultivo &&
+      other.urgente == urgente &&
       other.orden == orden;
 
   @override
@@ -243,6 +251,7 @@ class FiltrosMapa {
     precioHaMin,
     precioHaMax,
     cultivo,
+    urgente,
     orden,
   );
 }
