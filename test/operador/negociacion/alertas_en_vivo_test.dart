@@ -72,7 +72,7 @@ class _Mercado implements MercadoRepositorio {
   int consultas = 0;
 
   @override
-  Future<PaginaSolicitudes> solicitudes(
+  Future<PaginaSolicitudesAbiertas> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
     double? lat,
@@ -81,7 +81,7 @@ class _Mercado implements MercadoRepositorio {
     consultas++;
     final f = falla;
     if (f != null) throw f;
-    return PaginaSolicitudes(solicitudes: [...lista]);
+    return PaginaSolicitudesAbiertas(solicitudes: [...lista]);
   }
 
   @override

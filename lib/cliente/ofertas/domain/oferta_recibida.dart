@@ -2,32 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 
-/// Quién escribió una oferta. En cada ronda alterna: el operador abre y el
-/// cliente responde.
-enum AutorOferta { proveedor, cliente }
-
-enum EstadoOferta {
-  vigente('Vigente'),
-  aceptada('Aceptada'),
-  reemplazada('Contraofertada'),
-  rechazada('Rechazada'),
-  retirada('Retirada'),
-  vencida('Vencida'),
-  cerrada('Cerrada');
-
-  const EstadoOferta(this.etiqueta);
-  final String etiqueta;
-
-  static EstadoOferta desdeApi(String? valor) => switch (valor) {
-    'aceptada' => aceptada,
-    'reemplazada' => reemplazada,
-    'rechazada' => rechazada,
-    'retirada' => retirada,
-    'vencida' => vencida,
-    'cerrada' => cerrada,
-    _ => vigente,
-  };
-}
+export 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
 
 /// Foto aprobada del dron del operador.
 class FotoDron {

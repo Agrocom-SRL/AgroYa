@@ -30,7 +30,7 @@ class MercadoRed implements MercadoRepositorio {
   final UbicacionesRed _ubicaciones;
 
   @override
-  Future<PaginaSolicitudes> solicitudes(
+  Future<PaginaSolicitudesAbiertas> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
   }) async {
@@ -39,7 +39,7 @@ class MercadoRed implements MercadoRepositorio {
       '/api/solicitudes-abiertas',
       query: MapeoNegociacion.consulta(filtros, cursor: cursor),
     );
-    return PaginaSolicitudes(
+    return PaginaSolicitudesAbiertas(
       solicitudes: [
         for (final s in (cuerpo['solicitudes'] as List? ?? const []))
           MapeoNegociacion.solicitud(

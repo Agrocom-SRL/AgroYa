@@ -1328,14 +1328,14 @@ class _MercadoEspia implements MercadoRepositorio {
   final filtros = <FiltrosMapa>[];
 
   @override
-  Future<PaginaSolicitudes> solicitudes(
+  Future<PaginaSolicitudesAbiertas> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
     double? lat,
     double? lon,
   }) async {
     this.filtros.add(filtros);
-    return const PaginaSolicitudes(solicitudes: []);
+    return const PaginaSolicitudesAbiertas(solicitudes: []);
   }
 
   @override
@@ -1345,12 +1345,12 @@ class _MercadoEspia implements MercadoRepositorio {
 /// Un mercado sin ninguna solicitud abierta.
 class _MercadoVacio implements MercadoRepositorio {
   @override
-  Future<PaginaSolicitudes> solicitudes(
+  Future<PaginaSolicitudesAbiertas> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
     double? lat,
     double? lon,
-  }) async => const PaginaSolicitudes(solicitudes: []);
+  }) async => const PaginaSolicitudesAbiertas(solicitudes: []);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
