@@ -6,6 +6,20 @@ import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 
 export 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
 
+/// Texto del estado de una oferta como lo lee el cliente: una oferta que el
+/// cliente respondió con otra figura como «Contraofertada».
+extension EtiquetaEstadoOfertaCliente on EstadoOferta {
+  String get etiqueta => switch (this) {
+    EstadoOferta.vigente => 'Vigente',
+    EstadoOferta.aceptada => 'Aceptada',
+    EstadoOferta.reemplazada => 'Contraofertada',
+    EstadoOferta.rechazada => 'Rechazada',
+    EstadoOferta.retirada => 'Retirada',
+    EstadoOferta.vencida => 'Vencida',
+    EstadoOferta.cerrada => 'Cerrada',
+  };
+}
+
 /// Foto aprobada del dron del operador.
 class FotoDron {
   const FotoDron({required this.id, required this.ruta, this.rutaMiniatura});
