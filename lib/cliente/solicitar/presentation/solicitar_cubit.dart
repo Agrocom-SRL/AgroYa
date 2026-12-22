@@ -267,7 +267,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     emit(state.copiarCon(cuadrosLimite: cuadros, errorFechaLimite: null));
   }
 
-  /// Elige el motivo de la urgencia; tocar el elegido lo quita (es opcional).
   /// Elige la disposición de los lotes; tocar la elegida la quita (es
   /// opcional).
   void elegirDisposicionLotes(DisposicionLotes disposicion) => emit(
@@ -278,6 +277,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     ),
   );
 
+  /// Elige el motivo de la urgencia; tocar el elegido lo quita (es opcional).
   void elegirMotivoUrgencia(MotivoUrgencia motivo) => emit(
     state.copiarCon(
       motivoUrgencia: state.motivoUrgencia == motivo ? null : motivo,
