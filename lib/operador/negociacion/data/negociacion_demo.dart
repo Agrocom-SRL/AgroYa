@@ -187,6 +187,8 @@ class AlmacenNegociacionDemo {
     lugar: ubicacion,
     macrorregion: macro,
     cultivo: cultivo,
+    // Soya, Maíz y Maní: todos del grupo de cultivos del catálogo.
+    categoriaCultivo: CultivoFiltro.categoriaCultivo,
     tipoAplicacion: 'herbicida',
     ventanaDesde: ahora.add(const Duration(days: 2)),
     ventanaHasta: ahora.add(const Duration(days: 8)),
@@ -300,6 +302,9 @@ bool _coincide(SolicitudAbierta s, FiltrosMapa f) {
   if (cultivo != null &&
       cultivo.isNotEmpty &&
       !(s.cultivo ?? '').toLowerCase().contains(cultivo)) {
+    return false;
+  }
+  if (f.categoriaCultivo != null && s.categoriaCultivo != f.categoriaCultivo) {
     return false;
   }
   return true;

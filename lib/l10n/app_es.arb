@@ -1877,6 +1877,8 @@
   "operadorMercadoVerSolicitud": "Ver la solicitud",
   "operadorMercadoDisponibilidad": "Tu disponibilidad: {estado}. Toca para cambiarla",
   "@operadorMercadoDisponibilidad": {"placeholders": {"estado": {"type": "String"}}},
+  "operadorMercadoTarjetaLotes": "Lotes: {disposicion}",
+  "@operadorMercadoTarjetaLotes": {"description": "Pastilla de la tarjeta de una solicitud del mercado del operador con la disposición de los lotes (Continuos, Separados o Distantes).", "placeholders": {"disposicion": {"type": "String"}}},
   "operadorMercadoTarjetaDato": "{hectareas} · {precio}/ha",
   "@operadorMercadoTarjetaDato": {"placeholders": {"hectareas": {"type": "String"}, "precio": {"type": "String"}}},
   "operadorMercadoTocaPin": "Toca un precio en el mapa para ver su solicitud en la lista.",
