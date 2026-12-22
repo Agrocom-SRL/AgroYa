@@ -790,19 +790,19 @@ class _FranjaFiltros extends StatelessWidget {
           EspaciadoCampo.xs * 2,
     );
     final chips = <Widget>[
-      ChipCompactoCampo(
+      ChipCompactoCampo.filtro(
         etiqueta: l10n.operadorMercadoFiltroTodos,
         seleccionado: todos,
         alTocar: alVerTodos,
       ),
-      ChipCompactoCampo(
+      ChipCompactoCampo.filtro(
         etiqueta: l10n.operadorMercadoFiltroUrgente,
         seleccionado: filtros.urgente,
         alTocar: () =>
             alCambiarFiltros(filtros.copiarCon(urgente: !filtros.urgente)),
       ),
       for (final t in _TramoHectareas.values)
-        ChipCompactoCampo(
+        ChipCompactoCampo.filtro(
           etiqueta: t.etiqueta(l10n),
           seleccionado: t.esDe(filtros),
           alTocar: () {
@@ -816,7 +816,7 @@ class _FranjaFiltros extends StatelessWidget {
           },
         ),
       for (final c in CultivoFiltro.values)
-        ChipCompactoCampo(
+        ChipCompactoCampo.filtro(
           etiqueta: _etiquetaCultivo(c, l10n),
           seleccionado: filtros.cultivo == c.nombreCatalogo,
           alTocar: () => alCambiarFiltros(
@@ -826,7 +826,7 @@ class _FranjaFiltros extends StatelessWidget {
             ),
           ),
         ),
-      ChipCompactoCampo(
+      ChipCompactoCampo.filtro(
         etiqueta: l10n.proveedorNegociacionVenceHoy,
         seleccionado: soloHoy,
         alTocar: alCambiarHoy,
@@ -834,7 +834,7 @@ class _FranjaFiltros extends StatelessWidget {
       // Las regiones cierran la franja, en el orden del mapa (Valles y
       // Chiquitania primero entre ellas).
       for (final m in Macrorregion.ordenDeMapa)
-        ChipCompactoCampo(
+        ChipCompactoCampo.filtro(
           etiqueta: m.etiqueta,
           seleccionado: filtros.macrorregion == m,
           alTocar: () => alCambiarFiltros(

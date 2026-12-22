@@ -720,9 +720,13 @@ void main() {
       await tester.pump();
       await tester.tap(chip('Chaco'));
       await esperar(tester);
-      await verEnHoja(tester, find.text('Ninguna solicitud con estos filtros'));
-      expect(find.text('Ninguna solicitud con estos filtros'), findsOneWidget);
+      // El vacío nombra el filtro que lo deja sin solicitudes y ofrece
+      // «Ver todas» para salir de él.
+      await verEnHoja(tester, find.text('Ninguna solicitud con «Chaco»'));
+      expect(find.text('Ninguna solicitud con «Chaco»'), findsOneWidget);
       await golden(tester, 'mapa_vacio_360x640_x1');
+      await verEnHoja(tester, find.text('Ver todas'));
+      expect(find.text('Ver todas'), findsOneWidget);
     });
 
     testWidgets('sin ninguna solicitud abierta, el vacío lleva la foto del '
@@ -1316,7 +1320,6 @@ void main() {
   });
 }
 
-/// Un mercado sin ninguna solicitud abierta.
 /// Registra los filtros con que se consulta y no devuelve nada.
 class _MercadoEspia implements MercadoRepositorio {
   final filtros = <FiltrosMapa>[];
@@ -1336,6 +1339,7 @@ class _MercadoEspia implements MercadoRepositorio {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Un mercado sin ninguna solicitud abierta.
 class _MercadoVacio implements MercadoRepositorio {
   @override
   Future<PaginaSolicitudes> solicitudes(

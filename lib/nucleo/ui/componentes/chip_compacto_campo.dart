@@ -23,6 +23,12 @@ import 'contador_campo.dart';
 /// derecha en un [ContadorCampo] ámbar: lo pendiente es el 10 %. Se anuncia
 /// como botón seleccionable con [etiqueta] y, si hay, «N sin leer» según
 /// [etiquetaContador]. Al tocarlo da la háptica de selección.
+///
+/// [ChipCompactoCampo.filtro] es la variante de la franja de filtros rápidos
+/// del mercado del operador: una cápsula más chica ([altoVisibleFiltro], 32,
+/// como los de Apple Maps) rellena en `superficie2` con el borde de 1 px del
+/// tema y el texto en `texto`; elegida, igual que la de por defecto. No lleva
+/// tinta de toque: toda el área táctil es un solo [GestureDetector].
 class ChipCompactoCampo extends StatelessWidget {
   const ChipCompactoCampo({
     required this.etiqueta,
@@ -32,7 +38,20 @@ class ChipCompactoCampo extends StatelessWidget {
     this.contador = 0,
     this.etiquetaContador,
     super.key,
-  });
+  }) : _filtro = false;
+
+  /// Variante de filtro rápido: sin ícono propio ni contador.
+  const ChipCompactoCampo.filtro({
+    required this.etiqueta,
+    required this.seleccionado,
+    required this.alTocar,
+    super.key,
+  }) : icono = null,
+       contador = 0,
+       etiquetaContador = null,
+       _filtro = true;
+
+  final bool _filtro;
 
   final String etiqueta;
   final bool seleccionado;
@@ -51,6 +70,9 @@ class ChipCompactoCampo extends StatelessWidget {
 
   /// Alto de la píldora visible.
   static const double altoVisible = 36;
+
+  /// Alto de la cápsula visible de [ChipCompactoCampo.filtro].
+  static const double altoVisibleFiltro = EspaciadoCampo.xxl;
 
   /// Área táctil según el flavor y el modo.
   static double ladoTactil(BuildContext context) {
@@ -74,6 +96,7 @@ class ChipCompactoCampo extends StatelessWidget {
             HapticaCampo.seleccion();
             alTocar();
           };
+    if (_filtro) return _construirFiltro(context, paleta, toque);
     final color = seleccionado
         ? paleta.sobreAcentoContenedor
         : paleta.textoSecundario;
@@ -148,6 +171,72 @@ class ChipCompactoCampo extends StatelessWidget {
               color: Colors.transparent,
               borderRadius: forma,
               child: InkWell(borderRadius: forma, onTap: toque, child: pildora),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _construirFiltro(
+    BuildContext context,
+    PaletaCampo paleta,
+    VoidCallback? toque,
+  ) {
+    final tinta = seleccionado ? paleta.sobreAcentoContenedor : paleta.texto;
+    return Semantics(
+      button: true,
+      selected: seleccionado,
+      enabled: toque != null,
+      label: etiqueta,
+      excludeSemantics: true,
+      onTap: toque,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: toque,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: ladoTactil(context)),
+          child: Center(
+            widthFactor: 1,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: seleccionado
+                    ? paleta.acentoContenedor
+                    : paleta.superficie2,
+                shape: StadiumBorder(
+                  side: seleccionado
+                      ? BorderSide(color: paleta.acento, width: 1.5)
+                      : BorderSide(color: paleta.borde),
+                ),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: altoVisibleFiltro),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: EspaciadoCampo.m,
+                    vertical: EspaciadoCampo.xs,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (seleccionado) ...[
+                        Icon(
+                          Icons.check_rounded,
+                          size: _tamanoIcono,
+                          color: tinta,
+                        ),
+                        const SizedBox(width: EspaciadoCampo.xs),
+                      ],
+                      Text(
+                        etiqueta,
+                        style: TipografiaCampo.etiquetaCampo.copyWith(
+                          color: tinta,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
