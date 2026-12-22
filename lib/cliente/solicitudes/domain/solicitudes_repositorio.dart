@@ -43,6 +43,7 @@ class CambiosSolicitud {
     this.motivoUrgencia,
     this.limpieza,
     this.disposicionLotes,
+    this.quitarDisposicionLotes = false,
   });
 
   final Decimal? hectareas;
@@ -66,6 +67,9 @@ class CambiosSolicitud {
 
   /// `continuos`, `separados` o `distantes` (`disposicion_lotes`).
   final String? disposicionLotes;
+
+  /// Quita la disposición declarada: se envía `disposicion_lotes: null`.
+  final bool quitarDisposicionLotes;
 
   /// Los nombres del contrato de los campos de fondo que toca este cambio.
   Set<String> get camposDeFondoTocados => {
@@ -98,7 +102,8 @@ class CambiosSolicitud {
       fechaLimite == null &&
       motivoUrgencia == null &&
       limpieza == null &&
-      disposicionLotes == null;
+      disposicionLotes == null &&
+      !quitarDisposicionLotes;
 }
 
 /// Solicitudes del cliente: las que negocia, las que se ejecutan y el

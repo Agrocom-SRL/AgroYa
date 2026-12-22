@@ -18,6 +18,10 @@ import '../../solicitar/presentation/pasos_solicitud.dart'
 import '../domain/solicitud.dart';
 
 /// Los tipos de aplicación del contrato (`tipo_aplicacion`).
+/// Centinela de [BorradorAplicacion.copiarCon]: distingue «no tocar» de
+/// «dejar en `null`».
+const _sinCambio = Object();
+
 const tiposDeAplicacion = [
   'herbicida',
   'insecticida',
@@ -85,7 +89,7 @@ class BorradorAplicacion {
     DateTime? fechaLimite,
     String? motivo,
     String? limpieza,
-    String? disposicionLotes,
+    Object? disposicionLotes = _sinCambio,
   }) => BorradorAplicacion(
     terrenoId: terrenoId ?? this.terrenoId,
     tipoAplicacion: tipoAplicacion ?? this.tipoAplicacion,
@@ -97,7 +101,9 @@ class BorradorAplicacion {
     fechaLimite: fechaLimite ?? this.fechaLimite,
     motivo: motivo ?? this.motivo,
     limpieza: limpieza ?? this.limpieza,
-    disposicionLotes: disposicionLotes ?? this.disposicionLotes,
+    disposicionLotes: identical(disposicionLotes, _sinCambio)
+        ? this.disposicionLotes
+        : disposicionLotes as String?,
   );
 }
 
@@ -412,9 +418,17 @@ class CamposAplicacionEdicion extends StatelessWidget {
             key: const ValueKey('editar-disposicion-lotes'),
             opciones: opcionesDisposicionLotes(l10n),
             seleccionado: MapeoCatalogo.disposicionLotesDe(b.disposicionLotes),
-            onSeleccionar: (d) => onCambio(
-              b.copiarCon(disposicionLotes: MapeoCatalogo.disposicionLotes(d)),
-            ),
+            // Tocar la opción elegida la quita (es opcional).
+            onSeleccionar: (d) {
+              final codigo = MapeoCatalogo.disposicionLotes(d);
+              onCambio(
+                b.copiarCon(
+                  disposicionLotes: b.disposicionLotes == codigo
+                      ? null
+                      : codigo,
+                ),
+              );
+            },
           ),
         ),
       ],

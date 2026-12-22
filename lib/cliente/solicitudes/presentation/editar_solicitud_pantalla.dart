@@ -276,6 +276,10 @@ class _FormularioState extends State<_Formulario> {
               b.disposicionLotes != _s.disposicionLotes
           ? b.disposicionLotes
           : null,
+      quitarDisposicionLotes:
+          _edita('disposicion_lotes') &&
+          b.disposicionLotes == null &&
+          _s.disposicionLotes != null,
       justificacionPrecio:
           _edita('justificacion_precio') &&
               _justificacion.text.trim().isNotEmpty

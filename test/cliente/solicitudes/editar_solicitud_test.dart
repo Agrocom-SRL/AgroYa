@@ -34,8 +34,10 @@ Solicitud _solicitud({
     'precio_ha_propuesto',
   ],
   DateTime? fecha,
+  String? disposicion,
 }) => MapeoSolicitud.solicitud({
   ...solicitudJson(id: 7, estado: estado),
+  if (disposicion != null) 'disposicion_lotes': disposicion,
   if (fecha != null) 'ventana_desde': _dia(fecha),
   if (fecha != null) 'ventana_hasta': _dia(fecha),
   'acciones': {
@@ -213,6 +215,27 @@ void main() {
       });
     });
 
+    test('quitar la disposición envía disposicion_lotes: null', () async {
+      final red = EntornoRed();
+      red.servidor.responder(
+        'PATCH',
+        '/api/solicitudes/7',
+        cuerpo: {'solicitud': solicitudJson(id: 7, estado: 'abierta')},
+      );
+      red.servidor.responder(
+        'GET',
+        '/api/solicitudes',
+        cuerpo: {'solicitudes': <Object>[], 'paginas': 1},
+      );
+      await SolicitudesRed(
+        red.http,
+        red.fuente,
+      ).editar('7', const CambiosSolicitud(quitarDisposicionLotes: true));
+      expect(red.servidor.de('PATCH', '/api/solicitudes/7').single.cuerpo, {
+        'disposicion_lotes': null,
+      });
+    });
+
     for (final (codigo, cuerpo, esperado) in [
       (409, {'codigo': 'estado_no_permite_edicion'}, FalloEdicion.noPermitida),
       (404, <String, Object>{}, FalloEdicion.noEncontrada),
@@ -387,6 +410,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.recibido?.numeroAplicaciones, isNotNull);
       expect(repo.recibido?.camposDeFondoTocados, {'numero_aplicaciones'});
+    });
+
+    testWidgets('cambiar la disposición de los lotes la envía', (tester) async {
+      final s = _solicitud(
+        campos: const ['disposicion_lotes'],
+        disposicion: 'continuos',
+      );
+      final repo = await _abrir(tester, s);
+      final f = find.byKey(const ValueKey('opcion-DisposicionLotes.distantes'));
+      await tester.ensureVisible(f);
+      await tester.tap(f, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.disposicionLotes, 'distantes');
+      expect(repo.recibido?.quitarDisposicionLotes, isFalse);
+    });
+
+    testWidgets('tocar la disposición elegida la quita', (tester) async {
+      final s = _solicitud(
+        campos: const ['disposicion_lotes'],
+        disposicion: 'continuos',
+      );
+      final repo = await _abrir(tester, s);
+      final f = find.byKey(const ValueKey('opcion-DisposicionLotes.continuos'));
+      await tester.ensureVisible(f);
+      await tester.tap(f, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.disposicionLotes, isNull);
+      expect(repo.recibido?.quitarDisposicionLotes, isTrue);
+      expect(repo.recibido?.vacio, isFalse);
     });
 
     testWidgets('guarda solo lo cambiado', (tester) async {

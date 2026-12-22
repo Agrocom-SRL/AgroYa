@@ -2,6 +2,10 @@ import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 
+/// Centinela de [Solicitud.copiarCon]: distingue «no tocar» de «dejar en
+/// `null`».
+const _sinCambio = Object();
+
 /// Estado de una solicitud tal como lo ve el cliente (ADR 0016). El servidor
 /// decide cada transición; la app solo lo muestra.
 enum EstadoSolicitud {
@@ -324,7 +328,7 @@ class Solicitud {
     DateTime? fechaLimite,
     String? motivoUrgencia,
     String? limpieza,
-    String? disposicionLotes,
+    Object? disposicionLotes = _sinCambio,
   }) => Solicitud(
     id: id,
     lote: lote ?? this.lote,
@@ -368,7 +372,9 @@ class Solicitud {
     fechaLimite: fechaLimite ?? this.fechaLimite,
     motivoUrgencia: motivoUrgencia ?? this.motivoUrgencia,
     limpieza: limpieza ?? this.limpieza,
-    disposicionLotes: disposicionLotes ?? this.disposicionLotes,
+    disposicionLotes: identical(disposicionLotes, _sinCambio)
+        ? this.disposicionLotes
+        : disposicionLotes as String?,
   );
 }
 

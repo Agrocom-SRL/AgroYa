@@ -236,7 +236,9 @@ class SolicitudesDemo implements SolicitudesRepositorio {
       fechaLimite: c.fechaLimite,
       motivoUrgencia: c.motivoUrgencia,
       limpieza: c.limpieza,
-      disposicionLotes: c.disposicionLotes,
+      disposicionLotes: c.quitarDisposicionLotes
+          ? null
+          : c.disposicionLotes ?? s.disposicionLotes,
       estado: fondo && s.estado == EstadoSolicitud.conOfertas
           ? EstadoSolicitud.abierta
           : null,
