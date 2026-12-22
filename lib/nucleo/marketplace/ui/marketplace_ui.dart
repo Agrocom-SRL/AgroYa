@@ -19,4 +19,3 @@ export 'fuente_estable.dart';
 export 'insignia_estado_servicio.dart';
 export 'mapa_lote.dart';
 export 'superficie_marketplace.dart';
-export 'tarjeta_documento_marketplace.dart';

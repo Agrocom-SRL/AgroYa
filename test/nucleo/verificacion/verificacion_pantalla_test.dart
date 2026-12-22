@@ -267,7 +267,7 @@ void main() {
   testWidgets('cargando: esqueleto, sin ruedita', (tester) async {
     await _montar(tester, _RepoQueNoResponde(), asentar: false);
     expect(find.byType(EsqueletoCampo), findsWidgets);
-    expect(find.byType(TarjetaDocumentoMarketplace), findsNothing);
+    expect(find.byType(FilaDocumentoCampo), findsNothing);
   });
 
   testWidgets('sin red: lo dice y reintentar vuelve a cargar', (tester) async {

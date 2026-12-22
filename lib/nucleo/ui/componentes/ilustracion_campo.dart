@@ -20,7 +20,6 @@ enum IlustracionCampo {
   vacioMisOfertas('vacio_mis_ofertas', 1),
   vacioServicios('vacio_servicios', 1),
   vacioDrones('vacio_drones', 1),
-  vacioDocumentos('vacio_documentos', 1),
   documentoSelfie('documento_selfie', 1),
   documentoCedula('documento_cedula', 1),
   sinResultados('sin_resultados', 1.5),
