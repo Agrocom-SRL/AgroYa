@@ -1,8 +1,8 @@
-import '../../../api/marketplace_http.dart';
-import '../../../marketplace/dominio/dominio.dart';
-import '../domain/mis_datos.dart';
-import '../domain/mis_datos_repositorio.dart';
-import 'mapeo_mis_datos_cuenta.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/data/mapeo_mis_datos_cuenta.dart';
 
 /// `GET /api/cuenta/mis-datos` (una sola llamada) y `PATCH` de la empresa,
 /// para las dos apps.
