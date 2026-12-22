@@ -140,7 +140,7 @@ void main() {
         ),
       );
       await _tocar(tester, _clave('soporte-sitio-web'));
-      expect(abierta.toString(), 'https://agroya.com.bo/soporte');
+      expect(abierta.toString(), 'https://app.agroya.com.bo/soporte');
     });
 
     testWidgets('si no se puede abrir, copia la dirección y avisa', (
@@ -152,7 +152,7 @@ void main() {
         AyudaSoportePantalla(abridor: (_) async => false),
       );
       await _tocar(tester, _clave('soporte-sitio-web'));
-      expect(copiado, ['https://agroya.com.bo/soporte']);
+      expect(copiado, ['https://app.agroya.com.bo/soporte']);
       expect(find.textContaining('Copiamos la dirección'), findsOneWidget);
     });
 
