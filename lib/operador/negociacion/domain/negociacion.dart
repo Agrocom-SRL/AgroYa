@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
 
 export 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';

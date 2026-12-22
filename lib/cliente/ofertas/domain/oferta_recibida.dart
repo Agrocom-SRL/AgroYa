@@ -1,5 +1,7 @@
 import 'package:decimal/decimal.dart';
 
+import 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
+
 import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 
 export 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
