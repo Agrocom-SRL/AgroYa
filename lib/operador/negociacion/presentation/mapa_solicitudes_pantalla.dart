@@ -329,8 +329,9 @@ class _MapaConLista extends StatefulWidget {
   /// estado vacío.
   final List<String> filtrosActivos;
 
-  /// Si hay filtros o búsqueda acotando la lista: el encabezado cuenta las
-  /// que pasan el filtro y no dice que no hay solicitudes abiertas.
+  /// Si hay filtros o búsqueda acotando la lista: con la lista vacía el
+  /// encabezado dice «0 solicitudes con estos filtros» y no que no hay
+  /// solicitudes abiertas; con resultados sigue contando las abiertas.
   final bool filtrado;
   final VoidCallback? alVerTodas;
 
@@ -387,7 +388,7 @@ class _MapaConListaState extends State<_MapaConLista> {
     ].firstOrNull;
     return MapaConHojaCampo(
       controlador: _hoja,
-      titulo: widget.filtrado
+      titulo: widget.filtrado && widget.visibles.isEmpty
           ? l10n.operadorMercadoConFiltros(widget.visibles.length)
           : l10n.operadorMercadoAbiertas(widget.visibles.length),
       // Como Apple Maps: controles chicos y translúcidos (el área de toque
