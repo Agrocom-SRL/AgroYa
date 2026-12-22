@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:agroya/nucleo/notificaciones/data/almacenes_locales.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:flutter/material.dart';
 import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
@@ -168,6 +170,14 @@ class _ShellClienteState extends State<ShellCliente> {
     if (preferenciasApp != null) {
       unawaited(
         context.read<TemaVisualCubit?>()?.sincronizarCon(preferenciasApp),
+      );
+      // Igual los canales del aviso (sonido y vibración): el servidor manda y
+      // el teléfono guarda la copia con la que presenta los avisos.
+      unawaited(
+        CanalesDelAvisoDeCuenta(
+          local: CanalesDelAvisoLocal(),
+          servidor: preferenciasApp,
+        ).sincronizar(),
       );
     }
     // Canal en vivo (si hay configuración): avisa cambios por el bus.
@@ -338,7 +348,12 @@ class _ShellClienteState extends State<ShellCliente> {
       control: avisosCuenta?.control,
       fuentePush: avisosCuenta?.fuentePush,
       bus: context.read<BusDeCambios?>(),
-      sonido: avisosCuenta == null ? null : SonidoDeAvisoAudio(),
+      sonido: avisosCuenta == null
+          ? null
+          : SonidoDeAvisoSegunCanales(
+              SonidoDeAvisoAudio(),
+              CanalesDelAvisoLocal(),
+            ),
       alTocar: (destino) => abrirDestinoDeNotificacion(context, destino),
       child: alertas == null
           ? navegacion

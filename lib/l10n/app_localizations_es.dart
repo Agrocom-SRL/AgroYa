@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5680,7 +5679,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalesIntro =>
-      'Elige qué notificaciones suenan en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.';
+      'Elige si tus notificaciones suenan y vibran, y cuáles se muestran en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.';
 
   @override
   String get avisosCanalSeguridadSiempre =>
@@ -5688,6 +5687,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalActivo => 'Activo';
+
+  @override
+  String get avisosSonidoTitulo => 'Sonido';
+
+  @override
+  String get avisosSonidoDetalle =>
+      'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos.';
+
+  @override
+  String get avisosSonidoDetalleOperador =>
+      'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos. La alarma de solicitudes nuevas sigue sonando siempre.';
+
+  @override
+  String get avisosVibracionTitulo => 'Vibración';
+
+  @override
+  String get avisosVibracionDetalle =>
+      'Las notificaciones vibran al llegar. Vale para tu cuenta en todos tus teléfonos.';
 
   @override
   String get avisosCanalSilenciado => 'Silenciado';

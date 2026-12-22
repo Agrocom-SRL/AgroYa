@@ -1,4 +1,8 @@
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/cliente/acceso/presentation/contenido_acceso_cliente.dart';
+import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/operador/acceso/presentation/contenido_acceso_operador.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
@@ -241,7 +245,14 @@ void main() {
     ) async {
       _pantallaAmplia(tester);
       final store = PreferenciasCanalesMemoria();
-      await tester.pumpWidget(_app(CanalesPantalla(store: store)));
+      await tester.pumpWidget(
+        _app(
+          CanalesPantalla(
+            store: store,
+            copiaCanalesDelAviso: CanalesDelAvisoMemoria(),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('canal-mensajes')));
       await tester.pumpAndSettle();
@@ -255,6 +266,51 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  for (final (nombre, configuracion, conAlarma) in [
+    ('cliente', configuracionCliente, false),
+    ('operador', configuracionOperador, true),
+  ]) {
+    testWidgets('el $nombre ${conAlarma ? 'sí' : 'no'} lee la frase de la '
+        'alarma de solicitudes nuevas', (tester) async {
+      _pantallaAmplia(tester);
+      await tester.pumpWidget(
+        RepositoryProvider<ConfiguracionDeApp>.value(
+          value: configuracion,
+          child: _app(
+            CanalesPantalla(
+              store: PreferenciasCanalesMemoria(),
+              copiaCanalesDelAviso: CanalesDelAvisoMemoria(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('La alarma de solicitudes nuevas'),
+        conAlarma ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  testWidgets('apagar el sonido de la cuenta lo guarda en la copia local', (
+    tester,
+  ) async {
+    _pantallaAmplia(tester);
+    final copia = CanalesDelAvisoMemoria();
+    await tester.pumpWidget(
+      _app(
+        CanalesPantalla(
+          store: PreferenciasCanalesMemoria(),
+          copiaCanalesDelAviso: copia,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('canal-cuenta-sonido')));
+    await tester.pumpAndSettle();
+    expect(copia.valor, const CanalesDelAviso(sonido: false));
   });
 
   testWidgets('al desplazar hasta el final pide la página que sigue', (

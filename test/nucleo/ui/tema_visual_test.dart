@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
@@ -20,6 +21,13 @@ class _ServidorSinRed implements PreferenciasDeAppRepositorio {
 
   @override
   Future<void> guardarTema(ModoVisualCampo tema) async =>
+      throw StateError('sin red');
+
+  @override
+  Future<CanalesDelAviso?> leerCanales() async => throw StateError('sin red');
+
+  @override
+  Future<void> guardarCanales(CanalesDelAviso canales) async =>
       throw StateError('sin red');
 }
 

@@ -381,6 +381,7 @@ class DependenciasCliente {
           notificador: notificador,
           preferencias: PreferenciasCanalesLocal(),
           presentados: AvisosPresentadosLocal(),
+          canalesDelAviso: CanalesDelAvisoLocal(),
         ),
       ),
       contactos: ContactosRed(http),
