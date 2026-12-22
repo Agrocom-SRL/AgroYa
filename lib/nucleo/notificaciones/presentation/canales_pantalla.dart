@@ -111,6 +111,10 @@ class CanalesPantalla extends StatelessWidget {
                 child: EsqueletoGrupoFilasCampo(filas: 4, conTitulo: false),
               );
             }
+            // Los canales del proveedor (solicitudes nuevas para ofertar) no
+            // le dicen nada al cliente: solo los ve la app del operador.
+            final esOperador =
+                context.read<ConfiguracionDeApp?>()?.rol == RolApp.operador;
             return ListView(
               padding: PaginaPerfilCampo.relleno,
               children: [
@@ -122,9 +126,10 @@ class CanalesPantalla extends StatelessWidget {
                 _TarjetaCanalesDelAviso(canales: estado.canalesDelAviso),
                 const SizedBox(height: EspaciadoCampo.m),
                 // Los canales obligatorios no se muestran: un interruptor
-                // apagado que nadie puede mover es un control muerto.
+                // apagado que nadie puede mover es un control muerto. Los
+                // del proveedor, tampoco al cliente.
                 for (final c in CanalAviso.values.where(
-                  (c) => !c.obligatorio,
+                  (c) => !c.obligatorio && (esOperador || !c.soloProveedor),
                 )) ...[
                   _TarjetaCanal(
                     canal: c,

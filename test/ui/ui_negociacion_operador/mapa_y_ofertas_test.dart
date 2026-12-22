@@ -724,6 +724,10 @@ void main() {
       // «Ver todas» para salir de él.
       await verEnHoja(tester, find.text('Ninguna solicitud con «Chaco»'));
       expect(find.text('Ninguna solicitud con «Chaco»'), findsOneWidget);
+      // Es el filtro el que las oculta: el encabezado no dice que no hay
+      // solicitudes abiertas.
+      expect(find.text('0 solicitudes con estos filtros'), findsOneWidget);
+      expect(find.text('Sin solicitudes abiertas'), findsNothing);
       await golden(tester, 'mapa_vacio_360x640_x1');
       await verEnHoja(tester, find.text('Ver todas'));
       expect(find.text('Ver todas'), findsOneWidget);

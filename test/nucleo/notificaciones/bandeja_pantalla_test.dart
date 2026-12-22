@@ -291,6 +291,11 @@ void main() {
         find.textContaining('La alarma de solicitudes nuevas'),
         conAlarma ? findsOneWidget : findsNothing,
       );
+      // «Solicitudes nuevas» es un canal del proveedor: el cliente no lo ve.
+      expect(
+        find.byKey(const ValueKey('canal-nuevas_solicitudes')),
+        conAlarma ? findsOneWidget : findsNothing,
+      );
     });
   }
 
