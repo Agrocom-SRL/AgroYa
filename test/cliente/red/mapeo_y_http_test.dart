@@ -1,7 +1,8 @@
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agroya/cliente/red/cliente_http.dart';
+import 'package:agroya/cliente/red/fallas_http_cliente.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
@@ -174,6 +175,22 @@ void main() {
     });
 
     test(
+      'un servidor viejo que aún manda licencia y categoría no rompe la oferta',
+      () {
+        final json = ofertaJson();
+        final proveedor = Map<String, dynamic>.from(json['proveedor'] as Map)
+          ..addAll({
+            'categoria_habilitacion': 'A',
+            'licencia_numero': 'LIC-123',
+            'licencia_vence': '2027-01-01',
+          });
+        final o = MapeoSolicitud.oferta({...json, 'proveedor': proveedor});
+        expect(o.proveedor.nombre, 'Mamani Agroservicios');
+        expect(o.proveedor.dron, 'DJI Agras T40');
+      },
+    );
+
+    test(
       'una oferta vigente espera al cliente solo si la hizo el operador',
       () {
         final ahora = DateTime.utc(2026, 11, 24, 12);
@@ -212,7 +229,7 @@ void main() {
     });
   });
 
-  group('ClienteHttp', () {
+  group('MarketplaceHttp con las fallas del cliente', () {
     late EntornoRed red;
     setUp(() => red = EntornoRed());
 
@@ -256,16 +273,19 @@ void main() {
 
     test('los demás códigos dicen qué hacer, en español', () async {
       expect(
-        ClienteHttp.mensajeDeServidor(404, null),
+        FallasHttpCliente.mensajeDeServidor(404, null),
         contains('No encontramos'),
       );
       expect(
-        ClienteHttp.mensajeDeServidor(500, null),
+        FallasHttpCliente.mensajeDeServidor(500, null),
         contains('Vuelve a intentarlo'),
       );
-      expect(ClienteHttp.mensajeDeServidor(429, null), contains('Espera'));
       expect(
-        ClienteHttp.mensajeDeServidor(401, null),
+        FallasHttpCliente.mensajeDeServidor(429, null),
+        contains('Espera'),
+      );
+      expect(
+        FallasHttpCliente.mensajeDeServidor(401, null),
         contains('sesión venció'),
       );
     });
@@ -273,7 +293,7 @@ void main() {
     test('un 409 puede tratarse como éxito idempotente', () async {
       red.servidor.responder('POST', '/api/x', codigo: 409, cuerpo: {});
       final r = await red.http.enviar('/api/x', conflictoComoExito: true);
-      expect(r[ClienteHttp.claveConflicto], isTrue);
+      expect(r[MarketplaceHttp.claveConflicto], isTrue);
       await expectLater(
         red.http.enviar('/api/x'),
         throwsA(isA<OperacionRechazada>()),

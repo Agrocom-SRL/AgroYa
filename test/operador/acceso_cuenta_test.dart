@@ -2,15 +2,14 @@
 // `403 tipo_de_cuenta_incorrecto`, `409 cuenta_ya_registrada`, sesión
 // restringida por eliminación, renovación al abrir y `siguiente_paso`.
 
-import 'dart:typed_data';
-
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
-import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,13 +25,13 @@ Map<String, dynamic> _token(String rol) => {
 };
 
 void main() {
-  group('AccesoProveedorRed según el contrato de cuenta', () {
+  group('AccesoRedOperador según el contrato de cuenta', () {
     late EntornoRed e;
-    late AccesoProveedorRed acceso;
+    late AccesoRedOperador acceso;
 
     setUp(() {
       e = EntornoRed(token: null);
-      acceso = AccesoProveedorRed(
+      acceso = AccesoRedOperador(
         api: e.api,
         tokenStore: e.tokens,
         dispositivoStore: DispositivoFijo(),
@@ -58,7 +57,7 @@ void main() {
               'solicitada_en': '2026-11-27T12:00:00Z',
               'ejecutar_desde': '2026-12-04T12:00:00Z',
             },
-            'impedimentos': <String>[],
+            'pendientes': <Object>[],
           },
         );
       final r = await acceso.entrarConCelular(
@@ -79,7 +78,7 @@ void main() {
         ..responder(
           'GET',
           '/api/cuenta/eliminacion',
-          cuerpo: {'eliminacion': null, 'impedimentos': <String>[]},
+          cuerpo: {'eliminacion': null, 'pendientes': <Object>[]},
         );
       final r = await acceso.entrarConCelular(
         const TokenDeVerificacion('tok-wa'),
@@ -89,62 +88,41 @@ void main() {
     });
   });
 
-  group('AccesoCubit', () {
+  group('ArranqueCubit del operador', () {
+    ArranqueCubit<SesionProveedor> arranque(
+      _Acceso acceso, {
+      RenovadorSesion? renovar,
+    }) => ArranqueCubit<SesionProveedor>(acceso, renovarSesion: renovar);
+
     test('con sesión guardada entra directo y renueva la sesión', () async {
       var renovaciones = 0;
-      final c = AccesoCubit(
+      final c = arranque(
         _Acceso()..sesion = _sesion(),
-        AppLocalizationsEs(),
-        renovarSesion: () async {
+        renovar: () async {
           renovaciones++;
           return true;
         },
       );
-      await c.iniciar();
+      await c.resolver();
       expect(renovaciones, 1);
-      expect(c.state, isA<AccesoDentro>());
+      expect(c.state.etapa, EtapaArranque.dentro);
       await c.close();
     });
 
     test('sin sesión guardada no renueva nada', () async {
       var renovaciones = 0;
-      final c = AccesoCubit(
+      final c = arranque(
         _Acceso(),
-        AppLocalizationsEs(),
-        renovarSesion: () async {
+        renovar: () async {
           renovaciones++;
           return true;
         },
       );
-      await c.iniciar();
+      await c.resolver();
       expect(renovaciones, 0);
-      expect(c.state, isA<AccesoSinSesion>());
+      expect(c.state.etapa, EtapaArranque.acceso);
       await c.close();
     });
-
-    test(
-      'un 429 deja una cuenta regresiva y luego permite reintentar',
-      () async {
-        final acceso = _Acceso()
-          ..entrada = const EntradaConCelularFallida(
-            MotivoFallaEntradaConCelular.demasiadosIntentos,
-            esperaSegundos: 3,
-          );
-        final c = AccesoCubit(
-          acceso,
-          AppLocalizationsEs(),
-          pasoEspera: const Duration(milliseconds: 4),
-        );
-        await c.entrarConCelular('token');
-        final espera = c.state as AccesoSinSesion;
-        expect(espera.enEspera, isTrue);
-        expect(espera.mensaje, contains('Podrás volver a intentarlo en'));
-
-        await Future<void>.delayed(const Duration(milliseconds: 80));
-        expect((c.state as AccesoSinSesion).enEspera, isFalse);
-        await c.close();
-      },
-    );
 
     test(
       'una sesión en eliminación va a su pantalla y se puede conservar',
@@ -156,23 +134,28 @@ void main() {
             rol: 'proveedor',
             enEliminacion: true,
           );
-        final c = AccesoCubit(acceso, AppLocalizationsEs());
-        await c.iniciar();
-        expect(c.state, isA<AccesoEnEliminacion>());
+        final c = arranque(acceso);
+        await c.resolver();
+        expect(c.state.etapa, EtapaArranque.enEliminacion);
 
         // «Conservar mi cuenta»: la sesión ya no viene restringida.
         acceso.sesion = _sesion();
         await c.cuentaConservada();
-        expect(c.state, isA<AccesoDentro>());
+        expect(c.state.etapa, EtapaArranque.dentro);
         await c.close();
       },
     );
 
     test('al entrar con una cuenta en eliminación no entra a la app', () async {
       final acceso = _Acceso()..enEliminacion = true;
-      final c = AccesoCubit(acceso, AppLocalizationsEs());
-      await c.entrarConCelular('token');
-      expect(c.state, isA<AccesoEnEliminacion>());
+      final c = arranque(acceso);
+      // La entrada común entrega la sesión a la puerta, que la pasa al
+      // arranque (ADR 0060, fase 1c).
+      final r = await acceso.entrarConCelular(
+        const TokenDeVerificacion('token'),
+      );
+      c.sesionIniciada((r as EntradaConCelularAbierta<SesionProveedor>).sesion);
+      expect(c.state.etapa, EtapaArranque.enEliminacion);
       await c.close();
     });
   });
@@ -202,28 +185,6 @@ void main() {
     test('inicio (terminal, ADR 0066) se conoce y no cae a null', () async {
       final c = await leer({'siguiente_paso': 'inicio'});
       expect(c.siguientePaso, SiguientePasoProveedor.inicio);
-    });
-
-    test('la subida de un documento devuelve el siguiente paso', () async {
-      final e = EntornoRed();
-      e.servidor.responder(
-        'POST',
-        '/api/proveedores/documentos',
-        codigo: 201,
-        cuerpo: {
-          'documento': {'id': 9, 'tipo': 'selfie', 'estado': 'en_revision'},
-          'siguiente_paso': 'inicio',
-          'documentos_por_subir': <String>[],
-        },
-      );
-      final d = await CuentaProveedorRed(MarketplaceHttp(e.api)).subirDocumento(
-        3,
-        DocumentoPorSubir(
-          tipo: TipoDocumentoProveedor.selfie,
-          bytes: Uint8List.fromList([1]),
-        ),
-      );
-      expect(d.siguientePaso, SiguientePasoProveedor.inicio);
     });
 
     test('subir_documentos: se continúa subiendo lo que falta', () async {
@@ -272,7 +233,13 @@ SesionProveedor _sesion() => const SesionProveedor(
   rol: 'proveedor',
 );
 
-class _Acceso implements AccesoProveedorRepositorio {
+class _Acceso implements AccesoOperador {
+  @override
+  Future<bool> onboardingVisto() async => true;
+
+  @override
+  Future<void> marcarOnboardingVisto() async {}
+
   SesionProveedor? sesion;
   Object? falla;
   bool enEliminacion = false;
@@ -281,7 +248,7 @@ class _Acceso implements AccesoProveedorRepositorio {
   Future<SesionProveedor?> sesionActual() async => sesion;
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroProveedorResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) => throw UnimplementedError();
 

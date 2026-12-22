@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/aviso_marketplace.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
-import '../../../marketplace/ui/campo_formulario_marketplace.dart';
+import '../../../ui/componentes/campo_codigo_seis_casillas.dart';
 import '../../../ui/componentes/icono_burbuja_campo.dart';
 import '../../../ui/componentes/pagina_perfil_campo.dart';
 import '../../../ui/componentes/presionable_campo.dart';
@@ -204,16 +203,12 @@ class FlujoCodigoVista extends StatefulWidget {
     this.antesDelSelector,
     this.validarAntesDeEnviar,
     this.confirmarDestructivo = false,
-    this.estiloCampo = EstiloCampo.limpio,
     super.key,
   });
 
   /// Confirmar es irreversible (eliminar la cuenta): el botón va en el tono
   /// de error ([BotonDestructivoCuenta]) en vez del botón principal.
   final bool confirmarDestructivo;
-
-  /// Estilo de los campos (hoy solo existe el limpio).
-  final EstiloCampo estiloCampo;
 
   final String tituloElegir;
   final String detalleElegir;
@@ -231,7 +226,7 @@ class FlujoCodigoVista extends StatefulWidget {
 }
 
 class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
-  final _formulario = GlobalKey<FormState>();
+  String? _errorLocal;
   final _codigo = TextEditingController();
 
   @override
@@ -241,7 +236,17 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
   }
 
   void _confirmar(FlujoCodigoCubit cubit) {
-    if (!(_formulario.currentState?.validate() ?? false)) return;
+    final l10n = AppLocalizations.of(context);
+    final motivo = ReglasCodigo.validar(_codigo.text);
+    if (motivo != null) {
+      setState(() {
+        _errorLocal = switch (motivo) {
+          MotivoCodigoInvalido.vacio => l10n.cuentaCodigoEscribeSeisDigitos,
+          MotivoCodigoInvalido.formato => l10n.cuentaCodigoTieneSeisDigitos,
+        };
+      });
+      return;
+    }
     FocusScope.of(context).unfocus();
     cubit.confirmarCodigo(_codigo.text);
   }
@@ -340,63 +345,49 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
         : canal != null
         ? l10n.cuentaCodigoEnvioPor(TextosCuentaSeguridad.canal(l10n, canal))
         : l10n.cuentaCodigoEnvio;
-    return Form(
-      key: _formulario,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TituloSeccionPaginaCampo(
-            titulo: l10n.cuentaCodigoEscribe,
-            detalle: l10n.cuentaCodigoVence(envio),
-          ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TituloSeccionPaginaCampo(
+          titulo: l10n.cuentaCodigoEscribe,
+          detalle: l10n.cuentaCodigoVence(envio),
+        ),
+        const SizedBox(height: EspaciadoCampo.l),
+        if (estado.falla != null) ...[
+          AvisoFallaCuenta(falla: estado.falla!),
           const SizedBox(height: EspaciadoCampo.l),
-          if (estado.falla != null) ...[
-            AvisoFallaCuenta(falla: estado.falla!),
-            const SizedBox(height: EspaciadoCampo.l),
-          ],
-          CampoFormularioMarketplace(
-            key: const Key('campo-codigo'),
-            estilo: widget.estiloCampo,
-            icono: Icons.pin_outlined,
-            etiqueta: l10n.cuentaCodigoEtiqueta,
-            controller: _codigo,
-            enabled: !estado.ocupado,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.oneTimeCode],
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(ReglasCodigo.largo),
-            ],
-            validator: (valor) => switch (ReglasCodigo.validar(valor)) {
-              null => null,
-              MotivoCodigoInvalido.vacio => l10n.cuentaCodigoEscribeSeisDigitos,
-              MotivoCodigoInvalido.formato => l10n.cuentaCodigoTieneSeisDigitos,
-            },
-            onChanged: (_) => cubit.limpiarFalla(),
-            onFieldSubmitted: (_) => _confirmar(cubit),
-          ),
-          const SizedBox(height: EspaciadoCampo.xl),
-          if (widget.confirmarDestructivo)
-            BotonDestructivoCuenta(
-              key: const Key('confirmar-codigo'),
-              texto: widget.textoConfirmar,
-              enviando: estado.confirmando,
-              onPressed: () => _confirmar(cubit),
-            )
-          else
-            BotonPrincipalMarketplace(
-              key: const Key('confirmar-codigo'),
-              texto: widget.textoConfirmar,
-              alto: ObjetivoTactilCampo.guantes,
-              enviando: estado.confirmando,
-              onPressed: () => _confirmar(cubit),
-            ),
-          const SizedBox(height: EspaciadoCampo.s),
-          _Reenvio(cubit: cubit, estado: estado),
         ],
-      ),
+        CampoCodigoSeisCasillas(
+          key: const Key('campo-codigo'),
+          etiqueta: l10n.cuentaCodigoEtiqueta,
+          controller: _codigo,
+          enabled: !estado.ocupado,
+          errorTexto: _errorLocal,
+          onChanged: (_) {
+            if (_errorLocal != null) setState(() => _errorLocal = null);
+            cubit.limpiarFalla();
+          },
+        ),
+        const SizedBox(height: EspaciadoCampo.xl),
+        if (widget.confirmarDestructivo)
+          BotonDestructivoCuenta(
+            key: const Key('confirmar-codigo'),
+            texto: widget.textoConfirmar,
+            enviando: estado.confirmando,
+            onPressed: () => _confirmar(cubit),
+          )
+        else
+          BotonPrincipalMarketplace(
+            key: const Key('confirmar-codigo'),
+            texto: widget.textoConfirmar,
+            alto: ObjetivoTactilCampo.guantes,
+            enviando: estado.confirmando,
+            onPressed: () => _confirmar(cubit),
+          ),
+        const SizedBox(height: EspaciadoCampo.s),
+        _Reenvio(cubit: cubit, estado: estado),
+      ],
     );
   }
 }

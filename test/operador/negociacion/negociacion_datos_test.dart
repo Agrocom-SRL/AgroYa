@@ -79,6 +79,7 @@ class _NotificadorFalso implements NotificadorLocal {
     CategoriaAviso? categoria,
     String? carga,
     bool silencioso = false,
+    bool vibrar = true,
   }) async => mostradas.add((titulo, cuerpo));
 }
 
@@ -262,9 +263,8 @@ void main() {
 
     test('las preferencias viajan de ida y vuelta', () {
       const p = PreferenciasAviso(
-        departamentosExcluidos: ['04', '09'],
+        departamentosTrabajo: ['07', '09'],
         tiposAplicacionExcluidos: ['desecante'],
-        mensajes: false,
       );
       final json = MapeoNegociacion.preferenciasAJson(p);
       expect(
@@ -272,12 +272,97 @@ void main() {
         isFalse,
         reason: 'el contrato vigente rechazaría la clave con 422',
       );
+      expect(
+        (json['nuevas_solicitudes'] as Map).containsKey(
+          'departamentos_excluidos',
+        ),
+        isFalse,
+        reason: 'el servidor lo rechaza con 422 filtro_desconocido',
+      );
+      expect((json['nuevas_solicitudes'] as Map)['departamentos_trabajo'], [
+        '07',
+        '09',
+      ]);
       final vuelta = MapeoNegociacion.preferencias(json);
-      expect(vuelta.departamentosExcluidos, ['04', '09']);
+      expect(vuelta.departamentosTrabajo, ['07', '09']);
       expect(vuelta.tiposAplicacionExcluidos, ['desecante']);
-      expect(vuelta.mensajes, isFalse);
       expect(vuelta.nuevasSolicitudes, isTrue);
+      expect(json.keys, [
+        'nuevas_solicitudes',
+      ], reason: 'las categorías booleanas salieron del servidor (ADR 0099)');
     });
+
+    test('sin departamentos declarados el filtro viaja como null', () {
+      final json = MapeoNegociacion.preferenciasAJson(
+        const PreferenciasAviso(),
+      );
+      final nuevas = json['nuevas_solicitudes'] as Map;
+      expect(nuevas.containsKey('departamentos_trabajo'), isTrue);
+      expect(nuevas['departamentos_trabajo'], isNull);
+    });
+
+    test('la solicitud lee en_otro_departamento', () {
+      final base = {
+        'id': 1,
+        'hectareas_solicitadas': '10',
+        'precio_ha_propuesto': '100',
+      };
+      expect(MapeoNegociacion.solicitud(base).enOtroDepartamento, isFalse);
+      expect(
+        MapeoNegociacion.solicitud({
+          ...base,
+          'en_otro_departamento': true,
+        }).enOtroDepartamento,
+        isTrue,
+      );
+    });
+
+    test('«Urgente» viaja como urgente=1 y sin él no se envía', () {
+      expect(
+        MapeoNegociacion.consulta(const FiltrosMapa(urgente: true))['urgente'],
+        '1',
+      );
+      expect(
+        MapeoNegociacion.consulta(const FiltrosMapa()).containsKey('urgente'),
+        isFalse,
+      );
+      expect(const FiltrosMapa(urgente: true).hayFiltros, isTrue);
+    });
+
+    test('«Potrero» viaja como categoria_cultivo=pastura, sin cultivo; '
+        'Soya y Maíz, como cultivo', () {
+      final potrero = CultivoFiltro.potrero.alternar(const FiltrosMapa());
+      final q = MapeoNegociacion.consulta(potrero);
+      expect(q['categoria_cultivo'], 'pastura');
+      expect(q.containsKey('cultivo'), isFalse);
+      expect(potrero.hayFiltros, isTrue);
+      expect(CultivoFiltro.potrero.esDe(potrero), isTrue);
+
+      // Elegir Soya quita Potrero; volver a tocarlo quita el filtro.
+      final soya = CultivoFiltro.soya.alternar(potrero);
+      expect(MapeoNegociacion.consulta(soya)['cultivo'], 'Soya');
+      expect(
+        MapeoNegociacion.consulta(soya).containsKey('categoria_cultivo'),
+        isFalse,
+      );
+      expect(CultivoFiltro.soya.alternar(soya).hayFiltros, isFalse);
+    });
+
+    test(
+      'la lista trae la categoría del cultivo y la disposición de los lotes',
+      () {
+        final s = MapeoNegociacion.solicitud({
+          'id': 5,
+          'hectareas_solicitadas': '40.0000',
+          'precio_ha_propuesto': '121.0000',
+          'cultivo': 'Pasto',
+          'categoria_cultivo': 'pastura',
+          'disposicion_lotes': 'separados',
+        });
+        expect(s.categoriaCultivo, 'pastura');
+        expect(s.disposicionLotes, 'separados');
+      },
+    );
 
     test('la consulta del mapa envía solo los filtros que se pusieron', () {
       final q = MapeoNegociacion.consulta(
@@ -433,7 +518,7 @@ void main() {
       );
       final m = await MensajesRed(
         http,
-      ).enviar(10, uuidCliente: 'm1', texto: '  Hola  ');
+      ).enviarMensaje('10', claveCliente: 'm1', texto: '  Hola  ');
       expect(m.propio, isTrue);
       final cuerpo =
           e.servidor.de('POST', '/api/solicitudes/10/mensajes').single.cuerpo!
@@ -455,6 +540,62 @@ void main() {
         http,
       ).guardar(const PreferenciasAviso(nuevasSolicitudes: false));
       expect(p.nuevasSolicitudes, isFalse);
+    });
+
+    test('el PUT envía el cuerpo exacto de departamentos_trabajo', () async {
+      e.servidor.responder(
+        'PUT',
+        '/api/notificaciones/preferencias',
+        cuerpo: {
+          'preferencias': {
+            'nuevas_solicitudes': {
+              'activo': true,
+              'departamentos_trabajo': ['07', '09'],
+            },
+          },
+        },
+      );
+      final p = await AvisosRed(
+        http,
+      ).guardar(const PreferenciasAviso(departamentosTrabajo: ['07', '09']));
+      expect(p.departamentosTrabajo, ['07', '09']);
+      final cuerpo =
+          e.servidor
+                  .de('PUT', '/api/notificaciones/preferencias')
+                  .single
+                  .cuerpo!
+              as Map;
+      expect(cuerpo['nuevas_solicitudes'], {
+        'activo': true,
+        'hectareas_minimas': null,
+        'departamentos_trabajo': ['07', '09'],
+        'tipos_aplicacion_excluidos': <String>[],
+      });
+    });
+
+    test('un 422 de filtro_invalido llega con su mensaje', () async {
+      e.servidor.responder(
+        'PUT',
+        '/api/notificaciones/preferencias',
+        codigo: 422,
+        cuerpo: {
+          'message': 'Elige al menos un departamento del catálogo.',
+          'codigo': 'filtro_invalido',
+        },
+      );
+      await expectLater(
+        AvisosRed(http).guardar(const PreferenciasAviso()),
+        throwsA(
+          isA<OperacionRechazada>()
+              .having((e) => e.codigo, 'codigo', 422)
+              .having((e) => e.motivo, 'motivo', 'filtro_invalido')
+              .having(
+                (e) => e.mensaje,
+                'mensaje',
+                'Elige al menos un departamento del catálogo.',
+              ),
+        ),
+      );
     });
   });
 

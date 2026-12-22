@@ -177,24 +177,77 @@ void main() {
   });
 
   group('eliminar la cuenta', () {
-    test('consulta: estado e impedimentos', () async {
+    test('consulta: estado y pendientes con su acción', () async {
       when(() => api.get('/api/cuenta/eliminacion')).thenAnswer(
         (_) async => _ok({
           'eliminacion': null,
-          'impedimentos': [
-            'servicio_en_curso',
-            'desconocido',
-            'reclamo_abierto',
+          'pendientes': [
+            {'motivo': 'servicio_en_curso', 'accion': 'dar_de_baja_trabajos'},
+            {'motivo': 'desconocido', 'accion': 'esperar_reclamo'},
+            {'motivo': 'reclamo_propio_abierto', 'accion': 'retirar_reclamo'},
+            {'motivo': 'operadores_vinculados', 'accion': 'nueva_accion'},
           ],
         }),
       );
       final c = await repo.consultarEliminacion();
       expect(c.eliminacion, isNull);
       expect(c.bloqueada, isTrue);
-      expect(c.impedimentos, [
-        ImpedimentoEliminacion.servicioEnCurso,
-        ImpedimentoEliminacion.reclamoAbierto,
+      expect(c.pendientes, const [
+        PendienteEliminacion(
+          motivo: MotivoPendiente.servicioEnCurso,
+          accion: AccionPendiente.darDeBajaTrabajos,
+        ),
+        PendienteEliminacion(
+          motivo: MotivoPendiente.reclamoPropioAbierto,
+          accion: AccionPendiente.retirarReclamo,
+        ),
+        PendienteEliminacion(
+          motivo: MotivoPendiente.operadoresVinculados,
+          accion: null,
+        ),
       ]);
+    });
+
+    test('vista previa de la baja masiva', () async {
+      when(() => api.get('/api/cuenta/trabajos-en-curso/baja')).thenAnswer(
+        (_) async =>
+            _ok({'trabajos': 2, 'puntos': 3, 'peso': 2, 'detalle': <Object>[]}),
+      );
+      final v = await repo.vistaPreviaBajaTrabajos();
+      expect((v.trabajos, v.puntos, v.peso), (2, 3, 2));
+    });
+
+    test('la baja masiva envía el motivo común y devuelve los ids', () async {
+      when(() => api.post(any(), data: any(named: 'data'))).thenAnswer(
+        (_) async => _ok({
+          'dados_de_baja': [101, 102],
+        }),
+      );
+      final ids = await repo.darDeBajaTrabajos(
+        motivo: ' Dejo de operar en la plataforma. ',
+      );
+      expect(ids, [101, 102]);
+      verify(
+        () => api.post(
+          '/api/cuenta/trabajos-en-curso/baja',
+          data: {'motivo': 'Dejo de operar en la plataforma.'},
+        ),
+      ).called(1);
+    });
+
+    test('la baja masiva con motivo corto es un 422 por campo', () {
+      when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
+        const ApiExcepcionServidor(422, {
+          'message': 'El motivo es obligatorio.',
+          'errors': {
+            'motivo': ['El motivo es obligatorio.'],
+          },
+        }),
+      );
+      expect(
+        repo.darDeBajaTrabajos(motivo: 'corto'),
+        throwsA(isA<CuentaDatosInvalidos>()),
+      );
     });
 
     test('envía solo el codigo, nunca password (ADR 0045)', () async {
@@ -217,21 +270,28 @@ void main() {
       ).called(1);
     });
 
-    test('409 eliminacion_bloqueada trae los motivos', () {
+    test('409 eliminacion_bloqueada trae los pendientes', () {
       when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
         const ApiExcepcionServidor(409, {
           'codigo': 'eliminacion_bloqueada',
-          'motivos': ['operadores_vinculados'],
+          'pendientes': [
+            {
+              'motivo': 'operadores_vinculados',
+              'accion': 'pedir_cambio_de_encargado',
+            },
+          ],
         }),
       );
       expect(
         repo.eliminarCuenta(codigo: '123456'),
         throwsA(
-          isA<CuentaEliminacionBloqueada>().having(
-            (f) => f.motivos,
-            'motivos',
-            [ImpedimentoEliminacion.operadoresVinculados],
-          ),
+          isA<CuentaEliminacionBloqueada>()
+              .having((f) => f.pendientes, 'pendientes', const [
+                PendienteEliminacion(
+                  motivo: MotivoPendiente.operadoresVinculados,
+                  accion: AccionPendiente.pedirCambioDeEncargado,
+                ),
+              ]),
         ),
       );
     });

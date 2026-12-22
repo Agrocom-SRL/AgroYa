@@ -23,7 +23,7 @@ import '../../contactos/domain/contactos_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../propiedades/domain/propiedad.dart';
 import '../../solicitudes/domain/solicitud.dart';
-import '../../verificacion/presentation/boton_verificar_identidad.dart';
+import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
 import '../domain/solicitud_repositorio.dart';
 import 'confirmacion_publicada.dart';
 import 'mapa_propiedades_solicitud.dart';

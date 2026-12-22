@@ -13,6 +13,10 @@ Future<void> configurarDependenciasCliente() async {
   getIt.registerLazySingleton<Flavor>(() => Flavor.cliente);
   getIt.registerLazySingleton<TokenStore>(TokenStoreSeguro.new);
   getIt.registerLazySingleton<ApiClient>(
-    () => ApiClient(baseUrl: apiBaseUrl, tokenStore: getIt<TokenStore>()),
+    () => ApiClient(
+      baseUrl: apiBaseUrl,
+      tokenStore: getIt<TokenStore>(),
+      flavor: Flavor.cliente,
+    ),
   );
 }

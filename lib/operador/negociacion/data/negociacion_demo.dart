@@ -6,6 +6,8 @@ import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/precio/justificacion_precio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 
@@ -71,17 +73,15 @@ class AlmacenNegociacionDemo {
     _mensajes = {
       10: [
         MensajeChat(
-          id: 1,
-          uuidCliente: 'demo-msg-1',
-          solicitudId: 10,
+          id: '1',
+          claveCliente: 'demo-msg-1',
           propio: true,
           texto: 'Empezamos. La franja oeste ya está cubierta.',
           creadoEn: ahora.subtract(const Duration(hours: 4)),
         ),
         MensajeChat(
-          id: 2,
-          uuidCliente: 'demo-msg-2',
-          solicitudId: 10,
+          id: '2',
+          claveCliente: 'demo-msg-2',
           propio: false,
           texto: 'Gracias por avisar. Mañana paso por el lote.',
           creadoEn: ahora.subtract(const Duration(hours: 3)),
@@ -122,8 +122,8 @@ class AlmacenNegociacionDemo {
   List<MensajeChat> mensajesDe(int solicitudId) =>
       List.unmodifiable(_mensajes[solicitudId] ?? const []);
 
-  void agregarMensaje(MensajeChat m) =>
-      _mensajes[m.solicitudId] = [...?_mensajes[m.solicitudId], m];
+  void agregarMensaje(int solicitudId, MensajeChat m) =>
+      _mensajes[solicitudId] = [...?_mensajes[solicitudId], m];
 
   /// Fotos de ejemplo del terreno (recursos empaquetados).
   static const fotosDemoDeTerreno = [
@@ -175,7 +175,9 @@ class AlmacenNegociacionDemo {
     MiNegociacion mia = MiNegociacion.ninguna,
     String? observaciones,
     bool accesoDificil = false,
+    String? disposicionLotes,
     Duration vence = const Duration(days: 6),
+    int? diasRestantes,
   }) => SolicitudAbierta(
     id: id,
     centro: centro,
@@ -185,6 +187,8 @@ class AlmacenNegociacionDemo {
     lugar: ubicacion,
     macrorregion: macro,
     cultivo: cultivo,
+    // Soya, Maíz y Maní: todos del grupo de cultivos del catálogo.
+    categoriaCultivo: CultivoFiltro.categoriaCultivo,
     tipoAplicacion: 'herbicida',
     ventanaDesde: ahora.add(const Duration(days: 2)),
     ventanaHasta: ahora.add(const Duration(days: 8)),
@@ -197,6 +201,11 @@ class AlmacenNegociacionDemo {
     fotoPortadaUrl: id.isOdd ? fotosDemoDeTerreno.first.url : null,
     accesoDificil: accesoDificil,
     referenciasAcceso: 'Camino vecinal a 3 km de la ruta principal.',
+    disposicionLotes: disposicionLotes,
+    // Urgente es la que trae fecha límite: así el filtro «Urgente» muestra
+    // algo en modo demo.
+    urgente: diasRestantes != null,
+    diasRestantes: diasRestantes,
   );
 
   static List<SolicitudAbierta> _sembrar(DateTime ahora) => [
@@ -212,6 +221,7 @@ class AlmacenNegociacionDemo {
       // Vence hoy: el lote sale en ámbar en el mapa.
       vence: const Duration(hours: 6),
       observaciones: 'Hay una línea de alta tensión en el borde sur.',
+      disposicionLotes: 'continuos',
     ),
     _solicitud(
       2,
@@ -235,7 +245,9 @@ class AlmacenNegociacionDemo {
       centro: const GeoPunto(-18.49, -64.08),
       ahora: ahora,
       accesoDificil: true,
+      diasRestantes: 3,
       observaciones: 'Terreno con pendiente. Acceso por camino de ripio.',
+      disposicionLotes: 'distantes',
     ),
     _solicitud(
       4,
@@ -270,12 +282,14 @@ class AlmacenNegociacionDemo {
       precio: '118',
       centro: const GeoPunto(-17.846, -60.74),
       ahora: ahora,
+      diasRestantes: 1,
     ),
   ];
 }
 
 bool _coincide(SolicitudAbierta s, FiltrosMapa f) {
   if (f.macrorregion != null && s.macrorregion != f.macrorregion) return false;
+  if (f.urgente && !s.urgente) return false;
   if (f.hectareasMin != null && s.hectareas < f.hectareasMin!) return false;
   if (f.hectareasMax != null && s.hectareas > f.hectareasMax!) return false;
   if (f.precioHaMin != null && s.precioHaPropuesto < f.precioHaMin!) {
@@ -288,6 +302,9 @@ bool _coincide(SolicitudAbierta s, FiltrosMapa f) {
   if (cultivo != null &&
       cultivo.isNotEmpty &&
       !(s.cultivo ?? '').toLowerCase().contains(cultivo)) {
+    return false;
+  }
+  if (f.categoriaCultivo != null && s.categoriaCultivo != f.categoriaCultivo) {
     return false;
   }
   return true;
@@ -305,7 +322,7 @@ class MercadoDemo implements MercadoRepositorio {
   final AlmacenNegociacionDemo _a;
 
   @override
-  Future<PaginaSolicitudes> solicitudes(
+  Future<PaginaSolicitudesAbiertas> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
   }) => _conRed(_a, () async {
@@ -323,7 +340,7 @@ class MercadoDemo implements MercadoRepositorio {
       case OrdenMapa.reciente:
         break;
     }
-    return PaginaSolicitudes(solicitudes: lista);
+    return PaginaSolicitudesAbiertas(solicitudes: lista);
   });
 
   @override
@@ -490,7 +507,7 @@ class NegociacionDemo implements NegociacionRepositorio {
       _conRed(_a, () async => _con(_buscar(ofertaId), EstadoOferta.retirada));
 }
 
-class MensajesDemo implements MensajesRepositorio {
+class MensajesDemo implements ChatRepositorio {
   MensajesDemo(this._a);
 
   @override
@@ -498,77 +515,82 @@ class MensajesDemo implements MensajesRepositorio {
 
   final AlmacenNegociacionDemo _a;
 
-  @override
-  Future<PaginaMensajes> leer(int solicitudId, {int? despues, int? antes}) =>
-      _conRed(_a, () async {
-        final todos = _a.mensajesDe(solicitudId);
-        if (antes != null) {
-          final previos = [
-            for (final m in todos)
-              if (antes == 0 || m.id < antes) m,
-          ];
-          final ventana = previos.length > _ventanaChat
-              ? previos.sublist(previos.length - _ventanaChat)
-              : previos;
-          return PaginaMensajes(
-            mensajes: ventana,
-            cursor: todos.isEmpty ? null : todos.last.id,
-            cursorAntes: previos.length > _ventanaChat
-                ? ventana.first.id
-                : null,
-          );
-        }
-        return PaginaMensajes(
-          mensajes: [
-            for (final m in todos)
-              if (despues == null || m.id > despues) m,
-          ],
-          cursor: todos.isEmpty ? null : todos.last.id,
-        );
-      });
+  static int _id(String? id) => int.tryParse(id ?? '') ?? 0;
 
   @override
-  Future<MensajeChat> enviar(
-    int solicitudId, {
-    required String uuidCliente,
-    required String texto,
+  Future<PaginaMensajes> mensajes(
+    String solicitudId, {
+    String? despues,
+    String? antes,
   }) => _conRed(_a, () async {
-    for (final m in _a.mensajesDe(solicitudId)) {
-      if (m.uuidCliente == uuidCliente) return m;
+    final todos = _a.mensajesDe(_id(solicitudId));
+    final ultimo = todos.lastOrNull?.id;
+    if (antes != null) {
+      final tope = _id(antes);
+      final previos = [
+        for (final m in todos)
+          if (tope == 0 || _id(m.id) < tope) m,
+      ];
+      final ventana = previos.length > _ventanaChat
+          ? previos.sublist(previos.length - _ventanaChat)
+          : previos;
+      return PaginaMensajes(
+        mensajes: ventana,
+        cursor: ultimo,
+        cursorAntes: previos.length > _ventanaChat ? ventana.first.id : null,
+      );
+    }
+    return PaginaMensajes(
+      mensajes: [
+        for (final m in todos)
+          if (despues == null || _id(m.id) > _id(despues)) m,
+      ],
+      cursor: ultimo ?? despues,
+    );
+  });
+
+  @override
+  Future<MensajeChat> enviarMensaje(
+    String solicitudId, {
+    required String texto,
+    required String claveCliente,
+  }) => _conRed(_a, () async {
+    final solicitud = _id(solicitudId);
+    for (final m in _a.mensajesDe(solicitud)) {
+      if (m.claveCliente == claveCliente) return m;
     }
     final m = MensajeChat(
-      id: _a.nuevoId(),
-      uuidCliente: uuidCliente,
-      solicitudId: solicitudId,
+      id: '${_a.nuevoId()}',
+      claveCliente: claveCliente,
       propio: true,
       texto: texto.trim(),
       creadoEn: _a.reloj(),
     );
-    _a.agregarMensaje(m);
+    _a.agregarMensaje(solicitud, m);
     return m;
   });
 
   @override
   Future<MensajeChat> enviarFoto(
-    int solicitudId, {
-    required String uuidCliente,
+    String solicitudId, {
     required Uint8List bytes,
+    required String claveCliente,
     String? pie,
   }) => _conRed(_a, () async {
-    for (final m in _a.mensajesDe(solicitudId)) {
-      if (m.uuidCliente == uuidCliente) return m;
+    final solicitud = _id(solicitudId);
+    for (final m in _a.mensajesDe(solicitud)) {
+      if (m.claveCliente == claveCliente) return m;
     }
     final m = MensajeChat(
-      id: _a.nuevoId(),
-      uuidCliente: uuidCliente,
-      solicitudId: solicitudId,
+      id: '${_a.nuevoId()}',
+      claveCliente: claveCliente,
       propio: true,
       texto: (pie ?? '').trim(),
       creadoEn: _a.reloj(),
       tipo: TipoMensajeChat.foto,
       ruta: 'assets/imagenes/fondo_dron_pulverizando.jpg',
     );
-    _a.agregarMensaje(m);
+    _a.agregarMensaje(solicitud, m);
     return m;
   });
 
@@ -576,7 +598,7 @@ class MensajesDemo implements MensajesRepositorio {
   Future<Uint8List> archivo(String ruta) async => Uint8List(0);
 
   @override
-  Future<void> marcarLeidos(int solicitudId, {required int hasta}) async {}
+  Future<void> marcarLeidos(String solicitudId, String cursor) async {}
 }
 
 class AvisosDemo implements AvisosRepositorio {

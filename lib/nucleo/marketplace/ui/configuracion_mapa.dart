@@ -3,7 +3,6 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../../ui/colores_campo.dart';
 import '../../ui/paleta_campo.dart';
 
 /// ¿Se puede montar Google Maps en esta plataforma? Solo en Android e iOS y
@@ -54,7 +53,5 @@ abstract final class ConfiguracionMapa {
   }
 
   /// Color del mapa mientras Google Maps carga.
-  static Color fondo(PaletaCampo paleta) => paleta.brillo == Brightness.dark
-      ? ColoresCampo.mapaVacioOscuro
-      : ColoresCampo.mapaVacioClaro;
+  static Color fondo(PaletaCampo paleta) => paleta.mapaVacio;
 }

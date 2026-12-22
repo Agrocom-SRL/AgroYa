@@ -7,13 +7,13 @@ import 'dart:math' as math;
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chip_compacto_campo.dart';
@@ -142,7 +142,7 @@ void main() {
     }) async {
       tester.view.padding = const FakeViewPadding(top: barraEstado * 2);
       addTearDown(tester.view.resetPadding);
-      // Como en el shell: el destino Mapa no recorta la barra de estado.
+      // Como en el shell: el destino Solicitudes no recorta la barra de estado.
       await montar(
         tester,
         Scaffold(body: MapaSolicitudesPantalla(reloj: relojFijo)),
@@ -158,6 +158,29 @@ void main() {
     Future<void> verEnHoja(WidgetTester tester, Finder destino) async {
       await tester.scrollUntilVisible(destino, 200, scrollable: hoja.first);
       await tester.pump();
+    }
+
+    /// Lleva la franja de filtros al principio y la desliza hasta [texto].
+    Future<void> verFiltro(WidgetTester tester, String texto) async {
+      final franja = find.descendant(
+        of: find.byKey(const ValueKey('mercado-filtros')),
+        matching: find.byType(Scrollable),
+      );
+      tester.state<ScrollableState>(franja.first).position.jumpTo(0);
+      await tester.pump();
+      await tester.dragUntilVisible(
+        chip(texto),
+        find.byKey(const ValueKey('mercado-filtros')),
+        const Offset(-200, 0),
+      );
+      await tester.pump();
+    }
+
+    /// Desliza la franja de filtros hasta [texto] y lo toca.
+    Future<void> tocarFiltro(WidgetTester tester, String texto) async {
+      await verFiltro(tester, texto);
+      await tester.tap(chip(texto));
+      await esperar(tester);
     }
 
     PaletaCampo paleta(WidgetTester tester) =>
@@ -378,9 +401,9 @@ void main() {
       expect(find.byKey(const ValueKey('mapa-acercar')), findsNothing);
       expect(find.byKey(const ValueKey('mapa-alejar')), findsNothing);
       // El chip de filtro se ve chico, pero se toca en todo el alto de 56.
-      await verEnHoja(tester, chip('Valles'));
+      await verEnHoja(tester, chip('Todos'));
       final toqueChip = find
-          .ancestor(of: chip('Valles'), matching: find.byType(GestureDetector))
+          .ancestor(of: chip('Todos'), matching: find.byType(GestureDetector))
           .first;
       expect(tester.getSize(toqueChip).height, greaterThanOrEqualTo(56));
     });
@@ -443,9 +466,21 @@ void main() {
     ) async {
       await abrir(tester);
       expect(find.textContaining('Bs 121/ha'), findsWidgets);
-      expect(chip('+50 ha'), findsOneWidget);
-      expect(chip('Vence hoy'), findsOneWidget);
-      expect(chip('Valles'), findsOneWidget);
+      for (final f in [
+        'Todos',
+        'Urgente',
+        '-100 ha',
+        '-200 ha',
+        '+200 ha',
+        'Soya',
+        'Maíz',
+        'Potrero',
+        'Vence hoy',
+        'Valles',
+      ]) {
+        await verFiltro(tester, f);
+        expect(chip(f), findsOneWidget, reason: f);
+      }
       // La de Warnes vence hoy y lo dice con una pastilla.
       expect(
         find.descendant(of: tarjeta(1), matching: find.text('Vence hoy')),
@@ -575,18 +610,136 @@ void main() {
       tester,
     ) async {
       await abrir(tester);
-      await tester.tap(chip('Valles'));
-      await esperar(tester);
+      await tocarFiltro(tester, 'Valles');
       expect(find.textContaining('60 ha'), findsWidgets);
       expect(find.textContaining('250 ha'), findsNothing);
       await decodificarImagenes(tester);
       await golden(tester, 'mapa_filtrado_valles_412x915_x1');
     });
 
+    testWidgets('«+200 ha» deja solo las grandes y «Todos» las devuelve', (
+      tester,
+    ) async {
+      await abrir(tester);
+      await tocarFiltro(tester, '+200 ha');
+      expect(find.textContaining('250 ha'), findsWidgets);
+      expect(find.textContaining('90 ha'), findsNothing);
+      // Los tramos se excluyen: «-100 ha» reemplaza a «+200 ha».
+      await tocarFiltro(tester, '-100 ha');
+      expect(find.textContaining('90 ha'), findsWidgets);
+      expect(find.textContaining('250 ha'), findsNothing);
+      await tocarFiltro(tester, 'Todos');
+      expect(find.text('6 solicitudes abiertas'), findsOneWidget);
+    });
+
+    testWidgets('los demás cultivos van entre Maíz y Potrero, con el nombre '
+        'del servidor, y filtran por ese cultivo', (tester) async {
+      await abrir(tester);
+      await verFiltro(tester, 'Maní');
+      // El orden de la franja, con los vecinos ya construidos fuera de vista.
+      final etiquetas = tester
+          .widgetList<ChipCompactoCampo>(
+            find.descendant(
+              of: find.byKey(const ValueKey('mercado-filtros')),
+              matching: find.byType(ChipCompactoCampo, skipOffstage: false),
+              skipOffstage: false,
+            ),
+          )
+          .map((c) => c.etiqueta)
+          .toList();
+      printOnFailure('$etiquetas');
+      expect(etiquetas.indexOf('Maíz'), greaterThanOrEqualTo(0));
+      expect(etiquetas.indexOf('Maní'), greaterThan(etiquetas.indexOf('Maíz')));
+      expect(
+        etiquetas.indexOf('Potrero'),
+        greaterThan(etiquetas.indexOf('Maní')),
+      );
+      await tocarFiltro(tester, 'Maní');
+      expect(find.text('1 solicitud abierta'), findsOneWidget);
+      // Elegido, el chip sigue aunque la lista ya no traiga otros cultivos.
+      expect(chip('Maní'), findsOneWidget);
+    });
+
+    testWidgets('«Potrero» pide las pasturas: ninguna de la demo es pastura', (
+      tester,
+    ) async {
+      await abrir(tester);
+      await tocarFiltro(tester, 'Potrero');
+      expect(find.textContaining('solicitud abierta'), findsNothing);
+    });
+
+    testWidgets('la tarjeta dice cómo están los lotes', (tester) async {
+      await abrir(tester);
+      expect(
+        find.descendant(
+          of: tarjeta(1),
+          matching: find.text('Lotes: Continuos'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('el cultivo deja solo las de ese cultivo', (tester) async {
+      await abrir(tester);
+      await tocarFiltro(tester, 'Maíz');
+      expect(find.text('1 solicitud abierta'), findsOneWidget);
+    });
+
+    testWidgets('«Urgente» lo filtra el servidor y el vacío lo nombra con '
+        '«Ver todas»', (tester) async {
+      final espia = _MercadoEspia();
+      await abrir(
+        tester,
+        envoltorios: [
+          (hijo) => RepositoryProvider<MercadoRepositorio>.value(
+            value: espia,
+            child: hijo,
+          ),
+        ],
+      );
+      await tocarFiltro(tester, 'Urgente');
+      expect(MapeoNegociacion.consulta(espia.filtros.last)['urgente'], '1');
+      await verEnHoja(tester, find.text('Ninguna solicitud con «Urgente»'));
+      expect(find.text('Ninguna solicitud con «Urgente»'), findsOneWidget);
+      await verEnHoja(tester, find.text('Ver todas'));
+      await tester.tap(find.text('Ver todas'));
+      await esperar(tester);
+      expect(espia.filtros.last.urgente, isFalse);
+      expect(
+        MapeoNegociacion.consulta(espia.filtros.last).containsKey('urgente'),
+        isFalse,
+      );
+    });
+
+    testWidgets('los tramos de hectáreas no se pisan: -100, de 100 a 200 y '
+        'más de 200', (tester) async {
+      final espia = _MercadoEspia();
+      await abrir(
+        tester,
+        envoltorios: [
+          (hijo) => RepositoryProvider<MercadoRepositorio>.value(
+            value: espia,
+            child: hijo,
+          ),
+        ],
+      );
+      Map<String, dynamic> enviado() =>
+          MapeoNegociacion.consulta(espia.filtros.last)..remove('orden');
+
+      await tocarFiltro(tester, '-100 ha');
+      expect(enviado(), {'hectareas_max': '100'});
+      await tocarFiltro(tester, '-200 ha');
+      expect(enviado(), {'hectareas_min': '100.0001', 'hectareas_max': '200'});
+      await tocarFiltro(tester, '+200 ha');
+      expect(enviado(), {'hectareas_min': '200.0001'});
+      // Tocar el tramo activo lo quita.
+      await tocarFiltro(tester, '+200 ha');
+      expect(enviado(), isEmpty);
+    });
+
     testWidgets('«Vence hoy» deja solo lo que vence hoy', (tester) async {
       await abrir(tester);
-      await tester.tap(chip('Vence hoy'));
-      await esperar(tester);
+      await tocarFiltro(tester, 'Vence hoy');
       expect(tarjeta(1), findsOneWidget);
       expect(tarjeta(6), findsNothing);
     });
@@ -614,9 +767,17 @@ void main() {
       await tester.pump();
       await tester.tap(chip('Chaco'));
       await esperar(tester);
-      await verEnHoja(tester, find.text('Ninguna solicitud con estos filtros'));
-      expect(find.text('Ninguna solicitud con estos filtros'), findsOneWidget);
+      // El vacío nombra el filtro que lo deja sin solicitudes y ofrece
+      // «Ver todas» para salir de él.
+      await verEnHoja(tester, find.text('Ninguna solicitud con «Chaco»'));
+      expect(find.text('Ninguna solicitud con «Chaco»'), findsOneWidget);
+      // Es el filtro el que las oculta: el encabezado no dice que no hay
+      // solicitudes abiertas.
+      expect(find.text('0 solicitudes con estos filtros'), findsOneWidget);
+      expect(find.text('Sin solicitudes abiertas'), findsNothing);
       await golden(tester, 'mapa_vacio_360x640_x1');
+      await verEnHoja(tester, find.text('Ver todas'));
+      expect(find.text('Ver todas'), findsOneWidget);
     });
 
     testWidgets('sin ninguna solicitud abierta, el vacío lleva la foto del '
@@ -716,7 +877,7 @@ void main() {
                           .widget<DecoratedBox>(
                             find
                                 .ancestor(
-                                  of: chip('Vence hoy'),
+                                  of: chip('Urgente'),
                                   matching: find.byWidgetPredicate(
                                     (w) =>
                                         w is DecoratedBox &&
@@ -745,7 +906,7 @@ void main() {
     ) async {
       await abrir(tester);
       final chipDeco = find.ancestor(
-        of: chip('Vence hoy'),
+        of: chip('Urgente'),
         matching: find.byWidgetPredicate(
           (w) => w is DecoratedBox && w.decoration is ShapeDecoration,
         ),
@@ -757,7 +918,7 @@ void main() {
               as StadiumBorder;
       expect(forma.side.color, paleta(tester).borde);
       expect(forma.side.width, 1);
-      await tester.tap(chip('Vence hoy'));
+      await tester.tap(chip('Urgente'));
       await esperar(tester);
       final activo =
           (tester.widget<DecoratedBox>(chipDeco.first).decoration
@@ -791,7 +952,7 @@ void main() {
       );
       await montar(
         tester,
-        SolicitudDetallePantalla(solicitud: solicitud, reloj: relojFijo),
+        SolicitudAbiertaPantalla(solicitud: solicitud, reloj: relojFijo),
         dependencias: entorno.dependencias,
         tamano: tamano,
         escala: escala,
@@ -818,6 +979,9 @@ void main() {
         await bajarHasta(tester, find.text('Precio del cliente'));
         expect(find.text('Precio del cliente'), findsOneWidget);
         expect(tester.takeException(), isNull);
+        // Espera a que «Fotos del terreno» termine de decodificar: sin esto
+        // la captura sale con las fotos a medio cargar según la máquina.
+        await decodificarImagenes(tester);
         await golden(tester, 'detalle_${sufijo(tamano, escala)}');
       });
     }
@@ -999,6 +1163,11 @@ void main() {
       expect(find.text('Ganadas 0'), findsOneWidget);
       expect(find.text('Tu turno · R4/5'), findsOneWidget);
       expect(find.text('Esperando · R3/5'), findsOneWidget);
+      // La fila de filtros se desliza: Cerradas puede quedar fuera.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('ofertas-filtro-cerradas')),
+      );
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('ofertas-filtro-cerradas')));
       await esperar(tester);
       expect(find.text('Rechazada'), findsOneWidget);
@@ -1082,7 +1251,7 @@ void main() {
     testWidgets('lee la conversación y envía un mensaje', (tester) async {
       await montar(
         tester,
-        const ChatPantalla(solicitudId: 10),
+        const ChatConClientePantalla(solicitudId: 10),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );
@@ -1109,7 +1278,10 @@ void main() {
       (tester) async {
         await montar(
           tester,
-          const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+          const ChatConClientePantalla(
+            solicitudId: 10,
+            subtitulo: 'Lote Norte',
+          ),
           dependencias: entorno.dependencias,
           envolverEnScaffold: false,
         );
@@ -1128,7 +1300,7 @@ void main() {
     testWidgets('sin mensajes, el vacío orienta', (tester) async {
       await montar(
         tester,
-        const ChatPantalla(solicitudId: 9),
+        const ChatConClientePantalla(solicitudId: 9),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
         tamano: telefonoChico,
@@ -1149,14 +1321,14 @@ void main() {
       ) async {
         await montar(
           tester,
-          const AvisosPantalla(),
+          const PreferenciasAvisosPantalla(),
           dependencias: entorno.dependencias,
           tamano: tamano,
           escala: escala,
           envolverEnScaffold: false,
         );
         await esperar(tester);
-        expect(find.text('Nuevas solicitudes'), findsOneWidget);
+        expect(find.text('Recibir notificaciones'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await decodificarImagenes(tester);
         await golden(tester, 'avisos_${sufijo(tamano, escala)}');
@@ -1166,12 +1338,14 @@ void main() {
     testWidgets('apagar las nuevas solicitudes se guarda', (tester) async {
       await montar(
         tester,
-        const AvisosPantalla(),
+        const PreferenciasAvisosPantalla(),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );
       await esperar(tester);
-      await tester.tap(find.byType(Switch).first);
+      // Lo del operador va debajo de las categorías de la cuenta.
+      await irA(tester, find.text('Nuevas solicitudes'));
+      await tester.tap(find.text('Nuevas solicitudes'));
       await esperar(tester);
       expect(
         entorno.almacenNegociacion.preferencias.nuevasSolicitudes,
@@ -1182,11 +1356,12 @@ void main() {
     testWidgets('elegir una región se guarda', (tester) async {
       await montar(
         tester,
-        const AvisosPantalla(),
+        const PreferenciasAvisosPantalla(),
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
       );
       await esperar(tester);
+      await irA(tester, find.widgetWithText(ChipCompactoCampo, 'Valles'));
       await tester.tap(find.widgetWithText(ChipCompactoCampo, 'Valles'));
       await esperar(tester);
       expect(
@@ -1199,15 +1374,34 @@ void main() {
   });
 }
 
-/// Un mercado sin ninguna solicitud abierta.
-class _MercadoVacio implements MercadoRepositorio {
+/// Registra los filtros con que se consulta y no devuelve nada.
+class _MercadoEspia implements MercadoRepositorio {
+  final filtros = <FiltrosMapa>[];
+
   @override
-  Future<PaginaSolicitudes> solicitudes(
+  Future<PaginaSolicitudesAbiertas> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
     double? lat,
     double? lon,
-  }) async => const PaginaSolicitudes(solicitudes: []);
+  }) async {
+    this.filtros.add(filtros);
+    return const PaginaSolicitudesAbiertas(solicitudes: []);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Un mercado sin ninguna solicitud abierta.
+class _MercadoVacio implements MercadoRepositorio {
+  @override
+  Future<PaginaSolicitudesAbiertas> solicitudes(
+    FiltrosMapa filtros, {
+    String? cursor,
+    double? lat,
+    double? lon,
+  }) async => const PaginaSolicitudesAbiertas(solicitudes: []);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

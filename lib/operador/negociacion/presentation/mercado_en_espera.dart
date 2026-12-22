@@ -6,7 +6,7 @@ import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
-import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 
 /// El acceso directo «Subir documentos» del operador: abre «Mis documentos» y,
 /// al volver, relee el estado de la cuenta.
@@ -22,7 +22,7 @@ class AccesoSubirDocumentosOperador extends StatelessWidget {
       key: const Key('operador-subir-documentos'),
       enAcento: true,
       texto: AppLocalizations.of(context).cuentaDocumentosSubir,
-      onPressed: () => abrirDocumentos(context, alVolver: alVolver),
+      onPressed: () => abrirVerificacion(context, alVolver: alVolver),
     ),
   );
 }

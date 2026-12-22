@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agroya/cliente/acceso/presentation/onboarding_pantalla.dart';
-import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
+import 'package:agroya/cliente/acceso/presentation/contenido_acceso_cliente.dart';
+import 'package:agroya/nucleo/auth/onboarding/onboarding_pantalla.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/calificar/domain/calificacion_repositorio.dart';
 import 'package:agroya/cliente/calificar/domain/fuente_proveedor.dart';
 import 'package:agroya/nucleo/calificar/presentation/calificar_pagina.dart';
@@ -153,7 +155,12 @@ void main() {
         tester,
         flavor: Flavor.cliente,
         variante: v,
-        pantalla: OnboardingPantalla(alTerminar: () {}, alComenzar: () {}),
+        pantalla: OnboardingPantalla(
+          contenido: contenidoOnboardingCliente,
+          marcarVisto: () async {},
+          alTerminar: () {},
+          alComenzar: () {},
+        ),
         dependencias: dependenciasDePrueba(almacenDePrueba()),
       );
       _conBarras(tester);
@@ -168,7 +175,7 @@ void main() {
         tester,
         flavor: Flavor.cliente,
         variante: v,
-        pantalla: SplashPantalla(alTerminar: () {}),
+        pantalla: SplashPantalla(rol: RolApp.cliente, alTerminar: () {}),
         dependencias: dependenciasDePrueba(almacenDePrueba()),
       );
       _conBarras(tester);
@@ -253,7 +260,7 @@ void main() {
     await montar(
       tester,
       flavor: Flavor.cliente,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacenDePrueba()),
       variante: Variante.matriz[1],
     );
@@ -283,7 +290,9 @@ void main() {
         matching: find.byType(Scrollable),
       ),
     );
-    lista.position.jumpTo(0);
+    // La lista va al revés (lo último junto al redactor): el principio del
+    // chat está al final del desplazamiento.
+    lista.position.jumpTo(lista.position.maxScrollExtent);
     await tester.pumpAndSettle();
     final primero = find.textContaining('Empezamos por el lado oeste');
     expect(primero, findsOneWidget);

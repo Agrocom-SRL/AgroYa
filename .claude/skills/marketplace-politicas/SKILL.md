@@ -5,7 +5,7 @@ description: Resumen operativo de las políticas del marketplace de fumigación 
 
 # Políticas del marketplace — referencia operativa
 
-Agrocom es un marketplace de servicio de fumigación con drones donde el precio se negocia. El cliente publica una solicitud con un precio por hectárea; los operadores la ven en un mapa y aceptan o contraofertan; el cliente elige. Los drones son los "vehículos". Agrocom es el nexo y el registro del acuerdo y del resultado, y además un proveedor propio que compite como cualquier otro. Agrocom no es responsable del avance ni de la ejecución: lo operativo en el lote lo acuerdan en persona las partes (ADR 0030). Cada regla de abajo es una decisión revisable: si cambia, se cambia aquí y en la especificación de `agroya-web` (`docs/especificacion/`, ruta local `/Applications/MAMP/htdocs/agroya-web`; la lista exacta de estados, reglas y recursos está en `negociacion-contrato.md`), no en el código solamente.
+Agrocom es un marketplace de servicio de fumigación con drones donde el precio se negocia. El cliente publica una solicitud con un precio por hectárea; los operadores la ven en un mapa y aceptan o contraofertan; el cliente elige. Los drones son los "vehículos". Agrocom es el nexo y el registro del acuerdo y del resultado, y además un proveedor propio que compite como cualquier otro. Agrocom no es responsable del avance ni de la ejecución: lo operativo en el lote lo acuerdan en persona las partes (ADR 0030). Cada regla de abajo es una decisión revisable: si cambia, se cambia aquí y en la especificación de `agroya-web` (`docs/especificacion/`, ruta local `/Applications/MAMP/htdocs/AgroYa-web`; la lista exacta de estados, reglas y recursos está en `negociacion-contrato.md`), no en el código solamente.
 
 ## Roles
 

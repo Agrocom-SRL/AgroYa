@@ -19,8 +19,8 @@ import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
 import 'package:agroya/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/problema/presentation/reportar_problema_pantalla.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
-import 'package:agroya/cliente/chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
@@ -523,10 +523,12 @@ void main() {
         expect(enTarjeta('of-4101-a', find.text('Operador A')), findsOneWidget);
         expect(enTarjeta('of-4101-c', find.text('Operador B')), findsOneWidget);
         expect(enTarjeta('of-4101-b', find.text('Operador C')), findsOneWidget);
-        expect(
-          enTarjeta('of-4101-a', find.text('Propio de Agrocom')),
-          findsOneWidget,
-        );
+        // Un operador propio no se distingue en la app.
+        expect(find.textContaining('Propio'), findsNothing);
+        expect(find.textContaining('AgroYa'), findsNothing);
+        // Ninguna oferta muestra el tipo de proveedor.
+        expect(find.text('Independiente'), findsNothing);
+        expect(find.text('Dueño de drones'), findsNothing);
         expect(
           enTarjeta('of-4101-a', find.text('Aceptó tu precio')),
           findsOneWidget,
@@ -1162,7 +1164,7 @@ void main() {
       await abrir(tester, '4102');
       await tester.tap(find.byKey(const ValueKey('trabajo-chat')));
       await asentar(tester, veces: 10);
-      expect(find.byType(ChatPantalla), findsOneWidget);
+      expect(find.byType(ChatConOperadorPantalla), findsOneWidget);
     });
 
     testWidgets('sin conexión al abrir ofrece reintentar', (tester) async {
@@ -1177,7 +1179,7 @@ void main() {
   });
 
   group('detalle de una solicitud rescindida', () {
-    testWidgets('muestra quién rescindió y el motivo, y deja calificar', (
+    testWidgets('muestra quién rescindió, sin su motivo, y deja calificar', (
       tester,
     ) async {
       final almacen = almacenDePrueba();
@@ -1197,11 +1199,11 @@ void main() {
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
+      expect(find.text('El operador rescindió este trabajo.'), findsOneWidget);
+      // El motivo de la contraparte no se muestra (decisión del dueño, #480).
       expect(
-        find.textContaining(
-          'El operador rescindió este trabajo: Se dañó el dron y no hay repuesto',
-        ),
-        findsOneWidget,
+        find.textContaining('Se dañó el dron y no hay repuesto'),
+        findsNothing,
       );
       expect(find.byKey(const ValueKey('calificar')), findsOneWidget);
     });
@@ -1213,7 +1215,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: id),
+        pantalla: ChatConOperadorPantalla(solicitudId: id),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -1285,7 +1287,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: '4101'),
+        pantalla: ChatConOperadorPantalla(solicitudId: '4101'),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -1302,7 +1304,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: '4101'),
+        pantalla: ChatConOperadorPantalla(solicitudId: '4101'),
         dependencias: dependenciasDePrueba(almacen, chat: _ChatSinMensajes()),
       );
       await asentar(tester);

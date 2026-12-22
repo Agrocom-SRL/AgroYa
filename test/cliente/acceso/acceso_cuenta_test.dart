@@ -4,11 +4,12 @@
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 
 class _Onboarding implements OnboardingStore {
   @override
@@ -19,13 +20,13 @@ class _Onboarding implements OnboardingStore {
 }
 
 void main() {
-  group('AccesoRed según el contrato de cuenta', () {
+  group('AccesoRedCliente según el contrato de cuenta', () {
     late EntornoRed red;
-    late AccesoRed acceso;
+    late AccesoRedCliente acceso;
 
     setUp(() {
       red = EntornoRed(token: null);
-      acceso = AccesoRed(
+      acceso = AccesoRedCliente(
         api: red.api,
         tokenStore: red.tokens,
         dispositivoStore: DispositivoFijo(),
@@ -49,7 +50,7 @@ void main() {
   });
 
   group('ArranqueCubit', () {
-    AccesoDemo demo({bool sesionIniciada = true}) => AccesoDemo(
+    AccesoDemoCliente demo({bool sesionIniciada = true}) => AccesoDemoCliente(
       AlmacenDemoCliente(),
       latencia: Duration.zero,
       onboardingVisto: true,

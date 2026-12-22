@@ -1,3 +1,7 @@
+import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,8 +9,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/icono_burbuja_campo.dart';
 import '../../ui/componentes/pagina_perfil_campo.dart';
-import '../../ui/paleta_campo.dart';
-import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../data/almacenes_locales.dart';
 import '../domain/canal_aviso.dart';
@@ -17,47 +19,87 @@ class CanalesEstado {
   const CanalesEstado({
     this.cargando = true,
     this.preferencias = const PreferenciasCanales(),
+    this.canalesDelAviso = const CanalesDelAviso(),
   });
 
   final bool cargando;
   final PreferenciasCanales preferencias;
+
+  /// Sonido y vibración de la cuenta (servidor, ADR 0099 punto 5).
+  final CanalesDelAviso canalesDelAviso;
+
+  CanalesEstado con({
+    PreferenciasCanales? preferencias,
+    CanalesDelAviso? canalesDelAviso,
+  }) => CanalesEstado(
+    cargando: false,
+    preferencias: preferencias ?? this.preferencias,
+    canalesDelAviso: canalesDelAviso ?? this.canalesDelAviso,
+  );
 }
 
-/// Las preferencias de cada canal en este teléfono: activar o silenciar y el
-/// horario de silencio. Se guardan al momento y no necesitan red.
+/// El sonido y la vibración de la cuenta (se guardan en el servidor, con una
+/// copia en el teléfono) y qué familias de avisos se presentan en este
+/// teléfono (solo locales). Se guardan al momento.
 class CanalesCubit extends Cubit<CanalesEstado> {
-  CanalesCubit(this._store) : super(const CanalesEstado());
+  CanalesCubit(this._store, this._canalesDelAviso)
+    : super(const CanalesEstado());
 
   final PreferenciasCanalesStore _store;
+  final CanalesDelAvisoDeCuenta _canalesDelAviso;
 
   Future<void> cargar() async {
     final p = await _store.leer();
-    if (!isClosed) emit(CanalesEstado(cargando: false, preferencias: p));
+    CanalesDelAviso copia;
+    try {
+      copia = await _canalesDelAviso.local.leer();
+    } on Object {
+      copia = const CanalesDelAviso();
+    }
+    if (isClosed) return;
+    emit(state.con(preferencias: p, canalesDelAviso: copia));
+    final remotos = await _canalesDelAviso.sincronizar();
+    if (!isClosed) emit(state.con(canalesDelAviso: remotos));
   }
 
   Future<void> cambiar(CanalAviso canal, PreferenciaCanal valor) async {
     if (canal.obligatorio) return;
     final nuevas = state.preferencias.con(canal, valor);
-    emit(CanalesEstado(cargando: false, preferencias: nuevas));
+    emit(state.con(preferencias: nuevas));
     await _store.guardar(nuevas);
+  }
+
+  Future<void> cambiarCanalesDelAviso(CanalesDelAviso valor) async {
+    emit(state.con(canalesDelAviso: valor));
+    await _canalesDelAviso.elegir(valor);
   }
 }
 
 /// Ajustes → Notificaciones: un canal por tarjeta, con su casilla green-100,
-/// el interruptor y el horario de silencio. Usa la plantilla de las páginas
+/// el interruptor. Usa la plantilla de las páginas
 /// del perfil ([PaginaPerfilCampo]); no tiene acción principal.
 class CanalesPantalla extends StatelessWidget {
-  const CanalesPantalla({this.store, super.key});
+  const CanalesPantalla({this.store, this.copiaCanalesDelAviso, super.key});
 
   /// Dónde se guardan; por defecto, el almacén local del teléfono.
   final PreferenciasCanalesStore? store;
+
+  /// La copia local del sonido y la vibración de la cuenta; por defecto, la
+  /// del teléfono. El servidor sale del `PreferenciasDeAppRepositorio` del
+  /// contexto (sin sesión no hay).
+  final CanalesDelAvisoStore? copiaCanalesDelAviso;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocProvider(
-      create: (_) =>
-          CanalesCubit(store ?? PreferenciasCanalesLocal())..cargar(),
+      create: (context) => CanalesCubit(
+        store ?? PreferenciasCanalesLocal(),
+        CanalesDelAvisoDeCuenta(
+          local: copiaCanalesDelAviso ?? CanalesDelAvisoLocal(),
+          servidor: context.read<PreferenciasDeAppRepositorio?>(),
+        ),
+      )..cargar(),
       child: PaginaPerfilCampo(
         titulo: l10n.avisosCanalesTitulo,
         etiquetaVolver: l10n.componentesVolver,
@@ -69,6 +111,10 @@ class CanalesPantalla extends StatelessWidget {
                 child: EsqueletoGrupoFilasCampo(filas: 4, conTitulo: false),
               );
             }
+            // Los canales del proveedor (solicitudes nuevas para ofertar) no
+            // le dicen nada al cliente: solo los ve la app del operador.
+            final esOperador =
+                context.read<ConfiguracionDeApp?>()?.rol == RolApp.operador;
             return ListView(
               padding: PaginaPerfilCampo.relleno,
               children: [
@@ -77,10 +123,13 @@ class CanalesPantalla extends StatelessWidget {
                   style: EscalaPaginaCampo.cuerpo(context),
                 ),
                 const SizedBox(height: PaginaPerfilCampo.separacion),
+                _TarjetaCanalesDelAviso(canales: estado.canalesDelAviso),
+                const SizedBox(height: EspaciadoCampo.m),
                 // Los canales obligatorios no se muestran: un interruptor
-                // apagado que nadie puede mover es un control muerto.
+                // apagado que nadie puede mover es un control muerto. Los
+                // del proveedor, tampoco al cliente.
                 for (final c in CanalAviso.values.where(
-                  (c) => !c.obligatorio,
+                  (c) => !c.obligatorio && (esOperador || !c.soloProveedor),
                 )) ...[
                   _TarjetaCanal(
                     canal: c,
@@ -102,38 +151,11 @@ class CanalesPantalla extends StatelessWidget {
   }
 }
 
-String _hora(int minutos) =>
-    '${(minutos ~/ 60).toString().padLeft(2, '0')}:'
-    '${(minutos % 60).toString().padLeft(2, '0')}';
-
 class _TarjetaCanal extends StatelessWidget {
   const _TarjetaCanal({required this.canal, required this.preferencia});
 
   final CanalAviso canal;
   final PreferenciaCanal preferencia;
-
-  Future<void> _elegirHora(BuildContext context, {required bool desde}) async {
-    final cubit = context.read<CanalesCubit>();
-    final actual =
-        (desde ? preferencia.silencioDesde : preferencia.silencioHasta) ??
-        (desde ? 22 * 60 : 6 * 60);
-    final hora = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: actual ~/ 60, minute: actual % 60),
-    );
-    if (hora == null) return;
-    final minutos = hora.hour * 60 + hora.minute;
-    final otro =
-        (desde ? preferencia.silencioHasta : preferencia.silencioDesde) ??
-        (desde ? 6 * 60 : 22 * 60);
-    await cubit.cambiar(
-      canal,
-      preferencia.copiarCon(
-        silencioDesde: () => desde ? minutos : otro,
-        silencioHasta: () => desde ? otro : minutos,
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -146,154 +168,112 @@ class _TarjetaCanal extends StatelessWidget {
         EspaciadoCampo.m,
         EspaciadoCampo.m,
       ),
+      child: _FilaInterruptor(
+        claveInterruptor: ValueKey('canal-${canal.codigo}'),
+        icono: canal.icono,
+        titulo: canal.nombre(l10n),
+        detalle: canal.descripcion(l10n),
+        valor: preferencia.activo,
+        alCambiar: (v) =>
+            cubit.cambiar(canal, preferencia.copiarCon(activo: v)),
+      ),
+    );
+  }
+}
+
+/// Sonido y vibración de la cuenta: valen en todos sus teléfonos.
+class _TarjetaCanalesDelAviso extends StatelessWidget {
+  const _TarjetaCanalesDelAviso({required this.canales});
+
+  final CanalesDelAviso canales;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<CanalesCubit>();
+    final esOperador =
+        context.read<ConfiguracionDeApp?>()?.rol == RolApp.operador;
+    return TarjetaPaginaCampo(
+      padding: const EdgeInsets.fromLTRB(
+        EspaciadoCampo.l,
+        EspaciadoCampo.m,
+        EspaciadoCampo.m,
+        EspaciadoCampo.m,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              IconoBurbujaCampo(canal.icono),
-              const SizedBox(width: EspaciadoCampo.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      canal.nombre(l10n),
-                      style: EscalaPaginaCampo.tituloFila(context),
-                    ),
-                    Text(
-                      canal.descripcion(l10n),
-                      style: EscalaPaginaCampo.secundario(context),
-                    ),
-                  ],
-                ),
-              ),
-              Semantics(
-                label:
-                    '${canal.nombre(l10n)}: '
-                    '${preferencia.activo ? l10n.avisosCanalActivo : l10n.avisosCanalSilenciado}',
-                child: Switch(
-                  key: ValueKey('canal-${canal.codigo}'),
-                  value: preferencia.activo,
-                  onChanged: (v) =>
-                      cubit.cambiar(canal, preferencia.copiarCon(activo: v)),
-                ),
-              ),
-            ],
+          _FilaInterruptor(
+            claveInterruptor: const Key('canal-cuenta-sonido'),
+            icono: Icons.volume_up_outlined,
+            titulo: l10n.avisosSonidoTitulo,
+            detalle: esOperador
+                ? l10n.avisosSonidoDetalleOperador
+                : l10n.avisosSonidoDetalle,
+            valor: canales.sonido,
+            alCambiar: (v) =>
+                cubit.cambiarCanalesDelAviso(canales.copiarCon(sonido: v)),
           ),
-          if (preferencia.activo) ...[
-            const Divider(height: EspaciadoCampo.xl),
-            Text(
-              preferencia.tieneHorario
-                  ? l10n.avisosHorarioSilencioDetalle(
-                      _hora(preferencia.silencioDesde!),
-                      _hora(preferencia.silencioHasta!),
-                    )
-                  : l10n.avisosSinHorario,
-              style: EscalaPaginaCampo.secundario(context),
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            Wrap(
-              spacing: EspaciadoCampo.s,
-              runSpacing: EspaciadoCampo.s,
-              children: [
-                _CuadroHora(
-                  key: ValueKey('desde-${canal.codigo}'),
-                  onPressed: () => _elegirHora(context, desde: true),
-                  etiqueta: l10n.avisosHorarioDesde,
-                  hora: _hora(preferencia.silencioDesde ?? 22 * 60),
-                ),
-                _CuadroHora(
-                  key: ValueKey('hasta-${canal.codigo}'),
-                  onPressed: () => _elegirHora(context, desde: false),
-                  etiqueta: l10n.avisosHorarioHasta,
-                  hora: _hora(preferencia.silencioHasta ?? 6 * 60),
-                ),
-                if (preferencia.tieneHorario)
-                  TextButton(
-                    key: ValueKey('quitar-${canal.codigo}'),
-                    onPressed: () => cubit.cambiar(
-                      canal,
-                      preferencia.copiarCon(
-                        silencioDesde: () => null,
-                        silencioHasta: () => null,
-                      ),
-                    ),
-                    child: Text(l10n.avisosQuitarHorario),
-                  ),
-              ],
-            ),
-          ],
+          const SizedBox(height: EspaciadoCampo.m),
+          _FilaInterruptor(
+            claveInterruptor: const Key('canal-cuenta-vibracion'),
+            icono: Icons.vibration,
+            titulo: l10n.avisosVibracionTitulo,
+            detalle: l10n.avisosVibracionDetalle,
+            valor: canales.vibracion,
+            alCambiar: (v) =>
+                cubit.cambiarCanalesDelAviso(canales.copiarCon(vibracion: v)),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Cuadro de una hora del horario de silencio: casi cuadrado (radio
-/// [RadioCampo.cuadro]), con fondo y borde ámbar suave y la hora en el ámbar
-/// de texto de la paleta (`alerta`, ≥ 4,5:1 sobre su contenedor), igual en
-/// las dos apps. Alto táctil de [ObjetivoTactilCampo.minimo].
-class _CuadroHora extends StatelessWidget {
-  const _CuadroHora({
-    required this.etiqueta,
-    required this.hora,
-    required this.onPressed,
-    super.key,
+class _FilaInterruptor extends StatelessWidget {
+  const _FilaInterruptor({
+    required this.claveInterruptor,
+    required this.icono,
+    required this.titulo,
+    required this.detalle,
+    required this.valor,
+    required this.alCambiar,
   });
 
-  final String etiqueta;
-  final String hora;
-  final VoidCallback onPressed;
+  final Key claveInterruptor;
+  final IconData icono;
+  final String titulo;
+  final String detalle;
+  final bool valor;
+  final ValueChanged<bool> alCambiar;
 
   @override
   Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.cuadro);
-    return Semantics(
-      button: true,
-      label: '$etiqueta $hora',
-      excludeSemantics: true,
-      child: Material(
-        color: paleta.ambarContenedor,
-        shape: RoundedRectangleBorder(
-          borderRadius: forma,
-          side: BorderSide(color: paleta.focoAmbar),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ObjetivoTactilCampo.minimo,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.l,
-                vertical: EspaciadoCampo.s,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    etiqueta,
-                    style: EscalaPaginaCampo.secundario(
-                      context,
-                    ).copyWith(color: paleta.alerta),
-                  ),
-                  const SizedBox(width: EspaciadoCampo.s),
-                  Text(
-                    hora,
-                    style: TipografiaCampo.cifraMedia.copyWith(
-                      color: paleta.alerta,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        IconoBurbujaCampo(icono),
+        const SizedBox(width: EspaciadoCampo.m),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(titulo, style: EscalaPaginaCampo.tituloFila(context)),
+              Text(detalle, style: EscalaPaginaCampo.secundario(context)),
+            ],
           ),
         ),
-      ),
+        Semantics(
+          label:
+              '$titulo: '
+              '${valor ? l10n.avisosCanalActivo : l10n.avisosCanalSilenciado}',
+          child: Switch(
+            key: claveInterruptor,
+            value: valor,
+            onChanged: alCambiar,
+          ),
+        ),
+      ],
     );
   }
 }

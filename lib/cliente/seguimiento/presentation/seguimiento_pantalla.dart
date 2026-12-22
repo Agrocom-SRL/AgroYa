@@ -369,9 +369,7 @@ class _Contenido extends StatelessWidget {
                             ? l10n.seguimientoRescindidoPorTi(
                                 s.motivoRescision ?? '',
                               )
-                            : l10n.seguimientoRescindidoPorOperador(
-                                s.motivoRescision ?? '',
-                              ),
+                            : l10n.seguimientoRescindidoPorOperador,
                       ),
                       const SizedBox(height: EspaciadoCampo.l),
                     ],
@@ -384,7 +382,8 @@ class _Contenido extends StatelessWidget {
                           ? null
                           : () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
-                                builder: (_) => ChatPantalla(solicitudId: s.id),
+                                builder: (_) =>
+                                    ChatConOperadorPantalla(solicitudId: s.id),
                               ),
                             ),
                     ),

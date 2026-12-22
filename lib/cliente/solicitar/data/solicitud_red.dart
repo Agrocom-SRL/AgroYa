@@ -8,7 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../cultivos/data/mapeo_cultivos.dart';
-import '../../red/cliente_http.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_catalogo.dart';
 import '../../red/mapeo_solicitud.dart';
@@ -31,7 +31,7 @@ class SolicitudRed implements SolicitudRepositorio {
   SolicitudRed(this._http, this._fuente, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid();
 
-  final ClienteHttp _http;
+  final MarketplaceHttp _http;
   final FuenteSolicitudes _fuente;
   final Uuid _uuid;
 
@@ -130,7 +130,8 @@ class SolicitudRed implements SolicitudRepositorio {
         '${s.cultivo}|${MapeoSolicitud.diaApi(desde)}|${s.precioHa}|'
         '${s.observaciones}|${s.contactoId}|${s.tipoTerreno.name}|'
         '${s.tipoProducto.name}|${s.aplicaciones}|'
-        '${s.urgente}|${s.fechaLimite}|${s.motivoUrgencia?.name}';
+        '${s.urgente}|${s.fechaLimite}|${s.motivoUrgencia?.name}|'
+        '${s.disposicionLotes?.name}';
     final terrenoId = await _terrenoDe(s);
     final productos = _catalogo.separar(s.producto, s.tipoProducto);
     final limite = s.urgente ? s.fechaLimite : null;
@@ -167,6 +168,8 @@ class SolicitudRed implements SolicitudRepositorio {
         if (motivo != null)
           'motivo_urgencia': MapeoCatalogo.motivoUrgencia(motivo),
         'limpieza': MapeoCatalogo.limpieza(s.tipoTerreno),
+        if (s.disposicionLotes case final d?)
+          'disposicion_lotes': MapeoCatalogo.disposicionLotes(d),
         if (observaciones != null && observaciones.isNotEmpty)
           'observaciones': observaciones,
         'contacto_id': ?s.contactoId,

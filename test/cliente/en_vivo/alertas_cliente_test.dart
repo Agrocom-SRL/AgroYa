@@ -128,6 +128,7 @@ class _Notificador implements NotificadorLocal {
     CategoriaAviso? categoria,
     String? carga,
     bool silencioso = false,
+    bool vibrar = true,
   }) async => mostradas.add((id: id, canal: canal, carga: carga));
 }
 

@@ -233,6 +233,48 @@ void main() {
     expect(cubit.state.errorPrecio, ErrorPrecio.decimales);
   });
 
+  test('una fecha que pasó con la pantalla abierta no se publica: vuelve a '
+      '«Cuándo» con el error y el calendario desde el día de hoy', () async {
+    var ahora = ahoraDePrueba;
+    final c = SolicitarCubit(
+      repo,
+      reloj: () => ahora,
+      claveIdempotencia: 'clave-1',
+    );
+    addTearDown(c.close);
+    await completarHastaPrecio(c);
+    expect(c.state.fecha, DateTime(2026, 11, 26));
+
+    // Pasan cuatro días: el 26 ya quedó atrás.
+    ahora = ahoraDePrueba.add(const Duration(days: 4));
+    await c.avanzar();
+
+    expect(repo.enviadas, isEmpty);
+    expect(c.state.paso, PasoSolicitud.cuando);
+    expect(c.state.fecha, isNull);
+    expect(c.state.errorFecha, 'Elige una fecha a partir de hoy.');
+    expect(c.state.fechas.first, DateTime(2026, 11, 27));
+  });
+
+  test('al entrar a «Cuándo» el calendario empieza el día de hoy', () async {
+    var ahora = ahoraDePrueba;
+    final c = SolicitarCubit(
+      repo,
+      reloj: () => ahora,
+      claveIdempotencia: 'clave-1',
+    );
+    addTearDown(c.close);
+    await c.cargar();
+    c
+      ..elegirLote(c.state.lotes[1])
+      ..alternarProducto('Insecticida');
+    await c.avanzar();
+    ahora = ahoraDePrueba.add(const Duration(days: 1));
+    await c.avanzar();
+    expect(c.state.paso, PasoSolicitud.cuando);
+    expect(c.state.fechas.first, DateTime(2026, 11, 24));
+  });
+
   test('volver atrás conserva lo elegido', () async {
     await completarHastaPrecio(cubit);
     cubit
@@ -367,6 +409,25 @@ void main() {
       expect(cubit.state.motivoUrgencia, MotivoUrgencia.plaga);
       cubit.elegirMotivoUrgencia(MotivoUrgencia.plaga);
       expect(cubit.state.motivoUrgencia, isNull);
+    });
+
+    test('la disposición de los lotes viaja si se eligió', () async {
+      await completarHastaPrecio(cubit);
+      cubit
+        ..elegirDisposicionLotes(DisposicionLotes.separados)
+        ..elegirDisposicionLotes(DisposicionLotes.distantes)
+        ..cambiarPrecio('120');
+      expect(cubit.state.disposicionLotes, DisposicionLotes.distantes);
+      await cubit.avanzar();
+      final enviada = repo.enviadas.single;
+      expect(enviada.disposicionLotes, DisposicionLotes.distantes);
+    });
+
+    test('tocar la disposición elegida la quita', () async {
+      await cubit.cargar();
+      cubit.elegirDisposicionLotes(DisposicionLotes.continuos);
+      cubit.elegirDisposicionLotes(DisposicionLotes.continuos);
+      expect(cubit.state.disposicionLotes, isNull);
     });
 
     test('se envía urgente con su fecha límite y su motivo', () async {

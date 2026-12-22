@@ -331,6 +331,7 @@ abstract final class MapeoSolicitud {
       fechaLimite: dia(j['fecha_limite']),
       motivoUrgencia: _texto(j['motivo_urgencia']),
       limpieza: _texto(j['limpieza']),
+      disposicionLotes: _texto(j['disposicion_lotes']),
     );
   }
 
@@ -416,7 +417,7 @@ abstract final class MapeoSolicitud {
           : AutorOferta.proveedor,
       precioHa: decimal(j['precio_ha']),
       montoEstimado: decimal(j['monto_estimado']),
-      estado: EstadoOferta.desdeApi(j['estado'] as String?),
+      estado: _estadoOferta(j['estado'] as String?),
       esDefinitiva: j['es_definitiva'] == true,
       aceptaPropuesta: j['tipo'] == 'acepta_propuesta',
       puedeConversar:
@@ -446,3 +447,15 @@ abstract final class MapeoSolicitud {
     );
   }
 }
+
+/// `estado` de una oferta en la API; un valor desconocido se lee como
+/// vigente, para no esconder una oferta que espera respuesta.
+EstadoOferta _estadoOferta(String? valor) => switch (valor) {
+  'aceptada' => EstadoOferta.aceptada,
+  'reemplazada' => EstadoOferta.reemplazada,
+  'rechazada' => EstadoOferta.rechazada,
+  'retirada' => EstadoOferta.retirada,
+  'vencida' => EstadoOferta.vencida,
+  'cerrada' => EstadoOferta.cerrada,
+  _ => EstadoOferta.vigente,
+};

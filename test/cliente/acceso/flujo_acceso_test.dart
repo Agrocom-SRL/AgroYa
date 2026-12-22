@@ -3,10 +3,11 @@
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
+import 'package:agroya/nucleo/auth/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,7 @@ import 'ayudas_registro_celular.dart';
 import '../dobles_cliente.dart';
 
 /// Acceso demo cuyo primer registro falla por falta de red.
-class _FallaUnaVez extends AccesoDemo {
+class _FallaUnaVez extends AccesoDemoCliente {
   _FallaUnaVez(super.almacen)
     : super(
         latencia: Duration.zero,
@@ -29,7 +30,7 @@ class _FallaUnaVez extends AccesoDemo {
   int registros = 0;
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) {
     registros++;
@@ -71,7 +72,7 @@ void main() {
     expect(find.byType(LogoAgroYa), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.byType(SplashPantalla), findsNothing);
-    expect(find.text('Publica tu lote en el mapa'), findsOneWidget);
+    expect(find.text('Publica tu solicitud'), findsOneWidget);
   });
 
   testWidgets('con movimiento reducido la splash no espera la animación', (
@@ -85,7 +86,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byType(SplashPantalla), findsNothing);
-    expect(find.text('Publica tu lote en el mapa'), findsOneWidget);
+    expect(find.text('Publica tu solicitud'), findsOneWidget);
   });
 
   testWidgets(
@@ -95,18 +96,18 @@ void main() {
       await _abrir(tester);
       await tester.pumpAndSettle();
 
-      expect(find.text('Publica tu lote en el mapa'), findsOneWidget);
+      expect(find.text('Publica tu solicitud'), findsOneWidget);
       await tester.tap(find.byKey(const Key('onboarding-punto-1')));
       await tester.pumpAndSettle();
-      expect(find.text('Negocia hasta 5 rondas'), findsOneWidget);
+      expect(find.text('Negocia el precio'), findsOneWidget);
 
       // También se avanza y se retrocede deslizando.
       await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
       await tester.pumpAndSettle();
-      expect(find.text('Pagas lo que se fumigó'), findsOneWidget);
+      expect(find.text('Pagas lo acordado'), findsOneWidget);
       await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
       await tester.pumpAndSettle();
-      expect(find.text('Negocia hasta 5 rondas'), findsOneWidget);
+      expect(find.text('Negocia el precio'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('onboarding-continuar')));
       await tester.pumpAndSettle();
@@ -233,26 +234,8 @@ void main() {
     await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
     await tester.pumpAndSettle();
 
+    // Las casillas legales van en el primer paso, con el nombre.
     await escribirNombreRegistro(tester);
-    // Sin las casillas no se envía el código, aunque el correo y el celular
-    // estén escritos.
-    await tester.enterText(
-      find.byKey(const Key('paso-celular-correo')),
-      'ana@example.com',
-    );
-    await tester.enterText(
-      find.byKey(const Key('registro-otro-celular')),
-      '70000000',
-    );
-    await tester.enterText(
-      find.byKey(const Key('registro-cedula')),
-      '1234567 LP',
-    );
-    await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('paso-celular-enviar')));
-    await tester.tap(find.byKey(const Key('paso-celular-enviar')));
-    await asentarRegistro(tester);
-    expect(find.byKey(const Key('campo-codigo-celular')), findsNothing);
     await enviarCodigoRegistro(tester);
     await escribirCodigoRegistro(tester);
 

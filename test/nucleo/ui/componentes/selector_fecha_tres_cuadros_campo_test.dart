@@ -247,6 +247,44 @@ void main() {
     expect(find.byType(HojaInferiorCampo), findsOneWidget);
   });
 
+  testWidgets('los días antes del primero se ven tachados y tenues, y '
+      'tocarlos no los elige', (tester) async {
+    final cambios = await _montar(tester);
+    await _abrir(tester, 'dia');
+    for (final dia in [20, 22, 23]) {
+      final texto = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(ValueKey('dia-11-$dia')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(texto.style!.decoration, TextDecoration.lineThrough);
+      expect(texto.style!.color!.a, lessThan(0.5));
+      await tester.tap(find.byKey(ValueKey('dia-11-$dia')));
+      await tester.pumpAndSettle();
+    }
+    expect(cambios, isEmpty);
+    final elegible = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const ValueKey('dia-11-24')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(elegible.style!.decoration, isNot(TextDecoration.lineThrough));
+  });
+
+  testWidgets('una fecha guardada antes del primer día se lleva al primero', (
+    tester,
+  ) async {
+    final cambios = await _montar(
+      tester,
+      inicial: FechaEnCuadros.de(DateTime(2026, 11, 20)),
+    );
+    await tester.pump();
+    expect(cambios, [FechaEnCuadros.de(_primero)]);
+    expect(find.text('24'), findsOneWidget);
+  });
+
   testWidgets('el día elegido va relleno del acento y se anuncia elegido', (
     tester,
   ) async {

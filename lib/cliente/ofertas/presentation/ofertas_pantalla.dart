@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 
@@ -22,9 +21,9 @@ import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
-import '../../chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
-import '../../verificacion/presentation/boton_verificar_identidad.dart';
+import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
@@ -290,7 +289,7 @@ class _ListaState extends State<_Lista> {
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ChatPantalla(
+          builder: (_) => ChatConOperadorPantalla(
             solicitudId: s.id,
             titulo: _nombre(o),
             textoInicial: CitaDeOferta.texto(
@@ -580,20 +579,6 @@ class _Tarjeta extends StatelessWidget {
         estadoTexto,
       ),
       pastillas: [
-        if (p.tipo != null)
-          ChipEstadoMarketplace(
-            etiqueta: switch (p.tipo!) {
-              TipoProveedor.propioAgrocom => l10n.ofertasTipoPropio,
-              TipoProveedor.independiente => l10n.ofertasTipoIndependiente,
-              TipoProveedor.duenoDeDrones => l10n.ofertasTipoDuenoDrones,
-            },
-            icono: p.tipo == TipoProveedor.propioAgrocom
-                ? Icons.verified_rounded
-                : Icons.person_outline_rounded,
-            tono: p.tipo == TipoProveedor.propioAgrocom
-                ? TonoEstado.marca
-                : TonoEstado.neutro,
-          ),
         ChipEstadoMarketplace(
           etiqueta: estadoTexto,
           icono: estadoIcono,

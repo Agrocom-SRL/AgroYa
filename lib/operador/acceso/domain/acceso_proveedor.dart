@@ -2,13 +2,12 @@ import 'dart:typed_data';
 
 import 'package:decimal/decimal.dart';
 
-import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
-import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/auth/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 
 /// Quién está dentro: lo mínimo para saludar y saber con qué rol opera.
-class SesionProveedor {
+class SesionProveedor implements SesionDeAcceso {
   const SesionProveedor({
     required this.nombre,
     required this.usuario,
@@ -16,14 +15,15 @@ class SesionProveedor {
     this.enEliminacion = false,
   });
 
+  @override
   final String nombre;
+  @override
   final String usuario;
 
   /// `operador` o `proveedor`.
   final String rol;
 
-  /// La cuenta está en los 7 días de gracia de su eliminación: la sesión es
-  /// restringida (solo ve el estado, conserva la cuenta o cierra sesión).
+  @override
   final bool enEliminacion;
 
   String get primerNombre => nombre.trim().split(RegExp(r'\s+')).first;
@@ -40,103 +40,10 @@ class SesionProveedor {
   int get hashCode => Object.hash(nombre, usuario, rol, enEliminacion);
 }
 
-/// Datos del registro con celular verificado (ADR 0045): el servidor saca el
-/// teléfono del [token]; no hay usuario, contraseña ni correo en este paso.
-/// El tipo de proveedor no se envía: el servidor usa `independiente`.
-class DatosRegistroConCelular {
-  const DatosRegistroConCelular({
-    required this.token,
-    required this.nombre,
-    required this.apellido,
-    required this.aceptacion,
-    this.telefono,
-    this.correo,
-    this.cedula,
-  });
-
-  final TokenDeVerificacion token;
-  final String nombre;
-  final String apellido;
-
-  /// `mayor_de_edad` y las versiones legales aceptadas.
-  final AceptacionLegal aceptacion;
-
-  /// El otro contacto, opcional y sin verificar (ADR 0087): el celular
-  /// (E.164) si se verificó un correo, o el correo si se verificó un celular.
-  /// Se verifica después en «Recuperar tu cuenta». El servidor ignora el que
-  /// coincide con el tipo del token.
-  final String? telefono;
-  final String? correo;
-
-  /// Número de la cédula de identidad, con complemento y extensión si los
-  /// tiene (`1234567-1A LP`). La API lo exige (ADR 0056; ADR 0093 de
-  /// `agroya-web`); viaja como `documento_identidad` de tipo `ci`.
-  final String? cedula;
-
-  @override
-  String toString() => 'DatosRegistroConCelular(•••)';
-}
-
-/// Registro con celular completado: la sesión ya está abierta y
-/// [siguientePaso] dice qué sigue (`null` si el servidor manda un valor que
-/// esta versión no conoce).
-class RegistroConCelularResultado {
-  const RegistroConCelularResultado({
-    required this.sesion,
-    required this.siguientePaso,
-  });
-
-  final SesionProveedor sesion;
-  final SiguientePasoProveedor? siguientePaso;
-}
-
-/// Por qué falló el registro con celular. Son tipos, no mensajes.
-sealed class RegistroConCelularFalla implements Exception {
-  const RegistroConCelularFalla();
-
-  @override
-  String toString() => '$runtimeType';
-}
-
-/// `422 token_de_verificacion_invalido`: hay que verificar el celular de nuevo.
-final class RegistroTokenInvalido extends RegistroConCelularFalla {
-  const RegistroTokenInvalido();
-}
-
-/// `409 cuenta_ya_registrada`: la persona solo inicia sesión.
-final class RegistroCuentaYaRegistrada extends RegistroConCelularFalla {
-  const RegistroCuentaYaRegistrada();
-}
-
-/// `422 version_legal_desactualizada`: [vigentes] para aceptarlas de nuevo.
-final class RegistroVersionLegalDesactualizada extends RegistroConCelularFalla {
-  const RegistroVersionLegalDesactualizada(this.vigentes);
-
-  final VersionesLegales vigentes;
-}
-
-/// `429`: demasiados intentos; [esperaSegundos] sale de `Retry-After`.
-final class RegistroDemasiadosIntentos extends RegistroConCelularFalla {
-  const RegistroDemasiadosIntentos({this.esperaSegundos});
-
-  final int? esperaSegundos;
-}
-
-/// `503 canal_no_disponible`: el acceso por celular está apagado.
-final class RegistroNoDisponible extends RegistroConCelularFalla {
-  const RegistroNoDisponible();
-}
-
-/// Sin red o el servidor no respondió.
-final class RegistroSinConexion extends RegistroConCelularFalla {
-  const RegistroSinConexion();
-}
-
-/// Cualquier otra respuesta inesperada (incluye `422` de validación, un `201`
-/// sin `token` y un fallo al guardarlo).
-final class RegistroDesconocido extends RegistroConCelularFalla {
-  const RegistroDesconocido();
-}
+/// Registro del proveedor completado: su sesión y el `siguiente_paso` del
+/// servidor (`null` si esta versión no lo conoce).
+typedef RegistroProveedorResultado =
+    RegistroConCelularResultado<SesionProveedor, SiguientePasoProveedor?>;
 
 /// Datos del dron del alta o de «Agregar dron»: marca, modelo y capacidad del
 /// tanque (decimal exacto, ADR 0002). Sin número de serie, año ni ancho de
@@ -161,30 +68,11 @@ class FotoDronLista {
   final Uint8List bytes;
 }
 
-/// Acceso del operador contra la API: entrada y alta con el celular
-/// verificado por código, y cierre. Requiere red (ADR 0016).
-abstract interface class AccesoProveedorRepositorio {
-  /// La sesión guardada en el dispositivo, o `null`.
-  Future<SesionProveedor?> sesionActual();
-
-  /// Crea la cuenta con el celular ya verificado (sin usuario ni contraseña)
-  /// y deja la sesión iniciada. Lanza una [RegistroConCelularFalla].
-  Future<RegistroConCelularResultado> registrarConCelular(
-    DatosRegistroConCelular datos,
-  );
-
-  /// Entra a la cuenta existente del celular ya verificado, sin usuario ni
-  /// contraseña (ADR 0045, etapa 2). No lanza: devuelve la sesión abierta,
-  /// [EntradaConCelularSinCuenta] (seguir al registro con el mismo [token])
-  /// o [EntradaConCelularFallida] con su motivo.
-  Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
-    TokenDeVerificacion token,
-  );
-
-  /// Revoca el dispositivo, borra el token y descarta lo que el próximo
-  /// usuario no debe ver (lo pendiente de subir se conserva).
-  Future<void> cerrarSesion();
-}
+/// Acceso del operador: el repositorio común de las dos apps (ADR 0060,
+/// fase 1b) con la sesión del proveedor y el `siguiente_paso` del registro.
+/// Las pantallas del operador solo conocen este alias.
+typedef AccesoOperador =
+    AccesoRepositorio<SesionProveedor, SiguientePasoProveedor?>;
 
 /// Alta de drones y de sus fotos para el proveedor de la sesión.
 abstract interface class RegistroDronesRepositorio {

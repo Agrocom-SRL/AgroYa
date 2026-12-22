@@ -1,7 +1,7 @@
 // La lectura de «Mis datos» de cada app: una llamada a /api/cuenta/mis-datos.
 
-import 'package:agroya/cliente/cuenta/data/mis_datos_red.dart';
-import 'package:agroya/cliente/red/cliente_http.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
+import 'package:agroya/cliente/red/fallas_http_cliente.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_cubit.dart';
@@ -31,7 +31,7 @@ void main() {
         },
       }),
     );
-    final m = await MisDatosClienteRed(ClienteHttp(api)).cargar();
+    final m = await MisDatosRed(httpCliente(api)).cargar();
     expect(m.grupos.last.titulo, 'Cliente');
     verifyNever(() => api.get('/api/auth/sesion'));
   });
@@ -40,7 +40,7 @@ void main() {
     when(() => api.get('/api/cuenta/mis-datos')).thenThrow(
       const ApiExcepcionServidor(403, {'codigo': 'cuenta_en_eliminacion'}),
     );
-    final cubit = MisDatosCubit(MisDatosClienteRed(ClienteHttp(api)).cargar);
+    final cubit = MisDatosCubit(MisDatosRed(httpCliente(api)).cargar);
     await cubit.cargar();
     expect(cubit.state.fase, FaseMisDatos.enEliminacion);
   });

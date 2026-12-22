@@ -1,127 +1,134 @@
-import '../cuenta/data/mis_datos_demo.dart';
-import '../cuenta/data/mis_datos_red.dart';
-import '../cuenta/domain/mis_datos_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
 
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../nucleo/api/api_client.dart';
-import '../../nucleo/documentos/selector_archivos_file_picker.dart';
-import '../../nucleo/documentos/versiones_archivo.dart';
-import '../../nucleo/envivo/data/fabrica_puente_socket.dart'
+import 'package:agroya/nucleo/api/api_client.dart';
+import 'package:agroya/nucleo/documentos/selector_archivos_file_picker.dart';
+import 'package:agroya/nucleo/documentos/versiones_archivo.dart';
+import 'package:agroya/nucleo/envivo/data/fabrica_puente_socket.dart'
     show armarPuenteSocket;
-import '../../nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
-import '../../nucleo/cuenta/estado/domain/estado_cuenta.dart';
-import '../../nucleo/envivo/domain/puente_socket.dart';
-import '../../nucleo/notificaciones/domain/bus_de_cambios.dart';
-import '../../nucleo/conectividad/data/conectividad_falsa.dart';
-import '../../nucleo/conectividad/data/conectividad_real.dart';
-import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
-import '../../nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
-import '../../nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
-import '../../nucleo/auth/cuenta/domain/verificacion_codigo.dart';
-import '../../nucleo/auth/dispositivo_store.dart';
-import '../../nucleo/api/marketplace_http.dart';
-import '../../nucleo/trabajo/data/trabajo_demo.dart';
-import '../../nucleo/trabajo/data/trabajo_red.dart';
-import '../../nucleo/trabajo/domain/trabajo.dart';
-import '../../nucleo/ubicacion/data/ubicaciones_red.dart';
-import '../../nucleo/auth/token_store.dart';
-import '../../nucleo/camara/selector_imagen.dart';
-import '../../nucleo/evidencias/compresor_adaptativo.dart';
-import '../../nucleo/legal/data/legal_demo.dart';
-import '../../nucleo/legal/data/legal_red.dart';
-import '../../nucleo/legal/domain/legal.dart';
-import '../../nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import '../../nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
+import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
+import 'package:agroya/nucleo/conectividad/data/conectividad_real.dart';
+import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/dispositivo_store.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/trabajo/data/trabajo_demo.dart';
+import 'package:agroya/nucleo/trabajo/data/trabajo_red.dart';
+import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
+import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
+import 'package:agroya/nucleo/auth/token_store.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
+import 'package:agroya/nucleo/legal/data/legal_demo.dart';
+import 'package:agroya/nucleo/legal/data/legal_red.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
+import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 
-import '../../nucleo/notificaciones/data/almacenes_locales.dart';
-import '../../nucleo/notificaciones/data/bandeja_red.dart' as avisos_red;
-import '../../nucleo/notificaciones/data/preferencias_de_avisos_red.dart';
-import '../../nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
-import '../../nucleo/notificaciones/domain/preferencias_de_avisos.dart';
-import '../../nucleo/notificaciones/domain/presentador_avisos.dart';
-import '../../nucleo/notificaciones/notificador_local.dart';
-import '../../nucleo/notificaciones/domain/categoria_aviso.dart';
-import '../solicitar/data/pregunta_notificaciones_local.dart';
-import '../solicitar/domain/pregunta_notificaciones.dart';
-import '../../nucleo/entorno/config_firebase.dart';
-import '../../nucleo/notificaciones/domain/fuente_token_push.dart';
-import '../../nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
-import '../../nucleo/notificaciones/push/fuente_de_push_firebase.dart';
-import '../../nucleo/notificaciones/push/fuente_token_push_firebase.dart';
-import '../../nucleo/notificaciones/push/registro_push.dart';
-import '../../nucleo/permisos/data/gestor_permisos_plataforma.dart';
-import '../../nucleo/moderacion/data/moderacion_demo.dart';
-import '../../nucleo/moderacion/data/moderacion_red.dart';
-import '../../nucleo/moderacion/domain/moderacion.dart';
-import '../../nucleo/reclamos/data/reclamos_demo.dart';
-import '../../nucleo/reclamos/data/reclamos_red.dart';
-import '../../nucleo/reclamos/domain/reclamo.dart';
-import '../../nucleo/soporte/data/soporte_demo.dart';
-import '../../nucleo/soporte/data/soporte_red.dart';
-import '../../nucleo/soporte/domain/soporte.dart';
-import '../../nucleo/permisos/domain/permiso.dart';
-import '../../nucleo/notificaciones/push/token_push_store.dart';
-import '../acceso/data/acceso_demo.dart';
-import '../acceso/data/acceso_red.dart';
-import '../acceso/domain/acceso_repositorio.dart';
-import '../../nucleo/cuenta/datos/data/datos_personales_demo.dart';
-import '../../nucleo/cuenta/datos/data/datos_personales_red.dart';
-import '../../nucleo/cuenta/datos/domain/datos_personales.dart';
-import '../../nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/data/almacenes_locales.dart';
+import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart'
+    as avisos_red;
+import 'package:agroya/nucleo/notificaciones/data/preferencias_de_avisos_red.dart';
+import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
+import 'package:agroya/nucleo/notificaciones/domain/preferencias_de_avisos.dart';
+import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
+import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
+import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
+import 'package:agroya/cliente/solicitar/data/pregunta_notificaciones_local.dart';
+import 'package:agroya/cliente/solicitar/domain/pregunta_notificaciones.dart';
+import 'package:agroya/nucleo/entorno/config_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/domain/fuente_token_push.dart';
+import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/push/fuente_de_push_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/push/fuente_token_push_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
+import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
+import 'package:agroya/nucleo/moderacion/data/moderacion_demo.dart';
+import 'package:agroya/nucleo/moderacion/data/moderacion_red.dart';
+import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
+import 'package:agroya/nucleo/reclamos/data/reclamos_demo.dart';
+import 'package:agroya/nucleo/reclamos/data/reclamos_red.dart';
+import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
+import 'package:agroya/nucleo/soporte/data/soporte_demo.dart';
+import 'package:agroya/nucleo/soporte/data/soporte_red.dart';
+import 'package:agroya/nucleo/soporte/domain/soporte.dart';
+import 'package:agroya/nucleo/permisos/domain/permiso.dart';
+import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/data/acceso_red.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/acceso/presentation/contenido_acceso_cliente.dart';
+
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
+
+import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
+import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_red.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
 
 import 'package:agroya/cliente/demo/avatar_demo.dart';
 
-import '../calificar/data/calificacion_demo.dart';
-import '../calificar/data/calificacion_red.dart';
-import '../calificar/domain/calificacion_repositorio.dart';
+import 'package:agroya/cliente/calificar/data/calificacion_demo.dart';
+import 'package:agroya/cliente/calificar/data/calificacion_red.dart';
+import 'package:agroya/cliente/calificar/domain/calificacion_repositorio.dart';
 
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
-import '../contactos/data/contactos_demo.dart';
-import '../contactos/data/contactos_red.dart';
-import '../contactos/domain/contactos_repositorio.dart';
-import '../cuenta/data/cuenta_demo.dart';
-import '../cuenta/data/cuenta_red.dart';
-import '../cuenta/domain/cuenta_repositorio.dart';
-import '../demo/almacen_demo_cliente.dart';
-import '../inicio/data/inicio_cliente_demo.dart';
-import '../inicio/data/inicio_cliente_red.dart';
-import '../inicio/domain/inicio_cliente_repositorio.dart';
-import '../ofertas/data/ofertas_demo.dart';
-import '../ofertas/data/ofertas_red.dart';
-import '../ofertas/domain/ofertas_repositorio.dart';
-import '../cultivos/data/cultivos_demo.dart';
-import '../cultivos/data/cultivos_red.dart';
-import '../cultivos/domain/cultivos_repositorio.dart';
-import '../propiedades/data/propiedades_demo.dart';
-import '../propiedades/data/propiedades_red.dart';
-import '../propiedades/domain/propiedad.dart';
-import '../problema/data/problema_demo.dart';
-import '../problema/data/problema_red.dart';
-import '../problema/domain/problema_repositorio.dart';
-import '../red/cliente_http.dart';
-import '../red/fuente_solicitudes.dart';
-import '../chat/data/chat_demo.dart';
-import '../chat/data/chat_red.dart';
-import '../chat/domain/chat_repositorio.dart';
-import '../verificacion/data/verificacion_demo.dart';
-import '../verificacion/data/verificacion_red.dart';
-import '../verificacion/domain/verificacion_repositorio.dart';
-import '../solicitar/data/solicitud_demo.dart';
-import '../solicitar/data/solicitud_red.dart';
-import '../solicitar/domain/solicitud_repositorio.dart';
-import '../../nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
-import '../../nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
-import '../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import '../solicitudes/data/solicitudes_demo.dart';
-import '../solicitudes/data/solicitudes_red.dart';
-import '../solicitudes/domain/solicitudes_repositorio.dart';
+import 'package:agroya/cliente/contactos/data/contactos_demo.dart';
+import 'package:agroya/cliente/contactos/data/contactos_red.dart';
+import 'package:agroya/cliente/contactos/domain/contactos_repositorio.dart';
+import 'package:agroya/cliente/cuenta/data/cuenta_demo.dart';
+import 'package:agroya/cliente/cuenta/data/cuenta_red.dart';
+import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/inicio/data/inicio_cliente_demo.dart';
+import 'package:agroya/cliente/inicio/data/inicio_cliente_red.dart';
+import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
+import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
+import 'package:agroya/cliente/ofertas/data/ofertas_red.dart';
+import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agroya/cliente/cultivos/data/cultivos_demo.dart';
+import 'package:agroya/cliente/cultivos/data/cultivos_red.dart';
+import 'package:agroya/cliente/cultivos/domain/cultivos_repositorio.dart';
+import 'package:agroya/cliente/propiedades/data/propiedades_demo.dart';
+import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
+import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
+import 'package:agroya/cliente/problema/data/problema_demo.dart';
+import 'package:agroya/cliente/problema/data/problema_red.dart';
+import 'package:agroya/cliente/problema/domain/problema_repositorio.dart';
+import 'package:agroya/cliente/red/fallas_http_cliente.dart';
+import 'package:agroya/cliente/red/fuente_solicitudes.dart';
+import 'package:agroya/cliente/chat/data/chat_demo.dart';
+import 'package:agroya/cliente/chat/data/chat_red.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_demo.dart';
+import 'package:agroya/nucleo/verificacion/data/verificacion_red.dart';
+import 'package:agroya/nucleo/verificacion/domain/verificacion_repositorio.dart';
+import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
+import 'package:agroya/cliente/solicitar/data/solicitud_red.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_red.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 
 /// Repositorios del flavor cliente. La interfaz de cada feature es lo único
 /// que ven las pantallas; este contenedor decide qué implementación se usa.
@@ -145,6 +152,7 @@ class DependenciasCliente {
     required this.push,
     this.avisos,
     this.preferenciasAvisos,
+    this.preferenciasApp,
     this.contactos,
     this.datosPersonales,
     this.misDatos,
@@ -232,7 +240,7 @@ class DependenciasCliente {
           ? ProblemaDemo(almacen)
           : ProblemaDemo(almacen, latencia: latencia),
       cuenta: CuentaDemo(almacen),
-      acceso: AccesoDemo(
+      acceso: AccesoDemoCliente(
         almacen,
         onboardingVisto: !primerUso || conSesion,
         sesionIniciada: !primerUso || conSesion,
@@ -258,7 +266,7 @@ class DependenciasCliente {
       moderacion: ModeracionDemo(
         latencia: latencia ?? const Duration(milliseconds: 300),
       ),
-      misDatos: MisDatosClienteDemo(),
+      misDatos: MisDatosDemo.cliente(),
       estadoCuenta: EstadoCuentaDemo(
         usuarioActual: () => almacen?.sesion?.usuario,
       ),
@@ -296,7 +304,7 @@ class DependenciasCliente {
     OnboardingStore? onboarding,
     String? notaAcceso,
   }) {
-    final http = ClienteHttp(api);
+    final http = httpCliente(api);
     final marketplace = MarketplaceHttp(api);
     final fuente = FuenteSolicitudes(http, UbicacionesRed(marketplace));
     final cuenta = CuentaRed(http);
@@ -335,11 +343,13 @@ class DependenciasCliente {
       calificacion: CalificacionRed(http, fuente),
       problema: ProblemaRed(http, fuente),
       cuenta: cuenta,
-      acceso: AccesoRed(
+      acceso: AccesoRedCliente(
         api: api,
         tokenStore: tokenStore,
         dispositivoStore: dispositivoStore,
-        onboarding: onboarding ?? OnboardingStoreLocal(),
+        onboarding:
+            onboarding ??
+            OnboardingStoreLocal(clave: AccesoRedCliente.claveOnboarding),
         alCerrarSesion: olvidar,
         retirarPush: registroPush.alCerrarSesion,
       ),
@@ -356,6 +366,10 @@ class DependenciasCliente {
         obtener: (ruta) => marketplace.obtener(ruta),
         guardar: (ruta, {datos}) => marketplace.guardar(ruta, datos: datos),
       ),
+      preferenciasApp: PreferenciasDeAppRed(
+        obtener: (ruta) => marketplace.obtener(ruta),
+        guardar: (ruta, {datos}) => marketplace.guardar(ruta, datos: datos),
+      ),
       avisos: AvisosDeLaCuenta(
         control: notificador,
         fuentePush: FuenteDePushFirebase.segun(ConfigFirebase.cliente),
@@ -367,6 +381,7 @@ class DependenciasCliente {
           notificador: notificador,
           preferencias: PreferenciasCanalesLocal(),
           presentados: AvisosPresentadosLocal(),
+          canalesDelAviso: CanalesDelAvisoLocal(),
         ),
       ),
       contactos: ContactosRed(http),
@@ -374,9 +389,15 @@ class DependenciasCliente {
       trabajo: TrabajoRed(marketplace),
       reclamos: ReclamosRed(marketplace),
       moderacion: ModeracionRed(marketplace),
-      misDatos: MisDatosClienteRed(http),
+      misDatos: MisDatosRed(http),
+      // `mis-datos` ya dice qué sigue y qué falta subir; la verificación
+      // solo se lee con un servidor anterior (v1.0.3) que no lo informa.
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
+        leerPasos: () async {
+          final v = (await http.obtener('/api/verificacion'))['verificacion'];
+          return v is Map ? v : null;
+        },
       ),
       datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,
@@ -408,7 +429,7 @@ class DependenciasCliente {
   final CalificacionRepositorio calificacion;
   final ProblemaRepositorio problema;
   final CuentaRepositorio cuenta;
-  final AccesoRepositorio acceso;
+  final AccesoCliente acceso;
   final InicioClienteRepositorio inicio;
 
   /// Foto de perfil de la cuenta.
@@ -439,6 +460,10 @@ class DependenciasCliente {
   /// sin ellas (demo y pruebas) Ajustes usa un doble en memoria.
   final PreferenciasDeAvisosRepositorio? preferenciasAvisos;
 
+  /// El tema de la cuenta en el servidor (`/api/preferencias/app`); sin él
+  /// (demo y pruebas) el tema queda solo en el teléfono.
+  final PreferenciasDeAppRepositorio? preferenciasApp;
+
   /// Contactos de referencia del cliente empresa; sin él, el cliente no los
   /// gestiona (las pruebas que no los necesitan lo omiten).
   final ContactosRepositorio? contactos;
@@ -461,7 +486,7 @@ class DependenciasCliente {
 
   /// «Mis datos»: los datos propios en solo lectura; sin él, el Perfil no
   /// ofrece la fila.
-  final MisDatosClienteRepositorio? misDatos;
+  final MisDatosRepositorio? misDatos;
 
   /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
   final EstadoCuentaRepositorio? estadoCuenta;
@@ -508,6 +533,7 @@ class DependenciasCliente {
   /// Expone los repositorios al árbol de widgets.
   Widget proveer({required Widget child}) => MultiRepositoryProvider(
     providers: [
+      RepositoryProvider<ConfiguracionDeApp>.value(value: configuracionCliente),
       RepositoryProvider<RegistroPush>.value(value: registroPush),
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
@@ -518,7 +544,7 @@ class DependenciasCliente {
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),
       RepositoryProvider<ProblemaRepositorio>.value(value: problema),
       RepositoryProvider<CuentaRepositorio>.value(value: cuenta),
-      RepositoryProvider<AccesoRepositorio>.value(value: acceso),
+      RepositoryProvider<AccesoCliente>.value(value: acceso),
       RepositoryProvider<InicioClienteRepositorio>.value(value: inicio),
       RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
       RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
@@ -537,6 +563,10 @@ class DependenciasCliente {
         RepositoryProvider<PreferenciasDeAvisosRepositorio>.value(
           value: preferenciasAvisos!,
         ),
+      if (preferenciasApp != null)
+        RepositoryProvider<PreferenciasDeAppRepositorio>.value(
+          value: preferenciasApp!,
+        ),
       if (preguntaNotificaciones != null)
         RepositoryProvider<PreguntaNotificacionesStore>.value(
           value: preguntaNotificaciones!,
@@ -554,7 +584,7 @@ class DependenciasCliente {
       if (estadoCuenta != null)
         RepositoryProvider<EstadoCuentaRepositorio>.value(value: estadoCuenta!),
       if (misDatos != null)
-        RepositoryProvider<MisDatosClienteRepositorio>.value(value: misDatos!),
+        RepositoryProvider<MisDatosRepositorio>.value(value: misDatos!),
       if (datosPersonales != null)
         RepositoryProvider<DatosPersonalesRepositorio>.value(
           value: datosPersonales!,

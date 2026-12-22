@@ -56,6 +56,7 @@ enum CanalAviso {
     'solicitud_adjudicada' ||
     'solicitud_reabierta' ||
     'solicitud_rescindida' ||
+    'solicitud_republicada' ||
     'solicitud_finalizada' ||
     'solicitud_sin_proveedor' => ofertas,
     'mensaje_nuevo' => mensajes,

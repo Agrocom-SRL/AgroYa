@@ -61,11 +61,14 @@ void main() {
         'solicitud_adjudicada': CategoriaAviso.adjudicacion,
         'solicitud_cancelada': CategoriaAviso.cancelaciones,
         'solicitud_rescindida': CategoriaAviso.rescisiones,
+        'solicitud_republicada': CategoriaAviso.rescisiones,
         'penalizacion_resuelta': CategoriaAviso.rescisiones,
         'mensaje_nuevo': CategoriaAviso.mensajes,
         'solicitud_finalizada': CategoriaAviso.trabajo,
         'reprogramacion_propuesta': CategoriaAviso.trabajo,
         'ticket_respondido': CategoriaAviso.soporte,
+        'reclamo_respondido': CategoriaAviso.soporte,
+        'reporte_revisado': CategoriaAviso.soporte,
         'documento_aprobado': CategoriaAviso.cuenta,
         'tipo_que_no_existe': CategoriaAviso.cuenta,
       };
@@ -197,6 +200,23 @@ void main() {
       expect(d.fullScreenIntent, isFalse);
       expect(d.actions, isNull);
       expect(d.timeoutAfter, isNull);
+    });
+
+    test('sin vibración de la cuenta suena sin vibrar; la alarma vibra', () {
+      final oferta = DetallesDeAviso.android(
+        CategoriaAviso.ofertasRecibidas,
+        textos,
+        vibrar: false,
+      );
+      expect(oferta.playSound, isTrue);
+      expect(oferta.enableVibration, isFalse);
+      final alarma = DetallesDeAviso.android(
+        CategoriaAviso.nuevasSolicitudes,
+        textos,
+        vibrar: false,
+      );
+      expect(alarma.enableVibration, isTrue);
+      expect(alarma.fullScreenIntent, isTrue);
     });
 
     test('un aviso común suena con el sonido de su categoría', () {

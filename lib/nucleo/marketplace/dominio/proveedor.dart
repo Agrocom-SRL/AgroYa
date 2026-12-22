@@ -2,7 +2,7 @@ import 'package:decimal/decimal.dart';
 
 /// Quién ejecuta el servicio y cómo se relaciona con Agrocom.
 enum TipoProveedor {
-  propioAgrocom('Operador de Agrocom'),
+  propioAgrocom('Operador'),
   independiente('Operador independiente'),
   duenoDeDrones('Dueño de drones');
 
@@ -11,7 +11,7 @@ enum TipoProveedor {
 }
 
 enum PropiedadDron {
-  agrocom('Agrocom'),
+  agrocom('Propio'),
   tercero('Tercero');
 
   const PropiedadDron(this.etiqueta);

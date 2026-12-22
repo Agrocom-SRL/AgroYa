@@ -9,9 +9,11 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
     this.correo,
     this.correoVerificado = false,
     this.canalesCaidos = const {},
-    this.impedimentos = const [],
+    List<PendienteEliminacion> pendientes = const [],
+    this.trabajosEnCurso = 0,
     DateTime Function()? ahora,
-  }) : _ahora = ahora ?? DateTime.now;
+  }) : pendientes = [...pendientes],
+       _ahora = ahora ?? DateTime.now;
 
   static const codigoValido = '000000';
 
@@ -24,7 +26,10 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
 
   /// Canales que responden `503 canal_no_disponible`.
   final Set<CanalCodigo> canalesCaidos;
-  final List<ImpedimentoEliminacion> impedimentos;
+  final List<PendienteEliminacion> pendientes;
+
+  /// Trabajos que rescindiría «Rescindir todos mis trabajos».
+  int trabajosEnCurso;
 
   final DateTime Function() _ahora;
 
@@ -85,7 +90,7 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   Future<ConsultaEliminacion> consultarEliminacion() async =>
       ConsultaEliminacion(
         eliminacion: _eliminacion,
-        impedimentos: impedimentos,
+        pendientes: List.unmodifiable(pendientes),
       );
 
   @override
@@ -96,7 +101,9 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
 
   @override
   Future<EliminacionCuenta> eliminarCuenta({required String codigo}) async {
-    if (impedimentos.isNotEmpty) throw CuentaEliminacionBloqueada(impedimentos);
+    if (pendientes.isNotEmpty) {
+      throw CuentaEliminacionBloqueada(List.unmodifiable(pendientes));
+    }
     _codigo(codigo);
     final ahora = _ahora();
     return _eliminacion = EliminacionCuenta(
@@ -116,5 +123,25 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
       solicitadaEn: actual.solicitadaEn,
       ejecutarDesde: actual.ejecutarDesde,
     );
+  }
+
+  @override
+  Future<VistaPreviaBaja> vistaPreviaBajaTrabajos() async => VistaPreviaBaja(
+    trabajos: trabajosEnCurso,
+    puntos: trabajosEnCurso,
+    peso: trabajosEnCurso,
+  );
+
+  @override
+  Future<List<int>> darDeBajaTrabajos({required String motivo}) async {
+    if (motivo.trim().length < 10) {
+      throw const CuentaDatosInvalidos(porCampo: {'motivo': 'min'});
+    }
+    final ids = [for (var i = 1; i <= trabajosEnCurso; i++) i];
+    trabajosEnCurso = 0;
+    pendientes.removeWhere(
+      (p) => p.accion == AccionPendiente.darDeBajaTrabajos,
+    );
+    return ids;
   }
 }

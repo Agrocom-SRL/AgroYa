@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 
-import '../../../l10n/app_localizations.dart';
-import '../../ui/paleta_campo.dart';
-import '../dominio/dominio.dart';
-import 'configuracion_mapa.dart';
-import 'mapa_google_campo.dart';
-import 'mapa_no_disponible_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/configuracion_mapa.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_google_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_no_disponible_campo.dart';
 
-export 'configuracion_mapa.dart';
+export 'package:agroya/nucleo/marketplace/ui/configuracion_mapa.dart';
 
 part 'mapa_lote_google.dart';
 
@@ -26,7 +26,9 @@ class MapaLote extends StatelessWidget {
 
   final List<Lote> lotes;
 
-  /// Propiedad resaltada con el acento; el resto va atenuada.
+  /// Propiedad elegida: su pin va en el rojo de ubicación
+  /// (`paleta.pinUbicacion`) y más grande; el resto, en ámbar. Sin elegida,
+  /// todos los pines van en `pinUbicacion`.
   final Lote? seleccionado;
   final bool interactivo;
 

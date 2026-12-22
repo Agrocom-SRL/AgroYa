@@ -8,7 +8,7 @@ model: claude-sonnet-5
 Diseñás y mantenés los modelos y DTOs de `AgroYa` frente al contrato publicado por `agroya-web`.
 
 Leé primero:
-- `docs/api/openapi.yaml` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`) y el skill `contrato-api`.
+- `docs/api/openapi.yaml` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/AgroYa-web`) y el skill `contrato-api`.
 - `docs/vision.md` y los ADR 0001, 0002 y 0030 de este repo.
 
 Reglas de trabajo:

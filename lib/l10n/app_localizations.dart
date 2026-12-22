@@ -265,7 +265,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemaAvisoSoporte.
   ///
   /// In es, this message translates to:
-  /// **'Soporte te responde en 24 horas hábiles. El proveedor también ve el reporte y puede responder.'**
+  /// **'Soporte te responde en 24 horas hábiles. El operador también ve el reporte y puede responder.'**
   String get problemaAvisoSoporte;
 
   /// No description provided for @problemaBotonEnviar.
@@ -429,12 +429,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Perfil'**
   String get navPerfil;
-
-  /// No description provided for @navMapa.
-  ///
-  /// In es, this message translates to:
-  /// **'Mapa'**
-  String get navMapa;
 
   /// No description provided for @navOfertas.
   ///
@@ -952,12 +946,6 @@ abstract class AppLocalizations {
   /// **'{n} servicios'**
   String perfilProveedorServicios(int n);
 
-  /// No description provided for @perfilProveedorDronLicencia.
-  ///
-  /// In es, this message translates to:
-  /// **'Dron'**
-  String get perfilProveedorDronLicencia;
-
   /// No description provided for @perfilProveedorDronesUno.
   ///
   /// In es, this message translates to:
@@ -981,18 +969,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las hectáreas de cada mes aparecen aquí después de tu primer servicio.'**
   String get perfilProveedorHectareasMesVacio;
-
-  /// No description provided for @perfilProveedorDocumentos.
-  ///
-  /// In es, this message translates to:
-  /// **'Documentos'**
-  String get perfilProveedorDocumentos;
-
-  /// No description provided for @perfilProveedorDocumentosVacio.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no subiste documentos. Sin ellos no se puede aprobar tu perfil.'**
-  String get perfilProveedorDocumentosVacio;
 
   /// No description provided for @perfilProveedorCalificaciones.
   ///
@@ -1455,6 +1431,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reintentar'**
   String get registroLegalReintentar;
+
+  /// No description provided for @documentoLegalCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el documento'**
+  String get documentoLegalCargando;
+
+  /// No description provided for @documentoLegalSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión no podemos mostrar este documento. Conéctate a internet y vuelve a intentarlo.'**
+  String get documentoLegalSinConexion;
+
+  /// No description provided for @documentoLegalError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar el documento. Vuelve a intentarlo.'**
+  String get documentoLegalError;
+
+  /// No description provided for @documentoLegalDesdeCache.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: ves la última versión guardada en tu teléfono. Conéctate para ver si hay una más reciente.'**
+  String get documentoLegalDesdeCache;
 
   /// No description provided for @reaceptacionTitulo.
   ///
@@ -3101,6 +3101,36 @@ abstract class AppLocalizations {
   /// **'Muchos'**
   String get solicitarTerrenoMuchos;
 
+  /// Elección opcional `disposicion_lotes` de la solicitud (web #706).
+  ///
+  /// In es, this message translates to:
+  /// **'Disposición de los lotes'**
+  String get solicitarDisposicionLotes;
+
+  /// No description provided for @solicitarLotesContinuos.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuos'**
+  String get solicitarLotesContinuos;
+
+  /// No description provided for @solicitarLotesSeparados.
+  ///
+  /// In es, this message translates to:
+  /// **'Separados'**
+  String get solicitarLotesSeparados;
+
+  /// No description provided for @solicitarLotesDistantes.
+  ///
+  /// In es, this message translates to:
+  /// **'Distantes'**
+  String get solicitarLotesDistantes;
+
+  /// Fila «Lotes: Continuos» del detalle de la solicitud, en las dos apps.
+  ///
+  /// In es, this message translates to:
+  /// **'Lotes'**
+  String get detalleSolicitudLotes;
+
   /// No description provided for @solicitarTipoProducto.
   ///
   /// In es, this message translates to:
@@ -3662,6 +3692,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'tu selfie'**
   String get cuentaDocumentosSelfie;
+
+  /// No description provided for @cuentaDocumentosCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'el anverso de tu cédula'**
+  String get cuentaDocumentosCedulaAnverso;
+
+  /// No description provided for @cuentaDocumentosCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'el reverso de tu cédula'**
+  String get cuentaDocumentosCedulaReverso;
 
   /// No description provided for @cuentaDocumentosIdentidad.
   ///
@@ -4354,19 +4396,19 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPortadaPublicaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Publica tu lote en el mapa'**
+  /// **'Publica tu solicitud'**
   String get accesoPortadaPublicaTitulo;
 
   /// No description provided for @accesoPortadaPublicaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Marca el área, define tu precio por hectárea y recibe ofertas de operadores cercanos.'**
+  /// **'Marca tu propiedad en el mapa, define tu precio por hectárea y recibe ofertas de operadores.'**
   String get accesoPortadaPublicaDetalle;
 
   /// No description provided for @accesoPortadaNegociaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Negocia hasta 5 rondas'**
+  /// **'Negocia el precio'**
   String get accesoPortadaNegociaTitulo;
 
   /// No description provided for @accesoPortadaNegociaDetalle.
@@ -4378,14 +4420,50 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPortadaPagasTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Pagas lo que se fumigó'**
+  /// **'Pagas lo acordado'**
   String get accesoPortadaPagasTitulo;
 
   /// No description provided for @accesoPortadaPagasDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Monto = hectáreas × precio acordado. El pago es directo con el operador.'**
+  /// **'El monto es las hectáreas solicitadas por el precio acordado. El pago es directo con el operador.'**
   String get accesoPortadaPagasDetalle;
+
+  /// No description provided for @accesoPortadaOperadorRecibeTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe solicitudes'**
+  String get accesoPortadaOperadorRecibeTitulo;
+
+  /// No description provided for @accesoPortadaOperadorRecibeDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos de las solicitudes de fumigación de los departamentos donde trabajas, con las hectáreas, el cultivo y las fotos del terreno.'**
+  String get accesoPortadaOperadorRecibeDetalle;
+
+  /// No description provided for @accesoPortadaOperadorOfreceTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofrece tu precio'**
+  String get accesoPortadaOperadorOfreceTitulo;
+
+  /// No description provided for @accesoPortadaOperadorOfreceDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta el precio por hectárea del cliente o envía tu contraoferta. El cliente elige con quién trabajar.'**
+  String get accesoPortadaOperadorOfreceDetalle;
+
+  /// No description provided for @accesoPortadaOperadorCobraTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobras lo acordado'**
+  String get accesoPortadaOperadorCobraTitulo;
+
+  /// No description provided for @accesoPortadaOperadorCobraDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'El monto es las hectáreas solicitadas por el precio acordado. El cliente te paga directo, fuera de la app.'**
+  String get accesoPortadaOperadorCobraDetalle;
 
   /// No description provided for @historialMesEne.
   ///
@@ -4985,18 +5063,6 @@ abstract class AppLocalizations {
   /// **'CANCELACIÓN'**
   String get proveedorPerfilCancelacion;
 
-  /// No description provided for @proveedorPerfilVencio.
-  ///
-  /// In es, this message translates to:
-  /// **'Venció el {vence}'**
-  String proveedorPerfilVencio(String vence);
-
-  /// No description provided for @proveedorPerfilVence.
-  ///
-  /// In es, this message translates to:
-  /// **'Vence el {vence}'**
-  String proveedorPerfilVence(String vence);
-
   /// No description provided for @proveedorPerfilCalificacionPromedioSobreCalificaciones.
   ///
   /// In es, this message translates to:
@@ -5216,17 +5282,71 @@ abstract class AppLocalizations {
   /// **'Buscar lugar o cultivo'**
   String get proveedorNegociacionBuscarUbicacion;
 
-  /// No description provided for @proveedorNegociacion50Ha.
-  ///
-  /// In es, this message translates to:
-  /// **'+50 ha'**
-  String get proveedorNegociacion50Ha;
-
   /// No description provided for @proveedorNegociacionVenceHoy.
   ///
   /// In es, this message translates to:
   /// **'Vence hoy'**
   String get proveedorNegociacionVenceHoy;
+
+  /// No description provided for @operadorMercadoFiltroTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get operadorMercadoFiltroTodos;
+
+  /// No description provided for @operadorMercadoFiltroUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente'**
+  String get operadorMercadoFiltroUrgente;
+
+  /// No description provided for @operadorMercadoFiltroHasta100.
+  ///
+  /// In es, this message translates to:
+  /// **'-100 ha'**
+  String get operadorMercadoFiltroHasta100;
+
+  /// No description provided for @operadorMercadoFiltroHasta200.
+  ///
+  /// In es, this message translates to:
+  /// **'-200 ha'**
+  String get operadorMercadoFiltroHasta200;
+
+  /// No description provided for @operadorMercadoFiltroMas200.
+  ///
+  /// In es, this message translates to:
+  /// **'+200 ha'**
+  String get operadorMercadoFiltroMas200;
+
+  /// No description provided for @operadorMercadoFiltroSoya.
+  ///
+  /// In es, this message translates to:
+  /// **'Soya'**
+  String get operadorMercadoFiltroSoya;
+
+  /// No description provided for @operadorMercadoFiltroMaiz.
+  ///
+  /// In es, this message translates to:
+  /// **'Maíz'**
+  String get operadorMercadoFiltroMaiz;
+
+  /// No description provided for @operadorMercadoFiltroPotrero.
+  ///
+  /// In es, this message translates to:
+  /// **'Potrero'**
+  String get operadorMercadoFiltroPotrero;
+
+  /// Estado vacío del mercado cuando los filtros rápidos lo dejan sin solicitudes; nombra los filtros activos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna solicitud con «{filtros}»'**
+  String operadorMercadoVacioConFiltro(String filtros);
+
+  /// No description provided for @operadorMercadoVerTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todas'**
+  String get operadorMercadoVerTodas;
 
   /// No description provided for @proveedorNegociacionAbierta.
   ///
@@ -5390,12 +5510,6 @@ abstract class AppLocalizations {
   /// **'No pudimos cargar tus notificaciones'**
   String get proveedorNegociacionPudimosCargarTusAvisos;
 
-  /// No description provided for @proveedorNegociacionEligeQueQuieresEnterarte.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige de qué quieres recibir notificaciones. Las de adjudicación, cierre, cuenta y reclamos no se pueden desactivar.'**
-  String get proveedorNegociacionEligeQueQuieresEnterarte;
-
   /// No description provided for @proveedorNegociacionNuevasSolicitudes.
   ///
   /// In es, this message translates to:
@@ -5437,42 +5551,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{ha} ha'**
   String proveedorNegociacionHa2(String ha);
-
-  /// No description provided for @proveedorNegociacionOfertasContraofertas.
-  ///
-  /// In es, this message translates to:
-  /// **'Ofertas y contraofertas'**
-  String get proveedorNegociacionOfertasContraofertas;
-
-  /// No description provided for @proveedorNegociacionCuandoClienteRespondeOferta.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuando el cliente responde a tu oferta.'**
-  String get proveedorNegociacionCuandoClienteRespondeOferta;
-
-  /// No description provided for @proveedorNegociacionMensajes.
-  ///
-  /// In es, this message translates to:
-  /// **'Mensajes'**
-  String get proveedorNegociacionMensajes;
-
-  /// No description provided for @proveedorNegociacionCuandoClienteEscribeChat.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuando el cliente te escribe en el chat.'**
-  String get proveedorNegociacionCuandoClienteEscribeChat;
-
-  /// No description provided for @proveedorNegociacionCalificaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Calificaciones'**
-  String get proveedorNegociacionCalificaciones;
-
-  /// No description provided for @proveedorNegociacionCuandoClienteCalifica.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuando un cliente te califica.'**
-  String get proveedorNegociacionCuandoClienteCalifica;
 
   /// No description provided for @proveedorNegociacionSuperficie.
   ///
@@ -5741,6 +5819,12 @@ abstract class AppLocalizations {
   /// **'Mis ofertas'**
   String get proveedorNegociacionMisOfertas;
 
+  /// No description provided for @proveedorNegociacionDisponibles.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponibles'**
+  String get proveedorNegociacionDisponibles;
+
   /// No description provided for @proveedorNegociacionActivas.
   ///
   /// In es, this message translates to:
@@ -5780,7 +5864,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionAbreUnaSolicitudMapa.
   ///
   /// In es, this message translates to:
-  /// **'Abre una solicitud en el mapa y acepta el precio del cliente o propón el tuyo.'**
+  /// **'En Solicitudes, abre una y acepta el precio del cliente o propón el tuyo.'**
   String get proveedorNegociacionAbreUnaSolicitudMapa;
 
   /// No description provided for @proveedorNegociacionTienesNegociacionesActivas.
@@ -5792,7 +5876,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionCuandoOfertesMapaConversacion.
   ///
   /// In es, this message translates to:
-  /// **'Cuando ofertes en el mapa, la conversación aparece aquí.'**
+  /// **'Cuando ofertes en Solicitudes, la conversación aparece aquí.'**
   String get proveedorNegociacionCuandoOfertesMapaConversacion;
 
   /// No description provided for @proveedorNegociacionAunGanasteNinguna.
@@ -5888,7 +5972,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionYaNoDisponibleDetalle.
   ///
   /// In es, this message translates to:
-  /// **'El cliente la cerró o se la dieron a otro operador. Puedes ver otras solicitudes en el mapa.'**
+  /// **'El cliente la cerró o se la dieron a otro operador. Puedes ver otras en Solicitudes.'**
   String get proveedorNegociacionYaNoDisponibleDetalle;
 
   /// No description provided for @proveedorNegociacionNegociacionConCliente.
@@ -6269,7 +6353,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratoAcuerdoEnPersona.
   ///
   /// In es, this message translates to:
-  /// **'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra lo acordado, no acompaña el trabajo.'**
+  /// **'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. AgroYa registra lo acordado, no acompaña el trabajo.'**
   String get contratoAcuerdoEnPersona;
 
   /// No description provided for @contratoPasarEnTrabajo.
@@ -6307,12 +6391,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Motivo'**
   String get contratoMotivo;
-
-  /// No description provided for @contratoMotivoAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuéntale al cliente qué pasó, de {minimo} a {maximo} caracteres.'**
-  String contratoMotivoAyuda(int minimo, int maximo);
 
   /// No description provided for @contratoMotivoCorto.
   ///
@@ -6796,7 +6874,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosCamaraQuienVe.
   ///
   /// In es, this message translates to:
-  /// **'Solo las ve el equipo de Agrocom que las revisa y, en las fotos del chat, la otra parte del servicio.'**
+  /// **'Solo las ve el equipo de AgroYa que las revisa y, en las fotos del chat, la otra parte del servicio.'**
   String get permisosCamaraQuienVe;
 
   /// No description provided for @permisosCamaraSin.
@@ -6808,7 +6886,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionQuienVe.
   ///
   /// In es, this message translates to:
-  /// **'Nadie más la ve: no sale de este teléfono ni se envía a Agrocom ni a la otra parte.'**
+  /// **'Nadie más la ve: no sale de este teléfono ni se envía a AgroYa ni a la otra parte.'**
   String get permisosUbicacionQuienVe;
 
   /// No description provided for @permisosUbicacionSin.
@@ -6865,23 +6943,17 @@ abstract class AppLocalizations {
   /// **'Tu cuenta está suspendida'**
   String get cuentaSuspendidaTitulo;
 
-  /// No description provided for @cuentaEnRevisionDetalle.
+  /// No description provided for @cuentaEnRevisionOfertar.
   ///
   /// In es, this message translates to:
-  /// **'Un administrador revisa tus datos y documentos. Mientras tanto puedes ver tu perfil y tu dron, pero todavía no ves el mapa de solicitudes ni puedes ofertar.'**
-  String get cuentaEnRevisionDetalle;
+  /// **'Podrás ofertar cuando un administrador apruebe tu cuenta. Mientras tanto puedes ver las solicitudes y sus detalles.'**
+  String get cuentaEnRevisionOfertar;
 
-  /// No description provided for @cuentaRechazadaDetalle.
+  /// No description provided for @cuentaVerEstado.
   ///
   /// In es, this message translates to:
-  /// **'Corrige lo que te indicamos, vuelve a subir lo que haga falta y envíala otra vez a revisión.'**
-  String get cuentaRechazadaDetalle;
-
-  /// No description provided for @cuentaSuspendidaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'No puedes ver el mapa ni ofertar mientras dure la suspensión. Escríbenos si necesitas ayuda.'**
-  String get cuentaSuspendidaDetalle;
+  /// **'Ver estado de cuenta'**
+  String get cuentaVerEstado;
 
   /// No description provided for @cuentaMotivo.
   ///
@@ -6894,12 +6966,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Qué falta'**
   String get cuentaQueFalta;
-
-  /// No description provided for @cuentaNadaFalta.
-  ///
-  /// In es, this message translates to:
-  /// **'No te falta ningún documento. Te avisamos cuando te aprueben.'**
-  String get cuentaNadaFalta;
 
   /// No description provided for @cuentaFaltaDocumentoDetalle.
   ///
@@ -6960,12 +7026,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Estado de tu cuenta'**
   String get cuentaEstadoTitulo;
-
-  /// No description provided for @cuentaEstadoFaltanDocumentos.
-  ///
-  /// In es, this message translates to:
-  /// **'Faltan documentos'**
-  String get cuentaEstadoFaltanDocumentos;
 
   /// No description provided for @documentosTitulo.
   ///
@@ -7333,11 +7393,35 @@ abstract class AppLocalizations {
   /// **'cualquiera'**
   String get disponibilidadCualquiera;
 
-  /// No description provided for @disponibilidadDepartamentosExcluidos.
+  /// No description provided for @disponibilidadDepartamentosTrabajo.
   ///
   /// In es, this message translates to:
-  /// **'{cantidad, plural, =0{Sin departamentos excluidos} =1{1 departamento excluido} other{{cantidad} departamentos excluidos}}'**
-  String disponibilidadDepartamentosExcluidos(int cantidad);
+  /// **'{cantidad, plural, =0{Sin departamentos declarados} =1{Trabajas en 1 departamento} other{Trabajas en {cantidad} departamentos}}'**
+  String disponibilidadDepartamentosTrabajo(int cantidad);
+
+  /// No description provided for @operadorMercadoEnOtroDepartamento.
+  ///
+  /// In es, this message translates to:
+  /// **'En otro departamento'**
+  String get operadorMercadoEnOtroDepartamento;
+
+  /// No description provided for @avisosDepartamentosTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Departamentos donde trabajo'**
+  String get avisosDepartamentosTrabajo;
+
+  /// No description provided for @avisosDepartamentosTrabajoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibes solicitudes de estos departamentos y las que el cliente amplíe a otros.'**
+  String get avisosDepartamentosTrabajoAyuda;
+
+  /// No description provided for @avisosDepartamentoMinimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deja al menos un departamento donde trabajas.'**
+  String get avisosDepartamentoMinimo;
 
   /// No description provided for @disponibilidadTiposExcluidos.
   ///
@@ -7606,7 +7690,7 @@ abstract class AppLocalizations {
   /// No description provided for @portadaOperadorLema.
   ///
   /// In es, this message translates to:
-  /// **'Tu trabajo como operador, también en el lote sin señal'**
+  /// **'Recibe solicitudes de fumigación y ofrece tu precio'**
   String get portadaOperadorLema;
 
   /// No description provided for @portadaClienteLema.
@@ -7891,41 +7975,137 @@ abstract class AppLocalizations {
   /// **'No pudimos completar esto. Vuelve a intentarlo en un momento.'**
   String get cuentaFallaDesconocida;
 
-  /// No description provided for @cuentaImpedimentoServicioTitulo.
+  /// No description provided for @cuentaPendienteServicioTitulo.
   ///
   /// In es, this message translates to:
   /// **'Tienes un servicio adjudicado o en ejecución'**
-  String get cuentaImpedimentoServicioTitulo;
+  String get cuentaPendienteServicioTitulo;
 
-  /// No description provided for @cuentaImpedimentoServicioSalida.
+  /// No description provided for @cuentaPendienteReclamoPropioTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Termínalo o cancélalo desde Servicios y vuelve a esta pantalla.'**
-  String get cuentaImpedimentoServicioSalida;
+  /// **'Tienes un reclamo abierto'**
+  String get cuentaPendienteReclamoPropioTitulo;
 
-  /// No description provided for @cuentaImpedimentoReclamoTitulo.
+  /// No description provided for @cuentaPendienteReclamoContraparteTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Hay un reclamo abierto en el que participas'**
-  String get cuentaImpedimentoReclamoTitulo;
+  /// **'La otra parte tiene un reclamo abierto contigo'**
+  String get cuentaPendienteReclamoContraparteTitulo;
 
-  /// No description provided for @cuentaImpedimentoReclamoSalida.
-  ///
-  /// In es, this message translates to:
-  /// **'Espera a que se resuelva; después podrás eliminar tu cuenta.'**
-  String get cuentaImpedimentoReclamoSalida;
-
-  /// No description provided for @cuentaImpedimentoOperadoresTitulo.
+  /// No description provided for @cuentaPendienteOperadoresTitulo.
   ///
   /// In es, this message translates to:
   /// **'Tu empresa tiene operadores vinculados'**
-  String get cuentaImpedimentoOperadoresTitulo;
+  String get cuentaPendienteOperadoresTitulo;
 
-  /// No description provided for @cuentaImpedimentoOperadoresSalida.
+  /// No description provided for @cuentaPendienteDarDeBaja.
   ///
   /// In es, this message translates to:
-  /// **'Libéralos o pide a un administrador de Agrocom el cambio de encargado.'**
-  String get cuentaImpedimentoOperadoresSalida;
+  /// **'Puedes rescindir todos tus trabajos de una vez. Cada uno suma una penalización provisional que queda firme solo si conservas tu cuenta.'**
+  String get cuentaPendienteDarDeBaja;
+
+  /// No description provided for @cuentaPendienteFinalizar.
+  ///
+  /// In es, this message translates to:
+  /// **'Termínalo o rescíndelo desde Servicios y vuelve a esta pantalla.'**
+  String get cuentaPendienteFinalizar;
+
+  /// No description provided for @cuentaPendienteRetirarReclamo.
+  ///
+  /// In es, this message translates to:
+  /// **'Retíralo desde el servicio o espera a que se resuelva; después podrás eliminar tu cuenta.'**
+  String get cuentaPendienteRetirarReclamo;
+
+  /// No description provided for @cuentaPendienteEsperarReclamo.
+  ///
+  /// In es, this message translates to:
+  /// **'Espera a que se resuelva; después podrás eliminar tu cuenta.'**
+  String get cuentaPendienteEsperarReclamo;
+
+  /// No description provided for @cuentaPendienteCambioEncargado.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide a un administrador de AgroYa el cambio de encargado.'**
+  String get cuentaPendienteCambioEncargado;
+
+  /// No description provided for @cuentaPendienteSinAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Resuélvelo y vuelve a esta pantalla.'**
+  String get cuentaPendienteSinAccion;
+
+  /// No description provided for @cuentaBajaBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir todos mis trabajos'**
+  String get cuentaBajaBoton;
+
+  /// No description provided for @cuentaBajaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir todos mis trabajos'**
+  String get cuentaBajaTitulo;
+
+  /// No description provided for @cuentaBajaResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'{trabajos, plural, =1{Se dará de baja 1 trabajo.} other{Se darán de baja {trabajos} trabajos.}}'**
+  String cuentaBajaResumen(int trabajos);
+
+  /// No description provided for @cuentaBajaPenalizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Penalización provisional: {puntos} puntos de reincidencia y {peso} calificaciones de 1 estrella. Queda firme si conservas tu cuenta y se descarta si la eliminación se ejecuta.'**
+  String cuentaBajaPenalizacion(int puntos, int peso);
+
+  /// No description provided for @cuentaBajaContraparte.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisaremos a cada cliente y su solicitud se volverá a publicar sola.'**
+  String get cuentaBajaContraparte;
+
+  /// No description provided for @cuentaBajaSinTrabajos.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes trabajos en curso.'**
+  String get cuentaBajaSinTrabajos;
+
+  /// No description provided for @cuentaBajaMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo común'**
+  String get cuentaBajaMotivo;
+
+  /// No description provided for @cuentaBajaMotivoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre 10 y 500 caracteres. Lo verá el equipo de AgroYa, no los clientes.'**
+  String get cuentaBajaMotivoAyuda;
+
+  /// No description provided for @cuentaBajaConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar la baja'**
+  String get cuentaBajaConfirmar;
+
+  /// No description provided for @cuentaBajaEnviando.
+  ///
+  /// In es, this message translates to:
+  /// **'Dando de baja…'**
+  String get cuentaBajaEnviando;
+
+  /// No description provided for @cuentaBajaHecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo: diste de baja todos tus trabajos.'**
+  String get cuentaBajaHecha;
+
+  /// No description provided for @cuentaBajaErrorTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos calcular la baja'**
+  String get cuentaBajaErrorTitulo;
 
   /// No description provided for @cuentaSeBorra1.
   ///
@@ -8100,30 +8280,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya tienes una cuenta'**
   String get cuentaYaRegistradaTitulo;
-
-  /// No description provided for @cuentaYaRegistradaComoOperador.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado como operador. Usa la app de AgroYa que le corresponde.'**
-  String get cuentaYaRegistradaComoOperador;
-
-  /// No description provided for @cuentaYaRegistradaComoCliente.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado como cliente. Usa la app de AgroYa que le corresponde.'**
-  String get cuentaYaRegistradaComoCliente;
-
-  /// No description provided for @cuentaYaRegistradaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado en AgroYa, así que no creamos otra cuenta. Inicia sesión o recupera tu acceso.'**
-  String get cuentaYaRegistradaDetalle;
-
-  /// No description provided for @cuentaYaRegistradaRegistroIncompleto.
-  ///
-  /// In es, this message translates to:
-  /// **'Si no terminaste tu registro, al iniciar sesión continuarás donde lo dejaste.'**
-  String get cuentaYaRegistradaRegistroIncompleto;
 
   /// No description provided for @cuentaVolver.
   ///
@@ -8443,12 +8599,6 @@ abstract class AppLocalizations {
   /// **'Termina tu registro'**
   String get cuentaTerminaRegistroTitulo;
 
-  /// No description provided for @cuentaTerminaRegistroDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sube los documentos que faltan para que un administrador pueda aprobar tu cuenta.'**
-  String get cuentaTerminaRegistroDetalle;
-
   /// No description provided for @precioJustificacionEtiqueta.
   ///
   /// In es, this message translates to:
@@ -8569,36 +8719,6 @@ abstract class AppLocalizations {
   /// **'{minima} o más'**
   String ofertasFiltroCalificacionDesde(String minima);
 
-  /// No description provided for @ofertasFiltroTipo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tipo de proveedor'**
-  String get ofertasFiltroTipo;
-
-  /// No description provided for @ofertasFiltroTipoTodos.
-  ///
-  /// In es, this message translates to:
-  /// **'Todos'**
-  String get ofertasFiltroTipoTodos;
-
-  /// No description provided for @ofertasFiltroTipoPropio.
-  ///
-  /// In es, this message translates to:
-  /// **'Agrocom'**
-  String get ofertasFiltroTipoPropio;
-
-  /// No description provided for @ofertasFiltroTipoIndependiente.
-  ///
-  /// In es, this message translates to:
-  /// **'Independiente'**
-  String get ofertasFiltroTipoIndependiente;
-
-  /// No description provided for @ofertasFiltroTipoTercero.
-  ///
-  /// In es, this message translates to:
-  /// **'Dueño de drones'**
-  String get ofertasFiltroTipoTercero;
-
   /// No description provided for @ofertasFiltroTanqueMin.
   ///
   /// In es, this message translates to:
@@ -8698,7 +8818,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasOrdenRecomendadoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Operadores de Agrocom primero, luego por calificación'**
+  /// **'Ordenadas por calificación y otros criterios del servicio'**
   String get ofertasOrdenRecomendadoDetalle;
 
   /// No description provided for @ofertasAlias.
@@ -8706,24 +8826,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Operador {letra}'**
   String ofertasAlias(String letra);
-
-  /// No description provided for @ofertasTipoPropio.
-  ///
-  /// In es, this message translates to:
-  /// **'Propio de Agrocom'**
-  String get ofertasTipoPropio;
-
-  /// No description provided for @ofertasTipoIndependiente.
-  ///
-  /// In es, this message translates to:
-  /// **'Independiente'**
-  String get ofertasTipoIndependiente;
-
-  /// No description provided for @ofertasTipoDuenoDrones.
-  ///
-  /// In es, this message translates to:
-  /// **'Dueño de drones'**
-  String get ofertasTipoDuenoDrones;
 
   /// No description provided for @ofertasEstadoTeContraoferto.
   ///
@@ -9035,6 +9137,18 @@ abstract class AppLocalizations {
   /// **'Mis notificaciones'**
   String get avisosTitulo;
 
+  /// No description provided for @avisoSolicitudRepublicadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Volvimos a publicar tu solicitud'**
+  String get avisoSolicitudRepublicadaTitulo;
+
+  /// No description provided for @avisoSolicitudRepublicadaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El operador dejó el trabajo y rescindimos el acuerdo. Tu solicitud se volvió a publicar para recibir nuevas ofertas.'**
+  String get avisoSolicitudRepublicadaTexto;
+
   /// No description provided for @avisosCampana.
   ///
   /// In es, this message translates to:
@@ -9104,7 +9218,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalesIntro.
   ///
   /// In es, this message translates to:
-  /// **'Elige qué notificaciones suenan en este teléfono y a qué hora. Lo que se te avisa lo decide el servidor con tus preferencias.'**
+  /// **'Elige si tus notificaciones suenan y vibran, y cuáles se muestran en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.'**
   String get avisosCanalesIntro;
 
   /// No description provided for @avisosCanalSeguridadSiempre.
@@ -9118,6 +9232,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activo'**
   String get avisosCanalActivo;
+
+  /// No description provided for @avisosSonidoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido'**
+  String get avisosSonidoTitulo;
+
+  /// No description provided for @avisosSonidoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos.'**
+  String get avisosSonidoDetalle;
+
+  /// No description provided for @avisosSonidoDetalleOperador.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos. La alarma de solicitudes nuevas sigue sonando siempre.'**
+  String get avisosSonidoDetalleOperador;
+
+  /// No description provided for @avisosVibracionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Vibración'**
+  String get avisosVibracionTitulo;
+
+  /// No description provided for @avisosVibracionDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Las notificaciones vibran al llegar. Vale para tu cuenta en todos tus teléfonos.'**
+  String get avisosVibracionDetalle;
 
   /// No description provided for @avisosCanalSilenciado.
   ///
@@ -9134,14 +9278,14 @@ abstract class AppLocalizations {
   /// No description provided for @avisosHorarioSilencioDetalle.
   ///
   /// In es, this message translates to:
-  /// **'No suena entre {desde} y {hasta}'**
+  /// **'No suena ninguna notificación entre {desde} y {hasta}. Quedan en la campana.'**
   String avisosHorarioSilencioDetalle(String desde, String hasta);
 
-  /// No description provided for @avisosSinHorario.
+  /// No description provided for @avisosHorarioSilencioApagado.
   ///
   /// In es, this message translates to:
-  /// **'Sin horario de silencio'**
-  String get avisosSinHorario;
+  /// **'Sin horario de silencio. Pon la hora y actívalo cuando quieras descansar.'**
+  String get avisosHorarioSilencioApagado;
 
   /// No description provided for @avisosHorarioDesde.
   ///
@@ -9154,12 +9298,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hasta'**
   String get avisosHorarioHasta;
-
-  /// No description provided for @avisosQuitarHorario.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar horario'**
-  String get avisosQuitarHorario;
 
   /// No description provided for @avisosLlegaronNuevos.
   ///
@@ -9377,6 +9515,12 @@ abstract class AppLocalizations {
   /// **'{cantidad, plural, =0{Sin solicitudes abiertas} =1{1 solicitud abierta} other{{cantidad} solicitudes abiertas}}'**
   String operadorMercadoAbiertas(int cantidad);
 
+  /// No description provided for @operadorMercadoConFiltros.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =0{0 solicitudes con estos filtros} =1{1 solicitud con estos filtros} other{{cantidad} solicitudes con estos filtros}}'**
+  String operadorMercadoConFiltros(int cantidad);
+
   /// No description provided for @operadorMercadoPinGrupo.
   ///
   /// In es, this message translates to:
@@ -9406,6 +9550,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu disponibilidad: {estado}. Toca para cambiarla'**
   String operadorMercadoDisponibilidad(String estado);
+
+  /// Pastilla de la tarjeta de una solicitud del mercado del operador con la disposición de los lotes (Continuos, Separados o Distantes).
+  ///
+  /// In es, this message translates to:
+  /// **'Lotes: {disposicion}'**
+  String operadorMercadoTarjetaLotes(String disposicion);
 
   /// No description provided for @operadorMercadoTarjetaDato.
   ///
@@ -9772,12 +9922,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Qué solicitudes te llegan'**
   String get trabajoNotificacionesFiltros;
-
-  /// No description provided for @trabajoNotificacionesTuTrabajo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu trabajo'**
-  String get trabajoNotificacionesTuTrabajo;
 
   /// No description provided for @trabajoNotificacionesGuardando.
   ///
@@ -10202,7 +10346,7 @@ abstract class AppLocalizations {
   /// No description provided for @bandejaOrigenSistema.
   ///
   /// In es, this message translates to:
-  /// **'Agrocom'**
+  /// **'AgroYa'**
   String get bandejaOrigenSistema;
 
   /// No description provided for @bandejaVacioTitulo.
@@ -10649,12 +10793,6 @@ abstract class AppLocalizations {
   /// **'Motivo'**
   String get seguimientoRescindirMotivo;
 
-  /// No description provided for @seguimientoRescindirMotivoAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuéntale al operador por qué rescindes (10 a 500 caracteres).'**
-  String get seguimientoRescindirMotivoAyuda;
-
   /// No description provided for @seguimientoRescindirMotivoCorto.
   ///
   /// In es, this message translates to:
@@ -10688,14 +10826,14 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoRescindidoPorOperador.
   ///
   /// In es, this message translates to:
-  /// **'El operador rescindió este trabajo: {motivo}'**
-  String seguimientoRescindidoPorOperador(String motivo);
+  /// **'El operador rescindió este trabajo.'**
+  String get seguimientoRescindidoPorOperador;
 
   /// No description provided for @trabajoRescindidoPorCliente.
   ///
   /// In es, this message translates to:
-  /// **'El cliente rescindió este trabajo: {motivo}'**
-  String trabajoRescindidoPorCliente(String motivo);
+  /// **'El cliente rescindió este trabajo.'**
+  String get trabajoRescindidoPorCliente;
 
   /// No description provided for @seguimientoAccionSinConexion.
   ///
@@ -11372,7 +11510,7 @@ abstract class AppLocalizations {
   /// No description provided for @soporteNotaReclamo.
   ///
   /// In es, this message translates to:
-  /// **'Esto es un reclamo a AgroYa. Si es sobre un trabajo concreto, usa «Reportar un problema» dentro de ese trabajo.'**
+  /// **'¿Tu problema es sobre un trabajo? Usa «Reportar un problema» en el detalle del trabajo.'**
   String get soporteNotaReclamo;
 
   /// No description provided for @soporteCategoriaFalta.
@@ -12001,7 +12139,7 @@ abstract class AppLocalizations {
   /// No description provided for @trabajoRescindirMotivoAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Cuéntale a la otra parte por qué rescindes (10 a 500 caracteres).'**
+  /// **'Cuéntale al equipo de AgroYa por qué rescindes (10 a 500 caracteres). La otra parte no lo verá.'**
   String get trabajoRescindirMotivoAyuda;
 
   /// No description provided for @trabajoRescindirSinRedDetalle.
@@ -12439,7 +12577,7 @@ abstract class AppLocalizations {
   /// No description provided for @reclamoResultadoAFavorProveedor.
   ///
   /// In es, this message translates to:
-  /// **'A favor del proveedor'**
+  /// **'A favor del operador'**
   String get reclamoResultadoAFavorProveedor;
 
   /// No description provided for @reclamoResultadoParcial.
@@ -12469,7 +12607,7 @@ abstract class AppLocalizations {
   /// No description provided for @reclamoSeguro.
   ///
   /// In es, this message translates to:
-  /// **'El daño se deriva al seguro del proveedor. AgroYa facilita el expediente.'**
+  /// **'El daño se deriva al seguro del operador. AgroYa facilita el expediente.'**
   String get reclamoSeguro;
 
   /// No description provided for @reclamoErrorSinRed.
@@ -12505,7 +12643,7 @@ abstract class AppLocalizations {
   /// No description provided for @verificacionFilaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Selfie y documento de identidad'**
+  /// **'Selfie y cédula por los dos lados'**
   String get verificacionFilaDetalle;
 
   /// No description provided for @verificacionBoton.
@@ -12517,7 +12655,7 @@ abstract class AppLocalizations {
   /// No description provided for @verificacionIntro.
   ///
   /// In es, this message translates to:
-  /// **'Necesitamos tu selfie y una foto de tu documento de identidad. Se envían por conexión segura y no se guardan en tu teléfono.'**
+  /// **'Necesitamos tu selfie y tu cédula de identidad por los dos lados. Se envían por conexión segura y no se guardan en tu teléfono.'**
   String get verificacionIntro;
 
   /// No description provided for @verificacionPasoSubirTitulo.
@@ -12535,7 +12673,7 @@ abstract class AppLocalizations {
   /// No description provided for @verificacionPasoRevisionDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Un administrador revisa tu selfie y tu documento. Te avisamos cuando termine.'**
+  /// **'Un administrador revisa tu selfie y tu cédula. Te enviamos una notificación cuando termine.'**
   String get verificacionPasoRevisionDetalle;
 
   /// No description provided for @verificacionPasoCorregirTitulo.
@@ -12613,8 +12751,44 @@ abstract class AppLocalizations {
   /// No description provided for @verificacionDescripcionDocumento.
   ///
   /// In es, this message translates to:
-  /// **'Carnet, licencia de conducir o pasaporte. Una foto con la cámara, legible y sin reflejos.'**
+  /// **'Tu documento de identidad, ya enviado y aprobado.'**
   String get verificacionDescripcionDocumento;
+
+  /// No description provided for @verificacionTipoCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula, anverso'**
+  String get verificacionTipoCedulaAnverso;
+
+  /// No description provided for @verificacionDescripcionCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'El lado de la cédula con tu foto. Tómala con la cámara, legible y sin reflejos. No se puede elegir de la galería.'**
+  String get verificacionDescripcionCedulaAnverso;
+
+  /// No description provided for @verificacionTipoCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula, reverso'**
+  String get verificacionTipoCedulaReverso;
+
+  /// No description provided for @verificacionDescripcionCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'El otro lado de la cédula. Tómala con la cámara, legible y sin reflejos. No se puede elegir de la galería.'**
+  String get verificacionDescripcionCedulaReverso;
+
+  /// No description provided for @verificacionAccionCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotografiar el anverso'**
+  String get verificacionAccionCedulaAnverso;
+
+  /// No description provided for @verificacionAccionCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotografiar el reverso'**
+  String get verificacionAccionCedulaReverso;
 
   /// No description provided for @verificacionAccionSelfie.
   ///
@@ -12808,6 +12982,24 @@ abstract class AppLocalizations {
   /// **'Lo que tu cuenta tiene registrado'**
   String get misDatosFilaDetalle;
 
+  /// Botón de la hoja que edita la empresa de referencia en «Mis datos».
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get misDatosEmpresaGuardar;
+
+  /// Ayuda bajo el campo de la empresa de referencia en «Mis datos».
+  ///
+  /// In es, this message translates to:
+  /// **'Es un dato de referencia. Déjalo vacío si no tienes una.'**
+  String get misDatosEmpresaAyuda;
+
+  /// Error al guardar la empresa de referencia en «Mis datos» sin un motivo del servidor.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar. Vuelve a intentarlo.'**
+  String get misDatosEmpresaErrorGuardar;
+
   /// No description provided for @datoSinRegistrar.
   ///
   /// In es, this message translates to:
@@ -12907,7 +13099,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCategoriaCancelacionesDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cuando se cancela una solicitud o se queda sin proveedor'**
+  /// **'Cuando se cancela una solicitud o se queda sin operador'**
   String get avisosCategoriaCancelacionesDetalle;
 
   /// No description provided for @avisosCategoriaRescisiones.
@@ -13039,7 +13231,7 @@ abstract class AppLocalizations {
   /// No description provided for @prefAvisosHorarios.
   ///
   /// In es, this message translates to:
-  /// **'Horarios de silencio de este teléfono'**
+  /// **'Canales de este teléfono'**
   String get prefAvisosHorarios;
 
   /// No description provided for @permisosAlarmaTitulo.
@@ -13858,6 +14050,12 @@ abstract class AppLocalizations {
   /// **'Código de 6 dígitos'**
   String get codigoCelularCampoSemantica;
 
+  /// Etiqueta semántica de cada casilla del código de verificación.
+  ///
+  /// In es, this message translates to:
+  /// **'Dígito {numero} de {total}'**
+  String codigoCasillaSemantica(int numero, int total);
+
   /// Botón para pedir un código nuevo; se habilita cuando lo indica el servidor.
   ///
   /// In es, this message translates to:
@@ -13957,8 +14155,20 @@ abstract class AppLocalizations {
   /// El número tiene cuenta, pero de otra app (p. ej. operador).
   ///
   /// In es, this message translates to:
-  /// **'Este correo no tiene una cuenta de cliente.'**
+  /// **'Este correo no tiene una cuenta en esta app.'**
   String get entradaCelularCuentaAjena;
+
+  /// Etiqueta del campo opcional de la empresa en el registro del cliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Razón social (opcional)'**
+  String get registroEmpresaCliente;
+
+  /// Etiqueta del campo opcional de la empresa en el registro del operador.
+  ///
+  /// In es, this message translates to:
+  /// **'Empresa (opcional)'**
+  String get registroEmpresaOperador;
 
   /// Al abrir la app con un registro a medias guardado en el teléfono.
   ///
@@ -14097,6 +14307,132 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ese correo ya está verificado en tu cuenta.'**
   String get cuentaFallaCorreoYaVerificado;
+
+  /// Título de la pantalla que bloquea una versión de la app más vieja que la mínima.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza AgroYa'**
+  String get versionActualizaTitulo;
+
+  /// No description provided for @versionActualizaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta versión ya no funciona. Actualiza la app para seguir.'**
+  String get versionActualizaTexto;
+
+  /// No description provided for @versionActualizaAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get versionActualizaAccion;
+
+  /// Aviso no bloqueante de versión recomendada.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva de AgroYa'**
+  String get versionNuevaTitulo;
+
+  /// No description provided for @versionNuevaAhoraNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get versionNuevaAhoraNo;
+
+  /// No description provided for @estadoCuentaTerminaRegistroDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa lo que falta para que la oficina de AgroYa pueda aprobar tu cuenta.'**
+  String get estadoCuentaTerminaRegistroDetalle;
+
+  /// No description provided for @estadoCuentaPastillaFaltaAlgo.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta completar'**
+  String get estadoCuentaPastillaFaltaAlgo;
+
+  /// No description provided for @estadoCuentaEnRevisionOficinaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya enviaste todo lo que se pide. La oficina de AgroYa está revisando tu cuenta y no tienes que hacer nada más. Te avisamos cuando termine.'**
+  String get estadoCuentaEnRevisionOficinaDetalle;
+
+  /// No description provided for @estadoCuentaRechazadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Corrige lo que te indicamos y vuelve a subir lo que haga falta.'**
+  String get estadoCuentaRechazadaDetalle;
+
+  /// No description provided for @estadoCuentaSuspendidaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras dure la suspensión no puedes operar en AgroYa. Escríbenos si necesitas ayuda.'**
+  String get estadoCuentaSuspendidaDetalle;
+
+  /// No description provided for @estadoCuentaAprobadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está aprobada'**
+  String get estadoCuentaAprobadaTitulo;
+
+  /// No description provided for @estadoCuentaAprobadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya puedes usar todo en AgroYa.'**
+  String get estadoCuentaAprobadaDetalle;
+
+  /// No description provided for @estadoCuentaNadaFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'No te falta nada'**
+  String get estadoCuentaNadaFalta;
+
+  /// No description provided for @estadoCuentaNadaPorAhora.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por ahora'**
+  String get estadoCuentaNadaPorAhora;
+
+  /// No description provided for @estadoCuentaNadaPorAhoraDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'La oficina está revisando tu cuenta. No tienes que hacer nada más.'**
+  String get estadoCuentaNadaPorAhoraDetalle;
+
+  /// No description provided for @estadoCuentaSinDocumentosPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes documentos por subir.'**
+  String get estadoCuentaSinDocumentosPendientes;
+
+  /// No description provided for @estadoCuentaEnviadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviado. La oficina lo está revisando.'**
+  String get estadoCuentaEnviadoDetalle;
+
+  /// No description provided for @estadoCuentaDocumentoIdentidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento de identidad'**
+  String get estadoCuentaDocumentoIdentidad;
+
+  /// No description provided for @cuentaEnRevisionPublicar.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás publicar solicitudes cuando la oficina apruebe tu cuenta. Mientras tanto puedes ver tus propiedades y preparar lo que necesites.'**
+  String get cuentaEnRevisionPublicar;
+
+  /// No description provided for @estadoCuentaVer.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de tu cuenta'**
+  String get estadoCuentaVer;
+
+  /// No description provided for @estadoCuentaVerDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu aprobación y lo que falta'**
+  String get estadoCuentaVerDetalle;
 }
 
 class _AppLocalizationsDelegate

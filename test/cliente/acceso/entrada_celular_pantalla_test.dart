@@ -3,13 +3,16 @@
 // crea la cuenta con el mismo token; una falla muestra su motivo.
 
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/registro_celular_pantalla.dart';
+import 'package:agroya/cliente/acceso/presentation/contenido_acceso_cliente.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
+import 'package:agroya/nucleo/auth/registro/presentation/registro_pantalla.dart';
+import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -23,7 +26,7 @@ DateTime _ahora() => _reloj;
 
 const _sesion = SesionCliente(nombre: 'Hugo Vaca', usuario: '');
 
-class _Acceso implements AccesoRepositorio {
+class _Acceso implements AccesoCliente {
   EntradaConCelularResultado<SesionCliente> entrada =
       const EntradaConCelularAbierta(sesion: _sesion, falta: []);
   final tokensDeEntrada = <String>[];
@@ -38,16 +41,16 @@ class _Acceso implements AccesoRepositorio {
   }
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async {
     registros.add(datos);
-    return RegistroConCelularResultado(
+    return RegistroClienteResultado(
       sesion: SesionCliente(
         nombre: '${datos.nombre} ${datos.apellido}',
         usuario: '',
       ),
-      falta: const [],
+      siguiente: const [],
     );
   }
 
@@ -114,7 +117,9 @@ void main() {
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
-          RepositoryProvider<AccesoRepositorio>.value(value: acceso),
+          RepositoryProvider<ConfiguracionDeApp>.value(
+            value: configuracionCliente,
+          ),
           RepositoryProvider<LegalRepositorio>.value(value: _Legal()),
           RepositoryProvider<VerificacionCodigoRepositorio>.value(
             value: VerificacionCodigoDemo(ahora: _ahora),
@@ -125,7 +130,8 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('es'),
           theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
-          home: RegistroCelularPantalla.entrada(
+          home: RegistroPantalla<SesionCliente>.entrada(
+            acceso: acceso,
             alEntrar: (s) => entro = s,
             alCrearCuenta: () => crearCuenta++,
             nota: nota,
@@ -238,12 +244,12 @@ void main() {
       '1234567 LP',
     );
     await tester.pump();
-    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
-    // No vuelve a pedir el correo: faltan solo las casillas legales.
-    expect(find.byKey(const Key('paso-celular-correo')), findsNothing);
+    // Las casillas legales van en el mismo paso, antes de crear la cuenta.
     await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
     await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-    await tocar(tester, find.byKey(const Key('registro-celular-continuar')));
+    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
+    // No vuelve a pedir el correo.
+    expect(find.byKey(const Key('paso-celular-correo')), findsNothing);
 
     expect(acceso.registros, hasLength(1));
     expect(acceso.registros.single.token.valor, acceso.tokensDeEntrada.single);
@@ -287,10 +293,9 @@ void main() {
       '1234567 LP',
     );
     await tester.pump();
-    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
     await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-    await tocar(tester, find.byKey(const Key('registro-celular-continuar')));
+    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     expect(acceso.registros.single.nombre, 'Ana');
     expect(acceso.registros.single.token.valor, acceso.tokensDeEntrada.single);
     expect(store.valor, isNull);

@@ -5,7 +5,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `app/`: raíz de la app (`AppCliente`) y su navegación.
 - `di/`: composición de dependencias del cliente.
 - `demo/`: datos de demostración (`MODO_DEMO`).
-- `acceso/`: portada, ingreso, registro y puerta de entrada según el estado de la cuenta.
+- `acceso/`: portada, ingreso, registro y puerta de entrada según el estado de la cuenta; el código de verificación usa `CampoCodigoSeisCasillas` (`nucleo/ui/componentes/`).
 - `inicio/`: inicio del cliente (la bandeja de avisos es la plantilla compartida de `nucleo/notificaciones/bandeja`).
 - `propiedades/`: propiedades del cliente, cada una un marcador en el mapa (sin contornos).
 - `cultivos/`: cultivos y grupos de cultivo.
@@ -15,12 +15,14 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `en_vivo/`: con la app al frente revisa los avisos cada 30 s (`RevisorEnPrimerPlano` y `RevisorAvisos` de `nucleo/`): alarma de pantalla completa si un operador acepta, banner con «Ver» para una oferta o contraoferta, y refresco del comparador abierto por `BusDeCambios` y `MarcaPantallaAbierta`.
 - `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado»; desde un trabajo terminado abre el reclamo.
 - `calificar/`: calificar al proveedor tras terminar o rescindir; al pasar el trabajo a terminado (por aviso o con la pantalla abierta) y si el servidor deja calificar, el seguimiento la abre sola una vez.
-- Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_cliente.dart` registra `ReclamosRepositorio`. No es el ticket de soporte (`lib/nucleo/soporte/`).
+- Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_cliente.dart` registra `ReclamosRepositorio`. No es el ticket de soporte (`lib/nucleo/soporte/`), que ya no tiene la categoría «reclamo»; el aviso `reclamo_respondido` abre el reclamo (`abrir_bandeja_avisos.dart`) y `reporte_revisado` se ve solo en la campana.
 - `chat/`: conversación con el operador; los mensajes nuevos llegan en vivo por el socket (`mensaje.nuevo`, `PuenteSocket.seguirConversacion`) y, sin socket, por el bus de cambios.
 - `contactos/`: contacto del operador tras la adjudicación.
 - `problema/`: reportar un problema o a la otra parte.
 - `cuenta/`: perfil y datos de la cuenta; «Mis datos» (`mis_datos_pantalla.dart`) muestra en solo lectura lo que el servidor entrega (`/api/auth/sesion` y `/api/clientes/mi`), siempre abre aunque la cuenta no esté aprobada y ofrece «Editar perfil» solo si el servidor lo permite.
-- `verificacion/`: verificación de identidad (selfie y documento con la cámara, estado y siguiente paso del servidor); reutiliza la captura, los permisos y la vista previa de `nucleo/`.
+- `verificacion/`: verificación de identidad (selfie y cédula por el anverso y el reverso, siempre con la cámara, nunca de la galería; estado y siguiente paso del servidor); reutiliza la captura, los permisos y la vista previa de `nucleo/`. `presentation/tarjeta_estado_cuenta.dart` es la tarjeta «Estado de la cuenta» con lo que falta.
 - `comun/`: piezas de interfaz compartidas entre funciones del cliente.
 - `red/`: cliente HTTP del cliente y mapeos del contrato de API.
 - Canal en vivo: `PuenteSocket` (`nucleo/envivo/`) se inicia al entrar al shell con sesión y se detiene al salir; cada `solicitud.cambio` llega al `BusDeCambios`; `avisos.retirados` hace releer la bandeja y descarta las alertas en cola de esa solicitud. Se configura con `REVERB_APP_KEY`, `REVERB_HOST`, `REVERB_PORT` y `REVERB_SCHEME`; sin clave queda apagado y sigue la consulta de avisos (de 30 s, espaciada a 120 s con el socket conectado). `RevisorEnPrimerPlano` reconecta al volver a primer plano.
+
+- **Versión mínima** (`nucleo/version/`): cada petición lleva `X-App`, `X-App-Plataforma` y `X-App-Version`; al arrancar y al volver a primer plano la app lee `GET /api/apps/version` y, bajo la mínima o con un `426`, muestra «Actualiza AgroYa» sin salida salvo «Actualizar»; bajo la recomendada, un aviso «Ahora no» una vez por arranque. Sin red no bloquea y la demo nunca bloquea.

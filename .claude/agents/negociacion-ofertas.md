@@ -9,7 +9,7 @@ Sos responsable de la regla que conecta una solicitud con quien la ofrece: una n
 
 Leé primero:
 - El skill `marketplace-politicas`, sección de negociación.
-- `docs/vision.md`, el ADR 0016 de este repo y, en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`), `docs/especificacion/negociacion-contrato.md` y `docs/politicas/negociacion.md`.
+- `docs/vision.md`, el ADR 0016 de este repo y, en `agroya-web` (ruta local `/Applications/MAMP/htdocs/AgroYa-web`), `docs/especificacion/negociacion-contrato.md` y `docs/politicas/negociacion.md`.
 
 Modelo vigente (decisiones revisables; documentalas si las cambiás):
 1. **El cliente propone, el operador responde.** La solicitud abierta lleva un precio por hectárea. El operador lo acepta o contraoferta con el dron que usará; antes de ofertar ve los lotes, el cultivo, los accesos, las observaciones y las fotos del terreno, no los datos de contacto.

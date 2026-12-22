@@ -1,3 +1,7 @@
+// DESACTUALIZADO: usa ingreso con usuario y contraseña (`POST /api/auth/token`),
+// que ya no existe; las apps entran con el celular y un código. No corre hasta
+// que se reescriba. Ver docs/gestion/recorrido-visual.md.
+
 // Recorrido visual del flavor cliente contra la API real (no la demo):
 // acceso, publicar una solicitud, comparar ofertas, elegir operador, seguir el
 // contrato (chat), trabajo terminado y calificación.
@@ -7,7 +11,6 @@
 // los datos demo y un simulador. Ver docs/gestion/recorrido-visual.md.
 //
 //   tool/recorrido_visual.sh cliente <simulador>
-import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
@@ -19,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'ayuda_capturas.dart';
 import 'contraparte_api.dart';
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 
 class _Memoria implements TokenStore, OnboardingStore {
   String? token;

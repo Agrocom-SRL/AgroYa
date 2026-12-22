@@ -9,6 +9,8 @@ import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/entorno/api_base_url.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/version/data/version_red.dart';
+import 'package:agroya/nucleo/version/presentation/version_cubit.dart';
 import 'package:agroya/nucleo/legal/data/legal_red.dart';
 import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
@@ -26,11 +28,15 @@ class ComposicionProveedor {
     required this.proveedor,
     required this.acceso,
     required this.selectorImagen,
+    required this.version,
   });
 
   final DependenciasProveedor proveedor;
   final DependenciasAccesoProveedor acceso;
   final SelectorImagen selectorImagen;
+
+  /// Versión mínima y recomendada (ADR 0099).
+  final VersionCubit version;
 }
 
 /// Raíz de composición de la app real (fuera de `MODO_DEMO`): cablea la API y
@@ -41,7 +47,11 @@ class ComposicionProveedor {
 /// que dejaron versiones anteriores.
 Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
   final tokenStore = TokenStoreSeguro();
-  final api = ApiClient(baseUrl: apiBaseUrl, tokenStore: tokenStore);
+  final api = ApiClient(
+    baseUrl: apiBaseUrl,
+    tokenStore: tokenStore,
+    flavor: flavor,
+  );
   final http = MarketplaceHttp(api);
   unawaited(retirarBaseLocalVieja());
 
@@ -70,20 +80,28 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
     crearPuenteSocket: (bus) => armarPuenteSocket(api: api, bus: bus),
   );
 
+  final version = VersionCubit(
+    VersionRed(api),
+    app: flavor.name,
+    plataforma: plataformaActual(),
+    versionActual: versionInstalada,
+  );
+  api.alActualizacionRequerida = version.exigirActualizacion;
+
   return ComposicionProveedor(
+    version: version,
     proveedor: proveedor,
     acceso: DependenciasAccesoProveedor(
-      acceso: AccesoProveedorRed(
+      acceso: AccesoRedOperador(
         api: api,
         tokenStore: tokenStore,
         dispositivoStore: DispositivoStoreSeguro(),
         rolesPreferidos: const ['proveedor', 'operador'],
-        nombreDispositivo: 'Agrocom Operador',
+        nombreDispositivo: 'AgroYa Operador',
         retirarPush: proveedor.registroPush.alCerrarSesion,
       ),
       registroDrones: RegistroDronesRed(http),
       sesionExpirada: expiracion.stream,
-      renovarSesion: seguridad.renovarSiCorresponde,
     ),
     selectorImagen: SelectorImagenImagePicker(),
   );

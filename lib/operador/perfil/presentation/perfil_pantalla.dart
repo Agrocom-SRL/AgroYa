@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/operador/cuenta/domain/mis_datos_repositorio.dart';
-import 'package:agroya/operador/cuenta/presentation/mis_datos_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -13,9 +13,8 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart';
-import 'package:agroya/operador/cuenta/presentation/documentos_pantalla.dart'
-    as cuenta_docs;
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
 import 'package:agroya/operador/perfil/presentation/actividad_pantalla.dart';
 import 'package:agroya/operador/perfil/presentation/perfil_cubit.dart';
@@ -181,13 +180,12 @@ class _Contenido extends StatelessWidget {
         .toStringAsFixed(1)
         .replaceAll('.', ',');
     final miCuenta = [
-      if (context.read<MisDatosProveedorRepositorio?>() != null)
+      if (context.read<MisDatosRepositorio?>() != null)
         FilaMisDatosPerfil(
           alToque: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => MisDatosProveedorPantalla(
-                alCerrarSesion: () => _salir(context),
-              ),
+              builder: (_) =>
+                  MisDatosPantalla(alCerrarSesion: () => _salir(context)),
             ),
           ),
         ),
@@ -196,7 +194,7 @@ class _Contenido extends StatelessWidget {
       FilaVerificacionPerfil(
         titulo: t.perfilVerificacionDocumentos,
         detalle: t.perfilR3DocumentosDetalle,
-        alToque: () => cuenta_docs.abrirDocumentos(context),
+        alToque: () => abrirVerificacion(context),
       ),
       ...SeccionesCuentaPerfil.filasMiCuenta(context),
     ];
@@ -215,7 +213,9 @@ class _Contenido extends StatelessWidget {
               tamano: 88,
             ),
             nombre: p.nombre,
-            detalle: '${t.perfilProveedorRolOperador} · ${p.tipo.etiqueta}',
+            detalle: p.tipo == TipoProveedor.propioAgrocom
+                ? t.perfilProveedorRolOperador
+                : '${t.perfilProveedorRolOperador} · ${p.tipo.etiqueta}',
             // Sin calificaciones el operador empieza con 5 estrellas. Solo
             // lectura: las calificaciones se abren desde «Actividad».
             extra: EstrellasPerfilCampo(
@@ -279,8 +279,10 @@ class _Contenido extends StatelessWidget {
                           icono: Icons.notifications_active_outlined,
                           titulo: t.perfilAvisosSolicitudes,
                           detalle: t.perfilPil2AvisosConfigDetalle,
-                          alToque: () =>
-                              _abrir(context, const AvisosPantalla()),
+                          alToque: () => _abrir(
+                            context,
+                            const PreferenciasAvisosPantalla(),
+                          ),
                         ),
                     ],
                   ),

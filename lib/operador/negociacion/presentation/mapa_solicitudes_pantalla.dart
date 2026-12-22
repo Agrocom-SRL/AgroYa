@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/saludo_por_hora.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
@@ -16,7 +15,6 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mercado_en_espera.dart';
@@ -28,11 +26,12 @@ import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/refresco_por_bus.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/operador/negociacion/presentation/lista_solicitudes_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 
-/// El inicio del operador (pestaña «Mapa»): el mapa de solicitudes abiertas a
+/// El inicio del operador (pestaña «Solicitudes»): el mapa de solicitudes abiertas a
 /// pantalla completa, a sangre por detrás de la barra de estado, con un pin
 /// de precio por solicitud. Como en Apple Maps, encima flotan controles
 /// chicos y translúcidos (44 visibles, con el área de toque de guantes
@@ -125,6 +124,30 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   final _consulta = TextEditingController();
   bool _soloHoy = false;
 
+  /// Los demás cultivos (grupo `cultivo` del catálogo, sin Soya ni Maíz) que
+  /// trajeron las solicitudes cargadas, por nombre en minúsculas. Se acumulan
+  /// para que el chip elegido no desaparezca al filtrar.
+  final _otrosCultivos = <String, String>{};
+
+  /// Los chips «demás cultivos», en orden alfabético; incluye el elegido.
+  List<String> _demasCultivos(MapaSolicitudesEstado estado) {
+    for (final s in estado.solicitudes) {
+      final c = s.cultivo?.trim();
+      if (c == null || c.isEmpty || CultivoFiltro.esFijo(c)) continue;
+      if (s.categoriaCultivo != CultivoFiltro.categoriaCultivo) continue;
+      _otrosCultivos.putIfAbsent(c.toLowerCase(), () => c);
+    }
+    final elegido = estado.filtros.cultivo?.trim();
+    if (elegido != null &&
+        elegido.isNotEmpty &&
+        !CultivoFiltro.esFijo(elegido)) {
+      _otrosCultivos.putIfAbsent(elegido.toLowerCase(), () => elegido);
+    }
+    final nombres = _otrosCultivos.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return nombres;
+  }
+
   /// Dónde está el operador, solo si lo pidió con «Usar mi ubicación». Vive en
   /// memoria de la pantalla: no se guarda ni se envía.
   GeoPunto? _miUbicacion;
@@ -137,7 +160,8 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     super.dispose();
   }
 
-  /// Lo que se ve: lo cargado, acotado por la búsqueda y por «Vence hoy».
+  /// Lo que se ve: lo cargado, acotado por la búsqueda y «Vence hoy».
+  /// «Urgente» lo filtra el servidor (`urgente=1`), como las hectáreas.
   List<SolicitudAbierta> _visibles(List<SolicitudAbierta> todas) {
     final q = _consulta.text.trim().toLowerCase();
     final ahora = _ahora;
@@ -159,10 +183,36 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
-            SolicitudDetallePantalla(solicitud: s, reloj: widget.reloj),
+            SolicitudAbiertaPantalla(solicitud: s, reloj: widget.reloj),
       ),
     );
     if (mounted) await cubit.cargar();
+  }
+
+  /// Las etiquetas de los filtros rápidos activos, en el orden de la franja:
+  /// el estado vacío las nombra.
+  List<String> _filtrosActivos(FiltrosMapa f, AppLocalizations l10n) => [
+    if (f.urgente) l10n.operadorMercadoFiltroUrgente,
+    for (final t in _TramoHectareas.values)
+      if (t.esDe(f)) t.etiqueta(l10n),
+    for (final c in CultivoFiltro.values)
+      if (c.esDe(f)) _etiquetaCultivo(c, l10n),
+    if (f.cultivo != null && !CultivoFiltro.esFijo(f.cultivo!))
+      ?cultivoVisible(f.cultivo),
+    if (_soloHoy) l10n.proveedorNegociacionVenceHoy,
+    if (f.macrorregion != null) f.macrorregion!.etiqueta,
+  ];
+
+  /// «Todos» / «Ver todas»: quita los filtros rápidos y la búsqueda.
+  void _verTodas() {
+    setState(() {
+      _soloHoy = false;
+      _consulta.clear();
+    });
+    final cubit = context.read<MapaSolicitudesCubit>();
+    if (cubit.state.filtros.hayFiltros) {
+      cubit.aplicarFiltros(FiltrosMapa(orden: cubit.state.filtros.orden));
+    }
   }
 
   /// La búsqueda y los filtros rápidos, arriba de las tarjetas de la hoja:
@@ -177,6 +227,8 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
         soloHoy: _soloHoy,
         alCambiarHoy: () => setState(() => _soloHoy = !_soloHoy),
         alCambiarFiltros: context.read<MapaSolicitudesCubit>().aplicarFiltros,
+        alVerTodos: _verTodas,
+        demasCultivos: _demasCultivos(estado),
       ),
     ],
   );
@@ -191,24 +243,18 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
       value: paleta.brillo == Brightness.dark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
-      child: _ConEstadoCuenta(
+      child: ConEstadoCuentaMercado(
         cubit: widget.estadoCuenta,
         builder: (context, servidor) =>
             BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
               builder: (context, estado) {
                 // La cuenta en espera no ve solicitudes nuevas: el motivo y el
-                // acceso a los documentos van en lugar de la lista.
-                if (!servidor.recibeSolicitudes ||
-                    estado.estado == EstadoMapa.enEspera) {
+                // acceso a los documentos van en lugar de la lista. La cuenta
+                // en revisión sí las ve (`ve_solicitudes`, ADR 0058).
+                final espera = esperaDelMercado(servidor, estado);
+                if (espera != null) {
                   return MercadoEnEspera(
-                    estado: EstadoCuenta(
-                      enEspera: true,
-                      motivoEspera:
-                          servidor.motivoEspera ?? estado.motivoEspera,
-                      documentosFaltantes: servidor.documentosFaltantes,
-                      puedePublicar: false,
-                      recibeSolicitudes: false,
-                    ),
+                    estado: espera,
                     alVolver: widget.estadoCuenta?.cargar,
                   );
                 }
@@ -248,6 +294,15 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                             visibles: _visibles(estado.solicitudes),
                             ahora: _ahora,
                             filtros: _filtros(estado),
+                            filtrosActivos: _filtrosActivos(
+                              estado.filtros,
+                              l10n,
+                            ),
+                            filtrado:
+                                estado.filtros.hayFiltros ||
+                                _soloHoy ||
+                                _consulta.text.trim().isNotEmpty,
+                            alVerTodas: _verTodas,
                             saludo: _Saludo(
                               ahora: _ahora,
                               alVerPerfil: widget.alVerPerfil,
@@ -268,23 +323,6 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   }
 }
 
-/// Entrega el estado de la cuenta del servidor; sin cubit (pruebas mínimas),
-/// no bloquea nada.
-class _ConEstadoCuenta extends StatelessWidget {
-  const _ConEstadoCuenta({required this.cubit, required this.builder});
-
-  final EstadoCuentaCubit? cubit;
-  final Widget Function(BuildContext, EstadoCuenta) builder;
-
-  @override
-  Widget build(BuildContext context) => cubit == null
-      ? builder(context, EstadoCuenta.sinDato)
-      : BlocBuilder<EstadoCuentaCubit, EstadoCuenta>(
-          bloc: cubit,
-          builder: builder,
-        );
-}
-
 /// El mapa con un pin de precio por solicitud y las tarjetas en la hoja de
 /// tres alturas. Tocar un pin resalta su tarjeta, lleva la hoja hasta ella y
 /// muestra al pie la acción principal; tocar la tarjeta abre el detalle.
@@ -297,6 +335,9 @@ class _MapaConLista extends StatefulWidget {
     required this.alUbicar,
     required this.alAbrir,
     this.filtros,
+    this.filtrosActivos = const [],
+    this.filtrado = false,
+    this.alVerTodas,
     this.saludo,
     super.key,
   });
@@ -310,6 +351,16 @@ class _MapaConLista extends StatefulWidget {
 
   /// Búsqueda y filtros arriba de las tarjetas.
   final Widget? filtros;
+
+  /// Etiquetas de los filtros rápidos activos y cómo quitarlos, para el
+  /// estado vacío.
+  final List<String> filtrosActivos;
+
+  /// Si hay filtros o búsqueda acotando la lista: con la lista vacía el
+  /// encabezado dice «0 solicitudes con estos filtros» y no que no hay
+  /// solicitudes abiertas; con resultados sigue contando las abiertas.
+  final bool filtrado;
+  final VoidCallback? alVerTodas;
 
   /// Saludo por hora sobre el mapa.
   final Widget? saludo;
@@ -364,7 +415,9 @@ class _MapaConListaState extends State<_MapaConLista> {
     ].firstOrNull;
     return MapaConHojaCampo(
       controlador: _hoja,
-      titulo: l10n.operadorMercadoAbiertas(widget.visibles.length),
+      titulo: widget.filtrado && widget.visibles.isEmpty
+          ? l10n.operadorMercadoConFiltros(widget.visibles.length)
+          : l10n.operadorMercadoAbiertas(widget.visibles.length),
       // Como Apple Maps: controles chicos y translúcidos (el área de toque
       // sigue siendo la del operador) y tres alturas de hoja, la mínima con el
       // mapa casi entero a la vista.
@@ -444,12 +497,14 @@ class _MapaConListaState extends State<_MapaConLista> {
           ),
           const SizedBox(height: EspaciadoCampo.m),
         ],
-        _Cuerpo(
+        ListaSolicitudesMercado(
           estado: estado,
           visibles: widget.visibles,
           ahora: widget.ahora,
           alAbrir: widget.alAbrir,
           claveDe: _clave,
+          filtrosActivos: widget.filtrosActivos,
+          alVerTodas: widget.alVerTodas,
         ),
       ],
       // La acción principal, solo con una solicitud elegida en el mapa.
@@ -596,115 +651,6 @@ class _AccionElegida extends StatelessWidget {
   }
 }
 
-/// Las tarjetas y los estados (carga, vacío, error y sin red) con su
-/// salida.
-class _Cuerpo extends StatelessWidget {
-  const _Cuerpo({
-    required this.estado,
-    required this.visibles,
-    required this.ahora,
-    required this.alAbrir,
-    required this.claveDe,
-  });
-
-  final MapaSolicitudesEstado estado;
-  final List<SolicitudAbierta> visibles;
-  final DateTime ahora;
-  final ValueChanged<SolicitudAbierta> alAbrir;
-
-  /// Clave de cada tarjeta, para que la hoja la muestre al tocar su pin.
-  final GlobalKey Function(int id) claveDe;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<MapaSolicitudesCubit>();
-    switch (estado.estado) {
-      case EstadoMapa.cargando:
-        return Semantics(
-          label: l10n.operadorMercadoCargando,
-          liveRegion: true,
-          excludeSemantics: true,
-          child: const Column(
-            children: [
-              EsqueletoTarjetaSolicitud(),
-              SizedBox(height: EspaciadoCampo.l),
-              EsqueletoTarjetaSolicitud(),
-              SizedBox(height: EspaciadoCampo.l),
-              EsqueletoTarjetaSolicitud(),
-            ],
-          ),
-        );
-      case EstadoMapa.sinRed:
-        return EstadoErrorMarketplace(
-          sinConexion: true,
-          compacto: true,
-          titulo: l10n.proveedorNegociacionSinConexion,
-          detalle: l10n.proveedorNegociacionMapaSolicitudesNecesitaSenal,
-          onReintentar: cubit.cargar,
-        );
-      case EstadoMapa.error:
-        return EstadoErrorMarketplace(
-          compacto: true,
-          titulo: l10n.proveedorNegociacionPudimosCargarLasSolicitudes,
-          detalle:
-              estado.mensaje ?? l10n.proveedorNegociacionIntentaNuevoMomento,
-          onReintentar: cubit.cargar,
-        );
-      case EstadoMapa.enEspera:
-        return const SizedBox.shrink();
-      case EstadoMapa.listo:
-        if (visibles.isEmpty) {
-          final hay =
-              estado.filtros.hayFiltros || estado.solicitudes.isNotEmpty;
-          if (!hay) {
-            // Sin nada abierto: la foto del equipo listo orienta mejor que
-            // un ícono suelto.
-            return TarjetaFotoProgresoCampo(
-              key: const ValueKey('mercado-vacio'),
-              foto: ImagenesCampo.operadorCargandoDron,
-              titulo: l10n.proveedorNegociacionHaySolicitudesAbiertasAhora,
-              descripcion: l10n.proveedorNegociacionActivaLosAvisosPerfil,
-            );
-          }
-          return EstadoVacioMarketplace(
-            icono: Icons.filter_alt_off_outlined,
-            ilustracion: IlustracionCampo.vacioMapaOperador,
-            titulo: l10n.proveedorNegociacionNingunaSolicitudConEstos,
-            detalle: l10n.proveedorNegociacionQuitaAlgunFiltroPrueba,
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, s) in visibles.indexed) ...[
-              if (i > 0) const SizedBox(height: EspaciadoCampo.m),
-              KeyedSubtree(
-                key: claveDe(s.id),
-                child: TarjetaSolicitudAbierta(
-                  solicitud: s,
-                  ahora: ahora,
-                  seleccionada: s.id == estado.seleccionada,
-                  alTocar: () => alAbrir(s),
-                ),
-              ),
-            ],
-            if (estado.hayMas) ...[
-              const SizedBox(height: EspaciadoCampo.l),
-              BotonSecundarioCampo(
-                enAcento: true,
-                texto: estado.cargandoMas
-                    ? l10n.proveedorNegociacionCargando
-                    : l10n.proveedorNegociacionVerMasSolicitudes,
-                onPressed: estado.cargandoMas ? null : cubit.cargarMas,
-              ),
-            ],
-          ],
-        );
-    }
-  }
-}
-
 /// La búsqueda en un campo compacto con borde de 1 px y radio chico. Se ve de
 /// 44 dp (56 en el modo campo) y se toca en todo el alto táctil del operador.
 class _Busqueda extends StatefulWidget {
@@ -821,26 +767,61 @@ class _BusquedaState extends State<_Busqueda> {
   }
 }
 
-/// Filtros rápidos: lo que más se decide en el campo, de un toque.
+/// Tramo de hectáreas de los filtros rápidos: se elige uno a la vez.
+enum _TramoHectareas {
+  hasta100(null, '100'),
+  hasta200('100.0001', '200'),
+  mas200('200.0001', null);
+
+  const _TramoHectareas(this._min, this._max);
+  final String? _min;
+  final String? _max;
+
+  Decimal? get min => _min == null ? null : Decimal.parse(_min);
+  Decimal? get max => _max == null ? null : Decimal.parse(_max);
+
+  bool esDe(FiltrosMapa f) => f.hectareasMin == min && f.hectareasMax == max;
+
+  String etiqueta(AppLocalizations l10n) => switch (this) {
+    hasta100 => l10n.operadorMercadoFiltroHasta100,
+    hasta200 => l10n.operadorMercadoFiltroHasta200,
+    mas200 => l10n.operadorMercadoFiltroMas200,
+  };
+}
+
+String _etiquetaCultivo(CultivoFiltro c, AppLocalizations l10n) => switch (c) {
+  CultivoFiltro.soya => l10n.operadorMercadoFiltroSoya,
+  CultivoFiltro.maiz => l10n.operadorMercadoFiltroMaiz,
+  CultivoFiltro.potrero => l10n.operadorMercadoFiltroPotrero,
+};
+
+/// Filtros rápidos: lo que más se decide en el campo, de un toque. Las
+/// hectáreas, «Urgente», el cultivo y la región los filtra el servidor
+/// (`/api/solicitudes-abiertas`); «Vence hoy», la pantalla sobre lo cargado. Todos se aplican al mapa y a la lista a la vez.
 class _FranjaFiltros extends StatelessWidget {
   const _FranjaFiltros({
     required this.filtros,
     required this.soloHoy,
     required this.alCambiarHoy,
     required this.alCambiarFiltros,
+    required this.alVerTodos,
+    this.demasCultivos = const [],
   });
 
   final FiltrosMapa filtros;
+
+  /// «Maíz (demás cultivos)»: los nombres de los demás cultivos, tal como
+  /// los manda el servidor; van entre Maíz y Potrero.
+  final List<String> demasCultivos;
   final bool soloHoy;
   final VoidCallback alCambiarHoy;
   final ValueChanged<FiltrosMapa> alCambiarFiltros;
-
-  static final _cincuenta = Decimal.fromInt(50);
+  final VoidCallback alVerTodos;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final grandes = filtros.hectareasMin == _cincuenta;
+    final todos = !filtros.hayFiltros && !soloHoy;
     final alto = ladoTactilOperador(context);
     // La fila crece con el texto ampliado en vez de cortar las etiquetas;
     // el chip se ve chico, pero su área de toque es la del operador.
@@ -852,118 +833,83 @@ class _FranjaFiltros extends StatelessWidget {
               1.5 +
           EspaciadoCampo.xs * 2,
     );
+    final chips = <Widget>[
+      ChipCompactoCampo.filtro(
+        etiqueta: l10n.operadorMercadoFiltroTodos,
+        seleccionado: todos,
+        alTocar: alVerTodos,
+      ),
+      ChipCompactoCampo.filtro(
+        etiqueta: l10n.operadorMercadoFiltroUrgente,
+        seleccionado: filtros.urgente,
+        alTocar: () =>
+            alCambiarFiltros(filtros.copiarCon(urgente: !filtros.urgente)),
+      ),
+      for (final t in _TramoHectareas.values)
+        ChipCompactoCampo.filtro(
+          etiqueta: t.etiqueta(l10n),
+          seleccionado: t.esDe(filtros),
+          alTocar: () {
+            final quitar = t.esDe(filtros);
+            alCambiarFiltros(
+              filtros.copiarCon(
+                hectareasMin: () => quitar ? null : t.min,
+                hectareasMax: () => quitar ? null : t.max,
+              ),
+            );
+          },
+        ),
+      for (final c in CultivoFiltro.values) ...[
+        // Los demás cultivos, después de Soya y Maíz y antes de Potrero.
+        if (c == CultivoFiltro.potrero)
+          for (final nombre in demasCultivos)
+            ChipCompactoCampo.filtro(
+              key: ValueKey('filtro-cultivo-${nombre.toLowerCase()}'),
+              etiqueta: cultivoVisible(nombre) ?? nombre,
+              seleccionado: filtros.cultivo == nombre,
+              alTocar: () => alCambiarFiltros(
+                filtros.copiarCon(
+                  cultivo: () => filtros.cultivo == nombre ? null : nombre,
+                  categoriaCultivo: () => null,
+                ),
+              ),
+            ),
+        ChipCompactoCampo.filtro(
+          etiqueta: _etiquetaCultivo(c, l10n),
+          seleccionado: c.esDe(filtros),
+          alTocar: () => alCambiarFiltros(c.alternar(filtros)),
+        ),
+      ],
+      ChipCompactoCampo.filtro(
+        etiqueta: l10n.proveedorNegociacionVenceHoy,
+        seleccionado: soloHoy,
+        alTocar: alCambiarHoy,
+      ),
+      // Las regiones cierran la franja, en el orden del mapa (Valles y
+      // Chiquitania primero entre ellas).
+      for (final m in Macrorregion.ordenDeMapa)
+        ChipCompactoCampo.filtro(
+          etiqueta: m.etiqueta,
+          seleccionado: filtros.macrorregion == m,
+          alTocar: () => alCambiarFiltros(
+            filtros.copiarCon(
+              macrorregion: () => filtros.macrorregion == m ? null : m,
+            ),
+          ),
+        ),
+    ];
     return SizedBox(
       height: altoFila,
       child: ListView(
         key: const ValueKey('mercado-filtros'),
         scrollDirection: Axis.horizontal,
         children: [
-          _FiltroChip(
-            etiqueta: l10n.proveedorNegociacion50Ha,
-            activo: grandes,
-            alToque: () => alCambiarFiltros(
-              filtros.copiarCon(
-                hectareasMin: () => grandes ? null : _cincuenta,
-              ),
-            ),
-          ),
-          _FiltroChip(
-            etiqueta: l10n.proveedorNegociacionVenceHoy,
-            activo: soloHoy,
-            alToque: alCambiarHoy,
-          ),
-          // Valles y Chiquitania primero: es la decisión que más se toma.
-          for (final m in Macrorregion.ordenDeMapa)
-            _FiltroChip(
-              etiqueta: m.etiqueta,
-              activo: filtros.macrorregion == m,
-              alToque: () => alCambiarFiltros(
-                filtros.copiarCon(
-                  macrorregion: () => filtros.macrorregion == m ? null : m,
-                ),
-              ),
+          for (final chip in chips)
+            Padding(
+              padding: const EdgeInsets.only(right: EspaciadoCampo.s),
+              child: chip,
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Filtro como chip chico (32 visibles, como los de Apple Maps), con el
-/// lenguaje de selección del cliente: activo en `acentoContenedor` con borde
-/// de 1,5 en el acento y un check (el estado no depende solo del color);
-/// inactivo relleno en `superficie2` con borde de 1 px del tema. El área de toque es la de guantes:
-/// todo el alto de la fila, no solo el chip dibujado.
-class _FiltroChip extends StatelessWidget {
-  const _FiltroChip({
-    required this.etiqueta,
-    required this.activo,
-    required this.alToque,
-  });
-
-  final String etiqueta;
-  final bool activo;
-  final VoidCallback alToque;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    final tinta = activo ? paleta.sobreAcentoContenedor : paleta.texto;
-    return Padding(
-      padding: const EdgeInsets.only(right: EspaciadoCampo.s),
-      child: Semantics(
-        button: true,
-        selected: activo,
-        label: etiqueta,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            HapticaCampo.seleccion();
-            alToque();
-          },
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: ladoTactilOperador(context)),
-            child: Center(
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: activo ? paleta.acentoContenedor : paleta.superficie2,
-                  shape: StadiumBorder(
-                    side: activo
-                        ? BorderSide(color: paleta.acento, width: 1.5)
-                        : BorderSide(color: paleta.borde),
-                  ),
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: EspaciadoCampo.xxl,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: EspaciadoCampo.m,
-                      vertical: EspaciadoCampo.xs,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (activo) ...[
-                          Icon(Icons.check_rounded, size: 16, color: tinta),
-                          const SizedBox(width: EspaciadoCampo.xs),
-                        ],
-                        Text(
-                          etiqueta,
-                          style: TipografiaCampo.etiquetaCampo.copyWith(
-                            color: tinta,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -1,6 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../api/api_excepcion.dart';
 import '../domain/preferencias_de_avisos.dart';
+
+/// Aviso de la validación previa al envío del horario de silencio.
+const mensajeHorasIguales =
+    'La hora de inicio y la de fin no pueden ser iguales.';
 
 enum CargaPreferencias { cargando, lista, error }
 
@@ -9,6 +14,7 @@ class PreferenciasAvisosEstado {
     this.carga = CargaPreferencias.cargando,
     this.preferencias,
     this.fallosAlGuardar = 0,
+    this.mensajeError,
   });
 
   final CargaPreferencias carga;
@@ -17,14 +23,21 @@ class PreferenciasAvisosEstado {
   /// Cuántas veces falló un guardado; la pantalla avisa en cada aumento.
   final int fallosAlGuardar;
 
+  /// Texto del último fallo al guardar (el que dio el servidor en un 422 o
+  /// el de la validación local); `null` es el texto genérico.
+  final String? mensajeError;
+
   PreferenciasAvisosEstado copiarCon({
     CargaPreferencias? carga,
     PreferenciasDeAvisos? preferencias,
     int? fallosAlGuardar,
+    String? mensajeError,
+    bool quitarMensaje = false,
   }) => PreferenciasAvisosEstado(
     carga: carga ?? this.carga,
     preferencias: preferencias ?? this.preferencias,
     fallosAlGuardar: fallosAlGuardar ?? this.fallosAlGuardar,
+    mensajeError: quitarMensaje ? null : (mensajeError ?? this.mensajeError),
   );
 }
 
@@ -66,6 +79,28 @@ class PreferenciasAvisosCubit extends Cubit<PreferenciasAvisosEstado> {
     );
   }
 
+  /// Guarda el horario de silencio en el servidor; si lo rechaza (por
+  /// ejemplo, `desde` igual a `hasta`) vuelve al anterior.
+  Future<void> cambiarSilencio(SilencioDeAvisos nuevo) async {
+    final actual = state.preferencias;
+    if (actual == null || actual.silencio == nuevo) return;
+    if (nuevo.desde == nuevo.hasta) {
+      emit(
+        state.copiarCon(
+          fallosAlGuardar: state.fallosAlGuardar + 1,
+          mensajeError: mensajeHorasIguales,
+        ),
+      );
+      return;
+    }
+    final antes = actual.silencio;
+    emit(state.copiarCon(preferencias: actual.conSilencio(nuevo)));
+    await _guardar(
+      () => _repositorio.guardar(silencio: nuevo),
+      revertir: (p) => p.conSilencio(antes),
+    );
+  }
+
   Future<void> cambiarCategoria(String id, {required bool activo}) async {
     final actual = state.preferencias;
     if (actual == null) return;
@@ -87,7 +122,7 @@ class PreferenciasAvisosCubit extends Cubit<PreferenciasAvisosEstado> {
     try {
       final guardadas = await enviar();
       if (!isClosed) emit(state.copiarCon(preferencias: guardadas));
-    } on Object {
+    } on Object catch (e) {
       final p = state.preferencias;
       if (isClosed || p == null) return;
       // Se revierte solo lo que este cambio tocó: otro cambio en vuelo no se
@@ -96,8 +131,21 @@ class PreferenciasAvisosCubit extends Cubit<PreferenciasAvisosEstado> {
         state.copiarCon(
           preferencias: revertir(p),
           fallosAlGuardar: state.fallosAlGuardar + 1,
+          mensajeError: _mensajeDelServidor(e),
+          quitarMensaje: _mensajeDelServidor(e) == null,
         ),
       );
     }
+  }
+
+  /// El `message` de un 422 del servidor, si vino.
+  static String? _mensajeDelServidor(Object e) {
+    if (e is! ApiExcepcionServidor || e.codigo != 422) return null;
+    final cuerpo = e.cuerpo;
+    if (cuerpo is Map && cuerpo['message'] is String) {
+      final m = (cuerpo['message'] as String).trim();
+      if (m.isNotEmpty) return m;
+    }
+    return null;
   }
 }

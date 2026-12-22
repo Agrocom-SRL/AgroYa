@@ -6,8 +6,8 @@ import 'textos_canal.dart';
 import '../remotas/notificaciones_remotas.dart';
 import 'aviso.dart';
 import 'canal_aviso.dart';
+import 'canales_del_aviso.dart';
 import 'categoria_aviso.dart';
-import 'destino_aviso.dart';
 import 'preferencias_canales.dart';
 
 /// Los avisos que ya se presentaron como notificación, para no repetirlos.
@@ -42,19 +42,33 @@ class PresentadorAvisos {
     required NotificadorLocal notificador,
     required PreferenciasCanalesStore preferencias,
     required AvisosPresentadosStore presentados,
-    DateTime Function()? reloj,
+    CanalesDelAvisoStore? canalesDelAviso,
     this.maximoPorRevision = 3,
     this.categoriasConSonidoPropio = const {CategoriaAviso.mensajes},
     this.categoriasDeOtroPresentador = const {},
   }) : _notificador = notificador,
        _preferencias = preferencias,
        _presentados = presentados,
-       _reloj = reloj ?? DateTime.now;
+       _canalesDelAviso = canalesDelAviso;
 
   final NotificadorLocal _notificador;
   final PreferenciasCanalesStore _preferencias;
   final AvisosPresentadosStore _presentados;
-  final DateTime Function() _reloj;
+
+  /// La copia local de los canales de la cuenta: con el sonido apagado la
+  /// notificación sale muda (en Android, `setSilent` también calla la
+  /// vibración). La alarma de nueva solicitud no se calla nunca (ADR 0068
+  /// de `agroya-web`). Sin ella, suena como dice el canal.
+  final CanalesDelAvisoStore? _canalesDelAviso;
+
+  /// Los canales de la cuenta; sin copia legible, los dos encendidos.
+  Future<CanalesDelAviso> _canales() async {
+    try {
+      return (await _canalesDelAviso?.leer()) ?? const CanalesDelAviso();
+    } on Object {
+      return const CanalesDelAviso();
+    }
+  }
 
   /// Más avisos que esto en una revisión se agrupan en una sola notificación.
   final int maximoPorRevision;
@@ -92,17 +106,18 @@ class PresentadorAvisos {
     if (anteriores == null) return const [];
 
     final prefs = await _preferencias.leer();
-    final ahora = _reloj();
     final nuevos = [
       for (final a in bandeja.avisos)
         if (!a.leida &&
             !anteriores.contains(a.id) &&
-            prefs.permite(a.canal, ahora) &&
+            prefs.permite(a.canal) &&
             !categoriasDeOtroPresentador.contains(a.categoria) &&
             !(omitir?.call(a) ?? false))
           a,
     ];
     if (nuevos.isEmpty) return const [];
+    final canales = await _canales();
+    final muda = !canales.sonido;
     final textos = AppLocalizationsEs();
     if (nuevos.length > maximoPorRevision) {
       await _notificador.mostrar(
@@ -110,23 +125,27 @@ class PresentadorAvisos {
         titulo: textos.avisosTitulo,
         cuerpo: textos.avisosVariosNuevos(nuevos.length),
         canal: CanalAviso.cuenta,
+        silencioso: muda,
+        vibrar: canales.vibracion,
       );
       return nuevos;
     }
     for (final a in nuevos) {
       await _notificador.mostrar(
         id: a.id,
-        titulo: a.categoria.nombre(textos),
-        cuerpo: a.titulo,
+        titulo: a.esRepublicada
+            ? textos.avisoSolicitudRepublicadaTitulo
+            : a.categoria.nombre(textos),
+        cuerpo: a.esRepublicada
+            ? textos.avisoSolicitudRepublicadaTexto
+            : a.titulo,
         canal: a.canal,
         categoria: a.categoria,
-        silencioso: categoriasConSonidoPropio.contains(a.categoria),
-        carga: DestinoAviso(
-          a.recursoTipo,
-          a.recursoId,
-          tipoDeAviso: a.tipo,
-          estado: a.estado,
-        ).carga,
+        silencioso:
+            (muda && !a.categoria.alarma) ||
+            categoriasConSonidoPropio.contains(a.categoria),
+        vibrar: canales.vibracion || a.categoria.alarma,
+        carga: a.destino.carga,
       );
     }
     return nuevos;
@@ -140,7 +159,9 @@ class PresentadorAvisos {
   }) async {
     final c = canal ?? CanalAviso.cuenta;
     final prefs = await _preferencias.leer();
-    if (!prefs.permite(c, _reloj())) return;
+    if (!prefs.permite(c)) return;
+    final canales = await _canales();
+    final alarma = categoria?.alarma ?? false;
     await _notificador.mostrar(
       id: aviso.hashCode & 0x7fffffff,
       titulo: aviso.titulo,
@@ -148,7 +169,9 @@ class PresentadorAvisos {
       canal: c,
       categoria: categoria,
       silencioso:
-          categoria != null && categoriasConSonidoPropio.contains(categoria),
+          (!canales.sonido && !alarma) ||
+          (categoria != null && categoriasConSonidoPropio.contains(categoria)),
+      vibrar: canales.vibracion || alarma,
       carga: aviso.solicitudId == null
           ? null
           : 'solicitud:${aviso.solicitudId}',

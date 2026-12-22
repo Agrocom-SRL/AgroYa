@@ -110,14 +110,7 @@ class ManejadorDePush {
 
   void _tocado(MensajePush m) {
     if (_toques.isClosed) return;
-    _toques.add(
-      DestinoAviso(
-        m.recursoTipo,
-        m.recursoId,
-        tipoDeAviso: m.tipo.isEmpty ? null : m.tipo,
-        estado: m.estado,
-      ),
-    );
+    _toques.add(m.destino);
   }
 }
 

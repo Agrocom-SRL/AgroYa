@@ -16,11 +16,14 @@ const List<String> pruebasHumo = [
   // Todas las de test/arquitectura/: recorren lib/ en disco (carpetas e
   // imports) sin importarlo, así que el grafo de imports no las alcanza.
   'test/arquitectura/estructura_flavors_test.dart',
+  'test/arquitectura/flujos_compartidos_test.dart',
   'test/arquitectura/importaciones_test.dart',
   'test/arquitectura/nucleo_compartido_test.dart',
   'test/arquitectura/reglas_flavors_test.dart',
   'test/tool/selector_test.dart',
   'test/nucleo/l10n/redaccion_neutra_test.dart',
+  // También recorre lib/ en disco: los colores y radios sueltos (ADR 0060).
+  'test/nucleo/ui/tokens_sin_sueltos_test.dart',
 ];
 
 /// Carpeta de las pruebas que leen los `.arb` del disco (no los importan).

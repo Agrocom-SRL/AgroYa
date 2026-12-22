@@ -17,6 +17,7 @@ import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -110,12 +111,12 @@ Future<void> _ingresar(WidgetTester tester) =>
     _tocar(tester, find.byKey(const Key('portada-cliente-entrar')));
 
 /// Acceso demo cuyo registro falla por falta de red.
-class _RegistroSinRed extends AccesoDemo {
+class _RegistroSinRed extends AccesoDemoCliente {
   _RegistroSinRed(super.almacen)
     : super(latencia: Duration.zero, onboardingVisto: true);
 
   @override
-  Future<RegistroConCelularResultado> registrarConCelular(
+  Future<RegistroClienteResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) async => throw const RegistroSinConexion();
 }
@@ -135,7 +136,7 @@ void main() {
 
   DependenciasCliente primerUso() => dependenciasDePrueba(primerUso: true);
   DependenciasCliente sinSesion() => dependenciasDePrueba(
-    acceso: AccesoDemo(
+    acceso: AccesoDemoCliente(
       almacenFijo(),
       latencia: Duration.zero,
       onboardingVisto: true,
@@ -195,7 +196,7 @@ void main() {
         await _irAlRegistro(tester);
         await _comparar(tester, 'registro_$modo');
 
-        // Nombre, casillas legales, celular y código: el servidor responde
+        // Nombre con las casillas legales, celular y código: el servidor responde
         // sin conexión y la pantalla ofrece «Reintentar».
         await tester.enterText(
           find.byKey(const Key('paso-nombre-nombre')),
@@ -206,9 +207,9 @@ void main() {
           'Roca Vaca',
         );
         await tester.pump();
-        await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
         await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+        await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
         await tester.enterText(
           find.byKey(const Key('paso-celular-correo')),
           'ana@example.com',

@@ -6,7 +6,6 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -57,7 +56,7 @@ Future<void> _asentar(WidgetTester tester) async {
 
 Finder _campo(String clave) => find.descendant(
   of: find.byKey(Key(clave)),
-  matching: find.byType(TextFormField),
+  matching: find.byType(EditableText),
 );
 
 Future<void> _tocar(WidgetTester tester, Finder f) async {
@@ -100,23 +99,38 @@ void main() {
         tester,
         EliminarCuentaPantalla(alCerrarSesion: () {}),
         CuentaSeguridadDemo(
-          impedimentos: const [
-            ImpedimentoEliminacion.servicioEnCurso,
-            ImpedimentoEliminacion.reclamoAbierto,
+          pendientes: const [
+            PendienteEliminacion(
+              motivo: MotivoPendiente.servicioEnCurso,
+              accion: AccionPendiente.darDeBajaTrabajos,
+            ),
+            PendienteEliminacion(
+              motivo: MotivoPendiente.reclamoDeContraparteAbierto,
+              accion: AccionPendiente.esperarReclamo,
+            ),
           ],
+          trabajosEnCurso: 2,
         ),
       );
       await _asentar(tester);
       expect(find.text('Todavía no puedes eliminar tu cuenta'), findsOneWidget);
       expect(
-        find.byKey(const Key('impedimento-servicio_en_curso')),
+        find.byKey(const Key('pendiente-servicio_en_curso')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const Key('impedimento-reclamo_abierto')),
+        find.byKey(const Key('pendiente-reclamo_de_contraparte_abierto')),
         findsOneWidget,
       );
       expect(find.byKey(const Key('eliminar-continuar')), findsNothing);
+      // Solo «dar de baja» tiene una acción propia: un botón.
+      expect(find.byKey(const Key('pendiente-dar-de-baja')), findsOneWidget);
+
+      await _tocar(tester, find.byKey(const Key('pendiente-dar-de-baja')));
+      await _asentar(tester);
+      expect(find.byKey(const Key('baja-resumen')), findsOneWidget);
+      expect(find.text('Se darán de baja 2 trabajos.'), findsOneWidget);
+      expect(find.byKey(const Key('baja-penalizacion')), findsOneWidget);
     });
 
     testWidgets('explica qué se borra y qué se conserva; código '
@@ -229,52 +243,6 @@ void main() {
       await _tocar(tester, find.byKey(const Key('eliminacion-cerrar-sesion')));
       expect(salio, 1);
       expect((await repo.consultarEliminacion()).enGracia, isTrue);
-    });
-  });
-
-  group('Ya tienes una cuenta', () {
-    testWidgets('ofrece iniciar sesión', (tester) async {
-      var entrar = 0;
-      await _montar(
-        tester,
-        CuentaYaRegistradaPantalla(
-          app: AppCuenta.proveedor,
-          tipoCuenta: 'proveedor',
-          alIniciarSesion: () => entrar++,
-        ),
-        CuentaSeguridadDemo(),
-        modo: ModoVisualCampo.oscuro,
-        tamano: _tamanoLargo,
-      );
-      expect(find.text('Ya tienes una cuenta'), findsOneWidget);
-      // Un proveedor con el alta a medias continúa donde quedó.
-      expect(
-        find.textContaining('continuarás donde lo dejaste'),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('ya-registrada-iniciar-sesion')));
-      expect(find.byKey(const Key('ya-registrada-recuperar')), findsNothing);
-      expect(entrar, 1);
-    });
-
-    testWidgets('una cuenta de la otra app manda a la app correcta', (
-      tester,
-    ) async {
-      await _montar(
-        tester,
-        CuentaYaRegistradaPantalla(
-          app: AppCuenta.cliente,
-          tipoCuenta: 'proveedor',
-          alIniciarSesion: () {},
-        ),
-        CuentaSeguridadDemo(),
-      );
-      expect(find.textContaining('registrado como operador'), findsOneWidget);
-      expect(
-        find.byKey(const Key('ya-registrada-iniciar-sesion')),
-        findsNothing,
-      );
-      expect(find.byKey(const Key('ya-registrada-volver')), findsOneWidget);
     });
   });
 }

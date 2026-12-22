@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/cliente/chat/data/chat_demo.dart';
-import 'package:agroya/cliente/chat/domain/chat.dart';
-import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
 
@@ -18,7 +18,7 @@ void main() {
     final almacen = almacenDePrueba();
     await montar(
       tester,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacen),
     );
     await asentar(tester);
@@ -56,7 +56,7 @@ void main() {
         );
       await montar(
         tester,
-        pantalla: const ChatPantalla(solicitudId: '4102'),
+        pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -82,6 +82,7 @@ void main() {
     () async {
       final almacen = almacenDePrueba();
       final cubit = ChatCubit(
+        lado: LadoChat.cliente,
         repositorio: ChatDemo(almacen, latencia: Duration.zero),
         solicitudId: '4102',
       );
@@ -98,7 +99,7 @@ void main() {
   testWidgets('el redactor ofrece adjuntar una foto', (tester) async {
     await montar(
       tester,
-      pantalla: const ChatPantalla(solicitudId: '4102'),
+      pantalla: const ChatConOperadorPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacenDePrueba()),
     );
     await asentar(tester);

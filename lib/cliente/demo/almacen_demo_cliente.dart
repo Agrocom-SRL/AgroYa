@@ -6,7 +6,7 @@ import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../acceso/domain/acceso_repositorio.dart';
 import '../ofertas/domain/oferta_recibida.dart';
-import '../chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import '../solicitudes/domain/solicitud.dart';
 
 Decimal _d(String v) => Decimal.parse(v);
@@ -223,6 +223,7 @@ class AlmacenDemoCliente {
         nombreProveedor: oferta.proveedor.nombre,
         telefonoProveedor: _telefonoDemo(oferta.proveedor.id),
         dronProveedor: _nombreDron(oferta.proveedor),
+        disposicionLotes: s.disposicionLotes,
       ),
     );
     // Al adjudicar, el sistema abre el chat con su evento, como el servidor.
@@ -432,6 +433,7 @@ class AlmacenDemoCliente {
       int? puntaje,
       String? motivo,
       String? dron,
+      String? disposicionLotes,
       required List<CambioEstado> historial,
     }) => Solicitud(
       id: id,
@@ -461,6 +463,7 @@ class AlmacenDemoCliente {
           ? null
           : _telefonoDemo(proveedorId),
       dronProveedor: dron,
+      disposicionLotes: disposicionLotes,
     );
 
     // 1. Abierta con tres ofertas para comparar.
@@ -471,6 +474,7 @@ class AlmacenDemoCliente {
       'Glifosato 480 SL, 2 L/ha',
       _d('110'),
       EstadoSolicitud.conOfertas,
+      disposicionLotes: 'separados',
       historial: [
         CambioEstado(
           estado: EstadoSolicitud.abierta,

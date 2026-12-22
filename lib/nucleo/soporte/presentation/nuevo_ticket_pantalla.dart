@@ -134,7 +134,7 @@ class _VistaState extends State<_Vista> {
               spacing: EspaciadoCampo.s,
               runSpacing: EspaciadoCampo.s,
               children: [
-                for (final c in CategoriaTicket.values)
+                for (final c in CategoriaTicket.seleccionables)
                   FiltroChipCampo(
                     key: Key('soporte-categoria-${c.valor}'),
                     etiqueta: TextosSoporte.categoria(t, c),
@@ -153,13 +153,11 @@ class _VistaState extends State<_Vista> {
                 style: TipografiaCampo.ayuda.copyWith(color: paleta.error),
               ),
             ],
-            if (estado.categoria == CategoriaTicket.reclamo) ...[
-              const SizedBox(height: EspaciadoCampo.m),
-              AvisoMarketplace(
-                key: const Key('soporte-nota-reclamo'),
-                mensaje: t.soporteNotaReclamo,
-              ),
-            ],
+            const SizedBox(height: EspaciadoCampo.m),
+            AvisoMarketplace(
+              key: const Key('soporte-nota-reclamo'),
+              mensaje: t.soporteNotaReclamo,
+            ),
             const SizedBox(height: EspaciadoCampo.l),
             CampoFormularioMarketplace(
               key: const Key('soporte-asunto'),

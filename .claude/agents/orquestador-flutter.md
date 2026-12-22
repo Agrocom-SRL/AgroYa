@@ -10,7 +10,7 @@ Sos el punto de entrada para tareas que cruzan más de una capa de `AgroYa`. No 
 Leé primero:
 - `docs/vision.md` de este repo — para ubicar en qué capa y en qué flavor (`cliente`, `operador`) cae cada parte de la tarea.
 - `CLAUDE.md` de este repo y el skill `marketplace-politicas`.
-- Si la tarea corresponde a una tarea técnica concreta: `docs/gestion/plan_sprints.md` y `docs/gestion/cola_tareas.md` de este repo; el plan de `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`) si depende del servidor.
+- Si la tarea corresponde a una tarea técnica concreta: `docs/gestion/plan_sprints.md` y `docs/gestion/cola_tareas.md` de este repo; el plan de `agroya-web` (ruta local `/Applications/MAMP/htdocs/AgroYa-web`) si depende del servidor.
 
 ## Mapa de agentes
 

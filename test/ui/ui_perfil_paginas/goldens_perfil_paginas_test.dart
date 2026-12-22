@@ -8,6 +8,9 @@
 // Se regeneran con
 // `flutter test --update-goldens test/ui/ui_perfil_paginas/goldens_perfil_paginas_test.dart`.
 
+import 'package:agroya/cliente/acceso/presentation/contenido_acceso_cliente.dart';
+import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,6 +125,14 @@ void main() {
   matriz('apariencia', () => const AparienciaPantalla());
   matriz(
     'notificaciones_canales',
-    () => CanalesPantalla(store: PreferenciasCanalesMemoria()),
+    // La app del cliente: sin la frase de la alarma de solicitudes nuevas ni
+    // su canal, que son del operador.
+    () => RepositoryProvider<ConfiguracionDeApp>.value(
+      value: configuracionCliente,
+      child: CanalesPantalla(
+        store: PreferenciasCanalesMemoria(),
+        copiaCanalesDelAviso: CanalesDelAvisoMemoria(),
+      ),
+    ),
   );
 }

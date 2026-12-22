@@ -42,7 +42,7 @@ Al acabar su cambio, el agente en worktree hace push de su rama y abre el PR con
 
 ## Cambios en la API
 
-Si una función necesita cambios en la API `agroya-web` (clon `/Applications/MAMP/htdocs/agroya-web`), el orquestador encarga el cambio: el agente trabaja en un worktree de ese repo (`git worktree add ../agroya-web-<tema> -b feature/<tema> origin/develop`), sigue el `CLAUDE.md` y el flujo de ese repo, y abre su PR allí. La app consume el contrato cuando ese PR se fusiona.
+Si una función necesita cambios en la API `agroya-web` (clon `/Applications/MAMP/htdocs/AgroYa-web`), el orquestador encarga el cambio: el agente trabaja en un worktree de ese repo (`git worktree add ../agroya-web-<tema> -b feature/<tema> origin/develop`), sigue el `CLAUDE.md` y el flujo de ese repo, y abre su PR allí. La app consume el contrato cuando ese PR se fusiona.
 
 ## Ciclo por función
 

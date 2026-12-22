@@ -188,6 +188,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hugo Antelo Suárez'), findsOneWidget);
       // El perfil ya no lista los lotes (viven en su pestaña); sí las secciones.
+      await tester.scrollUntilVisible(
+        find.text('Mi cuenta'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Mi cuenta'), findsOneWidget);
       expect(find.text('Mis lotes'), findsNothing);
     },

@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
-import '../domain/chat.dart';
-import '../domain/chat_repositorio.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
+import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 
 /// Chat simulado: los mensajes salen del almacén en memoria.
 /// Mensajes por página del chat de la demo, como el `limite` de la app.

@@ -36,8 +36,10 @@ enum RolApp {
 /// dice a primera vista para quién es esta app. No depende solo del color: lleva
 /// ícono y texto.
 ///
-/// Con [sobreFoto] usa texto blanco sobre un fondo oscuro translúcido, para
-/// ir encima de las portadas con foto.
+/// Es el acento ámbar (ADR 0060): relleno `ambar` con ícono y texto en
+/// `sobreAmbar` (7,57:1). Con [sobreFoto] usa texto blanco sobre un fondo
+/// oscuro translúcido, para ir encima de las portadas con foto, y el ícono
+/// en `ambar`.
 class DistintivoRol extends StatelessWidget {
   const DistintivoRol({required this.rol, this.sobreFoto = false, super.key});
 
@@ -48,8 +50,9 @@ class DistintivoRol extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final fondo = sobreFoto ? SobreFotoCampo.fondoDistintivo : paleta.acento;
-    final contenido = sobreFoto ? SobreFotoCampo.texto : paleta.sobreAcento;
+    final fondo = sobreFoto ? SobreFotoCampo.fondoDistintivo : paleta.ambar;
+    final contenido = sobreFoto ? SobreFotoCampo.texto : paleta.sobreAmbar;
+    final colorIcono = sobreFoto ? paleta.ambar : contenido;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: fondo,
@@ -68,7 +71,7 @@ class DistintivoRol extends StatelessWidget {
               child: Icon(
                 rol.icono,
                 size: TamanoIconoCampo.chico,
-                color: contenido,
+                color: colorIcono,
               ),
             ),
             const SizedBox(width: EspaciadoCampo.xs),

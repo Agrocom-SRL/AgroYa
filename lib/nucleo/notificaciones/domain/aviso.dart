@@ -3,6 +3,11 @@ import 'package:decimal/decimal.dart';
 import '../../paginacion/cursor_api.dart';
 import 'canal_aviso.dart';
 import 'categoria_aviso.dart';
+import 'destino_aviso.dart';
+
+/// Tipo del aviso que recibe el cliente cuando el operador rescinde el
+/// trabajo al eliminar su cuenta y su solicitud se vuelve a publicar sola.
+const tipoSolicitudRepublicada = 'solicitud_republicada';
 
 /// Datos estructurados de un aviso (`datos` en `GET /api/notificaciones`).
 /// Todas las claves son opcionales; los avisos viejos no los traen.
@@ -12,6 +17,7 @@ class DatosAviso {
     this.hectareas,
     this.proveedor,
     this.cultivo,
+    this.solicitudRepublicadaEn,
   });
 
   final Decimal? precioPorHectarea;
@@ -19,11 +25,16 @@ class DatosAviso {
   final String? proveedor;
   final String? cultivo;
 
+  /// En `solicitud_republicada`, el id de la solicitud nueva (la copia ya
+  /// publicada); `recurso_id` sigue siendo la rescindida.
+  final int? solicitudRepublicadaEn;
+
   bool get vacio =>
       precioPorHectarea == null &&
       hectareas == null &&
       proveedor == null &&
-      cultivo == null;
+      cultivo == null &&
+      solicitudRepublicadaEn == null;
 
   /// Lee `datos` con tolerancia: `null`, claves ausentes o valores mal
   /// formados dan campos nulos, nunca una excepción.
@@ -34,8 +45,16 @@ class DatosAviso {
       hectareas: _decimal(json['hectareas']),
       proveedor: _texto(json['proveedor']),
       cultivo: _texto(json['cultivo']),
+      solicitudRepublicadaEn: idDeSolicitud(json['solicitud_republicada_en']),
     );
     return datos.vacio ? null : datos;
+  }
+
+  /// Un id positivo, venga como número o como texto (el push manda todo como
+  /// texto); `null` si no lo es.
+  static int? idDeSolicitud(Object? v) {
+    final id = v is num ? v.toInt() : int.tryParse('${v ?? ''}'.trim());
+    return id != null && id > 0 ? id : null;
   }
 
   static Decimal? _decimal(Object? v) {
@@ -85,6 +104,26 @@ class Aviso {
 
   /// Categoría de aviso (canal de Android y sonido) de este aviso.
   CategoriaAviso get categoria => CategoriaAviso.deTipo(tipo);
+
+  /// La contraparte rescindió el trabajo al eliminar su cuenta y el servidor
+  /// volvió a publicar la solicitud como una copia nueva.
+  bool get esRepublicada => tipo == tipoSolicitudRepublicada;
+
+  /// A dónde lleva el aviso. En `solicitud_republicada` es la solicitud
+  /// nueva (sin el estado, que era el de la rescindida); si el servidor no
+  /// mandó su id, la rescindida, que remite a la copia.
+  DestinoAviso get destino {
+    final nueva = datos?.solicitudRepublicadaEn;
+    if (esRepublicada && nueva != null) {
+      return DestinoAviso('solicitud', nueva, tipoDeAviso: tipo);
+    }
+    return DestinoAviso(
+      recursoTipo,
+      recursoId,
+      tipoDeAviso: tipo,
+      estado: estado,
+    );
+  }
 
   Aviso comoLeida() => Aviso(
     id: id,

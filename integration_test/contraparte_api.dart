@@ -1,3 +1,7 @@
+// DESACTUALIZADO: usa ingreso con usuario y contraseña (`POST /api/auth/token`),
+// que ya no existe; las apps entran con el celular y un código. No corre hasta
+// que se reescriba. Ver docs/gestion/recorrido-visual.md.
+
 // La "otra mitad" del marketplace para los recorridos visuales: el cliente y
 // el operador son apps distintas, y cada recorrido corre una sola. Esta ayuda
 // hace por la API, con las cuentas demo, lo que haría la contraparte (el

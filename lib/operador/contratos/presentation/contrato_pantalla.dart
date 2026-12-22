@@ -334,14 +334,14 @@ class _Contenido extends StatelessWidget {
   static const double _altoMapa = 160;
 }
 
-/// Quién rescindió y por qué, o el aviso de que se rescindió desde esta
-/// pantalla.
+/// Quién rescindió, o el aviso de que se rescindió desde esta pantalla. El
+/// motivo del cliente no se muestra al operador (decisión del dueño, #480);
+/// el propio, sí.
 String _mensajeRescision(AppLocalizations l10n, Contrato s, bool desdeAqui) {
-  final motivo = s.motivoRescision ?? '';
-  if (s.rescindidaPor == 'cliente') {
-    return l10n.trabajoRescindidoPorCliente(motivo);
+  if (s.rescindidaPor == 'cliente') return l10n.trabajoRescindidoPorCliente;
+  if (s.rescindidaPor != null) {
+    return l10n.seguimientoRescindidoPorTi(s.motivoRescision ?? '');
   }
-  if (s.rescindidaPor != null) return l10n.seguimientoRescindidoPorTi(motivo);
   return l10n.contratoRescindidoAviso;
 }
 
@@ -460,7 +460,7 @@ class _Contacto extends StatelessWidget {
       alChat: conChat
           ? () => Navigator.of(context).push(
               TransicionesCampo.detalle<void>(
-                (_) => ChatPantalla(
+                (_) => ChatConClientePantalla(
                   solicitudId: s.id,
                   subtitulo: s.terreno?.nombre,
                 ),

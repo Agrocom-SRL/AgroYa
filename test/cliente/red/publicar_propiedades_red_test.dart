@@ -60,6 +60,22 @@ PropiedadNueva _laCanada({String? clave}) => PropiedadNueva(
 
 void main() {
   group('MapeoCatalogo', () {
+    test('disposición de los lotes usa los códigos del contrato', () {
+      expect(DisposicionLotes.values.map(MapeoCatalogo.disposicionLotes), [
+        'continuos',
+        'separados',
+        'distantes',
+      ]);
+      for (final d in DisposicionLotes.values) {
+        expect(
+          MapeoCatalogo.disposicionLotesDe(MapeoCatalogo.disposicionLotes(d)),
+          d,
+        );
+      }
+      expect(MapeoCatalogo.disposicionLotesDe('otro'), isNull);
+      expect(MapeoCatalogo.disposicionLotesDe(null), isNull);
+    });
+
     test('limpieza, tipo de insumo y motivo usan los códigos del '
         'contrato', () {
       expect(TipoTerreno.values.map(MapeoCatalogo.limpieza), [

@@ -10,7 +10,8 @@ import 'package:agroya/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agroya/cliente/problema/data/problema_demo.dart';
 import 'package:agroya/cliente/problema/presentation/reportar_problema_cubit.dart';
 import 'package:agroya/cliente/chat/data/chat_demo.dart';
-import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_cubit.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
@@ -564,6 +565,7 @@ void main() {
 
   group('ChatCubit', () {
     ChatCubit crear({String id = '4102'}) => ChatCubit(
+      lado: LadoChat.cliente,
       repositorio: ChatDemo(almacen, latencia: Duration.zero),
       solicitudId: id,
     );

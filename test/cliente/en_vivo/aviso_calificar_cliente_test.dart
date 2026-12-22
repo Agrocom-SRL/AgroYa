@@ -50,6 +50,7 @@ class _Notificador implements NotificadorLocal {
     CategoriaAviso? categoria,
     String? carga,
     bool silencioso = false,
+    bool vibrar = true,
   }) async {}
 }
 

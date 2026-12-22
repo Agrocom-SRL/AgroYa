@@ -107,7 +107,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get problemaAvisoSoporte =>
-      'Soporte te responde en 24 horas hábiles. El proveedor también ve el reporte y puede responder.';
+      'Soporte te responde en 24 horas hábiles. El operador también ve el reporte y puede responder.';
 
   @override
   String get problemaBotonEnviar => 'Enviar reporte';
@@ -200,9 +200,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navPerfil => 'Perfil';
-
-  @override
-  String get navMapa => 'Mapa';
 
   @override
   String get navOfertas => 'Ofertas';
@@ -507,9 +504,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get perfilProveedorDronLicencia => 'Dron';
-
-  @override
   String get perfilProveedorDronesUno => '1 dron';
 
   @override
@@ -523,13 +517,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get perfilProveedorHectareasMesVacio =>
       'Las hectáreas de cada mes aparecen aquí después de tu primer servicio.';
-
-  @override
-  String get perfilProveedorDocumentos => 'Documentos';
-
-  @override
-  String get perfilProveedorDocumentosVacio =>
-      'Todavía no subiste documentos. Sin ellos no se puede aprobar tu perfil.';
 
   @override
   String get perfilProveedorCalificaciones => 'Calificaciones recibidas';
@@ -811,6 +798,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroLegalReintentar => 'Reintentar';
+
+  @override
+  String get documentoLegalCargando => 'Cargando el documento';
+
+  @override
+  String get documentoLegalSinConexion =>
+      'Sin conexión no podemos mostrar este documento. Conéctate a internet y vuelve a intentarlo.';
+
+  @override
+  String get documentoLegalError =>
+      'No pudimos cargar el documento. Vuelve a intentarlo.';
+
+  @override
+  String get documentoLegalDesdeCache =>
+      'Sin conexión: ves la última versión guardada en tu teléfono. Conéctate para ver si hay una más reciente.';
 
   @override
   String get reaceptacionTitulo => 'Actualizamos los términos';
@@ -1826,6 +1828,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarTerrenoMuchos => 'Muchos';
 
   @override
+  String get solicitarDisposicionLotes => 'Disposición de los lotes';
+
+  @override
+  String get solicitarLotesContinuos => 'Continuos';
+
+  @override
+  String get solicitarLotesSeparados => 'Separados';
+
+  @override
+  String get solicitarLotesDistantes => 'Distantes';
+
+  @override
+  String get detalleSolicitudLotes => 'Lotes';
+
+  @override
   String get solicitarTipoProducto => 'Tipo de producto';
 
   @override
@@ -2156,6 +2173,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaDocumentosSelfie => 'tu selfie';
+
+  @override
+  String get cuentaDocumentosCedulaAnverso => 'el anverso de tu cédula';
+
+  @override
+  String get cuentaDocumentosCedulaReverso => 'el reverso de tu cédula';
 
   @override
   String get cuentaDocumentosIdentidad => 'tu documento de identidad';
@@ -2630,25 +2653,46 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos completar la operación. Vuelve a intentarlo en un momento.';
 
   @override
-  String get accesoPortadaPublicaTitulo => 'Publica tu lote en el mapa';
+  String get accesoPortadaPublicaTitulo => 'Publica tu solicitud';
 
   @override
   String get accesoPortadaPublicaDetalle =>
-      'Marca el área, define tu precio por hectárea y recibe ofertas de operadores cercanos.';
+      'Marca tu propiedad en el mapa, define tu precio por hectárea y recibe ofertas de operadores.';
 
   @override
-  String get accesoPortadaNegociaTitulo => 'Negocia hasta 5 rondas';
+  String get accesoPortadaNegociaTitulo => 'Negocia el precio';
 
   @override
   String get accesoPortadaNegociaDetalle =>
       'Cada operador acepta tu precio o contraoferta. Tú eliges con quién trabajar.';
 
   @override
-  String get accesoPortadaPagasTitulo => 'Pagas lo que se fumigó';
+  String get accesoPortadaPagasTitulo => 'Pagas lo acordado';
 
   @override
   String get accesoPortadaPagasDetalle =>
-      'Monto = hectáreas × precio acordado. El pago es directo con el operador.';
+      'El monto es las hectáreas solicitadas por el precio acordado. El pago es directo con el operador.';
+
+  @override
+  String get accesoPortadaOperadorRecibeTitulo => 'Recibe solicitudes';
+
+  @override
+  String get accesoPortadaOperadorRecibeDetalle =>
+      'Te avisamos de las solicitudes de fumigación de los departamentos donde trabajas, con las hectáreas, el cultivo y las fotos del terreno.';
+
+  @override
+  String get accesoPortadaOperadorOfreceTitulo => 'Ofrece tu precio';
+
+  @override
+  String get accesoPortadaOperadorOfreceDetalle =>
+      'Acepta el precio por hectárea del cliente o envía tu contraoferta. El cliente elige con quién trabajar.';
+
+  @override
+  String get accesoPortadaOperadorCobraTitulo => 'Cobras lo acordado';
+
+  @override
+  String get accesoPortadaOperadorCobraDetalle =>
+      'El monto es las hectáreas solicitadas por el precio acordado. El cliente te paga directo, fuera de la app.';
 
   @override
   String get historialMesEne => 'Ene';
@@ -3036,16 +3080,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorPerfilCancelacion => 'CANCELACIÓN';
 
   @override
-  String proveedorPerfilVencio(String vence) {
-    return 'Venció el $vence';
-  }
-
-  @override
-  String proveedorPerfilVence(String vence) {
-    return 'Vence el $vence';
-  }
-
-  @override
   String proveedorPerfilCalificacionPromedioSobreCalificaciones(
     String promedio,
     int total,
@@ -3180,10 +3214,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionBuscarUbicacion => 'Buscar lugar o cultivo';
 
   @override
-  String get proveedorNegociacion50Ha => '+50 ha';
+  String get proveedorNegociacionVenceHoy => 'Vence hoy';
 
   @override
-  String get proveedorNegociacionVenceHoy => 'Vence hoy';
+  String get operadorMercadoFiltroTodos => 'Todos';
+
+  @override
+  String get operadorMercadoFiltroUrgente => 'Urgente';
+
+  @override
+  String get operadorMercadoFiltroHasta100 => '-100 ha';
+
+  @override
+  String get operadorMercadoFiltroHasta200 => '-200 ha';
+
+  @override
+  String get operadorMercadoFiltroMas200 => '+200 ha';
+
+  @override
+  String get operadorMercadoFiltroSoya => 'Soya';
+
+  @override
+  String get operadorMercadoFiltroMaiz => 'Maíz';
+
+  @override
+  String get operadorMercadoFiltroPotrero => 'Potrero';
+
+  @override
+  String operadorMercadoVacioConFiltro(String filtros) {
+    return 'Ninguna solicitud con «$filtros»';
+  }
+
+  @override
+  String get operadorMercadoVerTodas => 'Ver todas';
 
   @override
   String get proveedorNegociacionAbierta => 'Abierta';
@@ -3292,10 +3355,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos cargar tus notificaciones';
 
   @override
-  String get proveedorNegociacionEligeQueQuieresEnterarte =>
-      'Elige de qué quieres recibir notificaciones. Las de adjudicación, cierre, cuenta y reclamos no se pueden desactivar.';
-
-  @override
   String get proveedorNegociacionNuevasSolicitudes => 'Nuevas solicitudes';
 
   @override
@@ -3318,28 +3377,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String proveedorNegociacionHa2(String ha) {
     return '$ha ha';
   }
-
-  @override
-  String get proveedorNegociacionOfertasContraofertas =>
-      'Ofertas y contraofertas';
-
-  @override
-  String get proveedorNegociacionCuandoClienteRespondeOferta =>
-      'Cuando el cliente responde a tu oferta.';
-
-  @override
-  String get proveedorNegociacionMensajes => 'Mensajes';
-
-  @override
-  String get proveedorNegociacionCuandoClienteEscribeChat =>
-      'Cuando el cliente te escribe en el chat.';
-
-  @override
-  String get proveedorNegociacionCalificaciones => 'Calificaciones';
-
-  @override
-  String get proveedorNegociacionCuandoClienteCalifica =>
-      'Cuando un cliente te califica.';
 
   @override
   String get proveedorNegociacionSuperficie => 'Superficie';
@@ -3507,6 +3544,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionMisOfertas => 'Mis ofertas';
 
   @override
+  String get proveedorNegociacionDisponibles => 'Disponibles';
+
+  @override
   String get proveedorNegociacionActivas => 'Activas';
 
   @override
@@ -3529,7 +3569,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionAbreUnaSolicitudMapa =>
-      'Abre una solicitud en el mapa y acepta el precio del cliente o propón el tuyo.';
+      'En Solicitudes, abre una y acepta el precio del cliente o propón el tuyo.';
 
   @override
   String get proveedorNegociacionTienesNegociacionesActivas =>
@@ -3537,7 +3577,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionCuandoOfertesMapaConversacion =>
-      'Cuando ofertes en el mapa, la conversación aparece aquí.';
+      'Cuando ofertes en Solicitudes, la conversación aparece aquí.';
 
   @override
   String get proveedorNegociacionAunGanasteNinguna => 'Aún no ganaste ninguna';
@@ -3600,7 +3640,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionYaNoDisponibleDetalle =>
-      'El cliente la cerró o se la dieron a otro operador. Puedes ver otras solicitudes en el mapa.';
+      'El cliente la cerró o se la dieron a otro operador. Puedes ver otras en Solicitudes.';
 
   @override
   String get proveedorNegociacionNegociacionConCliente =>
@@ -3839,7 +3879,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contratoAcuerdoEnPersona =>
-      'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra lo acordado, no acompaña el trabajo.';
+      'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. AgroYa registra lo acordado, no acompaña el trabajo.';
 
   @override
   String get contratoPasarEnTrabajo => 'Pasar a «En trabajo»';
@@ -3860,11 +3900,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contratoMotivo => 'Motivo';
-
-  @override
-  String contratoMotivoAyuda(int minimo, int maximo) {
-    return 'Cuéntale al cliente qué pasó, de $minimo a $maximo caracteres.';
-  }
 
   @override
   String contratoMotivoCorto(int minimo) {
@@ -4208,7 +4243,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosCamaraQuienVe =>
-      'Solo las ve el equipo de Agrocom que las revisa y, en las fotos del chat, la otra parte del servicio.';
+      'Solo las ve el equipo de AgroYa que las revisa y, en las fotos del chat, la otra parte del servicio.';
 
   @override
   String get permisosCamaraSin =>
@@ -4216,7 +4251,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosUbicacionQuienVe =>
-      'Nadie más la ve: no sale de este teléfono ni se envía a Agrocom ni a la otra parte.';
+      'Nadie más la ve: no sale de este teléfono ni se envía a AgroYa ni a la otra parte.';
 
   @override
   String get permisosUbicacionSin =>
@@ -4251,16 +4286,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaSuspendidaTitulo => 'Tu cuenta está suspendida';
 
   @override
-  String get cuentaEnRevisionDetalle =>
-      'Un administrador revisa tus datos y documentos. Mientras tanto puedes ver tu perfil y tu dron, pero todavía no ves el mapa de solicitudes ni puedes ofertar.';
+  String get cuentaEnRevisionOfertar =>
+      'Podrás ofertar cuando un administrador apruebe tu cuenta. Mientras tanto puedes ver las solicitudes y sus detalles.';
 
   @override
-  String get cuentaRechazadaDetalle =>
-      'Corrige lo que te indicamos, vuelve a subir lo que haga falta y envíala otra vez a revisión.';
-
-  @override
-  String get cuentaSuspendidaDetalle =>
-      'No puedes ver el mapa ni ofertar mientras dure la suspensión. Escríbenos si necesitas ayuda.';
+  String get cuentaVerEstado => 'Ver estado de cuenta';
 
   @override
   String cuentaMotivo(String motivo) {
@@ -4269,10 +4299,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaQueFalta => 'Qué falta';
-
-  @override
-  String get cuentaNadaFalta =>
-      'No te falta ningún documento. Te avisamos cuando te aprueben.';
 
   @override
   String get cuentaFaltaDocumentoDetalle => 'Falta. Tócalo para tomar la foto.';
@@ -4305,9 +4331,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaEstadoTitulo => 'Estado de tu cuenta';
-
-  @override
-  String get cuentaEstadoFaltanDocumentos => 'Faltan documentos';
 
   @override
   String get documentosTitulo => 'Mis documentos';
@@ -4535,16 +4558,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get disponibilidadCualquiera => 'cualquiera';
 
   @override
-  String disponibilidadDepartamentosExcluidos(int cantidad) {
+  String disponibilidadDepartamentosTrabajo(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
       locale: localeName,
-      other: '$cantidad departamentos excluidos',
-      one: '1 departamento excluido',
-      zero: 'Sin departamentos excluidos',
+      other: 'Trabajas en $cantidad departamentos',
+      one: 'Trabajas en 1 departamento',
+      zero: 'Sin departamentos declarados',
     );
     return '$_temp0';
   }
+
+  @override
+  String get operadorMercadoEnOtroDepartamento => 'En otro departamento';
+
+  @override
+  String get avisosDepartamentosTrabajo => 'Departamentos donde trabajo';
+
+  @override
+  String get avisosDepartamentosTrabajoAyuda =>
+      'Recibes solicitudes de estos departamentos y las que el cliente amplíe a otros.';
+
+  @override
+  String get avisosDepartamentoMinimo =>
+      'Deja al menos un departamento donde trabajas.';
 
   @override
   String disponibilidadTiposExcluidos(int cantidad) {
@@ -4707,7 +4744,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get portadaOperadorLema =>
-      'Tu trabajo como operador, también en el lote sin señal';
+      'Recibe solicitudes de fumigación y ofrece tu precio';
 
   @override
   String get portadaClienteLema =>
@@ -4879,28 +4916,90 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos completar esto. Vuelve a intentarlo en un momento.';
 
   @override
-  String get cuentaImpedimentoServicioTitulo =>
+  String get cuentaPendienteServicioTitulo =>
       'Tienes un servicio adjudicado o en ejecución';
 
   @override
-  String get cuentaImpedimentoServicioSalida =>
-      'Termínalo o cancélalo desde Servicios y vuelve a esta pantalla.';
+  String get cuentaPendienteReclamoPropioTitulo => 'Tienes un reclamo abierto';
 
   @override
-  String get cuentaImpedimentoReclamoTitulo =>
-      'Hay un reclamo abierto en el que participas';
+  String get cuentaPendienteReclamoContraparteTitulo =>
+      'La otra parte tiene un reclamo abierto contigo';
 
   @override
-  String get cuentaImpedimentoReclamoSalida =>
-      'Espera a que se resuelva; después podrás eliminar tu cuenta.';
-
-  @override
-  String get cuentaImpedimentoOperadoresTitulo =>
+  String get cuentaPendienteOperadoresTitulo =>
       'Tu empresa tiene operadores vinculados';
 
   @override
-  String get cuentaImpedimentoOperadoresSalida =>
-      'Libéralos o pide a un administrador de Agrocom el cambio de encargado.';
+  String get cuentaPendienteDarDeBaja =>
+      'Puedes rescindir todos tus trabajos de una vez. Cada uno suma una penalización provisional que queda firme solo si conservas tu cuenta.';
+
+  @override
+  String get cuentaPendienteFinalizar =>
+      'Termínalo o rescíndelo desde Servicios y vuelve a esta pantalla.';
+
+  @override
+  String get cuentaPendienteRetirarReclamo =>
+      'Retíralo desde el servicio o espera a que se resuelva; después podrás eliminar tu cuenta.';
+
+  @override
+  String get cuentaPendienteEsperarReclamo =>
+      'Espera a que se resuelva; después podrás eliminar tu cuenta.';
+
+  @override
+  String get cuentaPendienteCambioEncargado =>
+      'Pide a un administrador de AgroYa el cambio de encargado.';
+
+  @override
+  String get cuentaPendienteSinAccion => 'Resuélvelo y vuelve a esta pantalla.';
+
+  @override
+  String get cuentaBajaBoton => 'Rescindir todos mis trabajos';
+
+  @override
+  String get cuentaBajaTitulo => 'Rescindir todos mis trabajos';
+
+  @override
+  String cuentaBajaResumen(int trabajos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trabajos,
+      locale: localeName,
+      other: 'Se darán de baja $trabajos trabajos.',
+      one: 'Se dará de baja 1 trabajo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cuentaBajaPenalizacion(int puntos, int peso) {
+    return 'Penalización provisional: $puntos puntos de reincidencia y $peso calificaciones de 1 estrella. Queda firme si conservas tu cuenta y se descarta si la eliminación se ejecuta.';
+  }
+
+  @override
+  String get cuentaBajaContraparte =>
+      'Avisaremos a cada cliente y su solicitud se volverá a publicar sola.';
+
+  @override
+  String get cuentaBajaSinTrabajos => 'No tienes trabajos en curso.';
+
+  @override
+  String get cuentaBajaMotivo => 'Motivo común';
+
+  @override
+  String get cuentaBajaMotivoAyuda =>
+      'Entre 10 y 500 caracteres. Lo verá el equipo de AgroYa, no los clientes.';
+
+  @override
+  String get cuentaBajaConfirmar => 'Confirmar la baja';
+
+  @override
+  String get cuentaBajaEnviando => 'Dando de baja…';
+
+  @override
+  String get cuentaBajaHecha => 'Listo: diste de baja todos tus trabajos.';
+
+  @override
+  String get cuentaBajaErrorTitulo => 'No pudimos calcular la baja';
 
   @override
   String get cuentaSeBorra1 => 'Tu nombre, usuario, teléfono y correo.';
@@ -5005,22 +5104,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaYaRegistradaTitulo => 'Ya tienes una cuenta';
-
-  @override
-  String get cuentaYaRegistradaComoOperador =>
-      'Ese teléfono o documento ya está registrado como operador. Usa la app de AgroYa que le corresponde.';
-
-  @override
-  String get cuentaYaRegistradaComoCliente =>
-      'Ese teléfono o documento ya está registrado como cliente. Usa la app de AgroYa que le corresponde.';
-
-  @override
-  String get cuentaYaRegistradaDetalle =>
-      'Ese teléfono o documento ya está registrado en AgroYa, así que no creamos otra cuenta. Inicia sesión o recupera tu acceso.';
-
-  @override
-  String get cuentaYaRegistradaRegistroIncompleto =>
-      'Si no terminaste tu registro, al iniciar sesión continuarás donde lo dejaste.';
 
   @override
   String get cuentaVolver => 'Volver';
@@ -5212,10 +5295,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaTerminaRegistroTitulo => 'Termina tu registro';
 
   @override
-  String get cuentaTerminaRegistroDetalle =>
-      'Sube los documentos que faltan para que un administrador pueda aprobar tu cuenta.';
-
-  @override
   String get precioJustificacionEtiqueta =>
       'Justificación del precio (opcional)';
 
@@ -5287,21 +5366,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ofertasFiltroTipo => 'Tipo de proveedor';
-
-  @override
-  String get ofertasFiltroTipoTodos => 'Todos';
-
-  @override
-  String get ofertasFiltroTipoPropio => 'Agrocom';
-
-  @override
-  String get ofertasFiltroTipoIndependiente => 'Independiente';
-
-  @override
-  String get ofertasFiltroTipoTercero => 'Dueño de drones';
-
-  @override
   String get ofertasFiltroTanqueMin => 'Tanque mínimo (litros)';
 
   @override
@@ -5371,21 +5435,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ofertasOrdenRecomendadoDetalle =>
-      'Operadores de Agrocom primero, luego por calificación';
+      'Ordenadas por calificación y otros criterios del servicio';
 
   @override
   String ofertasAlias(String letra) {
     return 'Operador $letra';
   }
-
-  @override
-  String get ofertasTipoPropio => 'Propio de Agrocom';
-
-  @override
-  String get ofertasTipoIndependiente => 'Independiente';
-
-  @override
-  String get ofertasTipoDuenoDrones => 'Dueño de drones';
 
   @override
   String ofertasEstadoTeContraoferto(int numero) {
@@ -5596,6 +5651,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosTitulo => 'Mis notificaciones';
 
   @override
+  String get avisoSolicitudRepublicadaTitulo =>
+      'Volvimos a publicar tu solicitud';
+
+  @override
+  String get avisoSolicitudRepublicadaTexto =>
+      'El operador dejó el trabajo y rescindimos el acuerdo. Tu solicitud se volvió a publicar para recibir nuevas ofertas.';
+
+  @override
   String get avisosCampana => 'Notificaciones';
 
   @override
@@ -5635,7 +5698,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalesIntro =>
-      'Elige qué notificaciones suenan en este teléfono y a qué hora. Lo que se te avisa lo decide el servidor con tus preferencias.';
+      'Elige si tus notificaciones suenan y vibran, y cuáles se muestran en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.';
 
   @override
   String get avisosCanalSeguridadSiempre =>
@@ -5645,6 +5708,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosCanalActivo => 'Activo';
 
   @override
+  String get avisosSonidoTitulo => 'Sonido';
+
+  @override
+  String get avisosSonidoDetalle =>
+      'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos.';
+
+  @override
+  String get avisosSonidoDetalleOperador =>
+      'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos. La alarma de solicitudes nuevas sigue sonando siempre.';
+
+  @override
+  String get avisosVibracionTitulo => 'Vibración';
+
+  @override
+  String get avisosVibracionDetalle =>
+      'Las notificaciones vibran al llegar. Vale para tu cuenta en todos tus teléfonos.';
+
+  @override
   String get avisosCanalSilenciado => 'Silenciado';
 
   @override
@@ -5652,20 +5733,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String avisosHorarioSilencioDetalle(String desde, String hasta) {
-    return 'No suena entre $desde y $hasta';
+    return 'No suena ninguna notificación entre $desde y $hasta. Quedan en la campana.';
   }
 
   @override
-  String get avisosSinHorario => 'Sin horario de silencio';
+  String get avisosHorarioSilencioApagado =>
+      'Sin horario de silencio. Pon la hora y actívalo cuando quieras descansar.';
 
   @override
   String get avisosHorarioDesde => 'Desde';
 
   @override
   String get avisosHorarioHasta => 'Hasta';
-
-  @override
-  String get avisosQuitarHorario => 'Quitar horario';
 
   @override
   String get avisosLlegaronNuevos => 'Llegó una notificación nueva';
@@ -5802,6 +5881,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String operadorMercadoConFiltros(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad solicitudes con estos filtros',
+      one: '1 solicitud con estos filtros',
+      zero: '0 solicitudes con estos filtros',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String operadorMercadoPinGrupo(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
@@ -5832,6 +5923,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String operadorMercadoDisponibilidad(String estado) {
     return 'Tu disponibilidad: $estado. Toca para cambiarla';
+  }
+
+  @override
+  String operadorMercadoTarjetaLotes(String disposicion) {
+    return 'Lotes: $disposicion';
   }
 
   @override
@@ -6073,9 +6169,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trabajoNotificacionesFiltros => 'Qué solicitudes te llegan';
-
-  @override
-  String get trabajoNotificacionesTuTrabajo => 'Tu trabajo';
 
   @override
   String get trabajoNotificacionesGuardando => 'Guardando el cambio…';
@@ -6323,7 +6416,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bandejaNoLeida => 'No leída';
 
   @override
-  String get bandejaOrigenSistema => 'Agrocom';
+  String get bandejaOrigenSistema => 'AgroYa';
 
   @override
   String get bandejaVacioTitulo => 'Aquí te avisamos lo importante';
@@ -6589,10 +6682,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoRescindirMotivo => 'Motivo';
 
   @override
-  String get seguimientoRescindirMotivoAyuda =>
-      'Cuéntale al operador por qué rescindes (10 a 500 caracteres).';
-
-  @override
   String get seguimientoRescindirMotivoCorto =>
       'Escribe al menos 10 caracteres.';
 
@@ -6612,14 +6701,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String seguimientoRescindidoPorOperador(String motivo) {
-    return 'El operador rescindió este trabajo: $motivo';
-  }
+  String get seguimientoRescindidoPorOperador =>
+      'El operador rescindió este trabajo.';
 
   @override
-  String trabajoRescindidoPorCliente(String motivo) {
-    return 'El cliente rescindió este trabajo: $motivo';
-  }
+  String get trabajoRescindidoPorCliente =>
+      'El cliente rescindió este trabajo.';
 
   @override
   String get seguimientoAccionSinConexion =>
@@ -7009,7 +7096,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get soporteNotaReclamo =>
-      'Esto es un reclamo a AgroYa. Si es sobre un trabajo concreto, usa «Reportar un problema» dentro de ese trabajo.';
+      '¿Tu problema es sobre un trabajo? Usa «Reportar un problema» en el detalle del trabajo.';
 
   @override
   String get soporteCategoriaFalta => 'Elige de qué se trata.';
@@ -7410,7 +7497,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trabajoRescindirMotivoAyuda =>
-      'Cuéntale a la otra parte por qué rescindes (10 a 500 caracteres).';
+      'Cuéntale al equipo de AgroYa por qué rescindes (10 a 500 caracteres). La otra parte no lo verá.';
 
   @override
   String get trabajoRescindirSinRedDetalle =>
@@ -7655,7 +7742,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reclamoResultadoAFavorCliente => 'A favor del cliente';
 
   @override
-  String get reclamoResultadoAFavorProveedor => 'A favor del proveedor';
+  String get reclamoResultadoAFavorProveedor => 'A favor del operador';
 
   @override
   String get reclamoResultadoParcial => 'Resuelto en parte';
@@ -7674,7 +7761,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reclamoSeguro =>
-      'El daño se deriva al seguro del proveedor. AgroYa facilita el expediente.';
+      'El daño se deriva al seguro del operador. AgroYa facilita el expediente.';
 
   @override
   String get reclamoErrorSinRed =>
@@ -7696,14 +7783,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verificacionTitulo => 'Verificación de identidad';
 
   @override
-  String get verificacionFilaDetalle => 'Selfie y documento de identidad';
+  String get verificacionFilaDetalle => 'Selfie y cédula por los dos lados';
 
   @override
   String get verificacionBoton => 'Verificar mi identidad';
 
   @override
   String get verificacionIntro =>
-      'Necesitamos tu selfie y una foto de tu documento de identidad. Se envían por conexión segura y no se guardan en tu teléfono.';
+      'Necesitamos tu selfie y tu cédula de identidad por los dos lados. Se envían por conexión segura y no se guardan en tu teléfono.';
 
   @override
   String get verificacionPasoSubirTitulo => 'Falta verificar tu identidad';
@@ -7713,7 +7800,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verificacionPasoRevisionDetalle =>
-      'Un administrador revisa tu selfie y tu documento. Te avisamos cuando termine.';
+      'Un administrador revisa tu selfie y tu cédula. Te enviamos una notificación cuando termine.';
 
   @override
   String get verificacionPasoCorregirTitulo => 'Corrige lo que observamos';
@@ -7759,7 +7846,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verificacionDescripcionDocumento =>
-      'Carnet, licencia de conducir o pasaporte. Una foto con la cámara, legible y sin reflejos.';
+      'Tu documento de identidad, ya enviado y aprobado.';
+
+  @override
+  String get verificacionTipoCedulaAnverso => 'Cédula, anverso';
+
+  @override
+  String get verificacionDescripcionCedulaAnverso =>
+      'El lado de la cédula con tu foto. Tómala con la cámara, legible y sin reflejos. No se puede elegir de la galería.';
+
+  @override
+  String get verificacionTipoCedulaReverso => 'Cédula, reverso';
+
+  @override
+  String get verificacionDescripcionCedulaReverso =>
+      'El otro lado de la cédula. Tómala con la cámara, legible y sin reflejos. No se puede elegir de la galería.';
+
+  @override
+  String get verificacionAccionCedulaAnverso => 'Fotografiar el anverso';
+
+  @override
+  String get verificacionAccionCedulaReverso => 'Fotografiar el reverso';
 
   @override
   String get verificacionAccionSelfie => 'Tomar selfie';
@@ -7877,6 +7984,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get misDatosFilaDetalle => 'Lo que tu cuenta tiene registrado';
 
   @override
+  String get misDatosEmpresaGuardar => 'Guardar';
+
+  @override
+  String get misDatosEmpresaAyuda =>
+      'Es un dato de referencia. Déjalo vacío si no tienes una.';
+
+  @override
+  String get misDatosEmpresaErrorGuardar =>
+      'No pudimos guardar. Vuelve a intentarlo.';
+
+  @override
   String get datoSinRegistrar => 'Sin registrar';
 
   @override
@@ -7931,7 +8049,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCategoriaCancelacionesDetalle =>
-      'Cuando se cancela una solicitud o se queda sin proveedor';
+      'Cuando se cancela una solicitud o se queda sin operador';
 
   @override
   String get avisosCategoriaRescisiones => 'Rescisiones';
@@ -8007,7 +8125,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefAvisosAjustesSistema => 'Ajustes del sistema';
 
   @override
-  String get prefAvisosHorarios => 'Horarios de silencio de este teléfono';
+  String get prefAvisosHorarios => 'Canales de este teléfono';
 
   @override
   String get permisosAlarmaTitulo =>
@@ -8489,6 +8607,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get codigoCelularCampoSemantica => 'Código de 6 dígitos';
 
   @override
+  String codigoCasillaSemantica(int numero, int total) {
+    return 'Dígito $numero de $total';
+  }
+
+  @override
   String get codigoCelularEnviarOtro => 'Enviar otro código';
 
   @override
@@ -8570,7 +8693,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get entradaCelularCuentaAjena =>
-      'Este correo no tiene una cuenta de cliente.';
+      'Este correo no tiene una cuenta en esta app.';
+
+  @override
+  String get registroEmpresaCliente => 'Razón social (opcional)';
+
+  @override
+  String get registroEmpresaOperador => 'Empresa (opcional)';
 
   @override
   String registroRetomarTitulo(String nombre) {
@@ -8652,4 +8781,76 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaFallaCorreoYaVerificado =>
       'Ese correo ya está verificado en tu cuenta.';
+
+  @override
+  String get versionActualizaTitulo => 'Actualiza AgroYa';
+
+  @override
+  String get versionActualizaTexto =>
+      'Esta versión ya no funciona. Actualiza la app para seguir.';
+
+  @override
+  String get versionActualizaAccion => 'Actualizar';
+
+  @override
+  String get versionNuevaTitulo => 'Hay una versión nueva de AgroYa';
+
+  @override
+  String get versionNuevaAhoraNo => 'Ahora no';
+
+  @override
+  String get estadoCuentaTerminaRegistroDetalle =>
+      'Completa lo que falta para que la oficina de AgroYa pueda aprobar tu cuenta.';
+
+  @override
+  String get estadoCuentaPastillaFaltaAlgo => 'Falta completar';
+
+  @override
+  String get estadoCuentaEnRevisionOficinaDetalle =>
+      'Ya enviaste todo lo que se pide. La oficina de AgroYa está revisando tu cuenta y no tienes que hacer nada más. Te avisamos cuando termine.';
+
+  @override
+  String get estadoCuentaRechazadaDetalle =>
+      'Corrige lo que te indicamos y vuelve a subir lo que haga falta.';
+
+  @override
+  String get estadoCuentaSuspendidaDetalle =>
+      'Mientras dure la suspensión no puedes operar en AgroYa. Escríbenos si necesitas ayuda.';
+
+  @override
+  String get estadoCuentaAprobadaTitulo => 'Tu cuenta está aprobada';
+
+  @override
+  String get estadoCuentaAprobadaDetalle => 'Ya puedes usar todo en AgroYa.';
+
+  @override
+  String get estadoCuentaNadaFalta => 'No te falta nada';
+
+  @override
+  String get estadoCuentaNadaPorAhora => 'Nada por ahora';
+
+  @override
+  String get estadoCuentaNadaPorAhoraDetalle =>
+      'La oficina está revisando tu cuenta. No tienes que hacer nada más.';
+
+  @override
+  String get estadoCuentaSinDocumentosPendientes =>
+      'No tienes documentos por subir.';
+
+  @override
+  String get estadoCuentaEnviadoDetalle =>
+      'Enviado. La oficina lo está revisando.';
+
+  @override
+  String get estadoCuentaDocumentoIdentidad => 'Documento de identidad';
+
+  @override
+  String get cuentaEnRevisionPublicar =>
+      'Podrás publicar solicitudes cuando la oficina apruebe tu cuenta. Mientras tanto puedes ver tus propiedades y preparar lo que necesites.';
+
+  @override
+  String get estadoCuentaVer => 'Estado de tu cuenta';
+
+  @override
+  String get estadoCuentaVerDetalle => 'Tu aprobación y lo que falta';
 }

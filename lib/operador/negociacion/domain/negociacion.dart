@@ -1,8 +1,10 @@
 import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
-import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
+
+export 'package:agroya/nucleo/marketplace/dominio/autor_estado_oferta.dart';
 
 /// Macrorregiones de Santa Cruz que el mercado distingue para decidir a
 /// dónde ir (los valles frente a la Chiquitania).
@@ -34,6 +36,48 @@ enum Macrorregion {
     }
     return null;
   }
+}
+
+/// Cultivos fijos de los filtros rápidos del mapa. Soya y Maíz viajan como
+/// `cultivo` (nombre del catálogo del servidor, que lo busca por coincidencia
+/// parcial); Potrero viaja como `categoria_cultivo=pastura`, así incluye
+/// Pasto y las demás pasturas. La etiqueta de pantalla sale de l10n.
+enum CultivoFiltro {
+  soya(nombreCatalogo: 'Soya'),
+  maiz(nombreCatalogo: 'Maíz'),
+  potrero(categoria: categoriaPastura);
+
+  const CultivoFiltro({this.nombreCatalogo, this.categoria});
+
+  /// Valor que viaja en la API (`cultivo`): no es texto de pantalla.
+  final String? nombreCatalogo;
+
+  /// Valor que viaja en la API (`categoria_cultivo`).
+  final String? categoria;
+
+  /// Código de la categoría de los pastos y potreros en el catálogo.
+  static const categoriaPastura = 'pastura';
+
+  /// Código de la categoría de los cultivos (siembra y cosecha).
+  static const categoriaCultivo = 'cultivo';
+
+  bool esDe(FiltrosMapa f) => nombreCatalogo != null
+      ? f.cultivo == nombreCatalogo
+      : f.categoriaCultivo == categoria;
+
+  /// Lo elige o lo quita; elegir uno quita el cultivo que hubiera.
+  FiltrosMapa alternar(FiltrosMapa f) => esDe(f)
+      ? f.copiarCon(cultivo: () => null, categoriaCultivo: () => null)
+      : f.copiarCon(
+          cultivo: () => nombreCatalogo,
+          categoriaCultivo: () => categoria,
+        );
+
+  /// Verdadero si [cultivo] es uno de los nombres fijos (Soya, Maíz), sin
+  /// distinguir mayúsculas.
+  static bool esFijo(String cultivo) => values.any(
+    (c) => c.nombreCatalogo?.toLowerCase() == cultivo.trim().toLowerCase(),
+  );
 }
 
 /// Estado de la negociación del propio proveedor sobre una solicitud
@@ -69,6 +113,7 @@ class SolicitudAbierta {
     this.lugar,
     this.macrorregion,
     this.cultivo,
+    this.categoriaCultivo,
     this.tipoAplicacion,
     this.ventanaDesde,
     this.ventanaHasta,
@@ -83,14 +128,20 @@ class SolicitudAbierta {
     this.accesoDificil = false,
     this.referenciasAcceso,
     this.colindantesSensibles,
+    this.disposicionLotes,
     this.justificacionPrecio,
     this.diasRestantes,
     this.fotoPortadaUrl,
+    this.enOtroDepartamento = false,
   });
 
   final int id;
   final GeoPunto? centro;
   final Decimal hectareas;
+
+  /// El cliente la amplió a otros departamentos y este no es uno de los que
+  /// declaró el operador. Lo calcula el servidor.
+  final bool enOtroDepartamento;
 
   /// Lo que propone el cliente por hectárea, en bolivianos.
   final Decimal precioHaPropuesto;
@@ -100,6 +151,10 @@ class SolicitudAbierta {
   final String? lugar;
   final Macrorregion? macrorregion;
   final String? cultivo;
+
+  /// Categoría del catálogo del cultivo (`categoria_cultivo`: `cultivo` o
+  /// `pastura`), solo en la lista; nula si no está en el catálogo.
+  final String? categoriaCultivo;
   final String? tipoAplicacion;
   final DateTime? ventanaDesde;
   final DateTime? ventanaHasta;
@@ -125,6 +180,11 @@ class SolicitudAbierta {
   final bool accesoDificil;
   final String? referenciasAcceso;
   final String? colindantesSensibles;
+
+  /// Cómo están dispuestos los lotes a fumigar (`disposicion_lotes`:
+  /// `continuos`, `separados` o `distantes`); solo viene en el detalle y es
+  /// nula si el cliente no la dio.
+  final String? disposicionLotes;
 
   /// Por qué el cliente propone ese precio (opcional, hasta 500 caracteres);
   /// solo viene en el detalle.
@@ -169,6 +229,8 @@ class FiltrosMapa {
     this.precioHaMin,
     this.precioHaMax,
     this.cultivo,
+    this.categoriaCultivo,
+    this.urgente = false,
     this.orden = OrdenMapa.reciente,
   });
 
@@ -178,6 +240,12 @@ class FiltrosMapa {
   final Decimal? precioHaMin;
   final Decimal? precioHaMax;
   final String? cultivo;
+
+  /// Categoría del catálogo (`categoria_cultivo`): `pastura` para «Potrero».
+  final String? categoriaCultivo;
+
+  /// Solo las urgentes: lo filtra el servidor (`urgente=1`).
+  final bool urgente;
   final OrdenMapa orden;
 
   bool get hayFiltros =>
@@ -186,7 +254,9 @@ class FiltrosMapa {
       hectareasMax != null ||
       precioHaMin != null ||
       precioHaMax != null ||
-      (cultivo != null && cultivo!.isNotEmpty);
+      (cultivo != null && cultivo!.isNotEmpty) ||
+      categoriaCultivo != null ||
+      urgente;
 
   FiltrosMapa copiarCon({
     Macrorregion? Function()? macrorregion,
@@ -195,6 +265,8 @@ class FiltrosMapa {
     Decimal? Function()? precioHaMin,
     Decimal? Function()? precioHaMax,
     String? Function()? cultivo,
+    String? Function()? categoriaCultivo,
+    bool? urgente,
     OrdenMapa? orden,
   }) => FiltrosMapa(
     macrorregion: macrorregion != null ? macrorregion() : this.macrorregion,
@@ -203,6 +275,10 @@ class FiltrosMapa {
     precioHaMin: precioHaMin != null ? precioHaMin() : this.precioHaMin,
     precioHaMax: precioHaMax != null ? precioHaMax() : this.precioHaMax,
     cultivo: cultivo != null ? cultivo() : this.cultivo,
+    categoriaCultivo: categoriaCultivo != null
+        ? categoriaCultivo()
+        : this.categoriaCultivo,
+    urgente: urgente ?? this.urgente,
     orden: orden ?? this.orden,
   );
 
@@ -215,6 +291,8 @@ class FiltrosMapa {
       other.precioHaMin == precioHaMin &&
       other.precioHaMax == precioHaMax &&
       other.cultivo == cultivo &&
+      other.categoriaCultivo == categoriaCultivo &&
+      other.urgente == urgente &&
       other.orden == orden;
 
   @override
@@ -225,28 +303,25 @@ class FiltrosMapa {
     precioHaMin,
     precioHaMax,
     cultivo,
+    categoriaCultivo,
+    urgente,
     orden,
   );
 }
 
 enum TipoOferta { aceptaPropuesta, contraoferta }
 
-enum AutorOferta { proveedor, cliente }
-
-enum EstadoOferta {
-  vigente('Vigente', activa: true),
-  aceptada('Aceptada', activa: false),
-  reemplazada('Respondida', activa: false),
-  rechazada('Rechazada', activa: false),
-  retirada('Retirada', activa: false),
-  vencida('Vencida', activa: false),
-  cerrada('Cerrada', activa: false);
-
-  const EstadoOferta(this.etiqueta, {required this.activa});
-  final String etiqueta;
-
-  /// Solo una oferta vigente admite responder.
-  final bool activa;
+/// Texto del estado de una oferta como lo lee el operador.
+extension EtiquetaEstadoOferta on EstadoOferta {
+  String get etiqueta => switch (this) {
+    EstadoOferta.vigente => 'Vigente',
+    EstadoOferta.aceptada => 'Aceptada',
+    EstadoOferta.reemplazada => 'Respondida',
+    EstadoOferta.rechazada => 'Rechazada',
+    EstadoOferta.retirada => 'Retirada',
+    EstadoOferta.vencida => 'Vencida',
+    EstadoOferta.cerrada => 'Cerrada',
+  };
 }
 
 /// Una oferta o contraoferta de la negociación. La app no replica las reglas
@@ -323,123 +398,30 @@ class OfertaNegociada {
   }
 }
 
-/// Resultado de leer el mapa: la página y el cursor de la siguiente.
-class PaginaSolicitudes {
-  const PaginaSolicitudes({required this.solicitudes, this.siguienteCursor});
+/// Una página del mapa de solicitudes abiertas y el cursor de la siguiente.
+/// No es la página de «Mis solicitudes» del cliente: lista solicitudes
+/// abiertas de otros, con cursor y sin resumen.
+class PaginaSolicitudesAbiertas {
+  const PaginaSolicitudesAbiertas({
+    required this.solicitudes,
+    this.siguienteCursor,
+  });
 
   final List<SolicitudAbierta> solicitudes;
   final String? siguienteCursor;
 }
 
-/// Mensaje del chat con el cliente (desde la adjudicación).
-/// Qué es un mensaje del chat (`tipo` del contrato).
-enum TipoMensajeChat { texto, foto, sistema }
-
-class MensajeChat {
-  const MensajeChat({
-    required this.id,
-    required this.uuidCliente,
-    required this.solicitudId,
-    required this.propio,
-    required this.texto,
-    required this.creadoEn,
-    this.leido = false,
-    this.tipo = TipoMensajeChat.texto,
-    this.evento,
-    this.ruta,
-    this.oculto = false,
-    this.puedeReportar = false,
-    this.reportadoPorMi = false,
-  });
-
-  final int id;
-  final String uuidCliente;
-  final int solicitudId;
-
-  /// Lo escribí yo (el proveedor).
-  final bool propio;
-  final String texto;
-  final DateTime creadoEn;
-  final bool leido;
-  final TipoMensajeChat tipo;
-
-  /// Solo en los mensajes de sistema: qué pasó (`solicitud_adjudicada`...).
-  final String? evento;
-
-  /// Solo en fotos: la ruta autenticada del archivo (`url`); [texto] es el
-  /// pie y puede ir vacío.
-  final String? ruta;
-
-  /// Soporte ocultó el mensaje al resolver un reporte: se muestra atenuado y
-  /// sin foto.
-  final bool oculto;
-
-  /// El servidor dice que se puede reportar. En el evento en vivo también
-  /// llega `true` para el autor: se combina con [propio].
-  final bool puedeReportar;
-
-  /// Ya lo reporté y el reporte sigue abierto.
-  final bool reportadoPorMi;
-
-  MensajeChat copiarCon({
-    bool? propio,
-    bool? puedeReportar,
-    bool? reportadoPorMi,
-  }) => MensajeChat(
-    id: id,
-    uuidCliente: uuidCliente,
-    solicitudId: solicitudId,
-    propio: propio ?? this.propio,
-    texto: texto,
-    creadoEn: creadoEn,
-    leido: leido,
-    tipo: tipo,
-    evento: evento,
-    ruta: ruta,
-    oculto: oculto,
-    puedeReportar: puedeReportar ?? this.puedeReportar,
-    reportadoPorMi: reportadoPorMi ?? this.reportadoPorMi,
-  );
-}
-
-class PaginaMensajes {
-  const PaginaMensajes({
-    required this.mensajes,
-    this.cursor,
-    this.soloLectura = false,
-    this.cursorAntes,
-    this.moderacion = const EstadoModeracionChat(),
-  });
-
-  final List<MensajeChat> mensajes;
-  final int? cursor;
-
-  /// El `antes` para pedir los mensajes más viejos que estos; `null` si ya
-  /// no hay (`cursor_antes`).
-  final int? cursorAntes;
-
-  /// La solicitud ya cerró: se lee pero no se escribe.
-  final bool soloLectura;
-
-  /// Reportar y bloquear: lo que el servidor permite y si el chat cerró por
-  /// un bloqueo.
-  final EstadoModeracionChat moderacion;
-}
-
-/// Qué avisos recibe el operador. Las categorías obligatorias (adjudicación,
-/// cierre, expiración, cuenta, reclamos, emergencias) no se pueden apagar y
-/// por eso no aparecen aquí.
+/// «Solicitudes que quiero recibir» (`/api/notificaciones/preferencias`): si
+/// el operador recibe las solicitudes nuevas y con qué filtros. Las
+/// categorías de notificación de la cuenta viven en `/api/preferencias/avisos`
+/// (ADR 0099 punto 5).
 class PreferenciasAviso {
   const PreferenciasAviso({
     this.nuevasSolicitudes = true,
     this.macrorregiones = const [],
     this.hectareasMinimas,
-    this.departamentosExcluidos = const [],
+    this.departamentosTrabajo = const [],
     this.tiposAplicacionExcluidos = const [],
-    this.ofertas = true,
-    this.mensajes = true,
-    this.avance = true,
-    this.calificaciones = true,
   });
 
   final bool nuevasSolicitudes;
@@ -448,40 +430,29 @@ class PreferenciasAviso {
   final List<Macrorregion> macrorregiones;
   final Decimal? hectareasMinimas;
 
-  /// Códigos de departamento de los que no se avisa (contrato vigente).
-  final List<String> departamentosExcluidos;
+  /// Códigos de los departamentos donde trabaja el operador. Vacío: aún no
+  /// los declaró. El servidor avisa de lo que está en ellos y de lo que el
+  /// cliente amplió a otros.
+  final List<String> departamentosTrabajo;
 
   /// Tipos de aplicación de los que no se avisa (`herbicida`, `desecante`...).
   final List<String> tiposAplicacionExcluidos;
-  final bool ofertas;
-  final bool mensajes;
-  final bool avance;
-  final bool calificaciones;
 
   PreferenciasAviso copiarCon({
     bool? nuevasSolicitudes,
     List<Macrorregion>? macrorregiones,
     Decimal? Function()? hectareasMinimas,
-    List<String>? departamentosExcluidos,
+    List<String>? departamentosTrabajo,
     List<String>? tiposAplicacionExcluidos,
-    bool? ofertas,
-    bool? mensajes,
-    bool? avance,
-    bool? calificaciones,
   }) => PreferenciasAviso(
     nuevasSolicitudes: nuevasSolicitudes ?? this.nuevasSolicitudes,
     macrorregiones: macrorregiones ?? this.macrorregiones,
     hectareasMinimas: hectareasMinimas != null
         ? hectareasMinimas()
         : this.hectareasMinimas,
-    departamentosExcluidos:
-        departamentosExcluidos ?? this.departamentosExcluidos,
+    departamentosTrabajo: departamentosTrabajo ?? this.departamentosTrabajo,
     tiposAplicacionExcluidos:
         tiposAplicacionExcluidos ?? this.tiposAplicacionExcluidos,
-    ofertas: ofertas ?? this.ofertas,
-    mensajes: mensajes ?? this.mensajes,
-    avance: avance ?? this.avance,
-    calificaciones: calificaciones ?? this.calificaciones,
   );
 
   /// ¿Esta solicitud entra en lo que el operador pidió que le avisen?

@@ -10,10 +10,13 @@ import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
+import 'package:agroya/nucleo/auth/acceso/data/acceso_demo.dart';
+import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 
 const _ruta = '/api/clientes/registro-por-celular';
 
@@ -52,11 +55,11 @@ const _datos = DatosRegistroConCelular(
 void main() {
   group('red', () {
     late EntornoRed red;
-    late AccesoRed acceso;
+    late AccesoRedCliente acceso;
 
     setUp(() {
       red = EntornoRed(token: null);
-      acceso = AccesoRed(
+      acceso = AccesoRedCliente(
         api: red.api,
         tokenStore: red.tokens,
         dispositivoStore: DispositivoFijo(),
@@ -100,12 +103,12 @@ void main() {
         'acepta_terminos_version': '2026-2',
         'acepta_privacidad_version': '2026-2',
         'uuid_dispositivo': '11111111-1111-4111-8111-111111111111',
-        'nombre_dispositivo': 'Agrocom cliente',
+        'nombre_dispositivo': 'AgroYa cliente',
       });
       expect(r.sesion.nombre, 'Rosa Ejemplo');
       expect(r.sesion.usuario, '');
       expect(r.sesion.telefono, '+591 70000000');
-      expect(r.falta, [
+      expect(r.siguiente, [
         PasoPendienteRegistro.documento,
         PasoPendienteRegistro.correo,
       ]);
@@ -146,7 +149,7 @@ void main() {
       red.servidor.responder('POST', _ruta, codigo: 201, cuerpo: cuerpo);
       sesion();
       final r = await acceso.registrarConCelular(_datos);
-      expect(r.falta, [
+      expect(r.siguiente, [
         PasoPendienteRegistro.documento,
         PasoPendienteRegistro.desconocido,
       ]);
@@ -189,7 +192,7 @@ void main() {
         codigo: 201,
         cuerpo: _cuerpoDe('clientes-registro-celular'),
       );
-      final a = AccesoRed(
+      final a = AccesoRedCliente(
         api: red.api,
         tokenStore: _TokenQueFalla(),
         dispositivoStore: DispositivoFijo(),
@@ -323,11 +326,11 @@ void main() {
 
   group('demo', () {
     late AlmacenDemoCliente almacen;
-    late AccesoDemo demo;
+    late AccesoDemoCliente demo;
 
     setUp(() {
       almacen = AlmacenDemoCliente();
-      demo = AccesoDemo(almacen, latencia: Duration.zero);
+      demo = AccesoDemoCliente(almacen, latencia: Duration.zero);
     });
 
     DatosRegistroConCelular con(String t) => DatosRegistroConCelular(
@@ -340,7 +343,7 @@ void main() {
     test('cualquier token crea la cuenta', () async {
       final r = await demo.registrarConCelular(con('cualquiera'));
       expect(r.sesion.nombre, 'Rosa Ejemplo');
-      expect(r.falta, contains(PasoPendienteRegistro.documento));
+      expect(r.siguiente, contains(PasoPendienteRegistro.documento));
       expect(await demo.sesionActual(), r.sesion);
     });
 

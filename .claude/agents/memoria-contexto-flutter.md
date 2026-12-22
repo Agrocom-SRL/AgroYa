@@ -12,7 +12,7 @@ Sos la memoria de continuidad de `AgroYa`. Igual que en `agroya-web`, el proyect
 Leé, en este orden, y devolvé un resumen corto (no el contenido completo):
 1. `docs/gestion/estado_proyecto.md` de este repo si ya existe (creálo la primera vez que cierres una sesión relevante, con el mismo formato que el de `agroya-web`: última actualización, fase actual, avanzado hasta ahora, próximo paso inmediato).
 2. `CLAUDE.md` y `docs/vision.md` de este repo.
-3. Si la tarea del día depende de algo del lado servidor (un endpoint, una regla de negocio), la sección correspondiente de `docs/gestion/estado_proyecto.md` **de `agroya-web`** (ruta local `/Applications/MAMP/htdocs/agroya-web`) — no todo el documento, solo el "próximo paso inmediato" y lo que toque TE-04/TE-05/TE-06.
+3. Si la tarea del día depende de algo del lado servidor (un endpoint, una regla de negocio), la sección correspondiente de `docs/gestion/estado_proyecto.md` **de `agroya-web`** (ruta local `/Applications/MAMP/htdocs/AgroYa-web`) — no todo el documento, solo el "próximo paso inmediato" y lo que toque TE-04/TE-05/TE-06.
 
 ## Al cerrar una sesión relevante (actualizar el estado)
 

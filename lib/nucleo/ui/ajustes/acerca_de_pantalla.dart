@@ -123,6 +123,7 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                     titulo: t.registroLegalTerminos,
                     legal: legal,
                     documento: legal.vigentes?.terminos,
+                    claveLegal: ClavesLegales.terminos,
                   ),
                   _filaDocumento(
                     context,
@@ -131,6 +132,7 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                     titulo: t.registroLegalPrivacidad,
                     legal: legal,
                     documento: legal.vigentes?.privacidad,
+                    claveLegal: ClavesLegales.privacidad,
                   ),
                 ],
               ),
@@ -156,6 +158,7 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
     required String titulo,
     required EstadoLegal legal,
     required DocumentoLegal? documento,
+    required String claveLegal,
   }) {
     final t = AppLocalizations.of(context);
     return FilaAjusteCampo(
@@ -169,6 +172,7 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
               context,
               titulo: titulo,
               documento: documento,
+              clave: claveLegal,
             ),
     );
   }

@@ -32,7 +32,7 @@ AlmacenDemoCliente almacenFijo() =>
     AlmacenDemoCliente(datos: DatosDemo(reloj: relojFijo));
 
 /// Acceso que nunca termina de leer la sesión: deja la splash en pantalla.
-class AccesoPendiente implements AccesoRepositorio {
+class AccesoPendiente implements AccesoCliente {
   @override
   Future<SesionCliente?> sesionActual() => Completer<SesionCliente?>().future;
 
@@ -41,7 +41,7 @@ class AccesoPendiente implements AccesoRepositorio {
 }
 
 /// Acceso que falla al leer el estado guardado las primeras [fallos] veces.
-class AccesoQueFalla implements AccesoRepositorio {
+class AccesoQueFalla implements AccesoCliente {
   AccesoQueFalla({this.fallos = 1});
 
   int fallos;
@@ -87,7 +87,7 @@ class InicioControlado implements InicioClienteRepositorio {
 /// reemplace.
 DependenciasCliente dependenciasDePrueba({
   bool primerUso = false,
-  AccesoRepositorio? acceso,
+  AccesoCliente? acceso,
   InicioClienteRepositorio? inicio,
   String? notaAcceso,
   EstadoCuentaRepositorio? estadoCuenta,
@@ -103,7 +103,7 @@ DependenciasCliente dependenciasDePrueba({
     cuenta: CuentaDemo(almacen),
     acceso:
         acceso ??
-        AccesoDemo(
+        AccesoDemoCliente(
           almacen,
           latencia: Duration.zero,
           onboardingVisto: !primerUso,

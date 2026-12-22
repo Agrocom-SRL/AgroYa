@@ -27,7 +27,10 @@ class _Rechaza extends MercadoDemo {
   _Rechaza(super.almacen);
 
   @override
-  Future<PaginaSolicitudes> solicitudes(FiltrosMapa filtros, {String? cursor}) {
+  Future<PaginaSolicitudesAbiertas> solicitudes(
+    FiltrosMapa filtros, {
+    String? cursor,
+  }) {
     throw const OperacionRechazada(
       'Tu cuenta está en espera.',
       codigo: 403,
@@ -43,6 +46,8 @@ const _espera = EstadoCuenta(
   documentosFaltantes: ['selfie', 'documento_identidad'],
   puedePublicar: false,
   recibeSolicitudes: false,
+  veSolicitudes: false,
+  puedeOfertar: false,
 );
 
 void main() {
@@ -68,7 +73,7 @@ void main() {
     envoltorios: envoltorios,
   );
 
-  testWidgets('recibe_solicitudes falso: motivo y acceso, sin la lista', (
+  testWidgets('ve_solicitudes falso: motivo y acceso, sin la lista', (
     tester,
   ) async {
     final c = await cubit(_espera);

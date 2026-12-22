@@ -1,36 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/dominio/dominio.dart';
-import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
-import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../../nucleo/ui/componentes/componentes_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tipografia_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
-import '../../calificar/domain/calificacion_repositorio.dart';
-import '../../calificar/presentation/calificar_pantalla.dart';
-import '../../comun/presentation/cabecera_pagina_cliente.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/solicitud_detalle_comun.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/disposicion_lotes.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tipografia_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/cliente/calificar/domain/calificacion_repositorio.dart';
+import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
+import 'package:agroya/cliente/comun/presentation/cabecera_pagina_cliente.dart';
 
 import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 
-import '../../comun/presentation/fila_dato.dart';
-import '../../comun/presentation/hoja_precio.dart';
-import '../../comun/presentation/insignia_estado_solicitud.dart';
-import '../../comun/presentation/linea_tiempo_solicitud.dart';
-import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
-import '../../ofertas/presentation/ofertas_pantalla.dart';
-import '../../problema/domain/problema_repositorio.dart';
-import '../../problema/presentation/reportar_problema_pantalla.dart';
-import '../../seguimiento/presentation/seguimiento_pantalla.dart';
-import '../domain/destino_cliente.dart';
-import 'abrir_solicitud.dart';
-import '../domain/solicitud.dart';
-import '../domain/solicitudes_repositorio.dart';
-import 'editar_solicitud_pantalla.dart';
-import 'republicar_solicitud.dart';
-import 'solicitud_detalle_cubit.dart';
+import 'package:agroya/cliente/comun/presentation/fila_dato.dart';
+import 'package:agroya/cliente/comun/presentation/hoja_precio.dart';
+import 'package:agroya/cliente/comun/presentation/insignia_estado_solicitud.dart';
+import 'package:agroya/cliente/comun/presentation/linea_tiempo_solicitud.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
+import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
+import 'package:agroya/cliente/problema/domain/problema_repositorio.dart';
+import 'package:agroya/cliente/problema/presentation/reportar_problema_pantalla.dart';
+import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/domain/destino_cliente.dart';
+import 'package:agroya/cliente/solicitudes/presentation/abrir_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
+import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/presentation/republicar_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_cubit.dart';
 
 /// Detalle de una solicitud: en qué está, qué se pidió, el operador elegido y
 /// la única acción que corresponde a su estado (ver las ofertas, seguir el
@@ -375,12 +377,9 @@ class _Contenido extends StatelessWidget {
         ],
       ),
       const SizedBox(height: EspaciadoCampo.m),
-      Semantics(
-        header: true,
-        child: Text(
-          s.lote.nombre,
-          style: TipografiaCampo.tituloPantalla.copyWith(color: paleta.texto),
-        ),
+      TituloPropiedadSolicitud(
+        nombre: s.lote.nombre,
+        estilo: TipografiaCampo.tituloPantalla.copyWith(color: paleta.texto),
       ),
       Text(
         s.publicadaEn == null
@@ -401,13 +400,7 @@ class _Contenido extends StatelessWidget {
           ),
         ),
       const SizedBox(height: EspaciadoCampo.m),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: BotonAbrirEnMapsCampo(
-          punto: s.lote.centro,
-          anchoCompleto: false,
-        ),
-      ),
+      PuntoEnMapsSolicitud(punto: s.lote.centro),
       const SizedBox(height: EspaciadoCampo.l),
       GrupoStatsCampo(
         children: [
@@ -514,9 +507,7 @@ class _Contenido extends StatelessWidget {
           mensaje: s.rescindida
               ? (s.rescindidaPor == RescindidaPor.cliente
                     ? l10n.seguimientoRescindidoPorTi(s.motivoRescision ?? '')
-                    : l10n.seguimientoRescindidoPorOperador(
-                        s.motivoRescision ?? '',
-                      ))
+                    : l10n.seguimientoRescindidoPorOperador)
               : s.motivoCancelacion == null || s.motivoCancelacion!.isEmpty
               ? l10n.solicitudesCancelasteEstaSolicitudPuedes
               : l10n.solicitudesCancelasteEstaSolicitudPuedes2(
@@ -580,6 +571,9 @@ class _Contenido extends StatelessWidget {
             l10n.solicitudesFechaDeseada,
             FormatoMarketplace.fechaConDia(s.ventanaDesde),
           ),
+          if (etiquetaDisposicionLotes(l10n, s.disposicionLotes)
+              case final lotes?)
+            FilaDato(l10n.detalleSolicitudLotes, lotes),
           if (s.accesos != null) FilaDato(l10n.solicitudesAccesos, s.accesos!),
           if (s.observaciones != null)
             FilaDato(l10n.solicitudesObservaciones, s.observaciones!),
@@ -621,116 +615,43 @@ class _Contenido extends StatelessWidget {
     return ScrimBarraEstadoCampo(
       umbral:
           _altoMapa - RadioCampo.hoja - MediaQuery.viewPaddingOf(context).top,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  // Sin botón fijo abajo, el último bloque sube por encima de la
-                  // barra de navegación del sistema.
-                  padding: EdgeInsets.only(
-                    bottom:
-                        EspaciadoCampo.xxl +
-                        (barra == null ? context.insetInferior : 0),
-                  ),
-                  children: [
-                    Stack(
-                      children: [
-                        SizedBox(
-                          height: _altoMapa,
-                          child: MapaLote(
-                            lotes: [s.lote],
-                            seleccionado: s.lote,
-                            interactivo: false,
-                          ),
-                        ),
-                        // Todo el mapa visible lo abre a pantalla completa;
-                        // para el lector de pantalla basta el botón de arriba.
-                        Positioned(
-                          left: 0,
-                          top: 0,
-                          right: 0,
-                          height: _altoMapa - RadioCampo.hoja,
-                          child: ExcludeSemantics(
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: InkWell(
-                                key: const ValueKey('detalle-mapa-tocar'),
-                                onTap: () => _verMapa(context, s),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // La hoja sube sobre el mapa con las esquinas altas
-                        // redondeadas.
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: _altoMapa - RadioCampo.hoja,
-                          ),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: paleta.fondo,
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(RadioCampo.hoja),
-                              ),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                margen,
-                                EspaciadoCampo.xl,
-                                margen,
-                                0,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: cuerpo,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.all(EspaciadoCampo.l),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                IconButton.filled(
-                                  tooltip: l10n.solicitudesVolver,
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: paleta.superficie,
-                                    foregroundColor: paleta.texto,
-                                    minimumSize: const Size.square(
-                                      ObjetivoTactilCampo.guantes -
-                                          EspaciadoCampo.s,
-                                    ),
-                                  ),
-                                  onPressed: () =>
-                                      Navigator.of(context).maybePop(),
-                                  icon: const Icon(Icons.arrow_back_rounded),
-                                ),
-                                const Spacer(),
-                                ControlMapaCampo(
-                                  key: const ValueKey('detalle-mapa-completo'),
-                                  icono: Icons.open_in_full_rounded,
-                                  tooltip: l10n.mapaExpandibleAbrir,
-                                  onPressed: () => _verMapa(context, s),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+      child: DetalleSolicitudConMapa(
+        altoHeroe: _altoMapa,
+        heroe: MapaLote(
+          lotes: [s.lote],
+          seleccionado: s.lote,
+          interactivo: false,
+        ),
+        // Todo el mapa visible lo abre a pantalla completa; para el lector de
+        // pantalla basta el botón de arriba.
+        alTocarHeroe: () => _verMapa(context, s),
+        margen: margen,
+        margenControles: EspaciadoCampo.l,
+        anchoMaximo: 720,
+        // Sin botón fijo abajo, el último bloque sube por encima de la barra
+        // de navegación del sistema.
+        rellenoInferior:
+            EspaciadoCampo.xxl + (barra == null ? context.insetInferior : 0),
+        volver: IconButton.filled(
+          tooltip: l10n.solicitudesVolver,
+          style: IconButton.styleFrom(
+            backgroundColor: paleta.superficie,
+            foregroundColor: paleta.texto,
+            minimumSize: const Size.square(
+              ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
             ),
           ),
-          ?barra,
-        ],
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        ampliar: ControlMapaCampo(
+          key: const ValueKey('detalle-mapa-completo'),
+          icono: Icons.open_in_full_rounded,
+          tooltip: l10n.mapaExpandibleAbrir,
+          onPressed: () => _verMapa(context, s),
+        ),
+        barra: barra,
+        cuerpo: cuerpo,
       ),
     );
   }

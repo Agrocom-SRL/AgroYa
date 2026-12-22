@@ -36,20 +36,21 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 
 ### Funciones de AgroYa (cliente)
 
-- Registro, ingreso y recuperación de acceso; la cuenta opera en el mercado cuando un admin la aprueba.
+- Registro, ingreso y recuperación de acceso, con el código de verificación en seis casillas; la cuenta opera en el mercado cuando un admin la aprueba.
 - **Propiedades** con mapa de Google Maps y «Usar mi ubicación» para centrar el mapa (la posición no sale del dispositivo), cultivos y contactos de referencia.
 - **Publicar una solicitud**: propiedad, hectáreas, tipo de aplicación, fecha, precio por hectárea y, si corresponde, urgencia.
 - **Ofertas**: comparador de operadores con orden y filtros; aceptar, contraofertar o rechazar; perfil del operador y sus calificaciones.
 - **Trabajo en marcha**: operador, contacto, dron, monto acordado y periodo tras la adjudicación; chat; **rescindir** con motivo; **«Trabajo terminado»**.
 - **Calificar** al operador al cerrar el trabajo.
 - **Reclamo** de un trabajo terminado: motivo y detalle, dentro del plazo que dice el servidor; ver su estado, la conversación y la decisión de soporte, escribir y retirarlo. No es un ticket de soporte.
-- **Verificación de identidad** (Perfil · Mi cuenta, o desde el aviso de cuenta sin aprobar y el aviso de foto rechazada): selfie tomada con la cámara en el momento y documento de identidad (carnet, licencia o pasaporte) también con la cámara; estado y siguiente paso tal como los informa el servidor, rechazo con motivo y «verificada por la oficina». Nada se guarda en el teléfono.
-- Chat con reportar y bloquear, reportar un problema y, en Cuenta, datos personales, teléfono y eliminar la cuenta.
-- **Ayuda y soporte** (Perfil, grupo «Ayuda»): canales de contacto copiables, página web de soporte y **tickets** (escribir a soporte con capturas, ver la conversación, responder, cerrar y reabrir); la respuesta llega a la campana y abre el ticket.
+- **Verificación de identidad** (Perfil · Mi cuenta, o desde el aviso de cuenta sin aprobar y el aviso de foto rechazada): selfie y cédula de identidad por el anverso y el reverso, siempre tomadas con la cámara (nunca de la galería); la tarjeta «Estado de la cuenta» muestra lo que falta; estado y siguiente paso tal como los informa el servidor, rechazo con motivo y «verificada por la oficina». Nada se guarda en el teléfono.
+- Chat con reportar y bloquear, reportar un problema y, en Cuenta, datos personales, teléfono y eliminar la cuenta (con el código de seis casillas).
+- **Ayuda y soporte** (Perfil, grupo «Ayuda»): canales de contacto copiables, página web de soporte y **tickets** (escribir a soporte con capturas, ver la conversación, responder, cerrar y reabrir); la respuesta llega a la campana y abre el ticket. No hay categoría «reclamo» en soporte: un reclamo se abre desde el trabajo; el aviso `reclamo_respondido` abre el reclamo y `reporte_revisado` se ve solo en la campana.
+- **Versión mínima** (`nucleo/version/`): cada petición lleva `X-App`, `X-App-Plataforma` y `X-App-Version`; al arrancar y al volver a primer plano la app lee `GET /api/apps/version` y, bajo la mínima o con un `426`, muestra «Actualiza AgroYa» sin salida salvo «Actualizar»; bajo la recomendada, un aviso «Ahora no» una vez por arranque. Sin red no bloquea y la demo nunca bloquea.
 
 ### Funciones de AgroYa Operador
 
-- Registro e ingreso; **verificación y documentos** (selfie tomada con la cámara y documento de identidad) y datos del dron.
+- Registro e ingreso, con el código de verificación en seis casillas; **verificación y documentos** (selfie y cédula de identidad por el anverso y el reverso, siempre con la cámara) y datos del dron.
 - **Mapa de solicitudes abiertas** con filtros; detalle del lote y de la propiedad antes de ofertar, con las fotos del terreno en mosaico y, con más de una, «Ver las N fotos»: todas en cuadrícula de miniaturas y a pantalla completa con deslizamiento.
 - **Ofertar y negociar**: aceptar el precio o contraofertar con su dron y la nota «¿Por qué este precio?»; «Mis ofertas» con su estado en la cola.
 - **Mis drones**, disponibilidad («Disponible», «Ocupado» o «En trabajo») y avisos configurables (campana y lista dentro de la app).
@@ -59,7 +60,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Calificar al cliente** al terminar o rescindir: estrellas, las etiquetas que entrega el servidor y comentario opcional, dentro del plazo del servidor; luego ve «Ya calificaste».
 - **Reclamo** de un trabajo terminado (cobro pendiente, acceso negado o calificación abusiva): abrirlo, ver su estado y la respuesta, escribir y retirarlo.
 - Calificaciones y actividad en el perfil, y eliminar la cuenta.
-- **Ayuda y soporte** (Perfil, grupo «Ayuda»): los mismos tickets y canales de contacto que el cliente.
+- **Ayuda y soporte** (Perfil, grupo «Ayuda»): los mismos tickets y canales de contacto que el cliente, sin categoría «reclamo» (el reclamo se abre desde el trabajo; `reclamo_respondido` lo abre y `reporte_revisado` se ve solo en la campana).
 
 Pendiente por decidir, no vigente (`CLAUDE.md`): reserva automática del periodo, alarmas «hoy comienza tu labor» y exigir un mínimo de fotos.
 

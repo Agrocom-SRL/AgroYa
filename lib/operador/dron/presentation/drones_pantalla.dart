@@ -257,8 +257,7 @@ class TarjetaDron extends StatelessWidget {
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),
                 Text(
-                  '${dron.propiedad.etiqueta} · '
-                  '${FormatoMarketplace.litros(dron.capacidadLitros)}',
+                  FormatoMarketplace.litros(dron.capacidadLitros),
                   style: secundario,
                 ),
                 // El estado de revisión siempre se dice: pendiente, aprobado o

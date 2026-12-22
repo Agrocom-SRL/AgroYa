@@ -65,21 +65,101 @@ class PerfilSeguridad {
   final String? fotoUrl;
 }
 
-/// Qué impide hoy eliminar la cuenta (`409 eliminacion_bloqueada`).
-enum ImpedimentoEliminacion {
+/// Por qué no se puede eliminar la cuenta hoy (`pendientes[].motivo`).
+enum MotivoPendiente {
   servicioEnCurso('servicio_en_curso'),
-  reclamoAbierto('reclamo_abierto'),
+  reclamoPropioAbierto('reclamo_propio_abierto'),
+  reclamoDeContraparteAbierto('reclamo_de_contraparte_abierto'),
   operadoresVinculados('operadores_vinculados');
 
-  const ImpedimentoEliminacion(this.codigo);
+  const MotivoPendiente(this.codigo);
   final String codigo;
 
-  static ImpedimentoEliminacion? deCodigo(Object? codigo) {
-    for (final i in values) {
-      if (i.codigo == codigo) return i;
+  static MotivoPendiente? deCodigo(Object? codigo) {
+    for (final m in values) {
+      if (m.codigo == codigo) return m;
     }
     return null;
   }
+}
+
+/// Qué resuelve un pendiente (`pendientes[].accion`, ADR 0099 §D de
+/// `agroya-web`). Solo [darDeBajaTrabajos] tiene una acción propia en la
+/// API desde esta pantalla; las demás se explican.
+enum AccionPendiente {
+  darDeBajaTrabajos('dar_de_baja_trabajos'),
+  finalizarORescindirServicio('finalizar_o_rescindir_servicio'),
+  retirarReclamo('retirar_reclamo'),
+  esperarReclamo('esperar_reclamo'),
+  pedirCambioDeEncargado('pedir_cambio_de_encargado');
+
+  const AccionPendiente(this.codigo);
+  final String codigo;
+
+  static AccionPendiente? deCodigo(Object? codigo) {
+    for (final a in values) {
+      if (a.codigo == codigo) return a;
+    }
+    return null;
+  }
+}
+
+/// Un impedimento para eliminar la cuenta con la acción que lo resuelve
+/// (`PendienteDeEliminacion` del contrato).
+class PendienteEliminacion {
+  const PendienteEliminacion({required this.motivo, required this.accion});
+
+  final MotivoPendiente motivo;
+
+  /// `null` si el servidor envía una acción que esta versión no conoce: se
+  /// muestra el motivo sin botón.
+  final AccionPendiente? accion;
+
+  /// Lee `pendientes` del cuerpo de `GET /api/cuenta/eliminacion` o del
+  /// `409 eliminacion_bloqueada`. Descarta los motivos desconocidos.
+  static List<PendienteEliminacion> listaDe(Object? json) => [
+    if (json is List)
+      for (final p in json)
+        if (p is Map && MotivoPendiente.deCodigo(p['motivo']) != null)
+          PendienteEliminacion(
+            motivo: MotivoPendiente.deCodigo(p['motivo'])!,
+            accion: AccionPendiente.deCodigo(p['accion']),
+          ),
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      other is PendienteEliminacion &&
+      other.motivo == motivo &&
+      other.accion == accion;
+
+  @override
+  int get hashCode => Object.hash(motivo, accion);
+}
+
+/// `GET /api/cuenta/trabajos-en-curso/baja`: la consecuencia sumada de
+/// «Rescindir todos mis trabajos», antes de confirmar.
+class VistaPreviaBaja {
+  const VistaPreviaBaja({
+    required this.trabajos,
+    required this.puntos,
+    required this.peso,
+  });
+
+  factory VistaPreviaBaja.deJson(Map<String, dynamic> json) => VistaPreviaBaja(
+    trabajos: (json['trabajos'] as num?)?.toInt() ?? 0,
+    puntos: (json['puntos'] as num?)?.toInt() ?? 0,
+    peso: (json['peso'] as num?)?.toInt() ?? 0,
+  );
+
+  /// Trabajos adjudicados o en ejecución que se darían de baja.
+  final int trabajos;
+
+  /// Puntos de reincidencia que sumaría si quedan firmes (ADR 0058).
+  final int puntos;
+
+  /// Calificaciones de 1 estrella que sumaría si quedan firmes.
+  final int peso;
 }
 
 enum EstadoEliminacion {
@@ -127,15 +207,15 @@ class EliminacionCuenta {
 }
 
 /// `GET /api/cuenta/eliminacion`: la solicitud vigente (si hay) y lo que
-/// impediría pedirla hoy.
+/// impediría pedirla hoy, con la acción que lo resuelve.
 class ConsultaEliminacion {
-  const ConsultaEliminacion({this.eliminacion, this.impedimentos = const []});
+  const ConsultaEliminacion({this.eliminacion, this.pendientes = const []});
 
   final EliminacionCuenta? eliminacion;
-  final List<ImpedimentoEliminacion> impedimentos;
+  final List<PendienteEliminacion> pendientes;
 
   bool get enGracia => eliminacion?.vigente ?? false;
-  bool get bloqueada => impedimentos.isNotEmpty;
+  bool get bloqueada => pendientes.isNotEmpty;
 }
 
 /// Por qué falló una operación de cuenta. Cada caso tiene su texto y su
@@ -192,10 +272,11 @@ final class CuentaCorreoYaVerificado extends CuentaFalla {
   const CuentaCorreoYaVerificado();
 }
 
-/// `409 eliminacion_bloqueada`.
+/// `409 eliminacion_bloqueada`: trae la misma lista de `pendientes` que
+/// `GET /api/cuenta/eliminacion`.
 final class CuentaEliminacionBloqueada extends CuentaFalla {
-  const CuentaEliminacionBloqueada(this.motivos);
-  final List<ImpedimentoEliminacion> motivos;
+  const CuentaEliminacionBloqueada(this.pendientes);
+  final List<PendienteEliminacion> pendientes;
 }
 
 /// `422` con errores por campo (falta el `codigo`, por ejemplo).
@@ -259,6 +340,14 @@ abstract interface class CuentaSeguridadRepositorio {
 
   /// `POST /api/cuenta/eliminacion/cancelar`: «Conservar mi cuenta».
   Future<EliminacionCuenta> conservarCuenta();
+
+  /// `GET /api/cuenta/trabajos-en-curso/baja`: solo lee, no registra nada.
+  Future<VistaPreviaBaja> vistaPreviaBajaTrabajos();
+
+  /// `POST /api/cuenta/trabajos-en-curso/baja` con un [motivo] común (10 a
+  /// 500 caracteres). Todo o nada: devuelve los ids dados de baja (vacío si
+  /// no había ninguno).
+  Future<List<int>> darDeBajaTrabajos({required String motivo});
 }
 
 /// Renueva la sesión al abrir la app con sesión guardada. Lo implementa

@@ -21,7 +21,9 @@ abstract class NotificadorLocal {
   /// por defecto del [canal] viejo. [carga] dice qué abrir al tocarla
   /// (`recurso_tipo:recurso_id`). Una categoría de alarma suena en bucle y
   /// pide pantalla completa; con [silencioso] se muestra sin sonido ni
-  /// vibración (el aviso ya sonó por otro lado).
+  /// vibración (el aviso ya sonó por otro lado); con [vibrar] en falso suena
+  /// pero no vibra (la vibración de la cuenta apagada). La alarma vibra
+  /// siempre.
   Future<void> mostrar({
     required int id,
     required String titulo,
@@ -30,6 +32,7 @@ abstract class NotificadorLocal {
     CategoriaAviso? categoria,
     String? carga,
     bool silencioso = false,
+    bool vibrar = true,
   });
 }
 
@@ -124,6 +127,7 @@ abstract final class DetallesDeAviso {
     CategoriaAviso c,
     AppLocalizationsEs textos, {
     bool silencioso = false,
+    bool vibrar = true,
   }) {
     if (silencioso && c.alarma) {
       // La alarma omitida: el mismo aviso, en el canal mudo y sin acciones.
@@ -154,7 +158,8 @@ abstract final class DetallesDeAviso {
       groupKey: c.id,
       playSound: !silencioso,
       sound: base.sound,
-      enableVibration: !silencioso && base.enableVibration,
+      enableVibration:
+          !silencioso && (vibrar || c.alarma) && base.enableVibration,
       silent: silencioso,
       audioAttributesUsage: base.audioAttributesUsage,
       category: c.alarma && !silencioso
@@ -382,6 +387,7 @@ class NotificadorLocalPlugin
     CategoriaAviso? categoria,
     String? carga,
     bool silencioso = false,
+    bool vibrar = true,
   }) async {
     await _asegurarInicializado();
     final c = categoria ?? DetallesDeAviso.deCanal(canal);
@@ -391,7 +397,12 @@ class NotificadorLocalPlugin
       title: titulo,
       body: cuerpo,
       notificationDetails: NotificationDetails(
-        android: DetallesDeAviso.android(c, textos, silencioso: silencioso),
+        android: DetallesDeAviso.android(
+          c,
+          textos,
+          silencioso: silencioso,
+          vibrar: vibrar,
+        ),
         iOS: DetallesDeAviso.ios(c, silencioso: silencioso),
       ),
       payload: carga,

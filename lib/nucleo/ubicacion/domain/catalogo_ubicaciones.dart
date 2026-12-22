@@ -14,20 +14,24 @@ class CatalogoUbicaciones {
   /// Lo que se muestra cuando no hay ningún dato de ubicación.
   static const sinIndicar = 'Ubicación sin indicar';
 
+  /// Los nueve departamentos del INE con su código; es lo que el operador
+  /// elige en «Departamentos donde trabajo».
+  static const departamentosOficiales = {
+    '01': 'Chuquisaca',
+    '02': 'La Paz',
+    '03': 'Cochabamba',
+    '04': 'Oruro',
+    '05': 'Potosí',
+    '06': 'Tarija',
+    '07': 'Santa Cruz',
+    '08': 'Beni',
+    '09': 'Pando',
+  };
+
   /// Los nueve departamentos con unas pocas provincias, para la demo y las
   /// pruebas (los códigos son los del catálogo del servidor).
   static const demo = CatalogoUbicaciones(
-    departamentos: {
-      '01': 'Chuquisaca',
-      '02': 'La Paz',
-      '03': 'Cochabamba',
-      '04': 'Oruro',
-      '05': 'Potosí',
-      '06': 'Tarija',
-      '07': 'Santa Cruz',
-      '08': 'Beni',
-      '09': 'Pando',
-    },
+    departamentos: departamentosOficiales,
     provincias: {
       '0101': 'Oropeza',
       '0102': 'Azurduy',

@@ -140,7 +140,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     _revisando = true;
     try {
       final cuenta = await _cuenta.estado();
-      if (!cuenta.puedeVerMapa) return;
+      if (!cuenta.aprobada) return;
       await _revisarAvisos();
       final disponible =
           cuenta.disponibilidad.valor == Disponibilidad.disponible &&

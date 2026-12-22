@@ -8,7 +8,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,7 +57,7 @@ Future<void> _abrir(
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
         theme: AgrocomThemeCampo.construir(),
-        home: SolicitudDetallePantalla(
+        home: SolicitudAbiertaPantalla(
           solicitud: s,
           reloj: () => DateTime(2026, 11, 20),
         ),
@@ -139,7 +139,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('es'),
           theme: AgrocomThemeCampo.construir(),
-          home: SolicitudDetallePantalla(
+          home: SolicitudAbiertaPantalla(
             solicitud: lista,
             reloj: () => DateTime(2026, 11, 20),
           ),

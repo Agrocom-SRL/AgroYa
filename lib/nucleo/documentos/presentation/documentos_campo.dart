@@ -6,12 +6,17 @@ import '../../../l10n/app_localizations.dart';
 import '../versiones_archivo.dart';
 import '../../marketplace/ui/aviso_marketplace.dart';
 import '../../marketplace/ui/chip_estado_marketplace.dart';
-import '../../marketplace/ui/tarjeta_documento_marketplace.dart';
 import '../../ui/componentes/componentes_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tema_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
+
+/// Lado táctil de las acciones de las páginas de documentos del operador: 56
+/// (guantes) y 72 en el oscuro de campo, el que se usa a pleno sol.
+double ladoTactilDocumentos(BuildContext context) => context.paleta.esCampo
+    ? ObjetivoTactilCampo.campo
+    : ObjetivoTactilCampo.guantes;
 
 /// Color del estado escrito en texto (no en pastilla): el tono semántico en su
 /// variante de texto, AA en el cliente y AAA en el operador.

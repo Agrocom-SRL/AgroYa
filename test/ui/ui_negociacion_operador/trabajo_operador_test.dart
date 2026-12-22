@@ -4,11 +4,11 @@
 // `mapa_y_ofertas_test.dart`) a 360 y 412, y al 200 % a 360.
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/contratos/data/contratos_demo.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
-import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
+import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/chip_estado_marketplace.dart';
@@ -21,7 +21,7 @@ import 'package:agroya/nucleo/ui/componentes/ilustracion_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_avisos_pantalla.dart';
@@ -103,8 +103,8 @@ void main() {
       ),
       false,
     ),
-    'chat': (() => const ChatPantalla(solicitudId: 10), false),
-    'notificaciones': (() => const AvisosPantalla(), false),
+    'chat': (() => const ChatConClientePantalla(solicitudId: 10), false),
+    'notificaciones': (() => const PreferenciasAvisosPantalla(), false),
     'bandeja': (
       () => BlocProvider(
         create: (_) => BandejaCubit(
@@ -128,7 +128,7 @@ void main() {
       false,
     ),
     'detalle': (
-      () => SolicitudDetallePantalla(
+      () => SolicitudAbiertaPantalla(
         solicitud: entorno.almacenNegociacion.solicitudes.firstWhere(
           (s) => s.id == 1,
         ),
@@ -375,17 +375,25 @@ void main() {
   });
 
   group('Notificaciones', () {
-    testWidgets('dice «Notificaciones» y cada fila es un interruptor', (
-      tester,
-    ) async {
+    testWidgets('una sola pantalla: lo del operador y las categorías de la '
+        'cuenta, sin decir «avisos»', (tester) async {
       final manejador = tester.ensureSemantics();
-      await montarEn(tester, const AvisosPantalla(), conScaffold: false);
+      await montarEn(
+        tester,
+        const PreferenciasAvisosPantalla(),
+        conScaffold: false,
+      );
       expect(find.text('Notificaciones'), findsOneWidget);
+      expect(find.byKey(const Key('pref-general')), findsOneWidget);
+      // Lo del operador va debajo de las categorías de la cuenta.
+      await irA(tester, find.text('Nuevas solicitudes'));
       expect(find.textContaining(RegExp('[Aa]visos')), findsNothing);
-      expect(find.byType(Switch), findsNWidgets(4));
+      // Las categorías booleanas propias del operador ya no existen: las
+      // categorías son las del servidor (`/api/preferencias/avisos`).
+      expect(find.text('Ofertas y contraofertas'), findsNothing);
       final nodo = tester.getSemantics(
         find.ancestor(
-          of: find.text('Mensajes'),
+          of: find.text('Nuevas solicitudes'),
           matching: find.byType(MergeSemantics),
         ),
       );
@@ -393,16 +401,24 @@ void main() {
       manejador.dispose();
     });
 
-    testWidgets('tocar la fila cambia el interruptor y se guarda', (
-      tester,
-    ) async {
-      await montarEn(tester, const AvisosPantalla(), conScaffold: false);
-      final antes = entorno.almacenNegociacion.preferencias.mensajes;
-      await irA(tester, find.text('Mensajes'));
-      await tester.tap(find.text('Mensajes'));
-      await esperar(tester);
-      expect(entorno.almacenNegociacion.preferencias.mensajes, !antes);
-    });
+    testWidgets(
+      'tocar «Nuevas solicitudes» cambia el interruptor y se guarda',
+      (tester) async {
+        await montarEn(
+          tester,
+          const PreferenciasAvisosPantalla(),
+          conScaffold: false,
+        );
+        final antes = entorno.almacenNegociacion.preferencias.nuevasSolicitudes;
+        await irA(tester, find.text('Nuevas solicitudes'));
+        await tester.tap(find.text('Nuevas solicitudes'));
+        await esperar(tester);
+        expect(
+          entorno.almacenNegociacion.preferencias.nuevasSolicitudes,
+          !antes,
+        );
+      },
+    );
   });
 
   group('Chat', () {
@@ -411,7 +427,7 @@ void main() {
     ) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+        const ChatConClientePantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
         conScaffold: false,
       );
       expect(find.text('Lote Norte'), findsOneWidget);
@@ -435,9 +451,8 @@ void main() {
         String? ruta,
         String? evento,
       }) => MensajeChat(
-        id: id,
-        uuidCliente: 'u$id',
-        solicitudId: 77,
+        id: '$id',
+        claveCliente: 'u$id',
         propio: propio,
         texto: texto,
         creadoEn: base.subtract(Duration(minutes: 30 - id)),
@@ -447,6 +462,7 @@ void main() {
       );
       e.almacenNegociacion
         ..agregarMensaje(
+          77,
           m(
             1,
             TipoMensajeChat.sistema,
@@ -455,9 +471,11 @@ void main() {
           ),
         )
         ..agregarMensaje(
+          77,
           m(2, TipoMensajeChat.texto, 'Buenos días, ¿cómo llego?'),
         )
         ..agregarMensaje(
+          77,
           m(
             3,
             TipoMensajeChat.foto,
@@ -466,6 +484,7 @@ void main() {
           ),
         )
         ..agregarMensaje(
+          77,
           m(4, TipoMensajeChat.texto, 'Gracias, voy en camino', propio: true),
         );
       return e;
@@ -476,7 +495,7 @@ void main() {
     ) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 77),
+        const ChatConClientePantalla(solicitudId: 77),
         conScaffold: false,
         con: conFotoYSistema(),
       );
@@ -489,7 +508,7 @@ void main() {
     testWidgets('el botón de adjuntar mide 56 dp o más', (tester) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 77),
+        const ChatConClientePantalla(solicitudId: 77),
         conScaffold: false,
       );
       final caja = tester.getSize(find.byKey(const ValueKey('chat-adjuntar')));
@@ -502,7 +521,7 @@ void main() {
     ) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 77),
+        const ChatConClientePantalla(solicitudId: 77),
         conScaffold: false,
       );
       final k = tester.view.devicePixelRatio;
@@ -525,7 +544,7 @@ void main() {
       final e = EntornoNegociacion()..almacenNegociacion.enLinea = false;
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 10),
+        const ChatConClientePantalla(solicitudId: 10),
         conScaffold: false,
         con: e,
       );
@@ -542,7 +561,7 @@ void main() {
     testWidgets('vacío a 200 % en 360×640 sin desbordes', (tester) async {
       await montarEn(
         tester,
-        const ChatPantalla(solicitudId: 999),
+        const ChatConClientePantalla(solicitudId: 999),
         tamano: telefonoChico,
         escala: 2.0,
         conScaffold: false,
@@ -562,7 +581,10 @@ void main() {
         testWidgets('con foto y sistema a $suf', (tester) async {
           await montarEn(
             tester,
-            const ChatPantalla(solicitudId: 77, subtitulo: 'Lote Norte'),
+            const ChatConClientePantalla(
+              solicitudId: 77,
+              subtitulo: 'Lote Norte',
+            ),
             tamano: tamano,
             escala: escala,
             conScaffold: false,
@@ -576,7 +598,7 @@ void main() {
           final e = EntornoNegociacion()..almacenNegociacion.enLinea = false;
           await montarEn(
             tester,
-            const ChatPantalla(solicitudId: 10),
+            const ChatConClientePantalla(solicitudId: 10),
             tamano: tamano,
             escala: escala,
             conScaffold: false,
@@ -588,7 +610,7 @@ void main() {
         testWidgets('vacío a $suf', (tester) async {
           await montarEn(
             tester,
-            const ChatPantalla(solicitudId: 999),
+            const ChatConClientePantalla(solicitudId: 999),
             tamano: tamano,
             escala: escala,
             conScaffold: false,
