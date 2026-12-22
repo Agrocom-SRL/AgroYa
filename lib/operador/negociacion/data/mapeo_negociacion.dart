@@ -114,6 +114,7 @@ abstract final class MapeoNegociacion {
       colindantesSensibles: terreno is Map
           ? terreno['colindantes_sensibles'] as String?
           : null,
+      disposicionLotes: _texto(j['disposicion_lotes']),
       justificacionPrecio: j['justificacion_precio'] as String?,
       diasRestantes: (j['dias_restantes'] as num?)?.toInt(),
       fotoPortadaUrl: switch (_texto(j['foto_portada_url'])) {

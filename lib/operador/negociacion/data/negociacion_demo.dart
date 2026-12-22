@@ -175,6 +175,7 @@ class AlmacenNegociacionDemo {
     MiNegociacion mia = MiNegociacion.ninguna,
     String? observaciones,
     bool accesoDificil = false,
+    String? disposicionLotes,
     Duration vence = const Duration(days: 6),
   }) => SolicitudAbierta(
     id: id,
@@ -197,6 +198,7 @@ class AlmacenNegociacionDemo {
     fotoPortadaUrl: id.isOdd ? fotosDemoDeTerreno.first.url : null,
     accesoDificil: accesoDificil,
     referenciasAcceso: 'Camino vecinal a 3 km de la ruta principal.',
+    disposicionLotes: disposicionLotes,
   );
 
   static List<SolicitudAbierta> _sembrar(DateTime ahora) => [
@@ -212,6 +214,7 @@ class AlmacenNegociacionDemo {
       // Vence hoy: el lote sale en ámbar en el mapa.
       vence: const Duration(hours: 6),
       observaciones: 'Hay una línea de alta tensión en el borde sur.',
+      disposicionLotes: 'continuos',
     ),
     _solicitud(
       2,
@@ -236,6 +239,7 @@ class AlmacenNegociacionDemo {
       ahora: ahora,
       accesoDificil: true,
       observaciones: 'Terreno con pendiente. Acceso por camino de ripio.',
+      disposicionLotes: 'distantes',
     ),
     _solicitud(
       4,

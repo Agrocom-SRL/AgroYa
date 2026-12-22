@@ -5,6 +5,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/solicitudes/presentation/solicitud_detalle_comun.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/disposicion_lotes.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -572,6 +573,9 @@ class _Contenido extends StatelessWidget {
             l10n.solicitudesFechaDeseada,
             FormatoMarketplace.fechaConDia(s.ventanaDesde),
           ),
+          if (etiquetaDisposicionLotes(l10n, s.disposicionLotes)
+              case final lotes?)
+            FilaDato(l10n.detalleSolicitudLotes, lotes),
           if (s.accesos != null) FilaDato(l10n.solicitudesAccesos, s.accesos!),
           if (s.observaciones != null)
             FilaDato(l10n.solicitudesObservaciones, s.observaciones!),

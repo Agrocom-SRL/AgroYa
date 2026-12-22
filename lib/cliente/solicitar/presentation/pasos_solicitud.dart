@@ -20,7 +20,13 @@ import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../cultivos/presentation/texto_de_categoria.dart';
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart'
-    show CatalogoProductos, MotivoUrgencia, TipoProducto, TipoTerreno;
+    show
+        CatalogoProductos,
+        DisposicionLotes,
+        MotivoUrgencia,
+        TipoProducto,
+        TipoTerreno;
+import 'package:agroya/cliente/solicitar/presentation/opciones_disposicion_lotes.dart';
 import 'solicitar_cubit.dart';
 import 'solicitar_estado.dart';
 import 'textos_errores_solicitud.dart';
@@ -421,6 +427,17 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
             },
           ),
         ],
+        _entreBloques,
+        _Etiqueta(l10n.solicitarDisposicionLotes, apoyo: l10n.uiOpcional),
+        GrupoOpcionesCampo<DisposicionLotes>.segmentado(
+          key: const ValueKey('disposicion-lotes'),
+          opciones: opcionesDisposicionLotes(l10n),
+          seleccionado: e.disposicionLotes,
+          onSeleccionar: (d) {
+            HapticaCampo.seleccion();
+            cubit.elegirDisposicionLotes(d);
+          },
+        ),
       ],
     );
   }

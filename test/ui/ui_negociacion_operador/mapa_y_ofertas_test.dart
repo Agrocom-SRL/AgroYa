@@ -878,6 +878,9 @@ void main() {
         await bajarHasta(tester, find.text('Precio del cliente'));
         expect(find.text('Precio del cliente'), findsOneWidget);
         expect(tester.takeException(), isNull);
+        // Espera a que «Fotos del terreno» termine de decodificar: sin esto
+        // la captura sale con las fotos a medio cargar según la máquina.
+        await decodificarImagenes(tester);
         await golden(tester, 'detalle_${sufijo(tamano, escala)}');
       });
     }

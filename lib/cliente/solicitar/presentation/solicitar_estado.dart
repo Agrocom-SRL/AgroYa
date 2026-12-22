@@ -9,7 +9,7 @@ import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart'
-    show MotivoUrgencia, TipoProducto, TipoTerreno;
+    show DisposicionLotes, MotivoUrgencia, TipoProducto, TipoTerreno;
 
 /// Pasos del flujo, uno por pantalla.
 enum PasoSolicitud { lote, aplicacion, cuando, precio }
@@ -63,6 +63,7 @@ class SolicitarEstado {
     this.cuadrosLimite = FechaEnCuadros.vacia,
     this.errorFechaLimite,
     this.motivoUrgencia,
+    this.disposicionLotes,
     this.accesos = '',
     this.observaciones = '',
     this.precioTexto = '',
@@ -161,6 +162,9 @@ class SolicitarEstado {
 
   /// Motivo opcional de la urgencia.
   final MotivoUrgencia? motivoUrgencia;
+
+  /// Disposición de los lotes, opcional; un segundo toque la quita.
+  final DisposicionLotes? disposicionLotes;
 
   /// Cómo se llega al lote, para los operadores que lo evalúan.
   final String accesos;
@@ -287,6 +291,7 @@ class SolicitarEstado {
     FechaEnCuadros? cuadrosLimite,
     Object? errorFechaLimite = _sinCambio,
     Object? motivoUrgencia = _sinCambio,
+    Object? disposicionLotes = _sinCambio,
     String? accesos,
     String? observaciones,
     String? precioTexto,
@@ -342,6 +347,9 @@ class SolicitarEstado {
     motivoUrgencia: identical(motivoUrgencia, _sinCambio)
         ? this.motivoUrgencia
         : motivoUrgencia as MotivoUrgencia?,
+    disposicionLotes: identical(disposicionLotes, _sinCambio)
+        ? this.disposicionLotes
+        : disposicionLotes as DisposicionLotes?,
     accesos: accesos ?? this.accesos,
     observaciones: observaciones ?? this.observaciones,
     precioTexto: precioTexto ?? this.precioTexto,

@@ -67,6 +67,7 @@ class SolicitudDemo implements SolicitudRepositorio {
         CambioEstado(estado: EstadoSolicitud.abierta, momento: ahora),
       ],
       ofertasVigentes: 0,
+      disposicionLotes: s.disposicionLotes?.name,
     );
     return _almacen.agregarSolicitud(s.claveIdempotencia, nueva);
   }

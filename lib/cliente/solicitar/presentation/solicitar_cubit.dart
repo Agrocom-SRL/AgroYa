@@ -267,6 +267,16 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     emit(state.copiarCon(cuadrosLimite: cuadros, errorFechaLimite: null));
   }
 
+  /// Elige la disposición de los lotes; tocar la elegida la quita (es
+  /// opcional).
+  void elegirDisposicionLotes(DisposicionLotes disposicion) => emit(
+    state.copiarCon(
+      disposicionLotes: state.disposicionLotes == disposicion
+          ? null
+          : disposicion,
+    ),
+  );
+
   /// Elige el motivo de la urgencia; tocar el elegido lo quita (es opcional).
   void elegirMotivoUrgencia(MotivoUrgencia motivo) => emit(
     state.copiarCon(
@@ -401,6 +411,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           urgente: state.urgente,
           fechaLimite: state.urgente ? state.fechaLimite : null,
           motivoUrgencia: state.urgente ? state.motivoUrgencia : null,
+          disposicionLotes: state.disposicionLotes,
         ),
       );
       if (isClosed) return;

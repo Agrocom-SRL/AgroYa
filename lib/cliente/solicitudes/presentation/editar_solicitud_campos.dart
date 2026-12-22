@@ -10,13 +10,18 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../../red/mapeo_catalogo.dart';
 import '../../solicitar/domain/reglas_solicitud.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart'
-    show MotivoUrgencia, TipoProducto, TipoTerreno;
+    show DisposicionLotes, MotivoUrgencia, TipoProducto, TipoTerreno;
 import '../../solicitar/presentation/opcion_solicitud.dart';
+import 'package:agroya/cliente/solicitar/presentation/opciones_disposicion_lotes.dart';
 import '../../solicitar/presentation/pasos_solicitud.dart'
     show detalleDePropiedad;
 import '../domain/solicitud.dart';
 
 /// Los tipos de aplicación del contrato (`tipo_aplicacion`).
+/// Centinela de [BorradorAplicacion.copiarCon]: distingue «no tocar» de
+/// «dejar en `null`».
+const _sinCambio = Object();
+
 const tiposDeAplicacion = [
   'herbicida',
   'insecticida',
@@ -40,6 +45,7 @@ class BorradorAplicacion {
     required this.fechaLimite,
     required this.motivo,
     required this.limpieza,
+    this.disposicionLotes,
   });
 
   factory BorradorAplicacion.de(Solicitud s) => BorradorAplicacion(
@@ -53,6 +59,7 @@ class BorradorAplicacion {
     fechaLimite: s.fechaLimite,
     motivo: s.motivoUrgencia,
     limpieza: s.limpieza,
+    disposicionLotes: s.disposicionLotes,
   );
 
   final String terrenoId;
@@ -68,6 +75,9 @@ class BorradorAplicacion {
   final String? motivo;
   final String? limpieza;
 
+  /// Código de `disposicion_lotes`; `null` si no se declaró.
+  final String? disposicionLotes;
+
   BorradorAplicacion copiarCon({
     String? terrenoId,
     String? tipoAplicacion,
@@ -79,6 +89,7 @@ class BorradorAplicacion {
     DateTime? fechaLimite,
     String? motivo,
     String? limpieza,
+    Object? disposicionLotes = _sinCambio,
   }) => BorradorAplicacion(
     terrenoId: terrenoId ?? this.terrenoId,
     tipoAplicacion: tipoAplicacion ?? this.tipoAplicacion,
@@ -90,6 +101,9 @@ class BorradorAplicacion {
     fechaLimite: fechaLimite ?? this.fechaLimite,
     motivo: motivo ?? this.motivo,
     limpieza: limpieza ?? this.limpieza,
+    disposicionLotes: identical(disposicionLotes, _sinCambio)
+        ? this.disposicionLotes
+        : disposicionLotes as String?,
   );
 }
 
@@ -394,6 +408,27 @@ class CamposAplicacionEdicion extends StatelessWidget {
             seleccionado: MapeoCatalogo.limpiezaDe(b.limpieza),
             onSeleccionar: (t) =>
                 onCambio(b.copiarCon(limpieza: MapeoCatalogo.limpieza(t))),
+          ),
+        ),
+        BloqueEditable(
+          habilitado: edita('disposicion_lotes'),
+          titulo: l10n.solicitarDisposicionLotes,
+          apoyo: l10n.uiOpcional,
+          hijo: GrupoOpcionesCampo<DisposicionLotes>.segmentado(
+            key: const ValueKey('editar-disposicion-lotes'),
+            opciones: opcionesDisposicionLotes(l10n),
+            seleccionado: MapeoCatalogo.disposicionLotesDe(b.disposicionLotes),
+            // Tocar la opción elegida la quita (es opcional).
+            onSeleccionar: (d) {
+              final codigo = MapeoCatalogo.disposicionLotes(d);
+              onCambio(
+                b.copiarCon(
+                  disposicionLotes: b.disposicionLotes == codigo
+                      ? null
+                      : codigo,
+                ),
+              );
+            },
           ),
         ),
       ],

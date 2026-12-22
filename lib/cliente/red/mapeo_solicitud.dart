@@ -331,6 +331,7 @@ abstract final class MapeoSolicitud {
       fechaLimite: dia(j['fecha_limite']),
       motivoUrgencia: _texto(j['motivo_urgencia']),
       limpieza: _texto(j['limpieza']),
+      disposicionLotes: _texto(j['disposicion_lotes']),
     );
   }
 

@@ -1827,6 +1827,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarTerrenoMuchos => 'Muchos';
 
   @override
+  String get solicitarDisposicionLotes => 'Disposición de los lotes';
+
+  @override
+  String get solicitarLotesContinuos => 'Continuos';
+
+  @override
+  String get solicitarLotesSeparados => 'Separados';
+
+  @override
+  String get solicitarLotesDistantes => 'Distantes';
+
+  @override
+  String get detalleSolicitudLotes => 'Lotes';
+
+  @override
   String get solicitarTipoProducto => 'Tipo de producto';
 
   @override

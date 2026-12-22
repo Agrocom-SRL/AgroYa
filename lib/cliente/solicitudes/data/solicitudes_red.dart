@@ -108,6 +108,8 @@ class SolicitudesRed implements SolicitudesRepositorio {
           'fecha_limite': MapeoSolicitud.diaApi(c.fechaLimite!),
         if (c.motivoUrgencia != null) 'motivo_urgencia': c.motivoUrgencia,
         if (c.limpieza != null) 'limpieza': c.limpieza,
+        if (c.disposicionLotes != null) 'disposicion_lotes': c.disposicionLotes,
+        if (c.quitarDisposicionLotes) 'disposicion_lotes': null,
       },
     );
     final editada = r['solicitud'];
