@@ -369,9 +369,7 @@ class _Contenido extends StatelessWidget {
                             ? l10n.seguimientoRescindidoPorTi(
                                 s.motivoRescision ?? '',
                               )
-                            : l10n.seguimientoRescindidoPorOperador(
-                                s.motivoRescision ?? '',
-                              ),
+                            : l10n.seguimientoRescindidoPorOperador,
                       ),
                       const SizedBox(height: EspaciadoCampo.l),
                     ],

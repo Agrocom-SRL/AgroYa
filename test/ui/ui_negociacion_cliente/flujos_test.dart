@@ -1179,7 +1179,7 @@ void main() {
   });
 
   group('detalle de una solicitud rescindida', () {
-    testWidgets('muestra quién rescindió y el motivo, y deja calificar', (
+    testWidgets('muestra quién rescindió, sin su motivo, y deja calificar', (
       tester,
     ) async {
       final almacen = almacenDePrueba();
@@ -1199,11 +1199,11 @@ void main() {
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
+      expect(find.text('El operador rescindió este trabajo.'), findsOneWidget);
+      // El motivo de la contraparte no se muestra (decisión del dueño, #480).
       expect(
-        find.textContaining(
-          'El operador rescindió este trabajo: Se dañó el dron y no hay repuesto',
-        ),
-        findsOneWidget,
+        find.textContaining('Se dañó el dron y no hay repuesto'),
+        findsNothing,
       );
       expect(find.byKey(const ValueKey('calificar')), findsOneWidget);
     });

@@ -6684,14 +6684,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String seguimientoRescindidoPorOperador(String motivo) {
-    return 'El operador rescindió este trabajo: $motivo';
-  }
+  String get seguimientoRescindidoPorOperador =>
+      'El operador rescindió este trabajo.';
 
   @override
-  String trabajoRescindidoPorCliente(String motivo) {
-    return 'El cliente rescindió este trabajo: $motivo';
-  }
+  String get trabajoRescindidoPorCliente =>
+      'El cliente rescindió este trabajo.';
 
   @override
   String get seguimientoAccionSinConexion =>
