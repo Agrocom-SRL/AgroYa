@@ -3217,6 +3217,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get operadorMercadoFiltroMas200 => '+200 ha';
 
   @override
+  String get operadorMercadoFiltroSoya => 'Soya';
+
+  @override
+  String get operadorMercadoFiltroMaiz => 'Maíz';
+
+  @override
+  String get operadorMercadoFiltroPotrero => 'Potrero';
+
+  @override
   String get proveedorNegociacionAbierta => 'Abierta';
 
   @override

@@ -5288,6 +5288,24 @@ abstract class AppLocalizations {
   /// **'+200 ha'**
   String get operadorMercadoFiltroMas200;
 
+  /// No description provided for @operadorMercadoFiltroSoya.
+  ///
+  /// In es, this message translates to:
+  /// **'Soya'**
+  String get operadorMercadoFiltroSoya;
+
+  /// No description provided for @operadorMercadoFiltroMaiz.
+  ///
+  /// In es, this message translates to:
+  /// **'Maíz'**
+  String get operadorMercadoFiltroMaiz;
+
+  /// No description provided for @operadorMercadoFiltroPotrero.
+  ///
+  /// In es, this message translates to:
+  /// **'Potrero'**
+  String get operadorMercadoFiltroPotrero;
+
   /// No description provided for @proveedorNegociacionAbierta.
   ///
   /// In es, this message translates to:

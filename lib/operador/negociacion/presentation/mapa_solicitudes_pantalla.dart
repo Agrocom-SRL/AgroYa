@@ -31,7 +31,7 @@ import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
 
-/// El inicio del operador (pestaña «Mapa»): el mapa de solicitudes abiertas a
+/// El inicio del operador (pestaña «Solicitudes»): el mapa de solicitudes abiertas a
 /// pantalla completa, a sangre por detrás de la barra de estado, con un pin
 /// de precio por solicitud. Como en Apple Maps, encima flotan controles
 /// chicos y translúcidos (44 visibles, con el área de toque de guantes
@@ -727,6 +727,12 @@ enum _TramoHectareas {
   };
 }
 
+String _etiquetaCultivo(CultivoFiltro c, AppLocalizations l10n) => switch (c) {
+  CultivoFiltro.soya => l10n.operadorMercadoFiltroSoya,
+  CultivoFiltro.maiz => l10n.operadorMercadoFiltroMaiz,
+  CultivoFiltro.potrero => l10n.operadorMercadoFiltroPotrero,
+};
+
 /// Filtros rápidos: lo que más se decide en el campo, de un toque. Las
 /// hectáreas, el cultivo y la región los filtra el servidor
 /// (`/api/solicitudes-abiertas`); «Urgente» y «Vence hoy», la pantalla sobre
@@ -749,10 +755,6 @@ class _FranjaFiltros extends StatelessWidget {
   final VoidCallback alCambiarUrgente;
   final ValueChanged<FiltrosMapa> alCambiarFiltros;
   final VoidCallback alVerTodos;
-
-  /// Nombres exactos del catálogo de cultivos del servidor (`cat_cultivos`);
-  /// el servidor los busca por coincidencia parcial.
-  static const _cultivos = ['Soya', 'Maíz', 'Potrero'];
 
   @override
   Widget build(BuildContext context) {
@@ -799,13 +801,15 @@ class _FranjaFiltros extends StatelessWidget {
                 );
               },
             ),
-          for (final c in _cultivos)
+          for (final c in CultivoFiltro.values)
             _FiltroChip(
-              etiqueta: c,
-              activo: filtros.cultivo == c,
+              etiqueta: _etiquetaCultivo(c, l10n),
+              activo: filtros.cultivo == c.nombreCatalogo,
               alToque: () => alCambiarFiltros(
                 filtros.copiarCon(
-                  cultivo: () => filtros.cultivo == c ? null : c,
+                  cultivo: () => filtros.cultivo == c.nombreCatalogo
+                      ? null
+                      : c.nombreCatalogo,
                 ),
               ),
             ),
@@ -814,7 +818,8 @@ class _FranjaFiltros extends StatelessWidget {
             activo: soloHoy,
             alToque: alCambiarHoy,
           ),
-          // Valles y Chiquitania primero: es la decisión que más se toma.
+          // Las regiones cierran la franja, en el orden del mapa (Valles y
+          // Chiquitania primero entre ellas).
           for (final m in Macrorregion.ordenDeMapa)
             _FiltroChip(
               etiqueta: m.etiqueta,

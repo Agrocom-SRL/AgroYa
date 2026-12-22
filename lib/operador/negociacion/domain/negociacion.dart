@@ -35,6 +35,20 @@ enum Macrorregion {
   }
 }
 
+/// Cultivos de los filtros rápidos del mapa. El valor que viaja en la API es
+/// el nombre exacto del catálogo del servidor (`cat_cultivos`), que lo busca
+/// por coincidencia parcial; la etiqueta de pantalla sale de l10n.
+enum CultivoFiltro {
+  soya('Soya'),
+  maiz('Maíz'),
+  potrero('Potrero');
+
+  const CultivoFiltro(this.nombreCatalogo);
+
+  /// Valor que viaja en la API (`cultivo`): no es texto de pantalla.
+  final String nombreCatalogo;
+}
+
 /// Estado de la negociación del propio proveedor sobre una solicitud
 /// (`mi_negociacion` en el mapa).
 enum MiNegociacion {
