@@ -38,18 +38,46 @@ enum Macrorregion {
   }
 }
 
-/// Cultivos de los filtros rápidos del mapa. El valor que viaja en la API es
-/// el nombre exacto del catálogo del servidor (`cat_cultivos`), que lo busca
-/// por coincidencia parcial; la etiqueta de pantalla sale de l10n.
+/// Cultivos fijos de los filtros rápidos del mapa. Soya y Maíz viajan como
+/// `cultivo` (nombre del catálogo del servidor, que lo busca por coincidencia
+/// parcial); Potrero viaja como `categoria_cultivo=pastura`, así incluye
+/// Pasto y las demás pasturas. La etiqueta de pantalla sale de l10n.
 enum CultivoFiltro {
-  soya('Soya'),
-  maiz('Maíz'),
-  potrero('Potrero');
+  soya(nombreCatalogo: 'Soya'),
+  maiz(nombreCatalogo: 'Maíz'),
+  potrero(categoria: categoriaPastura);
 
-  const CultivoFiltro(this.nombreCatalogo);
+  const CultivoFiltro({this.nombreCatalogo, this.categoria});
 
   /// Valor que viaja en la API (`cultivo`): no es texto de pantalla.
-  final String nombreCatalogo;
+  final String? nombreCatalogo;
+
+  /// Valor que viaja en la API (`categoria_cultivo`).
+  final String? categoria;
+
+  /// Código de la categoría de los pastos y potreros en el catálogo.
+  static const categoriaPastura = 'pastura';
+
+  /// Código de la categoría de los cultivos (siembra y cosecha).
+  static const categoriaCultivo = 'cultivo';
+
+  bool esDe(FiltrosMapa f) => nombreCatalogo != null
+      ? f.cultivo == nombreCatalogo
+      : f.categoriaCultivo == categoria;
+
+  /// Lo elige o lo quita; elegir uno quita el cultivo que hubiera.
+  FiltrosMapa alternar(FiltrosMapa f) => esDe(f)
+      ? f.copiarCon(cultivo: () => null, categoriaCultivo: () => null)
+      : f.copiarCon(
+          cultivo: () => nombreCatalogo,
+          categoriaCultivo: () => categoria,
+        );
+
+  /// Verdadero si [cultivo] es uno de los nombres fijos (Soya, Maíz), sin
+  /// distinguir mayúsculas.
+  static bool esFijo(String cultivo) => values.any(
+    (c) => c.nombreCatalogo?.toLowerCase() == cultivo.trim().toLowerCase(),
+  );
 }
 
 /// Estado de la negociación del propio proveedor sobre una solicitud
@@ -85,6 +113,7 @@ class SolicitudAbierta {
     this.lugar,
     this.macrorregion,
     this.cultivo,
+    this.categoriaCultivo,
     this.tipoAplicacion,
     this.ventanaDesde,
     this.ventanaHasta,
@@ -122,6 +151,10 @@ class SolicitudAbierta {
   final String? lugar;
   final Macrorregion? macrorregion;
   final String? cultivo;
+
+  /// Categoría del catálogo del cultivo (`categoria_cultivo`: `cultivo` o
+  /// `pastura`), solo en la lista; nula si no está en el catálogo.
+  final String? categoriaCultivo;
   final String? tipoAplicacion;
   final DateTime? ventanaDesde;
   final DateTime? ventanaHasta;
@@ -196,6 +229,7 @@ class FiltrosMapa {
     this.precioHaMin,
     this.precioHaMax,
     this.cultivo,
+    this.categoriaCultivo,
     this.urgente = false,
     this.orden = OrdenMapa.reciente,
   });
@@ -206,6 +240,9 @@ class FiltrosMapa {
   final Decimal? precioHaMin;
   final Decimal? precioHaMax;
   final String? cultivo;
+
+  /// Categoría del catálogo (`categoria_cultivo`): `pastura` para «Potrero».
+  final String? categoriaCultivo;
 
   /// Solo las urgentes: lo filtra el servidor (`urgente=1`).
   final bool urgente;
@@ -218,6 +255,7 @@ class FiltrosMapa {
       precioHaMin != null ||
       precioHaMax != null ||
       (cultivo != null && cultivo!.isNotEmpty) ||
+      categoriaCultivo != null ||
       urgente;
 
   FiltrosMapa copiarCon({
@@ -227,6 +265,7 @@ class FiltrosMapa {
     Decimal? Function()? precioHaMin,
     Decimal? Function()? precioHaMax,
     String? Function()? cultivo,
+    String? Function()? categoriaCultivo,
     bool? urgente,
     OrdenMapa? orden,
   }) => FiltrosMapa(
@@ -236,6 +275,9 @@ class FiltrosMapa {
     precioHaMin: precioHaMin != null ? precioHaMin() : this.precioHaMin,
     precioHaMax: precioHaMax != null ? precioHaMax() : this.precioHaMax,
     cultivo: cultivo != null ? cultivo() : this.cultivo,
+    categoriaCultivo: categoriaCultivo != null
+        ? categoriaCultivo()
+        : this.categoriaCultivo,
     urgente: urgente ?? this.urgente,
     orden: orden ?? this.orden,
   );
@@ -249,6 +291,7 @@ class FiltrosMapa {
       other.precioHaMin == precioHaMin &&
       other.precioHaMax == precioHaMax &&
       other.cultivo == cultivo &&
+      other.categoriaCultivo == categoriaCultivo &&
       other.urgente == urgente &&
       other.orden == orden;
 
@@ -260,6 +303,7 @@ class FiltrosMapa {
     precioHaMin,
     precioHaMax,
     cultivo,
+    categoriaCultivo,
     urgente,
     orden,
   );

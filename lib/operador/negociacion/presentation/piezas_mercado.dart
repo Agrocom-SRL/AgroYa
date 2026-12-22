@@ -10,6 +10,7 @@ import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/disposicion_lotes.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_cubit.dart';
@@ -114,7 +115,18 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
     final propiedad = s.terreno?.nombre.trim();
     final conNombre = propiedad != null && propiedad.isNotEmpty;
     final lugar = [?s.lugar, ?s.macrorregion?.etiqueta].join(' · ');
-    final insignias = insigniasDeSolicitud(context, s, ahora: ahora);
+    final lotes = etiquetaDisposicionLotes(l10n, s.disposicionLotes);
+    final insignias = [
+      ...insigniasDeSolicitud(context, s, ahora: ahora),
+      // «Lotes: Separados»: el mismo texto del detalle, para cotizar sin abrirlo.
+      if (lotes != null)
+        ChipEstadoMarketplace(
+          key: const ValueKey('insignia-disposicion-lotes'),
+          etiqueta: l10n.operadorMercadoTarjetaLotes(lotes),
+          tono: TonoEstado.neutro,
+          icono: Icons.grid_view_rounded,
+        ),
+    ];
     final hoy = venceHoy(s, ahora);
     return TarjetaFotoFilaCampo(
       key: ValueKey('solicitud-${s.id}'),
@@ -144,6 +156,7 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
         ),
         ?(conNombre ? propiedad : null),
         ?cultivo,
+        if (lotes != null) l10n.operadorMercadoTarjetaLotes(lotes),
         if (s.urgente) textoUrgente(l10n, s.diasRestantes),
         if (s.miNegociacion == MiNegociacion.vigente)
           l10n.proveedorNegociacionOfertaste,

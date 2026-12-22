@@ -632,6 +632,53 @@ void main() {
       expect(find.text('6 solicitudes abiertas'), findsOneWidget);
     });
 
+    testWidgets('los demás cultivos van entre Maíz y Potrero, con el nombre '
+        'del servidor, y filtran por ese cultivo', (tester) async {
+      await abrir(tester);
+      await verFiltro(tester, 'Maní');
+      // El orden de la franja, con los vecinos ya construidos fuera de vista.
+      final etiquetas = tester
+          .widgetList<ChipCompactoCampo>(
+            find.descendant(
+              of: find.byKey(const ValueKey('mercado-filtros')),
+              matching: find.byType(ChipCompactoCampo, skipOffstage: false),
+              skipOffstage: false,
+            ),
+          )
+          .map((c) => c.etiqueta)
+          .toList();
+      printOnFailure('$etiquetas');
+      expect(etiquetas.indexOf('Maíz'), greaterThanOrEqualTo(0));
+      expect(etiquetas.indexOf('Maní'), greaterThan(etiquetas.indexOf('Maíz')));
+      expect(
+        etiquetas.indexOf('Potrero'),
+        greaterThan(etiquetas.indexOf('Maní')),
+      );
+      await tocarFiltro(tester, 'Maní');
+      expect(find.text('1 solicitud abierta'), findsOneWidget);
+      // Elegido, el chip sigue aunque la lista ya no traiga otros cultivos.
+      expect(chip('Maní'), findsOneWidget);
+    });
+
+    testWidgets('«Potrero» pide las pasturas: ninguna de la demo es pastura', (
+      tester,
+    ) async {
+      await abrir(tester);
+      await tocarFiltro(tester, 'Potrero');
+      expect(find.textContaining('solicitud abierta'), findsNothing);
+    });
+
+    testWidgets('la tarjeta dice cómo están los lotes', (tester) async {
+      await abrir(tester);
+      expect(
+        find.descendant(
+          of: tarjeta(1),
+          matching: find.text('Lotes: Continuos'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('el cultivo deja solo las de ese cultivo', (tester) async {
       await abrir(tester);
       await tocarFiltro(tester, 'Maíz');

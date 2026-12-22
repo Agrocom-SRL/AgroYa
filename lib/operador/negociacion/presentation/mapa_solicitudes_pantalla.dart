@@ -124,6 +124,30 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   final _consulta = TextEditingController();
   bool _soloHoy = false;
 
+  /// Los demás cultivos (grupo `cultivo` del catálogo, sin Soya ni Maíz) que
+  /// trajeron las solicitudes cargadas, por nombre en minúsculas. Se acumulan
+  /// para que el chip elegido no desaparezca al filtrar.
+  final _otrosCultivos = <String, String>{};
+
+  /// Los chips «demás cultivos», en orden alfabético; incluye el elegido.
+  List<String> _demasCultivos(MapaSolicitudesEstado estado) {
+    for (final s in estado.solicitudes) {
+      final c = s.cultivo?.trim();
+      if (c == null || c.isEmpty || CultivoFiltro.esFijo(c)) continue;
+      if (s.categoriaCultivo != CultivoFiltro.categoriaCultivo) continue;
+      _otrosCultivos.putIfAbsent(c.toLowerCase(), () => c);
+    }
+    final elegido = estado.filtros.cultivo?.trim();
+    if (elegido != null &&
+        elegido.isNotEmpty &&
+        !CultivoFiltro.esFijo(elegido)) {
+      _otrosCultivos.putIfAbsent(elegido.toLowerCase(), () => elegido);
+    }
+    final nombres = _otrosCultivos.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return nombres;
+  }
+
   /// Dónde está el operador, solo si lo pidió con «Usar mi ubicación». Vive en
   /// memoria de la pantalla: no se guarda ni se envía.
   GeoPunto? _miUbicacion;
@@ -172,7 +196,9 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     for (final t in _TramoHectareas.values)
       if (t.esDe(f)) t.etiqueta(l10n),
     for (final c in CultivoFiltro.values)
-      if (f.cultivo == c.nombreCatalogo) _etiquetaCultivo(c, l10n),
+      if (c.esDe(f)) _etiquetaCultivo(c, l10n),
+    if (f.cultivo != null && !CultivoFiltro.esFijo(f.cultivo!))
+      ?cultivoVisible(f.cultivo),
     if (_soloHoy) l10n.proveedorNegociacionVenceHoy,
     if (f.macrorregion != null) f.macrorregion!.etiqueta,
   ];
@@ -202,6 +228,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
         alCambiarHoy: () => setState(() => _soloHoy = !_soloHoy),
         alCambiarFiltros: context.read<MapaSolicitudesCubit>().aplicarFiltros,
         alVerTodos: _verTodas,
+        demasCultivos: _demasCultivos(estado),
       ),
     ],
   );
@@ -778,9 +805,14 @@ class _FranjaFiltros extends StatelessWidget {
     required this.alCambiarHoy,
     required this.alCambiarFiltros,
     required this.alVerTodos,
+    this.demasCultivos = const [],
   });
 
   final FiltrosMapa filtros;
+
+  /// «Maíz (demás cultivos)»: los nombres de los demás cultivos, tal como
+  /// los manda el servidor; van entre Maíz y Potrero.
+  final List<String> demasCultivos;
   final bool soloHoy;
   final VoidCallback alCambiarHoy;
   final ValueChanged<FiltrosMapa> alCambiarFiltros;
@@ -827,17 +859,27 @@ class _FranjaFiltros extends StatelessWidget {
             );
           },
         ),
-      for (final c in CultivoFiltro.values)
+      for (final c in CultivoFiltro.values) ...[
+        // Los demás cultivos, después de Soya y Maíz y antes de Potrero.
+        if (c == CultivoFiltro.potrero)
+          for (final nombre in demasCultivos)
+            ChipCompactoCampo.filtro(
+              key: ValueKey('filtro-cultivo-${nombre.toLowerCase()}'),
+              etiqueta: cultivoVisible(nombre) ?? nombre,
+              seleccionado: filtros.cultivo == nombre,
+              alTocar: () => alCambiarFiltros(
+                filtros.copiarCon(
+                  cultivo: () => filtros.cultivo == nombre ? null : nombre,
+                  categoriaCultivo: () => null,
+                ),
+              ),
+            ),
         ChipCompactoCampo.filtro(
           etiqueta: _etiquetaCultivo(c, l10n),
-          seleccionado: filtros.cultivo == c.nombreCatalogo,
-          alTocar: () => alCambiarFiltros(
-            filtros.copiarCon(
-              cultivo: () =>
-                  filtros.cultivo == c.nombreCatalogo ? null : c.nombreCatalogo,
-            ),
-          ),
+          seleccionado: c.esDe(filtros),
+          alTocar: () => alCambiarFiltros(c.alternar(filtros)),
         ),
+      ],
       ChipCompactoCampo.filtro(
         etiqueta: l10n.proveedorNegociacionVenceHoy,
         seleccionado: soloHoy,

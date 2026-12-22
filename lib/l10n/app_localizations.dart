@@ -9551,6 +9551,12 @@ abstract class AppLocalizations {
   /// **'Tu disponibilidad: {estado}. Toca para cambiarla'**
   String operadorMercadoDisponibilidad(String estado);
 
+  /// Pastilla de la tarjeta de una solicitud del mercado del operador con la disposición de los lotes (Continuos, Separados o Distantes).
+  ///
+  /// In es, this message translates to:
+  /// **'Lotes: {disposicion}'**
+  String operadorMercadoTarjetaLotes(String disposicion);
+
   /// No description provided for @operadorMercadoTarjetaDato.
   ///
   /// In es, this message translates to:

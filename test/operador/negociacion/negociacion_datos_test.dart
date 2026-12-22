@@ -329,6 +329,41 @@ void main() {
       expect(const FiltrosMapa(urgente: true).hayFiltros, isTrue);
     });
 
+    test('«Potrero» viaja como categoria_cultivo=pastura, sin cultivo; '
+        'Soya y Maíz, como cultivo', () {
+      final potrero = CultivoFiltro.potrero.alternar(const FiltrosMapa());
+      final q = MapeoNegociacion.consulta(potrero);
+      expect(q['categoria_cultivo'], 'pastura');
+      expect(q.containsKey('cultivo'), isFalse);
+      expect(potrero.hayFiltros, isTrue);
+      expect(CultivoFiltro.potrero.esDe(potrero), isTrue);
+
+      // Elegir Soya quita Potrero; volver a tocarlo quita el filtro.
+      final soya = CultivoFiltro.soya.alternar(potrero);
+      expect(MapeoNegociacion.consulta(soya)['cultivo'], 'Soya');
+      expect(
+        MapeoNegociacion.consulta(soya).containsKey('categoria_cultivo'),
+        isFalse,
+      );
+      expect(CultivoFiltro.soya.alternar(soya).hayFiltros, isFalse);
+    });
+
+    test(
+      'la lista trae la categoría del cultivo y la disposición de los lotes',
+      () {
+        final s = MapeoNegociacion.solicitud({
+          'id': 5,
+          'hectareas_solicitadas': '40.0000',
+          'precio_ha_propuesto': '121.0000',
+          'cultivo': 'Pasto',
+          'categoria_cultivo': 'pastura',
+          'disposicion_lotes': 'separados',
+        });
+        expect(s.categoriaCultivo, 'pastura');
+        expect(s.disposicionLotes, 'separados');
+      },
+    );
+
     test('la consulta del mapa envía solo los filtros que se pusieron', () {
       final q = MapeoNegociacion.consulta(
         FiltrosMapa(

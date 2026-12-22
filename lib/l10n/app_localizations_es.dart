@@ -5926,6 +5926,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String operadorMercadoTarjetaLotes(String disposicion) {
+    return 'Lotes: $disposicion';
+  }
+
+  @override
   String operadorMercadoTarjetaDato(String hectareas, String precio) {
     return '$hectareas · $precio/ha';
   }
