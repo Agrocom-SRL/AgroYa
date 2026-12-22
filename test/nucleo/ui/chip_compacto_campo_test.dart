@@ -258,7 +258,7 @@ void main() {
       await tester.tap(find.text('Urgente'), warnIfMissed: false);
       expect(
         tester.getSemantics(find.byType(ChipCompactoCampo)),
-        containsSemantics(
+        isSemantics(
           label: 'Urgente',
           isButton: true,
           isEnabled: false,
