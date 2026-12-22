@@ -12,7 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Notificador implements NotificadorLocal {
-  final mostradas = <({CategoriaAviso? categoria, bool silencioso})>[];
+  final mostradas =
+      <({CategoriaAviso? categoria, bool silencioso, bool vibrar})>[];
 
   @override
   Future<bool> pedirPermiso() async => true;
@@ -26,7 +27,12 @@ class _Notificador implements NotificadorLocal {
     CategoriaAviso? categoria,
     String? carga,
     bool silencioso = false,
-  }) async => mostradas.add((categoria: categoria, silencioso: silencioso));
+    bool vibrar = true,
+  }) async => mostradas.add((
+    categoria: categoria,
+    silencioso: silencioso,
+    vibrar: vibrar,
+  ));
 }
 
 class _Sonido implements SonidoDeAviso {
@@ -34,6 +40,35 @@ class _Sonido implements SonidoDeAviso {
 
   @override
   Future<void> sonarMensaje() async => veces++;
+}
+
+/// Un servidor que se puede apagar y encender, con el registro de lo que
+/// recibió.
+class _ServidorIntermitente implements PreferenciasDeAppRepositorio {
+  _ServidorIntermitente(this.canales);
+
+  CanalesDelAviso canales;
+  bool conRed = false;
+  final recibidos = <CanalesDelAviso>[];
+
+  @override
+  Future<CanalesDelAviso?> leerCanales() async {
+    if (!conRed) throw StateError('sin red');
+    return canales;
+  }
+
+  @override
+  Future<void> guardarCanales(CanalesDelAviso nuevos) async {
+    if (!conRed) throw StateError('sin red');
+    recibidos.add(nuevos);
+    canales = nuevos;
+  }
+
+  @override
+  Future<Never> leerTema() async => throw StateError('sin red');
+
+  @override
+  Future<void> guardarTema(Object? tema) async => throw StateError('sin red');
 }
 
 class _ServidorSinRed implements PreferenciasDeAppRepositorio {
@@ -157,6 +192,32 @@ void main() {
       );
     });
 
+    test('la elección sin red no la pisa el servidor: se envía al volver la '
+        'red', () async {
+      final servidor = _ServidorIntermitente(const CanalesDelAviso());
+      final local = CanalesDelAvisoMemoria();
+      final cuenta = CanalesDelAvisoDeCuenta(local: local, servidor: servidor);
+      await cuenta.elegir(const CanalesDelAviso(sonido: false));
+      expect(local.porEnviar, isTrue);
+      // Sigue sin red: vale la copia local, todavía pendiente.
+      expect(await cuenta.sincronizar(), const CanalesDelAviso(sonido: false));
+      expect(local.porEnviar, isTrue);
+      // Vuelve la red: primero el PUT pendiente, después la lectura.
+      servidor.conRed = true;
+      expect(await cuenta.sincronizar(), const CanalesDelAviso(sonido: false));
+      expect(servidor.recibidos, [const CanalesDelAviso(sonido: false)]);
+      expect(local.porEnviar, isFalse);
+    });
+
+    test('la marca de pendiente persiste en el teléfono', () async {
+      final local = CanalesDelAvisoLocal();
+      expect(await local.pendiente(), isFalse);
+      await local.marcarPendiente(true);
+      expect(await CanalesDelAvisoLocal().pendiente(), isTrue);
+      await local.marcarPendiente(false);
+      expect(await local.pendiente(), isFalse);
+    });
+
     test('elegir guarda en el teléfono y en el servidor', () async {
       final servidor = PreferenciasDeAppMemoria();
       final cuenta = CanalesDelAvisoDeCuenta(
@@ -165,6 +226,7 @@ void main() {
       );
       await cuenta.elegir(const CanalesDelAviso(sonido: false));
       expect(servidor.canales, const CanalesDelAviso(sonido: false));
+      expect(await cuenta.local.pendiente(), isFalse);
     });
   });
 
@@ -241,6 +303,24 @@ void main() {
         (CategoriaAviso.ofertasRecibidas, true),
         (CategoriaAviso.nuevasSolicitudes, false),
       ]);
+    });
+
+    test('sin vibración la notificación no vibra, salvo la alarma', () async {
+      final n = await presentar(const CanalesDelAviso(vibracion: false), [
+        _aviso(1, 'oferta_recibida'),
+        _aviso(2, 'nueva_solicitud_abierta'),
+      ]);
+      expect(n.mostradas.map((m) => (m.categoria, m.silencioso, m.vibrar)), [
+        (CategoriaAviso.ofertasRecibidas, false, false),
+        (CategoriaAviso.nuevasSolicitudes, false, true),
+      ]);
+    });
+
+    test('con vibración, vibra', () async {
+      final n = await presentar(const CanalesDelAviso(), [
+        _aviso(1, 'oferta_recibida'),
+      ]);
+      expect(n.mostradas.single.vibrar, isTrue);
     });
 
     test('el sonido del chat respeta el sonido de la cuenta', () async {

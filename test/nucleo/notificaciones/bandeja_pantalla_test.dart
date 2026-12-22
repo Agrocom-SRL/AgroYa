@@ -1,5 +1,8 @@
 import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/cliente/acceso/presentation/contenido_acceso_cliente.dart';
+import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/operador/acceso/presentation/contenido_acceso_operador.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
@@ -264,6 +267,32 @@ void main() {
       );
     });
   });
+
+  for (final (nombre, configuracion, conAlarma) in [
+    ('cliente', configuracionCliente, false),
+    ('operador', configuracionOperador, true),
+  ]) {
+    testWidgets('el $nombre ${conAlarma ? 'sí' : 'no'} lee la frase de la '
+        'alarma de solicitudes nuevas', (tester) async {
+      _pantallaAmplia(tester);
+      await tester.pumpWidget(
+        RepositoryProvider<ConfiguracionDeApp>.value(
+          value: configuracion,
+          child: _app(
+            CanalesPantalla(
+              store: PreferenciasCanalesMemoria(),
+              copiaCanalesDelAviso: CanalesDelAvisoMemoria(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('La alarma de solicitudes nuevas'),
+        conAlarma ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   testWidgets('apagar el sonido de la cuenta lo guarda en la copia local', (
     tester,

@@ -5658,7 +5658,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalesIntro =>
-      'Elige si tus avisos suenan y vibran, y qué notificaciones se muestran en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.';
+      'Elige si tus notificaciones suenan y vibran, y cuáles se muestran en este teléfono. Lo que se te avisa y el horario de silencio los decide el servidor con tus preferencias.';
 
   @override
   String get avisosCanalSeguridadSiempre =>
@@ -5672,6 +5672,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosSonidoDetalle =>
+      'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos.';
+
+  @override
+  String get avisosSonidoDetalleOperador =>
       'Ofertas, rescisiones y mensajes suenan al llegar. Vale para tu cuenta en todos tus teléfonos. La alarma de solicitudes nuevas sigue sonando siempre.';
 
   @override
@@ -5679,7 +5683,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosVibracionDetalle =>
-      'Los avisos vibran al llegar. Vale para tu cuenta en todos tus teléfonos.';
+      'Las notificaciones vibran al llegar. Vale para tu cuenta en todos tus teléfonos.';
 
   @override
   String get avisosCanalSilenciado => 'Silenciado';

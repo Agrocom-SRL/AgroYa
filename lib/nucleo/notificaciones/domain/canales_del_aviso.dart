@@ -52,23 +52,36 @@ class CanalesDelAviso {
   int get hashCode => Object.hash(sonido, vibracion);
 }
 
-/// La copia en el teléfono de los canales de la cuenta.
+/// La copia en el teléfono de los canales de la cuenta, con la marca de
+/// una elección que todavía no llegó al servidor (se eligió sin red).
 abstract interface class CanalesDelAvisoStore {
   Future<CanalesDelAviso> leer();
 
   Future<void> guardar(CanalesDelAviso canales);
+
+  /// ¿La copia es una elección que el servidor todavía no recibió?
+  Future<bool> pendiente();
+
+  Future<void> marcarPendiente(bool pendiente);
 }
 
 class CanalesDelAvisoMemoria implements CanalesDelAvisoStore {
   CanalesDelAvisoMemoria([this.valor = const CanalesDelAviso()]);
 
   CanalesDelAviso valor;
+  bool porEnviar = false;
 
   @override
   Future<CanalesDelAviso> leer() async => valor;
 
   @override
   Future<void> guardar(CanalesDelAviso canales) async => valor = canales;
+
+  @override
+  Future<bool> pendiente() async => porEnviar;
+
+  @override
+  Future<void> marcarPendiente(bool pendiente) async => porEnviar = pendiente;
 }
 
 /// Los canales de la cuenta con su copia local, como el tema
@@ -81,10 +94,13 @@ class CanalesDelAvisoDeCuenta {
   final PreferenciasDeAppRepositorio? servidor;
 
   /// Lo que dice el servidor, guardado también en el teléfono. Sin red (o
-  /// sin servidor), la copia local.
+  /// sin servidor), la copia local. Si en el teléfono quedó una elección sin
+  /// enviar, primero la manda: si no llega, vale la copia local y el
+  /// servidor no la pisa.
   Future<CanalesDelAviso> sincronizar() async {
     final s = servidor;
     if (s != null) {
+      if (!await _enviarPendiente(s)) return local.leer();
       try {
         final remotos = await s.leerCanales();
         if (remotos != null) {
@@ -99,18 +115,34 @@ class CanalesDelAvisoDeCuenta {
   }
 
   /// Guarda la elección en el teléfono y, con sesión, en el servidor. Sin
-  /// red queda en este teléfono; el servidor la recibe en la próxima
-  /// elección (igual que el tema).
+  /// red queda en este teléfono marcada como pendiente; la próxima
+  /// [sincronizar] la manda antes de leer el servidor.
   Future<void> elegir(CanalesDelAviso canales) async {
     try {
       await local.guardar(canales);
+      if (servidor != null) await local.marcarPendiente(true);
     } on Object {
       // Sin copia local, el servidor sigue siendo la fuente.
     }
+    final s = servidor;
+    if (s != null) await _enviarPendiente(s);
+  }
+
+  /// Manda la elección pendiente, si la hay. Devuelve si el servidor quedó
+  /// al día (no había nada pendiente o el PUT llegó).
+  Future<bool> _enviarPendiente(PreferenciasDeAppRepositorio s) async {
     try {
-      await servidor?.guardarCanales(canales);
+      if (!await local.pendiente()) return true;
     } on Object {
-      // Sin red queda en este teléfono.
+      return true;
+    }
+    try {
+      await s.guardarCanales(await local.leer());
+      await local.marcarPendiente(false);
+      return true;
+    } on Object {
+      // Sin red queda pendiente en este teléfono.
+      return false;
     }
   }
 }

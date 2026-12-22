@@ -52,6 +52,7 @@ class CanalesDelAvisoLocal implements CanalesDelAvisoStore {
   Future<SharedPreferences> get _preferencias =>
       _inyectadas ?? SharedPreferences.getInstance();
   static const clave = 'avisos_canales_de_cuenta';
+  static const clavePendiente = 'avisos_canales_de_cuenta_pendiente';
 
   @override
   Future<CanalesDelAviso> leer() async {
@@ -67,6 +68,20 @@ class CanalesDelAvisoLocal implements CanalesDelAvisoStore {
   @override
   Future<void> guardar(CanalesDelAviso canales) async {
     await (await _preferencias).setString(clave, jsonEncode(canales.aJson()));
+  }
+
+  @override
+  Future<bool> pendiente() async =>
+      (await _preferencias).getBool(clavePendiente) ?? false;
+
+  @override
+  Future<void> marcarPendiente(bool pendiente) async {
+    final p = await _preferencias;
+    if (pendiente) {
+      await p.setBool(clavePendiente, true);
+    } else {
+      await p.remove(clavePendiente);
+    }
   }
 }
 

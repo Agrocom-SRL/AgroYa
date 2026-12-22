@@ -1,3 +1,7 @@
+import 'package:agroya/nucleo/configuracion_de_app.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
+import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,8 +10,6 @@ import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/icono_burbuja_campo.dart';
 import '../../ui/componentes/pagina_perfil_campo.dart';
 import '../../ui/tokens_campo.dart';
-import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
-import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import '../data/almacenes_locales.dart';
 import '../domain/canal_aviso.dart';
 import '../domain/preferencias_canales.dart';
@@ -161,42 +163,14 @@ class _TarjetaCanal extends StatelessWidget {
         EspaciadoCampo.m,
         EspaciadoCampo.m,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              IconoBurbujaCampo(canal.icono),
-              const SizedBox(width: EspaciadoCampo.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      canal.nombre(l10n),
-                      style: EscalaPaginaCampo.tituloFila(context),
-                    ),
-                    Text(
-                      canal.descripcion(l10n),
-                      style: EscalaPaginaCampo.secundario(context),
-                    ),
-                  ],
-                ),
-              ),
-              Semantics(
-                label:
-                    '${canal.nombre(l10n)}: '
-                    '${preferencia.activo ? l10n.avisosCanalActivo : l10n.avisosCanalSilenciado}',
-                child: Switch(
-                  key: ValueKey('canal-${canal.codigo}'),
-                  value: preferencia.activo,
-                  onChanged: (v) =>
-                      cubit.cambiar(canal, preferencia.copiarCon(activo: v)),
-                ),
-              ),
-            ],
-          ),
-        ],
+      child: _FilaInterruptor(
+        claveInterruptor: ValueKey('canal-${canal.codigo}'),
+        icono: canal.icono,
+        titulo: canal.nombre(l10n),
+        detalle: canal.descripcion(l10n),
+        valor: preferencia.activo,
+        alCambiar: (v) =>
+            cubit.cambiar(canal, preferencia.copiarCon(activo: v)),
       ),
     );
   }
@@ -212,6 +186,8 @@ class _TarjetaCanalesDelAviso extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<CanalesCubit>();
+    final esOperador =
+        context.read<ConfiguracionDeApp?>()?.rol == RolApp.operador;
     return TarjetaPaginaCampo(
       padding: const EdgeInsets.fromLTRB(
         EspaciadoCampo.l,
@@ -226,7 +202,9 @@ class _TarjetaCanalesDelAviso extends StatelessWidget {
             claveInterruptor: const Key('canal-cuenta-sonido'),
             icono: Icons.volume_up_outlined,
             titulo: l10n.avisosSonidoTitulo,
-            detalle: l10n.avisosSonidoDetalle,
+            detalle: esOperador
+                ? l10n.avisosSonidoDetalleOperador
+                : l10n.avisosSonidoDetalle,
             valor: canales.sonido,
             alCambiar: (v) =>
                 cubit.cambiarCanalesDelAviso(canales.copiarCon(sonido: v)),

@@ -7,10 +7,12 @@ import 'dart:async';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
+import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
@@ -124,6 +126,8 @@ class _Notificador
           CanalAviso canal,
           CategoriaAviso? categoria,
           String? carga,
+          bool silencioso,
+          bool vibrar,
         })
       >[];
   final canceladas = <int>[];
@@ -152,12 +156,15 @@ class _Notificador
     CategoriaAviso? categoria,
     String? carga,
     bool silencioso = false,
+    bool vibrar = true,
   }) async => mostradas.add((
     id: id,
     titulo: titulo,
     canal: canal,
     categoria: categoria,
     carga: carga,
+    silencioso: silencioso,
+    vibrar: vibrar,
   ));
 
   @override
@@ -262,6 +269,49 @@ void main() {
         expect(destino2?.id, 2);
       },
     );
+
+    test('con el sonido y la vibración de la cuenta apagados la alarma sigue '
+        'sonando, vibrando y en pantalla completa (ADR 0068)', () async {
+      final c = AlertasEnVivoCubit(
+        cuenta: cuenta,
+        preferencias: avisos,
+        mercado: mercado,
+        bandeja: bandeja,
+        vistas: SolicitudesVistasMemoria(),
+        puente: puente,
+        presentador: PresentadorAvisos(
+          notificador: notificador,
+          preferencias: PreferenciasCanalesMemoria(),
+          presentados: AvisosPresentadosMemoria(),
+          canalesDelAviso: CanalesDelAvisoMemoria(
+            const CanalesDelAviso(sonido: false, vibracion: false),
+          ),
+        ),
+        notificador: notificador,
+        control: notificador,
+        sonido: sonido,
+      );
+      addTearDown(c.close);
+      mercado.lista = [_solicitud(1)];
+      await c.revisar();
+      mercado.lista = [_solicitud(1), _solicitud(2)];
+      await c.revisar();
+
+      expect(c.state.actual, isA<AlertaSolicitudes>());
+      final n = notificador.mostradas.single;
+      expect(n.categoria, CategoriaAviso.nuevasSolicitudes);
+      expect(n.silencioso, isFalse);
+      expect(n.vibrar, isTrue);
+      final d = DetallesDeAviso.android(
+        n.categoria!,
+        AppLocalizationsEs(),
+        silencioso: n.silencioso,
+        vibrar: n.vibrar,
+      );
+      expect(d.playSound, isTrue);
+      expect(d.enableVibration, isTrue);
+      expect(d.fullScreenIntent, isTrue);
+    });
 
     test(
       'con notificador el sonido es el de la alarma y no el tono corto',

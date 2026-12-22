@@ -79,6 +79,7 @@ class _NotificadorFalso implements NotificadorLocal {
     CategoriaAviso? categoria,
     String? carga,
     bool silencioso = false,
+    bool vibrar = true,
   }) async => mostradas.add((titulo, cuerpo));
 }
 

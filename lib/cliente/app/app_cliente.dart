@@ -1,7 +1,7 @@
-import 'package:agroya/nucleo/notificaciones/data/almacenes_locales.dart';
-import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'dart:async';
 
+import 'package:agroya/nucleo/notificaciones/data/almacenes_locales.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canales_del_aviso.dart';
 import 'package:flutter/material.dart';
 import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';

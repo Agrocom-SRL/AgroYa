@@ -61,11 +61,12 @@ class PresentadorAvisos {
   /// de `agroya-web`). Sin ella, suena como dice el canal.
   final CanalesDelAvisoStore? _canalesDelAviso;
 
-  Future<bool> _cuentaSilenciada() async {
+  /// Los canales de la cuenta; sin copia legible, los dos encendidos.
+  Future<CanalesDelAviso> _canales() async {
     try {
-      return !((await _canalesDelAviso?.leer())?.sonido ?? true);
+      return (await _canalesDelAviso?.leer()) ?? const CanalesDelAviso();
     } on Object {
-      return false;
+      return const CanalesDelAviso();
     }
   }
 
@@ -115,7 +116,8 @@ class PresentadorAvisos {
           a,
     ];
     if (nuevos.isEmpty) return const [];
-    final muda = await _cuentaSilenciada();
+    final canales = await _canales();
+    final muda = !canales.sonido;
     final textos = AppLocalizationsEs();
     if (nuevos.length > maximoPorRevision) {
       await _notificador.mostrar(
@@ -124,6 +126,7 @@ class PresentadorAvisos {
         cuerpo: textos.avisosVariosNuevos(nuevos.length),
         canal: CanalAviso.cuenta,
         silencioso: muda,
+        vibrar: canales.vibracion,
       );
       return nuevos;
     }
@@ -141,6 +144,7 @@ class PresentadorAvisos {
         silencioso:
             (muda && !a.categoria.alarma) ||
             categoriasConSonidoPropio.contains(a.categoria),
+        vibrar: canales.vibracion || a.categoria.alarma,
         carga: a.destino.carga,
       );
     }
@@ -156,6 +160,8 @@ class PresentadorAvisos {
     final c = canal ?? CanalAviso.cuenta;
     final prefs = await _preferencias.leer();
     if (!prefs.permite(c)) return;
+    final canales = await _canales();
+    final alarma = categoria?.alarma ?? false;
     await _notificador.mostrar(
       id: aviso.hashCode & 0x7fffffff,
       titulo: aviso.titulo,
@@ -163,8 +169,9 @@ class PresentadorAvisos {
       canal: c,
       categoria: categoria,
       silencioso:
-          (await _cuentaSilenciada() && !(categoria?.alarma ?? false)) ||
+          (!canales.sonido && !alarma) ||
           (categoria != null && categoriasConSonidoPropio.contains(categoria)),
+      vibrar: canales.vibracion || alarma,
       carga: aviso.solicitudId == null
           ? null
           : 'solicitud:${aviso.solicitudId}',
