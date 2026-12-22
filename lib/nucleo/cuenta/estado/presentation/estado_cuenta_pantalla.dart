@@ -6,6 +6,8 @@ import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/contenido_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/nucleo/documentos/presentation/documentos_campo.dart'
+    show ladoTactilDocumentos;
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';

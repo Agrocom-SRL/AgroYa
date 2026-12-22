@@ -478,4 +478,43 @@ void main() {
       }
     });
   });
+
+  group('pin de ubicación', () {
+    test('cada paleta lleva el valor de tokens.json (locationPin)', () {
+      for (final p in [
+        PaletaCampo.claro,
+        PaletaCampo.claroCliente,
+        PaletaCampo.claroOperador,
+      ]) {
+        expect(p.pinUbicacion, const Color(0xFFD93025));
+      }
+      expect(PaletaCampo.oscuro.pinUbicacion, const Color(0xFFFF6B5E));
+    });
+
+    test('el pin se distingue de su contorno de superficie (3:1)', () {
+      for (final p in [
+        PaletaCampo.claro,
+        PaletaCampo.claroCliente,
+        PaletaCampo.claroOperador,
+        PaletaCampo.oscuro,
+      ]) {
+        expect(
+          ContrasteWcag.ratio(p.pinUbicacion, p.superficie),
+          greaterThanOrEqualTo(ContrasteWcag.aaComponente),
+        );
+      }
+    });
+
+    test('el pin no es el rojo de error ni el ámbar de los demás pines', () {
+      for (final p in [
+        PaletaCampo.claro,
+        PaletaCampo.claroCliente,
+        PaletaCampo.claroOperador,
+        PaletaCampo.oscuro,
+      ]) {
+        expect(p.pinUbicacion, isNot(p.ambar));
+        expect(p.pinUbicacion, isNot(p.rellenoError));
+      }
+    });
+  });
 }

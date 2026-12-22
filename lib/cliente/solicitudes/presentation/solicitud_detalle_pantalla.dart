@@ -507,9 +507,7 @@ class _Contenido extends StatelessWidget {
           mensaje: s.rescindida
               ? (s.rescindidaPor == RescindidaPor.cliente
                     ? l10n.seguimientoRescindidoPorTi(s.motivoRescision ?? '')
-                    : l10n.seguimientoRescindidoPorOperador(
-                        s.motivoRescision ?? '',
-                      ))
+                    : l10n.seguimientoRescindidoPorOperador)
               : s.motivoCancelacion == null || s.motivoCancelacion!.isEmpty
               ? l10n.solicitudesCancelasteEstaSolicitudPuedes
               : l10n.solicitudesCancelasteEstaSolicitudPuedes2(

@@ -20,7 +20,6 @@ Cambios sobre los originales: se les quitaron los metadatos y, en `no_encontrado
 | `vacio_mis_ofertas.svg` | Agreement | Operador: Mis ofertas vacía |
 | `vacio_servicios.svg` | Signing a contract | Operador: sin servicios |
 | `vacio_drones.svg` | Drone surveillance | Operador: sin drones |
-| `vacio_documentos.svg` | Documents | Operador: sin documentos |
 | `documento_selfie.svg` | Selfie | Pantalla de la selfie sin foto enviada, las dos apps |
 | `documento_cedula.svg` | ID Card | Pantalla de la cédula (anverso, reverso o documento de identidad) sin foto enviada, las dos apps |
 | `sin_resultados.svg` | Search | Filtro o búsqueda sin resultados, las dos apps |
