@@ -37,7 +37,10 @@ Object? _respuesta(String nombre) =>
 /// `LegalPendiente`): versiones y direcciones del propio YAML.
 const _sesionPendiente = {
   'legal_pendiente': {
-    'terminos': {'version': '2026-6', 'url': 'https://app.agroya.com.bo/terminos'},
+    'terminos': {
+      'version': '2026-6',
+      'url': 'https://app.agroya.com.bo/terminos',
+    },
     'privacidad': {
       'version': '2026-7',
       'url': 'https://app.agroya.com.bo/privacidad',
