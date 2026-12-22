@@ -5336,6 +5336,18 @@ abstract class AppLocalizations {
   /// **'Potrero'**
   String get operadorMercadoFiltroPotrero;
 
+  /// Estado vacío del mercado cuando los filtros rápidos lo dejan sin solicitudes; nombra los filtros activos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna solicitud con «{filtros}»'**
+  String operadorMercadoVacioConFiltro(String filtros);
+
+  /// No description provided for @operadorMercadoVerTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todas'**
+  String get operadorMercadoVerTodas;
+
   /// No description provided for @proveedorNegociacionAbierta.
   ///
   /// In es, this message translates to:

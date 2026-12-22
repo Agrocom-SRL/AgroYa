@@ -317,6 +317,18 @@ void main() {
       );
     });
 
+    test('«Urgente» viaja como urgente=1 y sin él no se envía', () {
+      expect(
+        MapeoNegociacion.consulta(const FiltrosMapa(urgente: true))['urgente'],
+        '1',
+      );
+      expect(
+        MapeoNegociacion.consulta(const FiltrosMapa()).containsKey('urgente'),
+        isFalse,
+      );
+      expect(const FiltrosMapa(urgente: true).hayFiltros, isTrue);
+    });
+
     test('la consulta del mapa envía solo los filtros que se pusieron', () {
       final q = MapeoNegociacion.consulta(
         FiltrosMapa(

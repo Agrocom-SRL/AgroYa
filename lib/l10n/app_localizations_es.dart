@@ -3240,6 +3240,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get operadorMercadoFiltroPotrero => 'Potrero';
 
   @override
+  String operadorMercadoVacioConFiltro(String filtros) {
+    return 'Ninguna solicitud con «$filtros»';
+  }
+
+  @override
+  String get operadorMercadoVerTodas => 'Ver todas';
+
+  @override
   String get proveedorNegociacionAbierta => 'Abierta';
 
   @override

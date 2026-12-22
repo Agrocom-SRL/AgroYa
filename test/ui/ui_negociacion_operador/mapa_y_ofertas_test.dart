@@ -638,10 +638,56 @@ void main() {
       expect(find.text('1 solicitud abierta'), findsOneWidget);
     });
 
-    testWidgets('«Urgente» deja solo las urgentes', (tester) async {
-      await abrir(tester);
+    testWidgets('«Urgente» lo filtra el servidor y el vacío lo nombra con '
+        '«Ver todas»', (tester) async {
+      final espia = _MercadoEspia();
+      await abrir(
+        tester,
+        envoltorios: [
+          (hijo) => RepositoryProvider<MercadoRepositorio>.value(
+            value: espia,
+            child: hijo,
+          ),
+        ],
+      );
       await tocarFiltro(tester, 'Urgente');
-      expect(find.text('Sin solicitudes abiertas'), findsOneWidget);
+      expect(MapeoNegociacion.consulta(espia.filtros.last)['urgente'], '1');
+      await verEnHoja(tester, find.text('Ninguna solicitud con «Urgente»'));
+      expect(find.text('Ninguna solicitud con «Urgente»'), findsOneWidget);
+      await verEnHoja(tester, find.text('Ver todas'));
+      await tester.tap(find.text('Ver todas'));
+      await esperar(tester);
+      expect(espia.filtros.last.urgente, isFalse);
+      expect(
+        MapeoNegociacion.consulta(espia.filtros.last).containsKey('urgente'),
+        isFalse,
+      );
+    });
+
+    testWidgets('los tramos de hectáreas no se pisan: -100, de 100 a 200 y '
+        'más de 200', (tester) async {
+      final espia = _MercadoEspia();
+      await abrir(
+        tester,
+        envoltorios: [
+          (hijo) => RepositoryProvider<MercadoRepositorio>.value(
+            value: espia,
+            child: hijo,
+          ),
+        ],
+      );
+      Map<String, dynamic> enviado() =>
+          MapeoNegociacion.consulta(espia.filtros.last)..remove('orden');
+
+      await tocarFiltro(tester, '-100 ha');
+      expect(enviado(), {'hectareas_max': '100'});
+      await tocarFiltro(tester, '-200 ha');
+      expect(enviado(), {'hectareas_min': '100.0001', 'hectareas_max': '200'});
+      await tocarFiltro(tester, '+200 ha');
+      expect(enviado(), {'hectareas_min': '200.0001'});
+      // Tocar el tramo activo lo quita.
+      await tocarFiltro(tester, '+200 ha');
+      expect(enviado(), isEmpty);
     });
 
     testWidgets('«Vence hoy» deja solo lo que vence hoy', (tester) async {
@@ -674,9 +720,13 @@ void main() {
       await tester.pump();
       await tester.tap(chip('Chaco'));
       await esperar(tester);
-      await verEnHoja(tester, find.text('Ninguna solicitud con estos filtros'));
-      expect(find.text('Ninguna solicitud con estos filtros'), findsOneWidget);
+      // El vacío nombra el filtro que lo deja sin solicitudes y ofrece
+      // «Ver todas» para salir de él.
+      await verEnHoja(tester, find.text('Ninguna solicitud con «Chaco»'));
+      expect(find.text('Ninguna solicitud con «Chaco»'), findsOneWidget);
       await golden(tester, 'mapa_vacio_360x640_x1');
+      await verEnHoja(tester, find.text('Ver todas'));
+      expect(find.text('Ver todas'), findsOneWidget);
     });
 
     testWidgets('sin ninguna solicitud abierta, el vacío lleva la foto del '
@@ -1271,6 +1321,25 @@ void main() {
       );
     });
   });
+}
+
+/// Registra los filtros con que se consulta y no devuelve nada.
+class _MercadoEspia implements MercadoRepositorio {
+  final filtros = <FiltrosMapa>[];
+
+  @override
+  Future<PaginaSolicitudes> solicitudes(
+    FiltrosMapa filtros, {
+    String? cursor,
+    double? lat,
+    double? lon,
+  }) async {
+    this.filtros.add(filtros);
+    return const PaginaSolicitudes(solicitudes: []);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Un mercado sin ninguna solicitud abierta.
