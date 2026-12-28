@@ -561,6 +561,27 @@ void main() {
       );
     });
 
+    testWidgets('sin zona conocida, guardar dice qué falta y se completa a '
+        'mano', (tester) async {
+      final repo = PropiedadesControladas();
+      await _abrir(tester, repo);
+      await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
+      await tester.enterText(_texto('propiedad-hectareas'), '420');
+      await tester.pumpAndSettle();
+      await _cambiarPunto(tester, _oceano);
+      await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.guardadas, isEmpty);
+      expect(find.text('Elige el departamento.'), findsOneWidget);
+      await elegirUbicacionPropiedad(tester);
+      await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+      await tester.pumpAndSettle();
+      final lote = repo.guardadas.single.lote;
+      expect(lote.lugar.departamentoCodigo, '07');
+      expect(lote.lugar.provinciaCodigo, '0711');
+      expect(lote.poligono, [_oceano]);
+    });
+
     testWidgets('la hoja de provincias solo trae las del departamento y '
         'cambiar de departamento la limpia', (tester) async {
       final repo = PropiedadesControladas();
