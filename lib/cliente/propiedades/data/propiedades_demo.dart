@@ -7,8 +7,7 @@ import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
 
 /// Propiedades en memoria (`MODO_DEMO` y pruebas). Lee los lotes de [_lotes]
-/// (los de la demo) y les agrega lo que `Terreno` trae en la API: la
-/// limpieza del terreno y cómo se llega. Lo que se guarda vive
+/// (los de la demo) y les agrega cómo se llega. Lo que se guarda vive
 /// mientras la app está abierta; con [almacen] entra además a los lotes de la
 /// demo, así la propiedad nueva aparece al publicar una solicitud. Como
 /// `POST /api/terrenos`, guardar dos veces con la misma clave de
@@ -25,12 +24,6 @@ class PropiedadesDemo implements PropiedadesRepositorio {
   /// Estado compartido de la demo: su `sinRed` simula la falta de red.
   final AlmacenDemoCliente? almacen;
   final Duration latencia;
-
-  /// Estado del terreno de los lotes de `DatosDemo`.
-  static const _terrenosDemo = {
-    'lote-trigo': TipoTerreno.muchosObstaculos,
-    'lote-soya-norte': TipoTerreno.algunosObstaculos,
-  };
 
   final _nuevas = <Lote>[];
 
@@ -95,6 +88,7 @@ class PropiedadesDemo implements PropiedadesRepositorio {
       poligono: [datos.lote.centro],
       fotos: actual.lote.fotos,
       lugar: datos.lote.lugar,
+      limpieza: datos.lote.limpieza,
     );
     _editados[id] = lote;
     _declarado[id] = datos;
@@ -107,14 +101,7 @@ class PropiedadesDemo implements PropiedadesRepositorio {
   Propiedad _propiedad(Lote lote) {
     lote = _editados[lote.id] ?? lote;
     final declarado = _declarado[lote.id];
-    return Propiedad(
-      lote: lote,
-      terreno:
-          declarado?.tipoTerreno ??
-          _terrenosDemo[lote.id] ??
-          TipoTerreno.limpio,
-      accesos: declarado?.accesos,
-    );
+    return Propiedad(lote: lote, accesos: declarado?.accesos);
   }
 
   @override

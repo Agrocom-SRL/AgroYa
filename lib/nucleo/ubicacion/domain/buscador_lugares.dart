@@ -1,3 +1,4 @@
+import '../../marketplace/dominio/geo.dart';
 import 'lugar.dart';
 
 /// Busca lugares de Bolivia por nombre para ubicar el mapa. No usa la red
@@ -32,6 +33,42 @@ class IndiceLugares {
   static const int minimoCaracteres = 2;
 
   int get cantidad => _entradas.length;
+
+  /// Más lejos que esto de todo municipio, el punto no está en Bolivia.
+  static const double _alcanceKm = 200;
+
+  /// Cuánto más cerca tiene que estar otro departamento para ganarle al
+  /// preferido.
+  static const double _margenPreferido = 1.25;
+
+  /// Los municipios del índice, por orden alfabético.
+  late final List<Lugar> municipios = List.unmodifiable(
+    [
+      for (final e in _entradas)
+        if (e.lugar.tipo == TipoLugar.municipio) e.lugar,
+    ]..sort(
+      (a, b) => normalizarTexto(a.nombre).compareTo(normalizarTexto(b.nombre)),
+    ),
+  );
+
+  /// El municipio cuyo centro queda más cerca de [punto], sin red; `null` si
+  /// todos quedan lejos. No es el municipio que lo contiene: el índice solo
+  /// trae centros. Por eso, cerca de un límite, un municipio del
+  /// [departamentoPreferido] gana aunque el de otro departamento esté apenas
+  /// más cerca.
+  Lugar? municipioMasCercano(GeoPunto punto, {String? departamentoPreferido}) {
+    Lugar? cercano, preferido;
+    var km = double.infinity, kmPreferido = double.infinity;
+    for (final m in municipios) {
+      final d = distanciaKm(punto, m.punto);
+      if (d < km) (cercano, km) = (m, d);
+      if (m.departamento == departamentoPreferido && d < kmPreferido) {
+        (preferido, kmPreferido) = (m, d);
+      }
+    }
+    if (km > _alcanceKm) return null;
+    return kmPreferido <= km * _margenPreferido ? preferido : cercano;
+  }
 
   static const _rangoTipo = {
     TipoLugar.provincia: 0,

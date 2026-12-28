@@ -3,7 +3,7 @@ import 'package:decimal/decimal.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
+import 'package:agroya/nucleo/entorno/url_servidor.dart';
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 
@@ -121,7 +121,7 @@ abstract final class MapeoNegociacion {
       justificacionPrecio: j['justificacion_precio'] as String?,
       diasRestantes: (j['dias_restantes'] as num?)?.toInt(),
       fotoPortadaUrl: switch (_texto(j['foto_portada_url'])) {
-        final url? => ImagenTerreno.resolver(url),
+        final url? => resolverUrlServidor(url),
         null => null,
       },
     );

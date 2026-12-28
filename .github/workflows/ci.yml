@@ -4,6 +4,9 @@ name: CI
 #   - pull_request a develop/master. El push a esas ramas no repite el CI:
 #     los cambios llegan únicamente por PR, que ya pasó por este flujo.
 #     `labeled` permite que la etiqueta `full-ci` dispare la suite completa.
+#     Cualquier otra etiqueta (Dependabot pone varias al abrir el PR) es ruido:
+#     su corrida va a un grupo de concurrencia propio y omite todos los jobs,
+#     así no cancela ni repite la corrida principal del mismo SHA.
 #   - schedule: red de seguridad nocturna (suite completa sobre develop).
 #   - workflow_dispatch: suite completa a demanda; con `builds` en true
 #     habilita también los builds de Android e iOS (nunca corren solos).
@@ -24,8 +27,10 @@ on:
 permissions:
   contents: read
 
+# Una corrida nueva del mismo PR cancela la anterior. La de una etiqueta que no
+# es `full-ci` usa un grupo único (run_id) y no cancela nada.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}${{ (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name != 'full-ci') && format('-etiqueta-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 env:
@@ -52,6 +57,9 @@ env:
 jobs:
   detectar:
     name: detectar
+    # Omitido con una etiqueta ajena a `full-ci`; los jobs que dependen de este
+    # quedan omitidos con él.
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name != 'full-ci') }}
     runs-on: ubuntu-latest
     outputs:
       exists: ${{ steps.check.outputs.exists }}
@@ -287,6 +295,7 @@ jobs:
   # no corre; un workflow llamado no puede pedir más permisos que su llamador.
   seguridad:
     name: seguridad
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name != 'full-ci') }}
     uses: ./.github/workflows/seguridad.yml
     permissions:
       contents: read
@@ -298,9 +307,14 @@ jobs:
   # anterior: falla si cualquier parte falla o si una parte que debía correr
   # no corrió (nunca queda en `skipped` cuando debió ejecutarse).
   flutter-tests:
-    name: flutter-tests
+    # El ruleset de develop y master exige `flutter-tests` y GitHub da por bueno un
+    # check requerido en `skipped`: con una etiqueta ajena el job omitido lleva
+    # otro nombre, para que no tape un `flutter-tests` en rojo del mismo SHA.
+    name: ${{ (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name != 'full-ci') && 'flutter-tests-omitido' || 'flutter-tests' }}
     needs: [detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, seguridad]
-    if: always()
+    # Solo queda `skipped` con una etiqueta ajena a `full-ci`; auto-merge.yml
+    # descarta además todo `skipped`, nunca lo cuenta como verde.
+    if: ${{ always() && !(github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name != 'full-ci') }}
     runs-on: ubuntu-latest
     steps:
       - name: Agregar resultados

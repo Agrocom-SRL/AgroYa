@@ -44,12 +44,16 @@ const _alta = Variante(ModoVisualCampo.claro, Size(412, 2400), 1);
 
 /// Chat sin ningún mensaje (ni siquiera el del sistema).
 class _ChatSinMensajes implements ChatRepositorio {
+  _ChatSinMensajes({this.soloLectura = false});
+
+  final bool soloLectura;
+
   @override
   Future<PaginaMensajes> mensajes(
     String solicitudId, {
     String? despues,
     String? antes,
-  }) async => const PaginaMensajes(mensajes: []);
+  }) async => PaginaMensajes(mensajes: const [], soloLectura: soloLectura);
 
   @override
   Future<void> marcarLeidos(String solicitudId, String cursor) async {}
@@ -1056,22 +1060,6 @@ void main() {
       expect(find.text('Trabajo adjudicado'), findsNothing);
     });
 
-    testWidgets('«Mensajes» va al lado del mapa y se apila si no cabe', (
-      tester,
-    ) async {
-      await abrir(tester, '4102');
-      final mapa = find.byKey(const ValueKey('abrir-en-google-maps'));
-      final mensajes = find.byKey(const ValueKey('trabajo-chat'));
-      expect(tester.getTopLeft(mensajes).dy, tester.getTopLeft(mapa).dy);
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      await asentar(tester);
-      expect(
-        tester.getTopLeft(mensajes).dy,
-        greaterThan(tester.getTopLeft(mapa).dy),
-      );
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('sin operador no hay «Mensajes»', (tester) async {
       await abrir(tester, '4101');
       expect(find.byKey(const ValueKey('trabajo-chat')), findsNothing);
@@ -1285,6 +1273,26 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'chat cerrado sin mensajes no invita a escribir ni a reclamar',
+      (tester) async {
+        await montar(
+          tester,
+          flavor: Flavor.cliente,
+          pantalla: ChatConOperadorPantalla(solicitudId: '4104'),
+          dependencias: dependenciasDePrueba(
+            almacenDePrueba(),
+            chat: _ChatSinMensajes(soloLectura: true),
+          ),
+        );
+        await asentar(tester);
+        expect(find.text('Este chat quedó sin mensajes'), findsOneWidget);
+        expect(find.textContaining('Escríbele al operador'), findsNothing);
+        expect(find.textContaining('reclama a soporte'), findsNothing);
+        expect(find.byKey(const ValueKey('chat-reclamar')), findsNothing);
+      },
+    );
 
     testWidgets('chat vacío orienta a escribir', (tester) async {
       final almacen = almacenDePrueba();

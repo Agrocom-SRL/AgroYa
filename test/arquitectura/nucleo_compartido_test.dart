@@ -18,8 +18,6 @@ import 'grafo_importaciones.dart';
 const _pendientesDeMover = <String>[
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',
-  'nucleo/ubicacion/domain/buscador_lugares.dart',
-  'nucleo/ubicacion/domain/lugar.dart',
   'nucleo/ubicacion/presentation/buscador_lugares_cubit.dart',
   'nucleo/ubicacion/presentation/buscador_lugares_mapa_campo.dart',
 ];

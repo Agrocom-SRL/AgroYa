@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../entorno/url_servidor.dart';
 import '../paleta_campo.dart';
 
 /// Imagen que viene del backend (fotos de avance, del dron, del perfil o del
@@ -17,15 +18,21 @@ class ImagenRedCampo extends StatelessWidget {
     this.alto,
     this.fit = BoxFit.cover,
     this.respaldo,
+    this.rutaRespaldo,
     super.key,
   });
 
-  /// `assets/…` o una URL.
+  /// `assets/…` o una URL. Las relativas del servidor (`/api/…`) se completan
+  /// aquí con la base de la API: quien la usa pasa lo que recibió.
   final String referencia;
   final double? ancho;
   final double? alto;
   final BoxFit fit;
   final Widget? respaldo;
+
+  /// `assets/…` que se muestra mientras carga y si la foto de red no llega
+  /// (por ejemplo, porque venció su URL firmada).
+  final String? rutaRespaldo;
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +45,16 @@ class ImagenRedCampo extends StatelessWidget {
         errorBuilder: (_, _, _) => _vacio(context),
       );
     }
+    final ruta = rutaRespaldo;
+    final respaldo =
+        this.respaldo ??
+        (ruta == null
+            ? null
+            : Image.asset(ruta, width: ancho, height: alto, fit: fit));
     return CachedNetworkImage(
-      imageUrl: referencia,
+      // Sin `cacheKey` propio: la clave es la URL completa, con su firma. Con
+      // la ruta sola, una foto cambiada seguiría mostrando la anterior.
+      imageUrl: resolverUrlServidor(referencia),
       width: ancho,
       height: alto,
       fit: fit,

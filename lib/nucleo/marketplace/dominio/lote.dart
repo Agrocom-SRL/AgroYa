@@ -48,6 +48,7 @@ class Lote {
     required this.poligono,
     this.fotos = const [],
     this.lugar = UbicacionTerreno.vacia,
+    this.limpieza,
   });
 
   final String id;
@@ -60,7 +61,14 @@ class Lote {
 
   /// Departamento, provincia, y municipio que declaró el cliente.
   final UbicacionTerreno lugar;
+
+  /// Cultivo que declaró una propiedad antigua, o vacío: hoy se elige en cada
+  /// solicitud y esto solo sirve de sugerencia inicial.
   final String cultivo;
+
+  /// Obstáculos que declaró una propiedad antigua (código `limpieza` del
+  /// contrato), también solo como sugerencia inicial.
+  final String? limpieza;
 
   /// Superficie declarada, decimal exacto (ADR 0002).
   final Decimal hectareas;

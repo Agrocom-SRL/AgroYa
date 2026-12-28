@@ -2,9 +2,11 @@ import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
-    show EstadoAprobacion;
+    show Dron, EstadoAprobacion, EstadoFotoDron, FotoDelDron;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../operador/dron/dobles_drones.dart';
 
 class _Repo implements EstadoCuentaRepositorio {
   EstadoCuenta valor = EstadoCuenta.sinDato;
@@ -194,14 +196,105 @@ void main() {
       expect(e.enRevisionPorLaOficina, isTrue);
     });
 
-    test('la aprobada no tiene requisitos aunque le falten documentos', () {
+    test('a la aprobada se le recuerda lo que falta sin retenerla', () {
       final e = mapearEstadoCuenta({
         'estado': 'aprobado',
         'documentos_faltantes': ['selfie'],
         'verificada_por_oficina': true,
       });
-      expect(e.requisitos, isEmpty);
+      expect(e.requisitos, ['selfie']);
+      expect(e.conAviso, isTrue);
       expect(e.faltaAlgoParaOperar, isFalse);
+    });
+
+    test('las fotos del dron son un aviso: no retienen (ADR 0063)', () {
+      for (final estado in ['pendiente', 'aprobado']) {
+        final e = mapearEstadoCuenta({
+          'estado': estado,
+          'siguiente_paso': 'subir_fotos_dron',
+          'documentos_por_subir': <String>[],
+        });
+        expect(e.requisitos, isEmpty);
+        expect(e.faltanFotosDelDron, isTrue);
+        expect(e.faltaAlgoParaOperar, isFalse);
+      }
+    });
+
+    test('sin dron registrado sí falta algo; esperar su revisión, no', () {
+      EstadoCuenta con(String paso) => mapearEstadoCuenta({
+        'estado': 'pendiente',
+        'siguiente_paso': paso,
+        'documentos_por_subir': <String>[],
+      });
+      expect(con('registrar_dron').faltaAlgoParaOperar, isTrue);
+      expect(con('esperar_revision_dron').faltaAlgoParaOperar, isFalse);
+      expect(con('esperar_revision_dron').requisitos, isEmpty);
+    });
+
+    test('faltan fotos solo si se pudieron leer y ninguna vale', () {
+      const rechazada = FotoDelDron(id: 1, estado: EstadoFotoDron.rechazada);
+      const enviada = FotoDelDron(id: 2, estado: EstadoFotoDron.enRevision);
+      bool faltan(Dron d) => EstadoCuenta(
+        siguientePaso: 'subir_fotos_dron',
+        drones: [d],
+      ).faltanFotosDelDron;
+      expect(faltan(dronDePrueba('1')), isTrue);
+      expect(faltan(dronDePrueba('1', fotos: const [rechazada])), isTrue);
+      expect(
+        faltan(dronDePrueba('1', fotos: const [rechazada, enviada])),
+        isFalse,
+      );
+      // El operador de una empresa no las puede leer ni subir.
+      expect(faltan(dronDePrueba('1', fotosLeidas: false)), isFalse);
+    });
+
+    test('el detalle separa lo rechazado, con su motivo, de lo no enviado', () {
+      final rechazos = mapearRechazos({
+        'documentos': [
+          {'tipo': 'selfie', 'estado': 'rechazado', 'motivo_rechazo': 'Oscura'},
+          // Una anterior del mismo tipo no manda.
+          {'tipo': 'selfie', 'estado': 'aprobado'},
+          {'tipo': 'cedula_anverso', 'estado': 'en_revision'},
+          {'tipo': 'cedula_anverso', 'estado': 'rechazado'},
+        ],
+      });
+      expect(rechazos, {'selfie': 'Oscura'});
+      final e = const EstadoCuenta(
+        documentosPorSubir: ['selfie', 'cedula_reverso'],
+      ).conDetalle(rechazos: rechazos);
+      expect(e.rechazados, ['selfie']);
+      expect(e.sinEnviar, ['cedula_reverso']);
+      // Reenviada: deja de figurar como rechazada.
+      final despues = const EstadoCuenta(
+        documentosPorSubir: ['cedula_reverso'],
+      ).conDetalle(rechazos: rechazos);
+      expect(despues.rechazados, isEmpty);
+    });
+
+    test('completar: lee la verificación solo si falta algo por subir y '
+        'conserva lo que ya sabía si una lectura falla', () async {
+      var verificaciones = 0;
+      final repo = EstadoCuentaRed(
+        () async => {'datos': <String, dynamic>{}},
+        leerVerificacion: () async {
+          verificaciones++;
+          throw const SinConexion();
+        },
+        leerDrones: () async => [dronDePrueba('9')],
+      );
+      final listo = await repo.completar(
+        const EstadoCuenta(documentosPorSubir: []),
+      );
+      expect(verificaciones, 0);
+      expect(listo.drones!.single.id, '9');
+      final conRechazo = await repo.completar(
+        const EstadoCuenta(
+          documentosPorSubir: ['selfie'],
+          rechazos: {'selfie': 'Oscura'},
+        ),
+      );
+      expect(verificaciones, 1);
+      expect(conRechazo.rechazados, ['selfie']);
     });
 
     test(

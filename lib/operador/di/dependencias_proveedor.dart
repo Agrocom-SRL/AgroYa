@@ -171,6 +171,11 @@ class DependenciasProveedor {
       () => http.obtener('/api/cuenta/mis-datos'),
       leerPasos: () => http.obtener('/api/proveedores/mi'),
       leerPasosDelDron: () => http.obtener('/api/proveedores/mi'),
+      leerVerificacion: () async {
+        final v = (await http.obtener('/api/verificacion'))['verificacion'];
+        return v is Map ? v : null;
+      },
+      leerDrones: DronesRed(http).leer,
     ),
     datosPersonales: DatosPersonalesRed(http),
     soporte: SoporteRed(http),
@@ -301,7 +306,6 @@ class DependenciasProveedor {
 class DependenciasAccesoProveedor {
   const DependenciasAccesoProveedor({
     required this.acceso,
-    required this.registroDrones,
     this.sesionExpirada,
     this.nota,
   });
@@ -314,14 +318,12 @@ class DependenciasAccesoProveedor {
           onboardingVisto: conSesion,
           sesionIniciada: conSesion,
         ),
-        registroDrones: RegistroDronesDemo(),
         nota:
             'Modo demo: ingresa con cualquier celular y el código 000000. '
             'Los datos son ficticios.',
       );
 
   final AccesoOperador acceso;
-  final RegistroDronesRepositorio registroDrones;
 
   /// Avisa cuando el servidor revocó el token (`401`).
   final Stream<void>? sesionExpirada;

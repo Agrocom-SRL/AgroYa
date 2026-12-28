@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/auth/acceso/presentation/puerta_acceso.dart';
 import 'package:agroya/nucleo/auth/registro/presentation/registro_pantalla.dart';
@@ -25,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import 'ayudas.dart';
+import '../../operador/dron/dobles_drones.dart';
 
 class _AccesoFalso implements AccesoOperador {
   @override
@@ -74,14 +76,6 @@ class _AccesoFalso implements AccesoOperador {
 
   @override
   Future<void> cerrarSesion() async {}
-}
-
-class _DronesFalso implements RegistroDronesRepositorio {
-  @override
-  Future<int> registrarDron(DatosDron datos) async => 1;
-
-  @override
-  Future<void> subirFoto(int dronId, FotoDronLista foto) async {}
 }
 
 class _Imagenes implements SelectorImagen {
@@ -220,7 +214,7 @@ void main() {
       );
       await esperar(tester);
       expect(
-        find.text('Todavía no tienes un servicio adjudicado'),
+        find.text('Todavía no tienes un trabajo en marcha'),
         findsOneWidget,
       );
       await decodificarImagenes(tester);
@@ -341,9 +335,7 @@ void main() {
             RepositoryProvider<AccesoOperador>.value(
               value: acceso ?? _AccesoFalso(),
             ),
-            RepositoryProvider<RegistroDronesRepositorio>.value(
-              value: _DronesFalso(),
-            ),
+            RepositoryProvider<DronesRepositorio>.value(value: DronesFalso()),
             RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
           ],
           child: hijo,

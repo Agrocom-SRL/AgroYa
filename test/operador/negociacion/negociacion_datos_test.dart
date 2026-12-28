@@ -4,7 +4,7 @@
 
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
+import 'package:agroya/nucleo/entorno/url_servidor.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_red.dart';
@@ -104,9 +104,7 @@ void main() {
       });
       expect(
         s.fotoPortadaUrl,
-        ImagenTerreno.resolver(
-          '/api/terrenos/fotos/5/archivo?expires=1&firma=a',
-        ),
+        resolverUrlServidor('/api/terrenos/fotos/5/archivo?expires=1&firma=a'),
       );
       expect(s.fotoPortadaUrl, startsWith('http'));
       expect(

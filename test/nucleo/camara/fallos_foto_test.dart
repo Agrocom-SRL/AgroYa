@@ -11,11 +11,14 @@ import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/operador/dron/presentation/fotos_dron_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/alta_dron_cubit.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../marketplace/dobles_foto.dart';
+import '../../operador/dron/dobles_drones.dart';
 
 final _l10n = AppLocalizationsEs();
 
@@ -37,19 +40,6 @@ class _SelectorQueFalla implements SelectorImagen {
 class _CompresorQueFalla implements CompresorEvidencia {
   @override
   Future<Uint8List> comprimir(Uint8List bytes) async => throw StateError('x');
-}
-
-class _Drones implements RegistroDronesRepositorio {
-  _Drones({this.revienta = false});
-
-  final bool revienta;
-
-  @override
-  Future<int> registrarDron(DatosDron datos) async =>
-      revienta ? throw StateError('x') : 1;
-
-  @override
-  Future<void> subirFoto(int dronId, FotoDronLista foto) async {}
 }
 
 void main() {
@@ -83,25 +73,31 @@ void main() {
     });
   });
 
-  group('AltaDronCubit', () {
-    AltaDronCubit crear({
+  group('FotosDronCubit', () {
+    FotosDronCubit crear({
       SelectorImagen? selector,
       CompresorEvidencia? compresor,
-      bool dronRevienta = false,
-    }) => AltaDronCubit(
-      drones: _Drones(revienta: dronRevienta),
-      selector: selector ?? SelectorImagenFalso(),
-      compresor: compresor ?? CompresorFalso(),
-      l10n: _l10n,
+    }) => FotosDronCubit(
+      DronesFalso(),
+      PreparadorFoto(
+        selector ?? SelectorImagenFalso(),
+        compresor ?? CompresorFalso(),
+      ),
+      _l10n,
+      '1',
     );
 
-    test('permiso de cámara denegado: aviso y sin carga colgada', () async {
+    test('permiso de cámara denegado: lo avisa a la pantalla', () async {
       final c = crear(
         selector: _SelectorQueFalla(const PermisoCamaraDenegado()),
       );
-      await c.elegirFoto(deGaleria: false);
-      expect(c.state.fotoCargando, isFalse);
-      expect(c.state.fotoError, _l10n.fotoPermisoCamaraDenegado);
+      var denegada = false;
+      expect(
+        await c.elegir(OrigenFoto.camara, alDenegar: () => denegada = true),
+        isNull,
+      );
+      expect(denegada, isTrue);
+      expect(c.state.enCurso, isFalse);
       await c.close();
     });
 
@@ -111,39 +107,37 @@ void main() {
           FotoNoProcesable(PlatformException(code: 'boom')),
         ),
       );
-      await c.elegirFoto(deGaleria: false);
-      expect(c.state.fotoCargando, isFalse);
-      expect(c.state.fotoError, _l10n.fotoNoProcesable);
+      expect(await c.elegir(OrigenFoto.camara), isNull);
+      expect(c.state.aviso, _l10n.fotoNoProcesable);
       await c.close();
     });
 
     test('el compresor que revienta: aviso', () async {
       final c = crear(compresor: _CompresorQueFalla());
-      await c.elegirFoto(deGaleria: false);
-      expect(c.state.fotoCargando, isFalse);
-      expect(c.state.fotoError, _l10n.fotoNoProcesable);
+      expect(await c.elegir(OrigenFoto.camara), isNull);
+      expect(c.state.aviso, _l10n.fotoNoProcesable);
       await c.close();
     });
+  });
 
-    test(
-      'una excepción inesperada al guardar el dron libera el envío',
-      () async {
-        final c = crear(dronRevienta: true);
-        await c.guardarDron(
-          DatosDron(
-            marca: 'DJI',
-            modelo: 'Agras T40',
-            capacidadTanqueL: Decimal.fromInt(40),
-          ),
-        );
-        expect(c.state.enviando, isFalse);
-        expect(c.state.paso, PasoAltaDron.dron);
-        expect(
-          c.state.mensaje,
-          _l10n.proveedorAccesoPudimosCompletarRegistroIntenta,
-        );
-        await c.close();
-      },
+  test('una excepción inesperada al crear el dron libera el envío', () async {
+    final c = AltaDronCubit(
+      drones: DronesFalso()..falla = StateError('x'),
+      l10n: _l10n,
     );
+    await c.guardarDron(
+      DatosDron(
+        marca: 'DJI',
+        modelo: 'Agras T40',
+        capacidadTanqueL: Decimal.fromInt(40),
+      ),
+    );
+    expect(c.state.enviando, isFalse);
+    expect(c.state.paso, PasoAltaDron.dron);
+    expect(
+      c.state.mensaje,
+      _l10n.proveedorAccesoPudimosCompletarRegistroIntenta,
+    );
+    await c.close();
   });
 }

@@ -2,13 +2,17 @@
 // error y sin red; el avatar con iniciales de respaldo y los goldens.
 
 import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/foto_perfil_cubit.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/marketplace/ui/avatar_foto.dart';
+import 'package:agroya/nucleo/permisos/permiso_app.dart';
+import 'package:agroya/nucleo/permisos/permisos_servicio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -135,6 +139,24 @@ void main() {
       },
     );
 
+    test('sin acceso a la galería lo explica', () async {
+      final c = FotoPerfilCubit(
+        FotoPerfilDemo(),
+        preparadorDePrueba(
+          SelectorImagenImagePicker(
+            elegir: (_, _) async =>
+                throw PlatformException(code: 'photo_access_denied'),
+          ),
+        ),
+        AppLocalizationsEs(),
+        urlInicial: '',
+      );
+      await c.elegir(OrigenFoto.galeria);
+      expect(c.state.esError, isTrue);
+      expect(c.state.mensaje, contains('Sin acceso a tus fotos'));
+      expect(c.state.fase, FaseFotoPerfil.lista);
+    });
+
     test('un rechazo del servidor muestra su mensaje', () async {
       final c = _cubit(
         _Inestable(1, const OperacionRechazada('La foto no es una imagen.')),
@@ -225,6 +247,27 @@ void main() {
       await asentar(tester);
       expect(find.byKey(const Key('foto-perfil-reintentar')), findsNothing);
       expect(find.text('Cambiar foto'), findsOneWidget);
+    });
+
+    testWidgets('negar la cámara lo explica y no sube nada', (tester) async {
+      final anterior = PermisosServicio.instancia;
+      PermisosServicio.instancia = PermisosServicioFalso(
+        alSolicitar: EstadoPermiso.denegado,
+      );
+      addTearDown(() => PermisosServicio.instancia = anterior);
+      final selector = SelectorImagenFalso();
+      await montar(
+        tester,
+        _encabezado(),
+        repositorios: _repos(FotoPerfilDemo(), selector),
+      );
+      await tester.tap(find.byKey(const Key('foto-perfil-avatar')));
+      await asentar(tester);
+      await tester.tap(find.byKey(const Key('foto-perfil-camara')));
+      await asentar(tester);
+      expect(selector.llamadas, 0);
+      expect(find.textContaining('Sin la cámara'), findsOneWidget);
+      expect(find.byKey(const Key('foto-perfil-reintentar')), findsNothing);
     });
 
     testWidgets('quitar desde la hoja vuelve a las iniciales', (tester) async {

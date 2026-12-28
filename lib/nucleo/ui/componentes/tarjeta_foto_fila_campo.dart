@@ -22,6 +22,7 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
   const TarjetaFotoFilaCampo({
     required this.foto,
     required this.titulo,
+    this.fotoRespaldo,
     this.dato,
     this.nota,
     this.notaIcono,
@@ -35,6 +36,9 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
 
   /// `assets/…` o URL (decorativa).
   final String foto;
+
+  /// `assets/…` que reemplaza a [foto] si es de red y no llega.
+  final String? fotoRespaldo;
   final String titulo;
   final String? dato;
   final String? nota;
@@ -92,6 +96,7 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
                     dimension: ladoFoto,
                     child: ImagenRedCampo(
                       referencia: foto,
+                      rutaRespaldo: fotoRespaldo,
                       ancho: ladoFoto,
                       alto: ladoFoto,
                     ),

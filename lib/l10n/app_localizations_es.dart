@@ -281,20 +281,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get propiedadesAgregar => 'Agregar propiedad';
 
   @override
-  String propiedadesDetalle(String hectareas, String cultivo) {
-    return '$hectareas · $cultivo';
-  }
-
-  @override
-  String get propiedadesTerrenoLimpio => 'Terreno limpio';
-
-  @override
-  String get propiedadesTerrenoAlgunos => 'Algunos obstáculos';
-
-  @override
-  String get propiedadesTerrenoMuchos => 'Muchos obstáculos';
-
-  @override
   String propiedadesMapaAccesible(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
@@ -353,9 +339,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadFaltaHectareas => 'Escribe las hectáreas.';
 
   @override
-  String get nuevaPropiedadFaltaCultivo => 'Elige el cultivo, pasto o potrero.';
-
-  @override
   String get nuevaPropiedadSalirPregunta => '¿Salir sin guardar?';
 
   @override
@@ -401,16 +384,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe un número mayor que 0, por ejemplo 120 o 85,5.';
 
   @override
-  String get nuevaPropiedadCultivo => 'Cultivo, pasto o potrero';
-
-  @override
-  String get nuevaPropiedadCultivoElegir => 'Elige';
-
-  @override
-  String get nuevaPropiedadCultivoPregunta =>
-      '¿Qué tiene: cultivo, pasto o potrero?';
-
-  @override
   String get nuevaPropiedadDepartamento => 'Departamento';
 
   @override
@@ -442,7 +415,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadMunicipio => 'Municipio';
 
   @override
-  String get nuevaPropiedadMunicipioEjemplo => 'Cuatro Cañadas';
+  String get nuevaPropiedadMunicipioElegir => 'Elige';
+
+  @override
+  String get nuevaPropiedadMunicipioPregunta => '¿En qué municipio queda?';
+
+  @override
+  String get nuevaPropiedadUbicacionAyuda =>
+      'Los sugerimos según el punto del mapa. Cámbialos si no son los correctos.';
+
+  @override
+  String nuevaPropiedadSugerencia(String lugar) {
+    return 'El punto del mapa parece estar en $lugar. Dejamos lo que elegiste.';
+  }
+
+  @override
+  String get nuevaPropiedadUsarSugerencia => 'Usar la ubicación del mapa';
 
   @override
   String get nuevaPropiedadUbicacionCargando =>
@@ -454,22 +442,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadUbicacionReintentar => 'Reintentar';
-
-  @override
-  String get nuevaPropiedadTipoTerreno => 'Obstáculos en el terreno';
-
-  @override
-  String get nuevaPropiedadLimpio => 'Ninguno';
-
-  @override
-  String get nuevaPropiedadAlgunos => 'Algunos';
-
-  @override
-  String get nuevaPropiedadMuchos => 'Muchos';
-
-  @override
-  String get nuevaPropiedadTerrenoAyuda =>
-      'Árboles, postes o cables que el operador debe esquivar.';
 
   @override
   String get nuevaPropiedadComoLlegar => 'Cómo se llega';
@@ -873,12 +845,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escríbele al operador para coordinar el día de la visita y los accesos al lote.';
 
   @override
+  String get chatVacioCerradoTitulo => 'Este chat quedó sin mensajes';
+
+  @override
+  String get chatVacioCerradoDetalle =>
+      'Nadie escribió antes de que se cerrara.';
+
+  @override
   String get chatSinConexionAviso =>
       'Sin conexión. Los mensajes nuevos llegan cuando vuelva la señal.';
 
   @override
   String get chatCerradoAviso =>
       'Este chat quedó como historial: puedes leerlo, pero ya no escribir. Si algo salió mal, reclama a soporte; revisará esta conversación como prueba.';
+
+  @override
+  String get chatCerradoAvisoSinReclamo =>
+      'Este chat quedó como historial: ya no se puede escribir.';
 
   @override
   String get chatReclamarSoporte => 'Reclamar a soporte';
@@ -1350,59 +1333,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cultivosVacioDetalle =>
-      'Toca el botón + para asignarle un cultivo, pasto o potrero a una de tus propiedades.';
+      'Cuando publiques una solicitud, el cultivo que elijas aparecerá aquí.';
 
   @override
-  String cultivosPropiedades(int cantidad) {
+  String cultivosSolicitudes(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
       locale: localeName,
-      other: '$cantidad propiedades',
-      one: '1 propiedad',
+      other: '$cantidad solicitudes',
+      one: '1 solicitud',
     );
     return '$_temp0';
   }
 
   @override
-  String get cultivosAgregar => 'Agregar cultivo';
-
-  @override
-  String get cultivosAgregarTitulo => 'Agregar cultivo';
-
-  @override
-  String get cultivosEditarTitulo => 'Cambiar cultivo';
-
-  @override
-  String get cultivosElegirPropiedad => '¿En qué propiedad?';
-
-  @override
-  String get cultivosSinPropiedadesTitulo => 'Aún no tienes propiedades';
-
-  @override
-  String get cultivosSinPropiedadesDetalle =>
-      'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo, pasto o potrero.';
-
-  @override
-  String cultivosPropiedadSinCultivo(String hectareas) {
-    return '$hectareas · Sin cultivo';
-  }
-
-  @override
-  String cultivosPropiedadSeReemplaza(String cultivo) {
-    return 'Tiene $cultivo · se reemplazará';
-  }
-
-  @override
-  String get cultivosEtiquetaCultivo => 'Cultivo, pasto o potrero';
-
-  @override
-  String get cultivosMarcadorCultivo => 'Ej. Soya';
-
-  @override
-  String get cultivosAyudaCultivo => 'Elige uno de la lista o escribe el tuyo.';
-
-  @override
-  String get cultivosSugerencias => 'Sugerencias';
+  String get cultivosDetalleSolicitudes => 'Solicitudes con este cultivo';
 
   @override
   String get cultivosSeccionCultivos => 'Cultivos';
@@ -1411,47 +1356,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cultivosSeccionPasturas => 'Pastos y potreros';
 
   @override
-  String get cultivosGuardar => 'Guardar cultivo';
-
-  @override
-  String get cultivosGuardando => 'Guardando…';
-
-  @override
-  String get cultivosQuitar => 'Quitar cultivo';
-
-  @override
-  String get cultivosQuitarTitulo => '¿Quitar el cultivo?';
-
-  @override
-  String cultivosQuitarCuerpo(String propiedad) {
-    return '$propiedad quedará sin cultivo. Puedes asignarle otro cuando quieras.';
-  }
-
-  @override
-  String get cultivosQuitarConfirmar => 'Quitar';
-
-  @override
-  String get cultivosCancelar => 'Cancelar';
-
-  @override
-  String get cultivosErrorGuardar =>
-      'No pudimos guardar el cambio. Vuelve a intentarlo.';
-
-  @override
-  String get cultivosSinConexionGuardar =>
-      'Sin conexión. Revisa tu señal y vuelve a intentarlo.';
-
-  @override
-  String get cultivosDetallePropiedades => 'Propiedades con este cultivo';
-
-  @override
-  String cultivosCambiarDe(String propiedad) {
-    return 'Cambiar el cultivo de $propiedad';
-  }
-
-  @override
-  String cultivosDetalleResumen(String propiedades, String hectareas) {
-    return '$propiedades · $hectareas';
+  String cultivosDetalleResumen(String solicitudes, String hectareas) {
+    return '$solicitudes · $hectareas';
   }
 
   @override
@@ -1816,6 +1722,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarTerrenoMuchos => 'Muchos';
 
   @override
+  String get solicitarFaltaTerreno =>
+      'Elige si hay obstáculos: árboles, postes o cables que el operador debe esquivar.';
+
+  @override
   String get solicitarDisposicionLotes => 'Disposición de los lotes';
 
   @override
@@ -1997,6 +1907,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarCultivo => 'Cultivo, pasto o potrero';
 
   @override
+  String get solicitarFaltaCultivo =>
+      'Elige qué hay sembrado en el lote a fumigar.';
+
+  @override
   String get solicitarProducto => 'Productos';
 
   @override
@@ -2148,9 +2062,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuenta no fue aprobada. Revisa tu verificación de identidad para poder publicar solicitudes.';
 
   @override
-  String get inicioCuentaIrAPerfil => 'Ir a mi perfil';
-
-  @override
   String get cuentaEsperaTitulo => 'Tu cuenta está en espera';
 
   @override
@@ -2167,9 +2078,63 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String cuentaDocumentosFaltan(String documentos) {
-    return 'Te falta subir: $documentos.';
+  String get cuentaAvisoVerificar => 'Verificar identidad';
+
+  @override
+  String get cuentaAvisoFaltaTitulo => 'Falta completar tu cuenta';
+
+  @override
+  String get cuentaAvisoDronRechazadoTitulo => 'Hay un dron por corregir';
+
+  @override
+  String get cuentaAvisoDocumentosEnRevision =>
+      'Tus documentos están en revisión';
+
+  @override
+  String cuentaAvisoFaltaEnviar(String documentos) {
+    return 'Falta enviar: $documentos.';
   }
+
+  @override
+  String cuentaAvisoRechazado(String documento) {
+    return 'Rechazado: $documento.';
+  }
+
+  @override
+  String cuentaAvisoRechazadoMotivo(String documento, String motivo) {
+    return 'Rechazado: $documento. Motivo: $motivo';
+  }
+
+  @override
+  String cuentaAvisoEnRevision(String documentos) {
+    return 'En revisión: $documentos.';
+  }
+
+  @override
+  String get cuentaAvisoFaltaDron => 'Falta registrar tu dron.';
+
+  @override
+  String get cuentaAvisoQueSigueCliente =>
+      'Cuando envíes todos tus documentos, tu cuenta entrará en revisión. Al aprobarla podrás publicar solicitudes.';
+
+  @override
+  String get cuentaAvisoQueSigueOperador =>
+      'Cuando envíes todo, tu cuenta entrará en revisión. Al aprobarla podrás ofertar.';
+
+  @override
+  String get cuentaAvisoTodoEnviadoCliente =>
+      'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás publicar solicitudes.';
+
+  @override
+  String get cuentaAvisoTodoEnviadoOperador =>
+      'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás ofertar.';
+
+  @override
+  String get cuentaAvisoFotosDronTitulo => 'Falta subir fotos de tu dron';
+
+  @override
+  String get cuentaAvisoFotosDronDetalle =>
+      'Puedes seguir trabajando sin ellas, pero ayudan a que te elijan.';
 
   @override
   String get cuentaDocumentosSelfie => 'tu selfie';
@@ -2182,13 +2147,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaDocumentosIdentidad => 'tu documento de identidad';
-
-  @override
-  String get cuentaDocumentosSubir => 'Subir documentos';
-
-  @override
-  String get cuentaEsperaPublicarMotivo =>
-      'No puedes publicar mientras tu cuenta esté en espera. Sube tus documentos para seguir.';
 
   @override
   String get inicioCuentaSuspendida =>
@@ -2417,13 +2375,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get publicarMapaHojaAyuda => 'Toca una propiedad para elegirla.';
-
-  @override
-  String get publicarSugerenciaUrgente =>
-      '¿Es urgente? Márcalo para avisar más seguido a los operadores.';
-
-  @override
-  String get publicarMarcarUrgente => 'Marcar como urgente';
 
   @override
   String get publicarEsUrgente => 'Es urgente';
@@ -3131,7 +3082,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoFotosDronApoyo =>
-      'Sube al menos una foto de tu dron, la que quieras.';
+      'Sube las fotos que quieras. También puedes hacerlo después.';
 
   @override
   String get proveedorAccesoTelefono => 'Teléfono';
@@ -3157,10 +3108,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorAccesoCrearCuenta => 'Crear cuenta';
 
   @override
-  String get proveedorAccesoFaltaUnaFoto =>
-      'Sube al menos una foto de tu dron.';
-
-  @override
   String proveedorAccesoPaso(int paso, int total, String titulo) {
     return 'Paso $paso de $total, $titulo';
   }
@@ -3171,23 +3118,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorAccesoAdministradorLasRevisaAntes =>
-      'Un administrador las revisa antes de aprobar tu dron. Cada foto se comprime sola a menos de 300 KB.';
-
-  @override
-  String get proveedorAccesoLista => 'Lista';
-
-  @override
-  String get proveedorAccesoFalta => 'Falta';
-
-  @override
   String get proveedorAccesoTomarOtra => 'Tomar otra';
-
-  @override
-  String get proveedorAccesoCamara => 'Cámara';
-
-  @override
-  String get proveedorAccesoGaleria => 'Galería';
 
   @override
   String get proveedorAccesoQuitar => 'Quitar';
@@ -3801,7 +3732,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorEjecucionTodaviaTienesServicioAdjudicado =>
-      'Todavía no tienes un servicio adjudicado';
+      'Todavía no tienes un trabajo en marcha';
 
   @override
   String get proveedorEjecucionCuandoClienteElijaServicio =>
@@ -3938,10 +3869,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorAccesoPudimosAchicarEsaFoto =>
-      'No pudimos reducir el tamaño de esa foto. Prueba con otra o tómala de nuevo.';
-
-  @override
   String get proveedorAccesoSinConexionQueEscribiste =>
       'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal y seguimos donde quedó.';
 
@@ -4035,6 +3962,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorNegociacionHayConexionQueEscribiste =>
       'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo cuando tengas señal.';
+
+  @override
+  String proveedorDronFotosEnRevision(int n) {
+    return '$n en revisión';
+  }
+
+  @override
+  String proveedorDronFotosAprobadas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n aprobadas',
+      one: '1 aprobada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String proveedorDronFotosRechazadas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n rechazadas',
+      one: '1 rechazada',
+    );
+    return '$_temp0';
+  }
 
   @override
   String proveedorDronFotos(String detalle) {
@@ -4287,7 +4241,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaFaltanFotosDronDetalle =>
-      'Faltan. Tócalo para agregar las fotos.';
+      'Faltan. No te impide trabajar. Tócalo para subirlas.';
 
   @override
   String get cuentaReenviar => 'Volver a enviar a revisión';
@@ -6281,6 +6235,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin la cámara no podemos tomar la foto. Puedes elegir una de tu galería o intentarlo de nuevo cuando quieras.';
 
   @override
+  String get permisosDenegadoGaleria =>
+      'Sin acceso a tus fotos no podemos abrir la galería. Actívalo en los ajustes del teléfono o toma una foto con la cámara.';
+
+  @override
   String get permisosDenegadoUbicacion =>
       'Sin tu ubicación el mapa sigue funcionando, pero no se centra donde estás. Puedes intentarlo de nuevo cuando quieras.';
 
@@ -6874,16 +6832,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronFotosAyuda =>
-      'Sube al menos una foto de tu dron, la que quieras. Un administrador las revisa antes de aprobarlo.';
+      'Sube las fotos que quieras de tu dron. No son obligatorias para trabajar, pero ayudan a que te elijan.';
+
+  @override
+  String get proveedorDronFotosTrasRegistrar =>
+      'Primero registra tu dron. Después podrás subir sus fotos.';
+
+  @override
+  String get proveedorDronVerFotos => 'Fotos del dron';
+
+  @override
+  String get proveedorDronFotoInstrucciones =>
+      'Una foto de tu dron con buena luz, donde se vea completo.';
+
+  @override
+  String get proveedorDronFotoCambiar => 'Cambiar la foto';
+
+  @override
+  String get proveedorDronFotoTomar => 'Agregar la foto';
+
+  @override
+  String get proveedorDronFotoQuitar => 'Quitar la foto';
+
+  @override
+  String get proveedorDronFotoQuitarTitulo => '¿Quitar esta foto?';
+
+  @override
+  String get proveedorDronFotoQuitarDetalle =>
+      'Se borra de tu dron. Puedes subir otra cuando quieras.';
+
+  @override
+  String get proveedorDronFotoQuitarCancelar => 'Volver';
+
+  @override
+  String get proveedorDronFotoQuitando => 'Quitando la foto…';
+
+  @override
+  String get proveedorDronFotoAprobadaNota =>
+      'Esta foto está aprobada y ya no se cambia. Puedes agregar otras.';
+
+  @override
+  String get proveedorDronFotoErrorSubir =>
+      'No pudimos subir la foto. Vuelve a intentarlo.';
+
+  @override
+  String get proveedorDronFotoErrorQuitar =>
+      'No pudimos quitar la foto. Vuelve a intentarlo.';
+
+  @override
+  String get proveedorDronFotosErrorCarga =>
+      'No pudimos cargar las fotos de tu dron';
+
+  @override
+  String get proveedorDronFotosSoloTitular =>
+      'Solo el titular de la cuenta puede ver y subir las fotos de este dron. Pídele que las suba desde su app.';
 
   @override
   String proveedorDronFotoNumero(int numero) {
     return 'Foto $numero';
-  }
-
-  @override
-  String proveedorDronFotoNumeroDelDron(int numero) {
-    return 'Foto $numero del dron';
   }
 
   @override
@@ -6893,7 +6899,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorDronAgregarOtraFoto => 'Agregar otra foto';
 
   @override
-  String get proveedorDronEnviarRevision => 'Enviar a revisión';
+  String get proveedorDronRegistrar => 'Registrar dron';
 
   @override
   String get proveedorDronGuardarCambios => 'Guardar cambios';
@@ -6912,14 +6918,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos guardar tu dron. Vuelve a intentarlo.';
 
   @override
-  String get proveedorDronFaltaUnaFoto => 'Sube al menos una foto de tu dron.';
-
-  @override
   String get proveedorDronRegistradoTitulo => 'Dron en revisión';
 
   @override
   String get proveedorDronRegistradoDetalle =>
-      'Un administrador revisa tu dron y sus fotos. Cuando lo apruebe, podrás recibir ofertas con él.';
+      'Un administrador lo revisa. Mientras tanto, puedes subir sus fotos.';
 
   @override
   String get proveedorDronGuardadoTitulo => 'Cambios guardados';
@@ -7964,7 +7967,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registroOperadorGuardarDron => 'Guardar dron';
 
   @override
-  String get registroOperadorGuardarFotos => 'Guardar fotos';
+  String get registroOperadorTerminar => 'Terminar';
 
   @override
   String get avisosCategoriaNuevasSolicitudes => 'Solicitudes nuevas';
@@ -8375,7 +8378,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get moderacionBloquearExplicacion =>
-      'Se cierra este chat para los dos y dejan de verse sus solicitudes, ofertas y notificaciones. La otra parte no recibe ninguna notificación del bloqueo. Un servicio ya adjudicado sigue su curso.';
+      'Se cierra este chat para los dos y dejan de verse sus solicitudes, ofertas y notificaciones. La otra parte no recibe ninguna notificación del bloqueo. Un trabajo en marcha sigue su curso.';
 
   @override
   String get moderacionBloquearConfirmar => 'Bloquear';
@@ -8804,6 +8807,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaEnRevisionPublicar =>
       'Podrás publicar solicitudes cuando la oficina apruebe tu cuenta. Mientras tanto puedes ver tus propiedades y preparar lo que necesites.';
+
+  @override
+  String estadoCuentaRechazadoDetalle(String motivo) {
+    return 'Rechazado: $motivo. Tócalo para enviarlo de nuevo.';
+  }
+
+  @override
+  String get estadoCuentaRechazadoSinMotivo =>
+      'Rechazado. Tócalo para enviarlo de nuevo.';
+
+  @override
+  String get estadoCuentaTusDrones => 'Tus drones';
+
+  @override
+  String get estadoCuentaDronSinFotos => 'Falta subir sus fotos';
 
   @override
   String get estadoCuentaVer => 'Estado de tu cuenta';

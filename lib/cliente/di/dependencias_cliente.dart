@@ -103,9 +103,6 @@ import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_red.dart';
 import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
-import 'package:agroya/cliente/cultivos/data/cultivos_demo.dart';
-import 'package:agroya/cliente/cultivos/data/cultivos_red.dart';
-import 'package:agroya/cliente/cultivos/domain/cultivos_repositorio.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_demo.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
@@ -164,7 +161,6 @@ class DependenciasCliente {
     this.notaAcceso,
     this.sesionExpirada,
     PropiedadesRepositorio? propiedades,
-    CultivosRepositorio? cultivos,
     ConectividadServicio? conectividad,
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
@@ -177,7 +173,6 @@ class DependenciasCliente {
     this.preguntaNotificaciones,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
-       _cultivos = cultivos,
        conectividad = conectividad ?? ConectividadFalsa(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
@@ -332,12 +327,16 @@ class DependenciasCliente {
       olvidar();
       expiracion.add(null);
     };
+    Future<Map<dynamic, dynamic>?> leerVerificacion() async {
+      final v = (await http.obtener('/api/verificacion'))['verificacion'];
+      return v is Map ? v : null;
+    }
+
     return DependenciasCliente(
       crearPuenteSocket: (bus) => armarPuenteSocket(api: api, bus: bus),
       solicitudes: SolicitudesRed(http, fuente),
       solicitud: solicitud,
       propiedades: propiedadesRed,
-      cultivos: CultivosRed(api, http, propiedadesRed),
       ofertas: OfertasRed(http, fuente),
       chat: ChatRed(http),
       calificacion: CalificacionRed(http, fuente),
@@ -391,13 +390,12 @@ class DependenciasCliente {
       moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosRed(http),
       // `mis-datos` ya dice qué sigue y qué falta subir; la verificación
-      // solo se lee con un servidor anterior (v1.0.3) que no lo informa.
+      // completa el motivo de lo rechazado (y los pasos, con un servidor
+      // anterior a v1.0.3 que no los informa).
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
-        leerPasos: () async {
-          final v = (await http.obtener('/api/verificacion'))['verificacion'];
-          return v is Map ? v : null;
-        },
+        leerPasos: leerVerificacion,
+        leerVerificacion: leerVerificacion,
       ),
       datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,
@@ -419,11 +417,6 @@ class DependenciasCliente {
   /// [solicitud] con lo nuevo en memoria (pruebas que no lo necesitan).
   final PropiedadesRepositorio propiedades;
 
-  /// «Mis cultivos»: el cultivo de cada propiedad. Sin él, la demo en
-  /// memoria sobre [propiedades].
-  late final CultivosRepositorio cultivos =
-      _cultivos ?? CultivosDemo(propiedades);
-  final CultivosRepositorio? _cultivos;
   final OfertasRepositorio ofertas;
   final ChatRepositorio chat;
   final CalificacionRepositorio calificacion;
@@ -538,7 +531,6 @@ class DependenciasCliente {
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
       RepositoryProvider<PropiedadesRepositorio>.value(value: propiedades),
-      RepositoryProvider<CultivosRepositorio>.value(value: cultivos),
       RepositoryProvider<OfertasRepositorio>.value(value: ofertas),
       RepositoryProvider<ChatRepositorio>.value(value: chat),
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),

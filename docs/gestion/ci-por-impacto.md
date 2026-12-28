@@ -129,7 +129,24 @@ El `schedule` corre sobre `develop` (el job hace checkout de esa rama, porque Gi
 
 ## Cómo forzar la suite completa en un PR
 
-Poner la etiqueta `full-ci` al PR dispara de nuevo el CI en modo completo.
+Poner la etiqueta `full-ci` al PR dispara de nuevo el CI en modo completo y cancela la corrida anterior.
+
+### Las demás etiquetas no corren nada
+
+`ci.yml` escucha `labeled` solo por `full-ci`. Dependabot pone varias etiquetas al abrir el PR; antes cada una lanzaba una corrida del mismo SHA, se cancelaban entre sí y dejaban un `flutter-tests` en rojo aunque la corrida válida pasara (PR #503, #504 y #505). Ahora:
+
+| Evento | Corrida de `CI` |
+|---|---|
+| Abrir el PR con N etiquetas | una corrida real; N corridas con todos los jobs en `skipped`, cada una en su grupo de concurrencia |
+| Push nuevo (`synchronize`) | corre sobre el SHA nuevo y cancela la del anterior |
+| Etiqueta `full-ci` | corre la suite completa y cancela la corrida en curso del PR |
+| Cualquier otra etiqueta | todos los jobs en `skipped`; no cancela nada |
+
+`auto-merge.yml` acompaña esa regla: al elegir el `flutter-tests` del SHA descarta los `skipped` y los de corridas canceladas, espera a que la corrida elegida termine y solo fusiona con `success`. Si no queda ninguno válido, sigue esperando. El aviso de un `CI` omitido o cancelado va a un grupo de concurrencia propio, para no cortar el sondeo del head vigente.
+
+El ruleset exige `flutter-tests` y GitHub acepta un check requerido en `skipped`. Por eso, en las corridas de etiquetas ajenas el agregador omitido no se llama `flutter-tests`: así no tapa un fallo real del mismo SHA.
+
+Un job nuevo de `ci.yml` que no dependa de `detectar` tiene que repetir su condición `if:`; sin ella correría con cada etiqueta.
 
 ## Otros jobs
 

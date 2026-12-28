@@ -5,8 +5,7 @@ import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/fila_seleccionable_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/miniatura_cultivo_campo.dart';
+import 'package:agroya/nucleo/ubicacion/data/buscador_lugares_asset.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,21 +63,14 @@ Future<void> _aDatos(
 Future<void> _completar(WidgetTester tester) async {
   await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
   await tester.enterText(_texto('propiedad-hectareas'), '420');
-  await tester.tap(_selectorCultivo);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Soya').last);
-  await tester.pumpAndSettle();
-  await elegirUbicacionPropiedad(tester);
 }
 
-// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
-// ocupa dos líneas y el centro del campo cae sobre ella.
-final _selectorCultivo = find.descendant(
-  of: find.byKey(const ValueKey('propiedad-cultivo')),
-  matching: find.byType(InkWell),
-);
-
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  // El índice empaquetado, ya leído: la sugerencia sale en el mismo cuadro.
+  setUpAll(BuscadorLugaresAsset.compartido.indice);
+
   testWidgets('el punto es el del pin central: mover el mapa lo cambia y '
       '«Usar este punto» lo marca en el cubit', (tester) async {
     await _abrir(tester);
@@ -239,7 +231,6 @@ void main() {
           .text,
       'El Palmar',
     );
-    expect(find.text('Soya'), findsWidgets);
     expect(find.text('-17.2000, -62.6500'), findsNothing);
   });
 
@@ -293,7 +284,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Escribe el nombre de la propiedad.'), findsOneWidget);
     expect(find.text('Escribe las hectáreas.'), findsOneWidget);
-    expect(find.text('Elige el cultivo, pasto o potrero.'), findsOneWidget);
+    // Ni el cultivo ni los obstáculos se piden: son de la solicitud.
+    expect(find.byKey(const ValueKey('propiedad-cultivo')), findsNothing);
+    expect(find.text('Obstáculos en el terreno'), findsNothing);
     expect(devueltas, isEmpty);
     // Completar un campo quita su marca.
     await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
@@ -334,10 +327,6 @@ void main() {
     final devueltas = await _abrir(tester);
     await _aDatos(tester);
     await _completar(tester);
-    await tester.tap(
-      find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
-    );
-    await tester.pump();
     // Bajo el buscador y el mapa, «Cómo se llega» queda más abajo.
     await tester.dragUntilVisible(
       _texto('propiedad-accesos'),
@@ -353,15 +342,16 @@ void main() {
     final r = devueltas.single!;
     expect(r.lote.nombre, 'El Palmar');
     expect(r.lote.hectareas, Decimal.fromInt(420));
-    expect(r.lote.cultivo, 'Soya');
+    expect(r.lote.cultivo, isEmpty);
+    expect(r.lote.limpieza, isNull);
     // El punto es el que se tocó, en el centro del mapa.
     expect(r.lote.poligono.single.latitud, closeTo(-17.2, 0.01));
     expect(r.lote.poligono.single.longitud, closeTo(-62.65, 0.01));
-    expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
     expect(r.accesos, 'Tranca norte');
     expect(r.lote.lugar.departamentoCodigo, '07');
     expect(r.lote.lugar.provinciaCodigo, '0711');
-    expect(r.lote.ubicacion, 'Ñuflo de Chávez, Santa Cruz');
+    expect(r.lote.lugar.municipio, 'Cuatro Cañadas');
+    expect(r.lote.ubicacion, 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz');
   });
 
   testWidgets('sin red avisa y no cierra', (tester) async {
@@ -423,35 +413,6 @@ void main() {
     expect(
       tester.getSize(find.byKey(const ValueKey('mapa-acercar'))),
       const Size(48, 48),
-    );
-  });
-
-  testWidgets('cada cultivo lleva su miniatura, en la hoja y en el campo', (
-    tester,
-  ) async {
-    await _abrir(tester);
-    await _aDatos(tester);
-    await tester.tap(_selectorCultivo);
-    await tester.pumpAndSettle();
-    expect(find.byType(FilaSeleccionableCampo), findsNWidgets(9));
-    expect(find.byType(MiniaturaCultivoCampo), findsNWidgets(9));
-    // Dos secciones: cultivos y pastos y potreros.
-    expect(find.text('Cultivos'), findsOneWidget);
-    expect(find.text('Pastos y potreros'), findsOneWidget);
-    // Sin foto propia (Girasol, Sorgo, Arroz, Caña, Pasto, Potrero) va el
-    // ícono.
-    expect(
-      find.byKey(const ValueKey('miniatura-cultivo-icono')),
-      findsNWidgets(6),
-    );
-    await tester.tap(find.text('Soya').last);
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('propiedad-cultivo')),
-        matching: find.byType(MiniaturaCultivoCampo),
-      ),
-      findsOneWidget,
     );
   });
 }

@@ -83,18 +83,10 @@ class CatalogoProductosApi {
 /// Traducción entre los catálogos del dominio del cliente y los códigos del
 /// contrato (`limpieza`, `disposicion_lotes`, `tipo_insumo`, `motivo_urgencia`). Funciones puras: se prueban sin red.
 abstract final class MapeoCatalogo {
-  static String limpieza(TipoTerreno t) => switch (t) {
-    TipoTerreno.limpio => 'limpio',
-    TipoTerreno.algunosObstaculos => 'algunos_obstaculos',
-    TipoTerreno.muchosObstaculos => 'muchos_obstaculos',
-  };
+  static String limpieza(TipoTerreno t) => t.codigo;
 
-  static TipoTerreno? limpiezaDe(Object? codigo) => switch (codigo) {
-    'limpio' => TipoTerreno.limpio,
-    'algunos_obstaculos' => TipoTerreno.algunosObstaculos,
-    'muchos_obstaculos' => TipoTerreno.muchosObstaculos,
-    _ => null,
-  };
+  static TipoTerreno? limpiezaDe(Object? codigo) =>
+      TipoTerreno.deCodigo(codigo);
 
   static String tipoInsumo(TipoProducto t) => switch (t) {
     TipoProducto.liquido => 'liquido',

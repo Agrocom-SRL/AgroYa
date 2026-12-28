@@ -11,6 +11,8 @@ import '../../moderacion/presentation/bloqueos_pantalla.dart';
 import '../../soporte/domain/soporte.dart';
 import '../../soporte/presentation/ayuda_soporte_pantalla.dart';
 import '../../ui/paleta_campo.dart';
+import '../estado/domain/estado_cuenta.dart';
+import '../estado/presentation/estado_cuenta_pantalla.dart';
 
 /// Las piezas de cuenta que comparten los perfiles del cliente y del operador:
 /// la fila del teléfono de «Mi cuenta», el grupo «Privacidad y datos»
@@ -27,6 +29,32 @@ abstract final class SeccionesCuentaPerfil {
   static List<Widget> filasMiCuenta(BuildContext context) => [
     if (conSeguridad(context)) const FilaTelefonoPerfil(),
   ];
+}
+
+/// «Estado de tu cuenta» en el Perfil de las dos apps (ADR 0063): abre la
+/// página común con lo que falta, lo rechazado y lo que está en revisión.
+class GrupoEstadoCuentaPerfil extends StatelessWidget {
+  const GrupoEstadoCuentaPerfil({super.key});
+
+  /// `true` si la app compuso el estado de la cuenta.
+  static bool disponible(BuildContext context) =>
+      context.read<EstadoCuentaRepositorio?>() != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return GrupoFilasCampo(
+      filas: [
+        FilaAjusteCampo(
+          clave: const Key('estado-cuenta-abrir'),
+          icono: Icons.verified_user_outlined,
+          titulo: l10n.estadoCuentaVer,
+          detalle: l10n.estadoCuentaVerDetalle,
+          alToque: () => EstadoCuentaPantalla.abrir(context),
+        ),
+      ],
+    );
+  }
 }
 
 /// «Teléfono»: el celular de contacto de la cuenta, de solo lectura aquí. No

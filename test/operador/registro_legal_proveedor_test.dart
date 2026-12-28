@@ -6,22 +6,20 @@
 // de la API se prueban en `registro_con_celular_test.dart`; las fallas del
 // registro, en `test/nucleo/auth/registro/registro_cubit_test.dart`.
 
-import 'dart:typed_data';
-
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
 import 'package:agroya/nucleo/auth/registro/presentation/registro_cubit.dart';
-import 'package:agroya/nucleo/camara/selector_imagen.dart';
-import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/alta_dron_cubit.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'dron/dobles_drones.dart';
 
 class _AccesoQueRechaza implements AccesoOperador {
   @override
@@ -67,28 +65,6 @@ class _AccesoQueRechaza implements AccesoOperador {
   Future<void> cerrarSesion() async {}
 }
 
-class _Drones implements RegistroDronesRepositorio {
-  int drones = 0;
-  int fotos = 0;
-
-  @override
-  Future<int> registrarDron(DatosDron datos) async => ++drones;
-
-  @override
-  Future<void> subirFoto(int dronId, FotoDronLista foto) async => fotos++;
-}
-
-class _Imagenes implements SelectorImagen {
-  @override
-  Future<Uint8List?> tomarFoto() async => Uint8List.fromList([1, 2, 3]);
-
-  @override
-  Future<Uint8List?> elegirDeGaleria() async => null;
-
-  @override
-  Future<Uint8List?> tomarSelfie() async => null;
-}
-
 class _Legal implements LegalRepositorio {
   @override
   Future<VersionesLegales> vigentes() async => LegalDemo.vigentesDemo;
@@ -108,23 +84,14 @@ class _SinPrerregistro implements PrerregistroStore {
   Future<void> guardarTelefono(String telefono) async {}
 }
 
-class _SinCompresion implements CompresorEvidencia {
-  @override
-  Future<Uint8List> comprimir(Uint8List bytes) async => bytes;
-}
-
 final _dron = DatosDron(
   marca: 'DJI',
   modelo: 'Agras T40',
   capacidadTanqueL: Decimal.fromInt(40),
 );
 
-AltaDronCubit _alta(_Drones drones) => AltaDronCubit(
-  l10n: AppLocalizationsEs(),
-  drones: drones,
-  selector: _Imagenes(),
-  compresor: _SinCompresion(),
-);
+AltaDronCubit _alta(DronesFalso drones) =>
+    AltaDronCubit(l10n: AppLocalizationsEs(), drones: drones);
 
 void main() {
   test(
@@ -152,30 +119,27 @@ void main() {
   );
 
   group('AltaDronCubit', () {
-    test('guarda el dron una sola vez y sube sus fotos', () async {
-      final drones = _Drones();
+    test('crea el dron una sola vez y termina sin pedir fotos', () async {
+      final drones = DronesFalso();
       final cubit = _alta(drones);
       addTearDown(cubit.close);
       await cubit.guardarDron(_dron);
       expect(cubit.state.paso, PasoAltaDron.fotos);
+      expect(cubit.state.dronId, 'n50');
       // Ya existe: volver a pedirlo no lo crea dos veces.
       await cubit.guardarDron(_dron);
-      expect(drones.drones, 1);
-      await cubit.guardarFotos();
-      expect(cubit.state.paso, PasoAltaDron.fotos, reason: 'falta una foto');
-      await cubit.elegirFoto(deGaleria: false);
-      await cubit.guardarFotos();
-      expect(drones.fotos, 1);
+      expect(drones.llamadas, ['registrar']);
+      cubit.terminar();
       expect(cubit.state.terminado, isTrue);
     });
 
     test('«Agregar después» termina sin llamar al servidor', () async {
-      final drones = _Drones();
+      final drones = DronesFalso();
       final cubit = _alta(drones);
       addTearDown(cubit.close);
-      cubit.omitir();
+      cubit.terminar();
       expect(cubit.state.terminado, isTrue);
-      expect(drones.drones, 0);
+      expect(drones.llamadas, isEmpty);
     });
   });
 }

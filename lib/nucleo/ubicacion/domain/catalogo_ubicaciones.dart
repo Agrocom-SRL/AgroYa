@@ -1,3 +1,5 @@
+import 'buscador_lugares.dart' show normalizarTexto;
+
 /// Catálogo oficial de departamentos y provincias de Bolivia
 /// (`GET /api/catalogos/ubicaciones`): solo pone nombre a los códigos del INE
 /// que traen los terrenos y las solicitudes. No decide nada: la validez de la
@@ -13,6 +15,28 @@ class CatalogoUbicaciones {
 
   /// Lo que se muestra cuando no hay ningún dato de ubicación.
   static const sinIndicar = 'Ubicación sin indicar';
+
+  /// Santa Cruz: con el que abre el formulario de una propiedad.
+  static const departamentoPorDefecto = '07';
+
+  /// Provincias que GeoNames (el índice de lugares) escribe distinto que el
+  /// catálogo del servidor, ya normalizadas: índice → catálogo.
+  static const _provinciasConOtroNombre = {
+    'sur cinti': 'sud cinti',
+    'esteban arze': 'esteban arce',
+    'general jose ballivian': 'jose ballivian',
+    'abaroa': 'eduardo abaroa',
+    'litoral de atacama': 'litoral',
+    'puerto de mejillones': 'mejillones',
+    'sud carangas': 'sur carangas',
+    'general bilbao': 'bernardino bilbao',
+    'sur chichas': 'sud chichas',
+    'sur lipez': 'sud lipez',
+    'manuel maria caballero': 'caballero',
+    'arce': 'aniceto arce',
+    'aviles': 'jose maria aviles',
+    'o connor': 'burdett o connor',
+  };
 
   /// Los nueve departamentos del INE con su código; es lo que el operador
   /// elige en «Departamentos donde trabajo».
@@ -100,6 +124,28 @@ class CatalogoUbicaciones {
   String? nombreDepartamento(String? codigo) => departamentos[codigo];
 
   String? nombreProvincia(String? codigo) => provincias[codigo];
+
+  /// El código del departamento llamado [nombre], sin distinguir tildes ni
+  /// mayúsculas.
+  String? codigoDepartamento(String nombre) =>
+      _codigoDe(departamentos, normalizarTexto(nombre));
+
+  /// El código de la provincia [nombre] dentro de su departamento (hay
+  /// provincias con el mismo nombre en varios).
+  String? codigoProvincia(String departamentoCodigo, String? nombre) {
+    if (nombre == null) return null;
+    final buscado = normalizarTexto(nombre);
+    final propias = provinciasDe(departamentoCodigo);
+    return _codigoDe(propias, buscado) ??
+        _codigoDe(propias, _provinciasConOtroNombre[buscado]);
+  }
+
+  static String? _codigoDe(Map<String, String> nombres, String? buscado) {
+    for (final e in nombres.entries) {
+      if (normalizarTexto(e.value) == buscado) return e.key;
+    }
+    return null;
+  }
 
   /// El catálogo no trajo ningún departamento (no cargó): no se puede elegir.
   bool get sinDatos => departamentos.isEmpty;

@@ -41,8 +41,12 @@ on:
 # Sin esto, un run viejo que sigue sondeando su SHA superado puede terminar
 # mergeando el PR con un head más nuevo cuyos checks aún no pasaron. Los dos
 # disparadores comparten grupo (mismo número de PR).
+#
+# Excepción: el aviso de un CI omitido (etiqueta ajena a `full-ci`) o cancelado
+# (lo superó otra corrida) no tiene nada que fusionar. Va a un grupo único para
+# no cancelar el sondeo ni la fusión en curso del head vigente.
 concurrency:
-  group: auto-merge-pr-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  group: auto-merge-pr-${{ (github.event_name == 'workflow_run' && contains(fromJSON('["skipped", "cancelled"]'), github.event.workflow_run.conclusion)) && format('sin-efecto-{0}', github.run_id) || github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
   cancel-in-progress: true
 
 # Solo lectura por defecto; el job pide lo que necesita para fusionar y etiquetar.
@@ -131,10 +135,11 @@ jobs:
           REQUIRED=("flutter-tests")
 
           # pull_request: sondeo de 45 min (180 x 15 s). workflow_run: el CI
-          # ya terminó, una sola comprobación.
+          # ya terminó; se dan 4 intentos (1 min) por si la API aún no refleja
+          # el cierre de la corrida.
           MAX_TRIES=180
           if [ "$EVENT" = "workflow_run" ]; then
-            MAX_TRIES=1
+            MAX_TRIES=4
           fi
 
           for i in $(seq 1 "$MAX_TRIES"); do
@@ -145,24 +150,44 @@ jobs:
               continue
             fi
 
+            # Corridas de workflow del SHA: el check-run de una corrida CANCELADA
+            # (otra del mismo SHA la superó, p. ej. por `full-ci`) puede terminar
+            # en `failure` sin que signifique nada.
+            if ! RUNS=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" --jq '[.workflow_runs[] | {check_suite_id, status, conclusion}]' 2>&1); then
+              echo "gh api actions/runs falló (intento $i), reintentando en 15s:"
+              echo "$RUNS"
+              sleep 15
+              continue
+            fi
+
             echo "--- intento $i ---"
-            echo "$JSON" | jq -c '.[] | {name, status, conclusion}'
+            echo "$JSON" | jq -c '.[] | {name, status, conclusion, suite: .check_suite.id}'
+            echo "$RUNS" | jq -c '.[]'
 
             ALL_DONE=true
             ANY_FAILED=false
 
             for name in "${REQUIRED[@]}"; do
-              RUN=$(echo "$JSON" | jq -c --arg n "$name" \
-                '[.[] | select(.name == $n)] | sort_by(.started_at) | last')
+              # Se descartan los check-runs `skipped` (el agregador solo se omite
+              # en corridas por etiquetas ajenas) y los de corridas canceladas o
+              # que no se encuentran. Si no queda ninguno, se sigue esperando.
+              RUN=$(echo "$JSON" | jq -c --arg n "$name" --argjson runs "$RUNS" '
+                ($runs | map({key: (.check_suite_id | tostring), value: .}) | from_entries) as $r
+                | [.[] | select(.name == $n and .conclusion != "skipped")
+                    | . + {corrida: $r[(.check_suite.id | tostring)]}
+                    | select(.corrida != null and .corrida.conclusion != "cancelled")]
+                | sort_by(.started_at) | last')
               STATUS=$(echo "$RUN" | jq -r '.status // "missing"')
               CONCLUSION=$(echo "$RUN" | jq -r '.conclusion // "null"')
+              # Si la corrida aún no terminó, su conclusión puede pasar a cancelada.
+              [ "$(echo "$RUN" | jq -r '.corrida.status // "completed"')" = "completed" ] || STATUS=pending
 
               if [ "$STATUS" != "completed" ]; then
                 ALL_DONE=false
                 continue
               fi
               case "$CONCLUSION" in
-                success|skipped|neutral) ;;
+                success) ;;
                 *) ANY_FAILED=true ;;
               esac
             done

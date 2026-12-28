@@ -92,6 +92,7 @@ Future<void> completarHastaPrecio(
   await cubit.cargar();
   cubit
     ..elegirLote(cubit.state.lotes[1])
+    ..elegirTipoTerreno(TipoTerreno.limpio)
     ..alternarProducto('Insecticida');
   await cubit.avanzar();
   await cubit.avanzar();

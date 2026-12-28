@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../camara/selector_imagen.dart';
 import '../../foto_preparador.dart';
 import '../foto_perfil_repositorio.dart';
 
@@ -114,6 +115,10 @@ class FotoPerfilCubit extends Cubit<FotoPerfilEstado> {
       _fallo(e, _l10n.fotoPerfilNoPreparada, null);
     }
   }
+
+  /// La persona negó la cámara: lo dice en lugar de no hacer nada.
+  void avisarCamaraNegada() =>
+      _fallo(const PermisoCamaraDenegado(), _l10n.permisosDenegadoCamara, null);
 
   /// Quita la foto de la cuenta.
   Future<void> quitar() async {

@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/ubicacion/domain/buscador_lugares.dart';
 import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
-import '../../cultivos/domain/cultivo_sugerido.dart';
+import '../../../nucleo/ubicacion/domain/lugar.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
 import '../domain/reglas_propiedad.dart';
+import '../domain/sugerencia_ubicacion.dart';
 
 /// Por qué no se guardó la propiedad, para el aviso del pie.
 sealed class AvisoNuevaPropiedad {
@@ -36,15 +38,15 @@ class NuevaPropiedadEstado {
     this.puntoMarcado = false,
     this.nombre = '',
     this.hectareas = '',
-    this.cultivo,
-    this.terreno = TipoTerreno.limpio,
     this.accesos = '',
     this.departamentoCodigo,
     this.provinciaCodigo,
     this.municipio = '',
     this.catalogo = CatalogoUbicaciones.vacio,
     this.cargaUbicaciones = CargaUbicaciones.cargando,
-    this.cultivos = const [],
+    this.municipios = const [],
+    this.ubicacionAMano = false,
+    this.sugerencia,
     this.enviando = false,
     this.errores = const {},
     this.aviso,
@@ -59,23 +61,48 @@ class NuevaPropiedadEstado {
   final bool puntoMarcado;
   final String nombre;
   final String hectareas;
-  final String? cultivo;
-  final TipoTerreno terreno;
   final String accesos;
 
   /// Departamento y provincia elegidos del catálogo (códigos del INE).
   final String? departamentoCodigo;
   final String? provinciaCodigo;
 
-  /// Municipio, texto libre opcional.
+  /// Municipio, opcional: viaja como texto (el servidor no tiene catálogo de
+  /// municipios).
   final String municipio;
 
   /// Departamentos y provincias para elegir, y cómo va su lectura.
   final CatalogoUbicaciones catalogo;
   final CargaUbicaciones cargaUbicaciones;
 
-  /// Cultivos para elegir sin teclear.
-  final List<CultivoSugerido> cultivos;
+  /// Todos los municipios del índice empaquetado, por orden alfabético.
+  final List<Lugar> municipios;
+
+  /// La persona eligió el departamento, la provincia o el municipio (o la
+  /// propiedad que se corrige ya los traía): mover el punto no los pisa.
+  final bool ubicacionAMano;
+
+  /// Lo que sugiere el punto cuando difiere de lo elegido a mano: se ofrece,
+  /// no se aplica solo.
+  final SugerenciaUbicacion? sugerencia;
+
+  /// Los municipios que se ofrecen: los de la provincia elegida (o, sin ella,
+  /// los del departamento). Los que el índice trae sin provincia se ofrecen
+  /// en todo su departamento.
+  List<Lugar> get municipiosParaElegir {
+    final departamento = departamentoCodigo;
+    if (departamento == null) return const [];
+    return [
+      for (final m in municipios)
+        if (catalogo.codigoDepartamento(m.departamento) == departamento)
+          if (provinciaCodigo == null ||
+              m.provincia == null ||
+              catalogo.codigoProvincia(departamento, m.provincia) ==
+                  provinciaCodigo)
+            m,
+    ];
+  }
+
   final bool enviando;
 
   /// Errores por campo que devolvió el servidor.
@@ -91,9 +118,6 @@ class NuevaPropiedadEstado {
   bool get hectareasInvalidas =>
       hectareas.trim().isNotEmpty && hectareasValidas == null;
 
-  /// El cultivo se pide cuando hay de dónde elegirlo.
-  bool get faltaCultivo => cultivos.isNotEmpty && cultivo == null;
-
   /// La ubicación se pide completa para guardar: departamento y provincia.
   bool get faltaDepartamento => departamentoCodigo == null;
   bool get faltaProvincia => provinciaCodigo == null;
@@ -102,23 +126,22 @@ class NuevaPropiedadEstado {
       nombre.trim().isNotEmpty &&
       !faltaDepartamento &&
       !faltaProvincia &&
-      hectareasValidas != null &&
-      !faltaCultivo;
+      hectareasValidas != null;
 
   NuevaPropiedadEstado copiar({
     GeoPunto? ubicacion,
     bool? puntoMarcado,
     String? nombre,
     String? hectareas,
-    String? cultivo,
-    TipoTerreno? terreno,
     String? accesos,
     String? Function()? departamentoCodigo,
     String? Function()? provinciaCodigo,
     String? municipio,
     CatalogoUbicaciones? catalogo,
     CargaUbicaciones? cargaUbicaciones,
-    List<CultivoSugerido>? cultivos,
+    List<Lugar>? municipios,
+    bool? ubicacionAMano,
+    SugerenciaUbicacion? Function()? sugerencia,
     bool? enviando,
     Map<CampoPropiedad, String>? errores,
     AvisoNuevaPropiedad? Function()? aviso,
@@ -128,8 +151,6 @@ class NuevaPropiedadEstado {
     puntoMarcado: puntoMarcado ?? this.puntoMarcado,
     nombre: nombre ?? this.nombre,
     hectareas: hectareas ?? this.hectareas,
-    cultivo: cultivo ?? this.cultivo,
-    terreno: terreno ?? this.terreno,
     accesos: accesos ?? this.accesos,
     departamentoCodigo: departamentoCodigo == null
         ? this.departamentoCodigo
@@ -140,7 +161,9 @@ class NuevaPropiedadEstado {
     municipio: municipio ?? this.municipio,
     catalogo: catalogo ?? this.catalogo,
     cargaUbicaciones: cargaUbicaciones ?? this.cargaUbicaciones,
-    cultivos: cultivos ?? this.cultivos,
+    municipios: municipios ?? this.municipios,
+    ubicacionAMano: ubicacionAMano ?? this.ubicacionAMano,
+    sugerencia: sugerencia == null ? this.sugerencia : sugerencia(),
     enviando: enviando ?? this.enviando,
     errores: errores ?? this.errores,
     aviso: aviso == null ? this.aviso : aviso(),
@@ -159,15 +182,15 @@ class NuevaPropiedadEstado {
 /// conserva su id.
 class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   NuevaPropiedadCubit({
-    required Future<List<CultivoSugerido>> Function() cultivos,
     Future<CatalogoUbicaciones> Function()? ubicaciones,
+    Future<IndiceLugares> Function()? lugares,
     required GeoPunto inicial,
     required this.ubicacionMarcada,
     this.guardar,
     this.editar,
     DateTime Function()? reloj,
     String? claveIdempotencia,
-  }) : _cultivos = cultivos,
+  }) : _lugares = lugares ?? (() async => IndiceLugares(const [])),
        _ubicaciones = ubicaciones ?? (() async => CatalogoUbicaciones.vacio),
        _reloj = reloj ?? DateTime.now,
        claveIdempotencia = claveIdempotencia ?? const Uuid().v4(),
@@ -186,19 +209,20 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     puntoMarcado: true,
     nombre: p.nombre,
     hectareas: '${p.hectareas}',
-    cultivo: p.cultivo.isEmpty ? null : p.cultivo,
-    terreno: p.terreno ?? TipoTerreno.limpio,
     accesos: p.accesos ?? '',
     departamentoCodigo: p.lote.lugar.departamentoCodigo,
     provinciaCodigo: p.lote.lugar.provinciaCodigo,
     municipio: p.lote.lugar.municipio ?? '',
+    ubicacionAMano: p.lote.lugar.tieneCodigos,
   );
 
   /// Nace al abrir el formulario y viaja en cada intento de guardar: un
   /// reintento tras perder la respuesta no crea otra propiedad.
   final String claveIdempotencia;
 
-  final Future<List<CultivoSugerido>> Function() _cultivos;
+  /// El índice de lugares que viaja con la app: de él sale la sugerencia.
+  final Future<IndiceLugares> Function() _lugares;
+  IndiceLugares? _indice;
   final Future<CatalogoUbicaciones> Function() _ubicaciones;
   final Future<Propiedad> Function(PropiedadNueva nueva)? guardar;
   final DateTime Function() _reloj;
@@ -207,12 +231,17 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   /// marcada»), hasta que el servidor devuelva su departamento y provincia.
   final String ubicacionMarcada;
 
-  Future<void> cargarCultivos() async {
+  /// Lee el índice de municipios (sin red). Si fallara, la ubicación se elige
+  /// a mano y no hay sugerencia.
+  Future<void> cargarLugares() async {
     try {
-      final lista = await _cultivos();
-      if (!isClosed) emit(state.copiar(cultivos: lista));
+      final indice = await _lugares();
+      if (isClosed) return;
+      _indice = indice;
+      emit(state.copiar(municipios: indice.municipios));
+      _sugerir();
     } on Object {
-      // Sin la lista el cultivo deja de pedirse; el resto sigue igual.
+      return;
     }
   }
 
@@ -228,14 +257,21 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
       catalogo = CatalogoUbicaciones.vacio;
     }
     if (isClosed) return;
+    const porDefecto = CatalogoUbicaciones.departamentoPorDefecto;
     emit(
       state.copiar(
         catalogo: catalogo,
+        departamentoCodigo: () =>
+            state.departamentoCodigo ??
+            (catalogo.departamentos.containsKey(porDefecto)
+                ? porDefecto
+                : null),
         cargaUbicaciones: catalogo.sinDatos
             ? CargaUbicaciones.error
             : CargaUbicaciones.lista,
       ),
     );
+    _sugerir();
   }
 
   Map<CampoPropiedad, String> _sin(CampoPropiedad campo) =>
@@ -244,8 +280,69 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   /// La persona tocó el mapa (o marcó su centro con el lector de pantalla):
   /// ese punto es la ubicación de la propiedad. La ubicación del dispositivo
   /// nunca llega por aquí: solo centra el mapa.
-  void marcarPunto(GeoPunto punto) =>
-      emit(state.copiar(ubicacion: punto, puntoMarcado: true));
+  void marcarPunto(GeoPunto punto) {
+    // Reabrir el mapa y volver sin moverlo no es elegir otro lugar.
+    final mismo =
+        state.puntoMarcado && distanciaKm(punto, state.ubicacion) < 0.05;
+    emit(state.copiar(ubicacion: punto, puntoMarcado: true));
+    if (!mismo || !state.ubicacionAMano) _sugerir();
+  }
+
+  /// Rellena departamento, provincia y municipio con el municipio más cercano
+  /// al punto. Lo elegido a mano no se pisa: queda como sugerencia que la
+  /// persona aplica con [usarSugerencia].
+  void _sugerir() {
+    final indice = _indice;
+    if (indice == null || !state.puntoMarcado || state.catalogo.sinDatos) {
+      return;
+    }
+    // Al corregir una propiedad con su ubicación ya declarada no se sugiere
+    // nada hasta que mueva el punto.
+    if (state.ubicacionAMano && state.ubicacion == editar?.ubicacion) {
+      emit(state.copiar(sugerencia: () => null));
+      return;
+    }
+    final s = SugerenciaUbicacion.para(
+      state.ubicacion,
+      lugares: indice,
+      catalogo: state.catalogo,
+    );
+    if (s == null) {
+      emit(state.copiar(sugerencia: () => null));
+    } else if (state.ubicacionAMano) {
+      emit(state.copiar(sugerencia: () => _coincide(s) ? null : s));
+    } else {
+      _aplicar(s);
+    }
+  }
+
+  bool _coincide(SugerenciaUbicacion s) =>
+      s.departamentoCodigo == state.departamentoCodigo &&
+      (s.provinciaCodigo == null ||
+          s.provinciaCodigo == state.provinciaCodigo) &&
+      normalizarTexto(s.municipio) == normalizarTexto(state.municipio);
+
+  void _aplicar(SugerenciaUbicacion s) => emit(
+    state.copiar(
+      departamentoCodigo: () => s.departamentoCodigo,
+      provinciaCodigo: () => s.provinciaCodigo,
+      municipio: s.municipio,
+      ubicacionAMano: false,
+      sugerencia: () => null,
+      errores: _sinUbicacion(),
+    ),
+  );
+
+  Map<CampoPropiedad, String> _sinUbicacion() => Map.of(state.errores)
+    ..remove(CampoPropiedad.departamento)
+    ..remove(CampoPropiedad.provincia)
+    ..remove(CampoPropiedad.municipio);
+
+  /// Acepta lo que sugiere el punto en lugar de lo elegido a mano.
+  void usarSugerencia() {
+    final s = state.sugerencia;
+    if (s != null) _aplicar(s);
+  }
 
   void cambiarNombre(String v) =>
       emit(state.copiar(nombre: v, errores: _sin(CampoPropiedad.nombre)));
@@ -253,34 +350,58 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   void cambiarHectareas(String v) =>
       emit(state.copiar(hectareas: v, errores: _sin(CampoPropiedad.hectareas)));
 
-  void elegirCultivo(String v) =>
-      emit(state.copiar(cultivo: v, errores: _sin(CampoPropiedad.cultivo)));
-
-  /// Elegir otro departamento limpia la provincia: es de otro departamento.
+  /// Elegir otro departamento limpia la provincia y el municipio: son de
+  /// otro departamento.
   void elegirDepartamento(String codigo) {
     if (codigo == state.departamentoCodigo) return;
     emit(
       state.copiar(
         departamentoCodigo: () => codigo,
         provinciaCodigo: () => null,
-        errores: Map.of(state.errores)
-          ..remove(CampoPropiedad.departamento)
-          ..remove(CampoPropiedad.provincia),
+        municipio: '',
+        ubicacionAMano: true,
+        sugerencia: () => null,
+        errores: _sinUbicacion(),
       ),
     );
   }
 
-  void elegirProvincia(String codigo) => emit(
-    state.copiar(
-      provinciaCodigo: () => codigo,
-      errores: _sin(CampoPropiedad.provincia),
-    ),
-  );
+  /// Elegir otra provincia limpia el municipio, que es de la anterior.
+  void elegirProvincia(String codigo) {
+    if (codigo == state.provinciaCodigo) return;
+    emit(
+      state.copiar(
+        provinciaCodigo: () => codigo,
+        municipio: '',
+        ubicacionAMano: true,
+        sugerencia: () => null,
+        errores: _sin(CampoPropiedad.provincia),
+      ),
+    );
+  }
 
-  void cambiarMunicipio(String v) =>
-      emit(state.copiar(municipio: v, errores: _sin(CampoPropiedad.municipio)));
-
-  void elegirTerreno(TipoTerreno v) => emit(state.copiar(terreno: v));
+  /// Elige un municipio de la lista. Si todavía no hay provincia, toma la
+  /// suya.
+  void elegirMunicipio(Lugar municipio) {
+    final departamento = state.departamentoCodigo;
+    final provincia =
+        state.provinciaCodigo ??
+        (departamento == null
+            ? null
+            : state.catalogo.codigoProvincia(
+                departamento,
+                municipio.provincia,
+              ));
+    emit(
+      state.copiar(
+        provinciaCodigo: () => provincia,
+        municipio: municipio.nombre,
+        ubicacionAMano: true,
+        sugerencia: () => null,
+        errores: _sin(CampoPropiedad.municipio),
+      ),
+    );
+  }
 
   void cambiarAccesos(String v) =>
       emit(state.copiar(accesos: v, errores: _sin(CampoPropiedad.accesos)));
@@ -308,11 +429,13 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
             editar?.lote.ubicacion ??
             ubicacionMarcada,
         lugar: lugar,
-        cultivo: s.cultivo ?? '',
+        // La propiedad ya no los pide; los que declaró una antigua siguen
+        // como sugerencia para sus solicitudes.
+        cultivo: editar?.lote.cultivo ?? '',
+        limpieza: editar?.lote.limpieza,
         hectareas: ha,
         poligono: [s.ubicacion],
       ),
-      tipoTerreno: s.terreno,
       accesos: accesos.isEmpty ? null : accesos,
       claveIdempotencia: claveIdempotencia,
     );
@@ -336,7 +459,6 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
           enviando: false,
           resultado: PropiedadNueva(
             lote: guardada.lote,
-            tipoTerreno: nueva.tipoTerreno,
             accesos: nueva.accesos,
           ),
         ),

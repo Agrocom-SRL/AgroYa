@@ -8,12 +8,11 @@ import 'dart:typed_data';
 
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
-import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
-import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/dron/data/drones_red.dart';
 import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
@@ -26,6 +25,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../cliente/red/dobles_red.dart';
+import 'dron/dobles_drones.dart';
 
 class _AccesoFalso implements AccesoOperador {
   @override
@@ -98,43 +98,6 @@ class _AccesoFalso implements AccesoOperador {
   Future<void> cerrarSesion() async => sesion = null;
 }
 
-class _DronesFalso implements RegistroDronesRepositorio {
-  final llamadas = <String>[];
-  Object? fallaAlSubir;
-
-  @override
-  Future<int> registrarDron(DatosDron datos) async {
-    llamadas.add('dron');
-    return 4;
-  }
-
-  @override
-  Future<void> subirFoto(int dronId, FotoDronLista foto) async {
-    final f = fallaAlSubir;
-    if (f != null) {
-      fallaAlSubir = null;
-      throw f;
-    }
-    llamadas.add('foto:${foto.bytes.first}');
-  }
-}
-
-class _SelectorFalso implements SelectorImagen {
-  @override
-  Future<Uint8List?> tomarFoto() async => Uint8List.fromList([1, 2, 3]);
-
-  @override
-  Future<Uint8List?> elegirDeGaleria() async => Uint8List.fromList([4, 5, 6]);
-
-  @override
-  Future<Uint8List?> tomarSelfie() async => null;
-}
-
-class _CompresorIdentidad implements CompresorEvidencia {
-  @override
-  Future<Uint8List> comprimir(Uint8List bytes) async => bytes;
-}
-
 final _dron = DatosDron(
   marca: 'DJI',
   modelo: 'Agras T40',
@@ -168,18 +131,25 @@ void main() {
         '/api/proveedores/drones',
         codigo: 201,
         cuerpo: {
-          'dron': {'id': 4},
+          'dron': {
+            'id': 4,
+            'marca': 'DJI',
+            'modelo': 'Agras T40',
+            'capacidad_tanque_l': '40.00',
+          },
         },
       );
       e.servidor.responder(
         'POST',
         '/api/proveedores/drones/4/fotos',
         codigo: 201,
-        cuerpo: {'foto': {}},
+        cuerpo: {
+          'foto': {'id': 1, 'estado': 'en_revision'},
+        },
       );
-      final repo = RegistroDronesRed(MarketplaceHttp(e.api));
-      final id = await repo.registrarDron(_dron);
-      expect(id, 4);
+      final repo = DronesRed(MarketplaceHttp(e.api));
+      final id = (await repo.registrar(_dron)).id;
+      expect(id, '4');
       final cuerpo =
           e.servidor.de('POST', '/api/proveedores/drones').single.cuerpo!
               as Map;
@@ -188,7 +158,7 @@ void main() {
         cuerpo.keys,
         unorderedEquals(['marca', 'modelo', 'capacidad_tanque_l']),
       );
-      await repo.subirFoto(4, FotoDronLista(Uint8List.fromList([1])));
+      await repo.subirFoto('4', FotoDronLista(Uint8List.fromList([1])));
       final foto = e.servidor
           .de('POST', '/api/proveedores/drones/4/fotos')
           .single;
@@ -330,72 +300,16 @@ void main() {
   });
 
   group('alta del proveedor', () {
-    AltaDronCubit crear(_AccesoFalso a, _DronesFalso d) => AltaDronCubit(
-      drones: d,
-      selector: _SelectorFalso(),
-      compresor: _CompresorIdentidad(),
-      l10n: AppLocalizationsEs(),
-    );
-
-    Future<void> conTresFotos(AltaDronCubit c) async {
-      await c.elegirFoto(deGaleria: false);
-      await c.elegirFoto(deGaleria: true);
-      await c.elegirFoto(deGaleria: false);
-    }
-
-    test('las fotos son libres: basta una, sin tipo', () async {
-      final c = crear(_AccesoFalso(), _DronesFalso());
-      expect(c.state.fotosListas, isFalse);
-      await c.elegirFoto(deGaleria: true);
-      expect(c.state.fotosListas, isTrue);
-      expect(c.state.fotos, hasLength(1));
-      await conTresFotos(c);
-      expect(c.state.fotos, hasLength(4));
-      for (final clave in [...c.state.fotos.keys]) {
-        c.quitarFoto(clave);
-      }
-      expect(c.state.fotosListas, isFalse);
-      await c.close();
-    });
-
-    test('«Agregar después» termina sin llamar al alta de dron', () async {
-      final a = _AccesoFalso();
-      final d = _DronesFalso();
-      final c = crear(a, d);
-      c.omitir();
-      expect(c.state.terminado, isTrue);
-      expect(d.llamadas, isEmpty);
-      await c.close();
-    });
-
-    test('dron y fotos opcionales, en ese orden', () async {
-      final a = _AccesoFalso();
-      final d = _DronesFalso();
-      final c = crear(a, d);
-      await conTresFotos(c);
+    test('un fallo de red al crear el dron se puede reintentar', () async {
+      final d = DronesFalso()..falla = const SinConexion();
+      final c = AltaDronCubit(drones: d, l10n: AppLocalizationsEs());
       await c.guardarDron(_dron);
-      expect(c.state.paso, PasoAltaDron.fotos);
-      await c.guardarFotos();
-      expect(d.llamadas, ['dron', 'foto:1', 'foto:4', 'foto:1']);
-      expect(c.state.terminado, isTrue);
-      await c.close();
-    });
-
-    test('si falla una foto, reintentar no repite el dron', () async {
-      final a = _AccesoFalso();
-      final d = _DronesFalso()..fallaAlSubir = const SinConexion();
-      final c = crear(a, d);
-      await conTresFotos(c);
-      await c.guardarDron(_dron);
-      await c.guardarFotos();
-      expect(c.state.terminado, isFalse);
+      expect(c.state.paso, PasoAltaDron.dron);
       expect(c.state.mensaje, contains('Sin conexión'));
+      await c.guardarDron(_dron);
       expect(c.state.paso, PasoAltaDron.fotos);
-      await c.guardarFotos();
-      expect(a.llamadas, isEmpty);
-      expect(d.llamadas.where((x) => x == 'dron'), hasLength(1));
-      expect(d.llamadas.where((x) => x.startsWith('foto')), hasLength(3));
-      expect(c.state.terminado, isTrue);
+      expect(c.state.mensaje, isNull);
+      expect(c.state.dronId, isNotNull);
       await c.close();
     });
   });

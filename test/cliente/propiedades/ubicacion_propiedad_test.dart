@@ -4,13 +4,15 @@
 
 import 'dart:async';
 
-import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/propiedades/presentation/nueva_propiedad_cubit.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/ubicacion/data/buscador_lugares_asset.dart';
+import 'package:agroya/nucleo/ubicacion/domain/buscador_lugares.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
+import 'package:agroya/nucleo/ubicacion/domain/lugar.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,8 +25,9 @@ NuevaPropiedadCubit _formulario({
   Future<CatalogoUbicaciones> Function()? ubicaciones,
   Future<Propiedad> Function(PropiedadNueva)? guardar,
   Propiedad? editar,
+  Future<IndiceLugares> Function()? lugares,
 }) => NuevaPropiedadCubit(
-  cultivos: () async => const [CultivoSugerido('Soya')],
+  lugares: lugares,
   ubicaciones: ubicaciones ?? () async => CatalogoUbicaciones.demo,
   inicial: _inicio,
   ubicacionMarcada: 'Ubicación marcada',
@@ -35,12 +38,16 @@ NuevaPropiedadCubit _formulario({
 
 void _datos(NuevaPropiedadCubit c) => c
   ..cambiarNombre('El Palmar')
-  ..cambiarHectareas('420')
-  ..elegirCultivo('Soya');
+  ..cambiarHectareas('420');
 
 Finder _texto(String clave) => find.descendant(
   of: find.byKey(ValueKey(clave)),
   matching: find.byType(TextField),
+);
+
+Finder _enCampo(String clave, String texto) => find.descendant(
+  of: find.byKey(ValueKey(clave)),
+  matching: find.text(texto),
 );
 
 Future<void> _abrir(
@@ -85,22 +92,71 @@ Future<void> _elegirDepartamento(WidgetTester tester, String nombre) async {
   await tester.pumpAndSettle();
 }
 
-// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
-// ocupa dos líneas y el centro del campo cae sobre ella.
-final _selectorCultivo = find.descendant(
-  of: find.byKey(const ValueKey('propiedad-cultivo')),
-  matching: find.byType(InkWell),
-);
-
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BuscadorLugaresAsset.compartido.indice);
+
+  group('Sugerencia por el punto', () {
+    late NuevaPropiedadCubit c;
+    setUp(() async {
+      c = _formulario(lugares: BuscadorLugaresAsset.compartido.indice);
+      await c.cargarLugares();
+      await c.cargarUbicaciones();
+    });
+    tearDown(() => c.close());
+
+    test('sin punto queda Santa Cruz y nada más', () {
+      expect(c.state.departamentoCodigo, '07');
+      expect(c.state.provinciaCodigo, isNull);
+      expect(c.state.municipio, isEmpty);
+    });
+
+    test('el punto rellena y moverlo vuelve a rellenar', () {
+      c.marcarPunto(_inicio);
+      expect(c.state.provinciaCodigo, '0711');
+      expect(c.state.municipio, 'Cuatro Cañadas');
+      c.marcarPunto(const GeoPunto(-17.3895, -66.1568));
+      expect(c.state.departamentoCodigo, '03');
+      expect(c.state.sugerencia, isNull);
+    });
+
+    test('lo elegido a mano no se pisa; la sugerencia se acepta aparte', () {
+      c
+        ..marcarPunto(_inicio)
+        ..elegirProvincia('0702')
+        ..marcarPunto(const GeoPunto(-17.3895, -66.1568));
+      expect(c.state.departamentoCodigo, '07');
+      expect(c.state.provinciaCodigo, '0702');
+      expect(c.state.sugerencia!.departamentoCodigo, '03');
+      c.usarSugerencia();
+      expect(c.state.departamentoCodigo, '03');
+      expect(c.state.sugerencia, isNull);
+    });
+
+    test('volver del mapa sin mover el punto no sugiere otra cosa', () {
+      c
+        ..marcarPunto(_inicio)
+        ..elegirProvincia('0702')
+        ..marcarPunto(_inicio);
+      expect(c.state.provinciaCodigo, '0702');
+      expect(c.state.sugerencia, isNull);
+    });
+
+    test('la lista de municipios es la de la provincia elegida', () {
+      c.marcarPunto(_inicio);
+      final nombres = c.state.municipiosParaElegir.map((m) => m.nombre);
+      expect(nombres, contains('San Julián'));
+      expect(nombres, isNot(contains('Montero')));
+    });
+  });
+
   group('NuevaPropiedadCubit: ubicación', () {
     test('sin departamento y provincia no está completa', () async {
       final c = _formulario();
       addTearDown(c.close);
       await c.cargarUbicaciones();
       _datos(c);
-      expect(c.state.completa, isFalse);
-      c.elegirDepartamento('07');
+      expect(c.state.departamentoCodigo, '07', reason: 'por defecto');
       expect(c.state.completa, isFalse, reason: 'falta la provincia');
       c.elegirProvincia('0711');
       expect(c.state.completa, isTrue);
@@ -151,7 +207,15 @@ void main() {
       c
         ..elegirDepartamento('07')
         ..elegirProvincia('0711')
-        ..cambiarMunicipio(' Cuatro Cañadas ');
+        ..elegirMunicipio(
+          const Lugar(
+            nombre: 'Cuatro Cañadas',
+            departamento: 'Santa Cruz',
+            provincia: 'Ñuflo de Chávez',
+            tipo: TipoLugar.municipio,
+            punto: _inicio,
+          ),
+        );
       await c.enviar();
       final lugar = enviada!.lote.lugar;
       expect(lugar.departamentoCodigo, '07');
@@ -253,36 +317,89 @@ void main() {
   });
 
   group('Pantalla: ubicación', () {
-    testWidgets('sin elegir, guardar marca departamento y luego provincia', (
+    testWidgets('sin provincia, guardar la marca y espera a que se elija', (
       tester,
     ) async {
       final repo = PropiedadesControladas();
       await _abrir(tester, repo);
-      expect(find.text('Departamento'), findsOneWidget);
-      expect(find.text('Provincia'), findsOneWidget);
-      // La provincia espera al departamento.
-      expect(find.text('Elige primero el departamento'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
-      await tester.pumpAndSettle();
-      expect(find.text('Elige el departamento.'), findsOneWidget);
-      expect(repo.guardadas, isEmpty);
-      await _elegirDepartamento(tester, 'Santa Cruz');
-      expect(find.text('Elige el departamento.'), findsNothing);
+      await _elegirDepartamento(tester, 'La Paz');
       await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
       await tester.pumpAndSettle();
       expect(find.text('Elige la provincia.'), findsOneWidget);
+      expect(repo.guardadas, isEmpty);
+    });
+
+    testWidgets('el punto rellena departamento, provincia y municipio', (
+      tester,
+    ) async {
+      await _abrir(tester, PropiedadesControladas());
+      for (final (clave, texto) in [
+        ('propiedad-departamento', 'Santa Cruz'),
+        ('propiedad-provincia', 'Ñuflo de Chávez'),
+        ('propiedad-municipio', 'Cuatro Cañadas'),
+      ]) {
+        expect(_enCampo(clave, texto), findsOneWidget, reason: clave);
+      }
+    });
+
+    testWidgets('mover el punto no pisa lo elegido a mano: lo ofrece', (
+      tester,
+    ) async {
+      await _abrir(tester, PropiedadesControladas());
+      final municipio = find.byKey(const ValueKey('propiedad-municipio'));
+      await tester.ensureVisible(municipio);
+      await tester.tap(municipio);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('San Julián').last);
+      await tester.pumpAndSettle();
+      expect(_enCampo('propiedad-municipio', 'San Julián'), findsOneWidget);
+      final cambiar = find.byKey(
+        const ValueKey('nueva-propiedad-cambiar-ubicacion'),
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      await tester.tap(cambiar);
+      await tester.pumpAndSettle();
+      // Cochabamba.
+      await marcarPuntoPropiedad(
+        tester,
+        punto: const GeoPunto(-17.3895, -66.1568),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('nueva-propiedad-usar-punto')),
+      );
+      await tester.pumpAndSettle();
+      final usar = find.byKey(const ValueKey('propiedad-usar-sugerencia'));
+      await tester.scrollUntilVisible(
+        usar,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(_enCampo('propiedad-municipio', 'San Julián'), findsOneWidget);
+      // Por encima del pie fijo con «Guardar».
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      await tester.tap(usar);
+      await tester.pumpAndSettle();
+      expect(usar, findsNothing);
+      await tester.drag(find.byType(ListView), const Offset(0, 300));
+      await tester.pumpAndSettle();
+      expect(_enCampo('propiedad-departamento', 'Cochabamba'), findsOneWidget);
+      expect(usar, findsNothing);
     });
 
     testWidgets('la hoja de provincias solo trae las del departamento y '
         'cambiar de departamento la limpia', (tester) async {
       final repo = PropiedadesControladas();
       await _abrir(tester, repo);
-      await _elegirDepartamento(tester, 'Santa Cruz');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('propiedad-provincia')),
+      );
       await tester.tap(find.byKey(const ValueKey('propiedad-provincia')));
       await tester.pumpAndSettle();
-      expect(find.text('Ñuflo de Chávez'), findsOneWidget);
+      expect(find.text('Andrés Ibáñez'), findsOneWidget);
       expect(find.text('Murillo'), findsNothing);
-      await tester.tap(find.text('Ñuflo de Chávez'));
+      await tester.tap(find.text('Ñuflo de Chávez').last);
       await tester.pumpAndSettle();
       expect(
         find.descendant(
@@ -309,13 +426,7 @@ void main() {
       await _abrir(tester, repo);
       await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
       await tester.enterText(_texto('propiedad-hectareas'), '420');
-      await tester.tap(_selectorCultivo);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Soya').last);
-      await tester.pumpAndSettle();
-      await elegirUbicacionPropiedad(tester);
-      await tester.ensureVisible(_texto('propiedad-municipio'));
-      await tester.enterText(_texto('propiedad-municipio'), 'Cuatro Cañadas');
       await tester.ensureVisible(
         find.byKey(const ValueKey('propiedad-guardar')),
       );
@@ -347,13 +458,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        tester
-            .widget<TextField>(_texto('propiedad-municipio'))
-            .controller!
-            .text,
-        'Cuatro Cañadas',
-      );
+      expect(_enCampo('propiedad-municipio', 'Cuatro Cañadas'), findsOneWidget);
     });
 
     testWidgets('el catálogo cargando muestra el indicador', (tester) async {
@@ -403,6 +508,7 @@ void main() {
       );
       await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
       await tester.enterText(_texto('propiedad-hectareas'), '420');
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
       await tester.pumpAndSettle();
       expect(repo.guardadas, isEmpty);
@@ -427,11 +533,7 @@ void main() {
       await _abrir(tester, repo);
       await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
       await tester.enterText(_texto('propiedad-hectareas'), '420');
-      await tester.tap(_selectorCultivo);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Soya').last);
-      await tester.pumpAndSettle();
-      await elegirUbicacionPropiedad(tester);
       await tester.ensureVisible(
         find.byKey(const ValueKey('propiedad-guardar')),
       );

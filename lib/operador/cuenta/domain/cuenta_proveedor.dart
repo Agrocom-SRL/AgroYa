@@ -70,6 +70,7 @@ enum SiguientePasoProveedor {
   subirDocumentos('subir_documentos'),
   registrarDron('registrar_dron'),
   subirFotosDron('subir_fotos_dron'),
+  esperarRevisionDron('esperar_revision_dron'),
   inicio('inicio'),
   enRevision('en_revision'),
   corregir('corregir'),

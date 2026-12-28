@@ -15,8 +15,9 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/operador/dron/presentation/aviso_fotos_dron.dart';
 import 'package:agroya/operador/negociacion/presentation/mercado_en_espera.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_cubit.dart';
@@ -264,16 +265,30 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (servidor.faltanDocumentos)
+                      if (servidor.conAviso || servidor.faltanFotosDelDron)
                         SafeArea(
                           bottom: false,
                           child: Padding(
                             padding: const EdgeInsets.all(EspaciadoCampo.m),
-                            child: AvisoCuentaEnEspera(
-                              estado: servidor,
-                              paraOperador: true,
-                              accion: AccesoSubirDocumentosOperador(
-                                alVolver: widget.estadoCuenta?.cargar,
+                            child: AvisoAncladoCuenta(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (servidor.conAviso)
+                                    AvisoEstadoCuenta(
+                                      estado: servidor,
+                                      paraOperador: true,
+                                      alVolver: widget.estadoCuenta?.cargar,
+                                    ),
+                                  if (servidor.conAviso &&
+                                      servidor.faltanFotosDelDron)
+                                    const SizedBox(height: EspaciadoCampo.m),
+                                  if (servidor.faltanFotosDelDron)
+                                    AvisoFotosDron(
+                                      estado: servidor,
+                                      alVolver: widget.estadoCuenta?.cargar,
+                                    ),
+                                ],
                               ),
                             ),
                           ),

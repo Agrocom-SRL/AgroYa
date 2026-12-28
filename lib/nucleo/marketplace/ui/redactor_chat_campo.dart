@@ -67,6 +67,8 @@ class RedactorChatCampo extends StatelessWidget {
                 icono: Icons.lock_outline_rounded,
                 mensaje: cerradoPorBloqueo
                     ? l10n.moderacionChatCerrado
+                    : alReclamar == null
+                    ? l10n.chatCerradoAvisoSinReclamo
                     : l10n.chatCerradoAviso,
               ),
               if (alReclamar != null) ...[

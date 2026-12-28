@@ -16,6 +16,7 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../../solicitar/presentation/nueva_propiedad_pantalla.dart';
 import '../domain/propiedad.dart';
+import 'foto_propiedad.dart';
 import 'propiedad_detalle_pantalla.dart';
 import 'propiedades_cubit.dart';
 
@@ -25,7 +26,7 @@ import 'propiedades_cubit.dart';
 /// (`MapaConHojaCampo` en compacto, como Apple Maps: mínima, media y
 /// página completa): «Mis
 /// propiedades», cuántas son y cuántas hectáreas suman, y una tarjeta por
-/// propiedad (foto, hectáreas y cultivo, estado del terreno). Los controles
+/// propiedad (foto, nombre y hectáreas). Los controles
 /// flotantes, chicos y translúcidos, respetan el área segura; uno abre el
 /// mapa a pantalla completa y, abajo a la derecha sobre la hoja, «Usar mi
 /// ubicación» centra el mapa en el teléfono (solo en el dispositivo). Sin botones de zoom: se pellizca (con lector de
@@ -386,8 +387,8 @@ class _PieDePaginaState extends State<_PieDePagina> {
   }
 }
 
-/// Tarjeta de una propiedad: foto por cultivo, «ha · cultivo» y el estado
-/// del terreno con ícono y texto. Con [seleccionada], es la del pin elegido.
+/// Tarjeta de una propiedad: la foto de su terreno (o la genérica), el
+/// nombre y las hectáreas. Con [seleccionada], es la del pin elegido.
 class _Tarjeta extends StatelessWidget {
   const _Tarjeta({
     required this.propiedad,
@@ -401,31 +402,12 @@ class _Tarjeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final hectareas = FormatoMarketplace.hectareas(propiedad.hectareas);
-    final terreno = propiedad.terreno;
     return TarjetaFotoFilaCampo(
       key: ValueKey('propiedad-${propiedad.id}'),
-      foto: ImagenesCampo.deCultivo(propiedad.cultivo),
+      foto: fotoDePropiedad(propiedad.lote),
+      fotoRespaldo: ImagenesCampo.cultivoGenerico,
       titulo: propiedad.nombre,
-      dato: propiedad.cultivo.isEmpty
-          ? hectareas
-          : l10n.propiedadesDetalle(hectareas, propiedad.cultivo),
-      nota: switch (terreno) {
-        TipoTerreno.limpio => l10n.propiedadesTerrenoLimpio,
-        TipoTerreno.algunosObstaculos => l10n.propiedadesTerrenoAlgunos,
-        TipoTerreno.muchosObstaculos => l10n.propiedadesTerrenoMuchos,
-        null => null,
-      },
-      notaIcono: switch (terreno) {
-        TipoTerreno.limpio => Icons.check_circle_rounded,
-        TipoTerreno.algunosObstaculos => Icons.warning_amber_rounded,
-        TipoTerreno.muchosObstaculos => Icons.warning_rounded,
-        null => null,
-      },
-      notaTono: terreno == null || terreno == TipoTerreno.limpio
-          ? TonoNotaCampo.marca
-          : TonoNotaCampo.aviso,
+      dato: FormatoMarketplace.hectareas(propiedad.hectareas),
       onTap: alTocar,
       seleccionada: seleccionada,
     );

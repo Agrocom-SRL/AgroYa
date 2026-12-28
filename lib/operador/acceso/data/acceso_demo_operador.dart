@@ -46,14 +46,3 @@ class AccesoDemoOperador
 class _SesionEnMemoria {
   SesionProveedor? sesion;
 }
-
-/// Alta de drones del modo demo: no guarda nada.
-class RegistroDronesDemo implements RegistroDronesRepositorio {
-  var _ultimo = 0;
-
-  @override
-  Future<int> registrarDron(DatosDron datos) async => ++_ultimo;
-
-  @override
-  Future<void> subirFoto(int dronId, FotoDronLista foto) async {}
-}
