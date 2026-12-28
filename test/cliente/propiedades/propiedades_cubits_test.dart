@@ -76,6 +76,26 @@ void main() {
       expect((cubit.state as PropiedadesListas).propiedades, hasLength(7));
     });
 
+    test('refrescar cambia la propiedad en su lugar y, si falla, conserva la '
+        'que hay', () async {
+      final repo = PropiedadesControladas();
+      final cubit = PropiedadesCubit(repo);
+      addTearDown(cubit.close);
+      await cubit.cargar();
+      final antes = (cubit.state as PropiedadesListas).propiedades;
+      final otra = antes[1].conFotos(const [FotoTerreno(id: 9, url: 'x')]);
+      repo.fijas = [otra];
+
+      await cubit.refrescar(otra.id);
+      final s = cubit.state as PropiedadesListas;
+      expect(s.propiedades.map((p) => p.id), antes.map((p) => p.id));
+      expect(s.propiedades[1].lote.fotos.single.id, 9);
+
+      repo.falloPropiedad = const SinConexion();
+      await cubit.refrescar(otra.id);
+      expect((cubit.state as PropiedadesListas).propiedades[1], same(otra));
+    });
+
     test('la propiedad agregada entra ordenada y resaltada', () async {
       final repo = PropiedadesControladas()..fijas = const [];
       final cubit = PropiedadesCubit(repo);
