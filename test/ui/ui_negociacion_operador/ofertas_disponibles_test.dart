@@ -102,7 +102,7 @@ void main() {
     expect(find.byType(TarjetaSolicitudAbierta), findsNothing);
   });
 
-  testWidgets('403 cuenta_en_espera: el motivo y Subir documentos', (
+  testWidgets('403 cuenta_en_espera: el motivo y Verificar identidad', (
     tester,
   ) async {
     await abrirDisponibles(
@@ -118,7 +118,7 @@ void main() {
       ),
     );
     expect(find.textContaining('Falta tu selfie'), findsOneWidget);
-    expect(find.text('Subir documentos'), findsOneWidget);
+    expect(find.text('Verificar identidad'), findsOneWidget);
     expect(find.byType(ListaSolicitudesMercado), findsNothing);
   });
 }

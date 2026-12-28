@@ -23,7 +23,7 @@ import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/saludo_por_hora.dart';
 import 'package:bloc_test/bloc_test.dart';
-import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -291,7 +291,8 @@ void main() {
 
   group('cuenta en espera (ADR 0041)', () {
     testWidgets(
-      'el aviso lleva a subir documentos y publicar queda bloqueado',
+      'el aviso dice qué falta, lleva al estado de cuenta y publicar queda '
+      'bloqueado',
       (tester) async {
         prepararTelefono(tester);
         await tester.pumpWidget(
@@ -304,16 +305,16 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 2));
         await tester.pump(const Duration(seconds: 1));
-        expect(find.byKey(const ValueKey('aviso-cuenta-en-espera')), findsOne);
+        expect(find.byKey(const ValueKey('aviso-estado-cuenta')), findsOne);
         expect(find.textContaining('Tu cuenta está en espera'), findsOneWidget);
-        expect(
-          find.byKey(const Key('inicio-publicar-bloqueado-motivo')),
-          findsOneWidget,
-        );
+        expect(find.textContaining('Falta enviar: tu selfie'), findsOneWidget);
         final boton = tester.widget<BotonPrimarioCampo>(
           find.byKey(const Key('inicio-solicitar')),
         );
         expect(boton.onPressed, isNull);
+        await tester.tap(find.text('Verificar identidad'));
+        await tester.pumpAndSettle();
+        expect(find.byType(EstadoCuentaPantalla), findsOneWidget);
       },
     );
 
@@ -330,10 +331,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
-      expect(
-        find.byKey(const ValueKey('aviso-cuenta-en-espera')),
-        findsNothing,
-      );
+      expect(find.byKey(const ValueKey('aviso-estado-cuenta')), findsNothing);
     });
   });
 
@@ -691,7 +689,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('inicio-aviso-cuenta')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aviso-estado-cuenta')), findsOneWidget);
       expect(find.textContaining('en revisión'), findsOneWidget);
       final boton = tester.widget<FilledButton>(
         find.descendant(
@@ -703,27 +701,32 @@ void main() {
       await tester.tap(find.byKey(const Key('inicio-solicitar')));
       await tester.pumpAndSettle();
       expect(find.text('1 de 4'), findsNothing);
-      expect(find.byKey(const Key('inicio-aviso-cuenta-perfil')), findsNothing);
     });
 
-    testWidgets('con la cuenta rechazada, el aviso lleva a la verificación', (
+    testWidgets('con la cuenta rechazada, el aviso lleva al estado de cuenta', (
       tester,
     ) async {
       prepararTelefono(tester);
-      await _abrir(
-        tester,
-        InicioControlado.fijo(
-          const ResumenInicio(
-            nombre: 'Ana',
-            estadoCuenta: EstadoCuentaCliente.rechazado,
+      await tester.pumpWidget(
+        AppCliente(
+          dependencias: dependenciasDePrueba(
+            inicio: InicioControlado.fijo(
+              const ResumenInicio(
+                nombre: 'Ana',
+                estadoCuenta: EstadoCuentaCliente.rechazado,
+              ),
+            ),
+            estadoCuenta: const EstadoCuentaDemo(),
           ),
         ),
       );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
-      expect(find.textContaining('no fue aprobada'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('verificar-identidad')));
+      expect(find.text('Tu cuenta fue rechazada'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('aviso-cuenta-abrir')));
       await tester.pumpAndSettle();
-      expect(find.byType(VerificacionPantalla), findsOneWidget);
+      expect(find.byType(EstadoCuentaPantalla), findsOneWidget);
     });
 
     testWidgets('sin conexión explica y permite reintentar', (tester) async {

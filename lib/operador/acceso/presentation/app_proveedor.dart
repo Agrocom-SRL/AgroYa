@@ -44,9 +44,6 @@ class AppProveedor extends StatelessWidget {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AccesoOperador>.value(value: acceso.acceso),
-        RepositoryProvider<RegistroDronesRepositorio>.value(
-          value: acceso.registroDrones,
-        ),
         RepositoryProvider<SelectorImagen>.value(value: selectorImagen),
       ],
       child: TemaVisualApp(

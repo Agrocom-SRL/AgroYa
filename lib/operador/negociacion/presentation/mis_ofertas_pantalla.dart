@@ -13,13 +13,12 @@ import 'package:agroya/nucleo/ui/transiciones_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/lista_solicitudes_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_cubit.dart';
-import 'package:agroya/operador/negociacion/presentation/mercado_en_espera.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 import 'package:agroya/operador/negociacion/presentation/refresco_por_bus.dart';
@@ -337,24 +336,21 @@ class _Disponibles extends StatelessWidget {
     cubit: estadoCuenta,
     builder: (context, servidor) {
       final espera = esperaDelMercado(servidor, mercado);
-      final documentos = AccesoSubirDocumentosOperador(
-        alVolver: estadoCuenta?.cargar,
-      );
       if (espera != null) {
-        return AvisoCuentaEnEspera(
+        return AvisoEstadoCuenta(
           estado: espera,
           paraOperador: true,
-          accion: documentos,
+          alVolver: estadoCuenta?.cargar,
         );
       }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (servidor.faltanDocumentos) ...[
-            AvisoCuentaEnEspera(
+          if (servidor.conAviso) ...[
+            AvisoEstadoCuenta(
               estado: servidor,
               paraOperador: true,
-              accion: documentos,
+              alVolver: estadoCuenta?.cargar,
             ),
             const SizedBox(height: EspaciadoCampo.m),
           ],

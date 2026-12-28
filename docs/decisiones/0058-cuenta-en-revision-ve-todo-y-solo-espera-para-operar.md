@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-17 · **Decide:** el dueño · **Enmienda:** ADR 0024, punto 4 (el proveedor no aprobado ya no ve un contador en lugar del mapa) · **Referencia:** ADR 0094 de `agroya-web` (el servidor deja ver el mercado a la cuenta en revisión y agrega `ve_solicitudes` y `puede_ofertar`).
 
+> **Nota:** El punto 1 lo enmienda el ADR 0063 (2026-12-28): la falta de fotos del dron ya no retiene en el Estado de cuenta.
+
 ## Contexto
 
 Los pendientes del Estado de cuenta son lo que la persona hace (subir documentos, registrar el dron y sus fotos), no lo que aprueba el administrador. Al terminarlos, la persona quedaba frente al Estado de cuenta hasta la aprobación, sin ver el mapa. El dueño decidió que la cuenta no aprobada puede ver todo y que solo espera la aprobación para operar.

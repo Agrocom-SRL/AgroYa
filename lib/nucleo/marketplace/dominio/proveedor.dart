@@ -59,6 +59,7 @@ class FotoDelDron {
     required this.estado,
     this.motivo,
     this.urlMiniatura,
+    this.urlMedia,
   });
 
   final int id;
@@ -67,6 +68,9 @@ class FotoDelDron {
 
   /// Ruta del derivado chico de la foto (se pide con la sesión).
   final String? urlMiniatura;
+
+  /// Ruta del derivado medio, para verla en grande (con la sesión).
+  final String? urlMedia;
 }
 
 /// El dron es el «vehículo» del marketplace.
@@ -81,6 +85,7 @@ class Dron {
     required this.cicloMaximoBateria,
     this.aprobacion = EstadoAprobacion.aprobado,
     this.fotos = const [],
+    this.fotosLeidas = true,
     this.marca = '',
     this.nombreModelo = '',
     this.motivoEstado,
@@ -103,6 +108,10 @@ class Dron {
 
   /// Las fotos que subió el proveedor, con su estado de revisión.
   final List<FotoDelDron> fotos;
+
+  /// `false` si el servidor no dejó leer las fotos (solo las gestiona el
+  /// titular): que [fotos] esté vacía no significa que falten.
+  final bool fotosLeidas;
 
   /// Marca y modelo por separado (el formulario los edita aparte; [modelo]
   /// es el nombre completo que se muestra).
@@ -127,6 +136,7 @@ class Dron {
     cicloMaximoBateria: cicloMaximoBateria,
     aprobacion: aprobacion ?? this.aprobacion,
     fotos: fotos ?? this.fotos,
+    fotosLeidas: fotosLeidas,
     marca: marca,
     nombreModelo: nombreModelo,
     motivoEstado: motivoEstado != null ? motivoEstado() : this.motivoEstado,

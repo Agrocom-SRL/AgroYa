@@ -32,6 +32,11 @@ enum TipoFotoVerificacion {
   /// Lo que se le pide a un cliente nuevo, en este orden.
   static const pedidas = [selfie, cedulaAnverso, cedulaReverso];
 
+  /// La persona puede enviarla: el servidor rechaza con `422` el documento
+  /// anterior (ADR 0098 de la API), que solo se muestra; ya aprobado, cubre
+  /// las dos caras de la cédula.
+  bool get seEnvia => this != documentoIdentidad;
+
   /// El valor del contrato (`documentos_faltantes`, `documentos[].tipo`).
   String get codigo => switch (this) {
     selfie => 'selfie',

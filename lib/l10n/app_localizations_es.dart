@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2148,9 +2147,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuenta no fue aprobada. Revisa tu verificación de identidad para poder publicar solicitudes.';
 
   @override
-  String get inicioCuentaIrAPerfil => 'Ir a mi perfil';
-
-  @override
   String get cuentaEsperaTitulo => 'Tu cuenta está en espera';
 
   @override
@@ -2167,9 +2163,63 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String cuentaDocumentosFaltan(String documentos) {
-    return 'Te falta subir: $documentos.';
+  String get cuentaAvisoVerificar => 'Verificar identidad';
+
+  @override
+  String get cuentaAvisoFaltaTitulo => 'Falta completar tu cuenta';
+
+  @override
+  String get cuentaAvisoDronRechazadoTitulo => 'Hay un dron por corregir';
+
+  @override
+  String get cuentaAvisoDocumentosEnRevision =>
+      'Tus documentos están en revisión';
+
+  @override
+  String cuentaAvisoFaltaEnviar(String documentos) {
+    return 'Falta enviar: $documentos.';
   }
+
+  @override
+  String cuentaAvisoRechazado(String documento) {
+    return 'Rechazado: $documento.';
+  }
+
+  @override
+  String cuentaAvisoRechazadoMotivo(String documento, String motivo) {
+    return 'Rechazado: $documento. Motivo: $motivo';
+  }
+
+  @override
+  String cuentaAvisoEnRevision(String documentos) {
+    return 'En revisión: $documentos.';
+  }
+
+  @override
+  String get cuentaAvisoFaltaDron => 'Falta registrar tu dron.';
+
+  @override
+  String get cuentaAvisoQueSigueCliente =>
+      'Cuando envíes todos tus documentos, tu cuenta entrará en revisión. Al aprobarla podrás publicar solicitudes.';
+
+  @override
+  String get cuentaAvisoQueSigueOperador =>
+      'Cuando envíes todo, tu cuenta entrará en revisión. Al aprobarla podrás ofertar.';
+
+  @override
+  String get cuentaAvisoTodoEnviadoCliente =>
+      'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás publicar solicitudes.';
+
+  @override
+  String get cuentaAvisoTodoEnviadoOperador =>
+      'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás ofertar.';
+
+  @override
+  String get cuentaAvisoFotosDronTitulo => 'Falta subir fotos de tu dron';
+
+  @override
+  String get cuentaAvisoFotosDronDetalle =>
+      'Puedes seguir trabajando sin ellas, pero ayudan a que te elijan.';
 
   @override
   String get cuentaDocumentosSelfie => 'tu selfie';
@@ -2182,13 +2232,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaDocumentosIdentidad => 'tu documento de identidad';
-
-  @override
-  String get cuentaDocumentosSubir => 'Subir documentos';
-
-  @override
-  String get cuentaEsperaPublicarMotivo =>
-      'No puedes publicar mientras tu cuenta esté en espera. Sube tus documentos para seguir.';
 
   @override
   String get inicioCuentaSuspendida =>
@@ -3134,7 +3177,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoFotosDronApoyo =>
-      'Sube al menos una foto de tu dron, la que quieras.';
+      'Sube las fotos que quieras. También puedes hacerlo después.';
 
   @override
   String get proveedorAccesoTelefono => 'Teléfono';
@@ -3160,10 +3203,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorAccesoCrearCuenta => 'Crear cuenta';
 
   @override
-  String get proveedorAccesoFaltaUnaFoto =>
-      'Sube al menos una foto de tu dron.';
-
-  @override
   String proveedorAccesoPaso(int paso, int total, String titulo) {
     return 'Paso $paso de $total, $titulo';
   }
@@ -3174,23 +3213,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorAccesoAdministradorLasRevisaAntes =>
-      'Un administrador las revisa antes de aprobar tu dron. Cada foto se comprime sola a menos de 300 KB.';
-
-  @override
-  String get proveedorAccesoLista => 'Lista';
-
-  @override
-  String get proveedorAccesoFalta => 'Falta';
-
-  @override
   String get proveedorAccesoTomarOtra => 'Tomar otra';
-
-  @override
-  String get proveedorAccesoCamara => 'Cámara';
-
-  @override
-  String get proveedorAccesoGaleria => 'Galería';
 
   @override
   String get proveedorAccesoQuitar => 'Quitar';
@@ -3965,10 +3988,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorAccesoPudimosAchicarEsaFoto =>
-      'No pudimos reducir el tamaño de esa foto. Prueba con otra o tómala de nuevo.';
-
-  @override
   String get proveedorAccesoSinConexionQueEscribiste =>
       'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal y seguimos donde quedó.';
 
@@ -4062,6 +4081,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorNegociacionHayConexionQueEscribiste =>
       'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo cuando tengas señal.';
+
+  @override
+  String proveedorDronFotosEnRevision(int n) {
+    return '$n en revisión';
+  }
+
+  @override
+  String proveedorDronFotosAprobadas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n aprobadas',
+      one: '1 aprobada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String proveedorDronFotosRechazadas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n rechazadas',
+      one: '1 rechazada',
+    );
+    return '$_temp0';
+  }
 
   @override
   String proveedorDronFotos(String detalle) {
@@ -4314,7 +4360,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaFaltanFotosDronDetalle =>
-      'Faltan. Tócalo para agregar las fotos.';
+      'Faltan. No te impide trabajar. Tócalo para subirlas.';
 
   @override
   String get cuentaReenviar => 'Volver a enviar a revisión';
@@ -6921,16 +6967,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronFotosAyuda =>
-      'Sube al menos una foto de tu dron, la que quieras. Un administrador las revisa antes de aprobarlo.';
+      'Sube las fotos que quieras de tu dron. No son obligatorias para trabajar, pero ayudan a que te elijan.';
+
+  @override
+  String get proveedorDronFotosTrasRegistrar =>
+      'Primero registra tu dron. Después podrás subir sus fotos.';
+
+  @override
+  String get proveedorDronVerFotos => 'Fotos del dron';
+
+  @override
+  String get proveedorDronFotoInstrucciones =>
+      'Una foto de tu dron con buena luz, donde se vea completo.';
+
+  @override
+  String get proveedorDronFotoCambiar => 'Cambiar la foto';
+
+  @override
+  String get proveedorDronFotoTomar => 'Agregar la foto';
+
+  @override
+  String get proveedorDronFotoQuitar => 'Quitar la foto';
+
+  @override
+  String get proveedorDronFotoQuitarTitulo => '¿Quitar esta foto?';
+
+  @override
+  String get proveedorDronFotoQuitarDetalle =>
+      'Se borra de tu dron. Puedes subir otra cuando quieras.';
+
+  @override
+  String get proveedorDronFotoQuitarCancelar => 'Volver';
+
+  @override
+  String get proveedorDronFotoQuitando => 'Quitando la foto…';
+
+  @override
+  String get proveedorDronFotoAprobadaNota =>
+      'Esta foto está aprobada y ya no se cambia. Puedes agregar otras.';
+
+  @override
+  String get proveedorDronFotoErrorSubir =>
+      'No pudimos subir la foto. Vuelve a intentarlo.';
+
+  @override
+  String get proveedorDronFotoErrorQuitar =>
+      'No pudimos quitar la foto. Vuelve a intentarlo.';
+
+  @override
+  String get proveedorDronFotosErrorCarga =>
+      'No pudimos cargar las fotos de tu dron';
+
+  @override
+  String get proveedorDronFotosSoloTitular =>
+      'Solo el titular de la cuenta puede ver y subir las fotos de este dron. Pídele que las suba desde su app.';
 
   @override
   String proveedorDronFotoNumero(int numero) {
     return 'Foto $numero';
-  }
-
-  @override
-  String proveedorDronFotoNumeroDelDron(int numero) {
-    return 'Foto $numero del dron';
   }
 
   @override
@@ -6940,7 +7034,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorDronAgregarOtraFoto => 'Agregar otra foto';
 
   @override
-  String get proveedorDronEnviarRevision => 'Enviar a revisión';
+  String get proveedorDronRegistrar => 'Registrar dron';
 
   @override
   String get proveedorDronGuardarCambios => 'Guardar cambios';
@@ -6959,14 +7053,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos guardar tu dron. Vuelve a intentarlo.';
 
   @override
-  String get proveedorDronFaltaUnaFoto => 'Sube al menos una foto de tu dron.';
-
-  @override
   String get proveedorDronRegistradoTitulo => 'Dron en revisión';
 
   @override
   String get proveedorDronRegistradoDetalle =>
-      'Un administrador revisa tu dron y sus fotos. Cuando lo apruebe, podrás recibir ofertas con él.';
+      'Un administrador lo revisa. Mientras tanto, puedes subir sus fotos.';
 
   @override
   String get proveedorDronGuardadoTitulo => 'Cambios guardados';
@@ -8011,7 +8102,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registroOperadorGuardarDron => 'Guardar dron';
 
   @override
-  String get registroOperadorGuardarFotos => 'Guardar fotos';
+  String get registroOperadorTerminar => 'Terminar';
 
   @override
   String get avisosCategoriaNuevasSolicitudes => 'Solicitudes nuevas';
@@ -8851,6 +8942,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaEnRevisionPublicar =>
       'Podrás publicar solicitudes cuando la oficina apruebe tu cuenta. Mientras tanto puedes ver tus propiedades y preparar lo que necesites.';
+
+  @override
+  String estadoCuentaRechazadoDetalle(String motivo) {
+    return 'Rechazado: $motivo. Tócalo para enviarlo de nuevo.';
+  }
+
+  @override
+  String get estadoCuentaRechazadoSinMotivo =>
+      'Rechazado. Tócalo para enviarlo de nuevo.';
+
+  @override
+  String get estadoCuentaTusDrones => 'Tus drones';
+
+  @override
+  String get estadoCuentaDronSinFotos => 'Falta subir sus fotos';
 
   @override
   String get estadoCuentaVer => 'Estado de tu cuenta';

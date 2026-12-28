@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
-import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -11,7 +11,6 @@ import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
-import 'package:agroya/operador/negociacion/presentation/mercado_en_espera.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 
 /// Si la cuenta no ve el mercado, el estado que lo explica: lo dice el
@@ -29,6 +28,11 @@ EstadoCuenta? esperaDelMercado(
     enEspera: true,
     motivoEspera: servidor.motivoEspera ?? estado.motivoEspera,
     documentosFaltantes: servidor.documentosFaltantes,
+    documentosPorSubir: servidor.documentosPorSubir,
+    siguientePaso: servidor.siguientePaso,
+    rechazos: servidor.rechazos,
+    drones: servidor.drones,
+    lectura: servidor.lectura,
     puedePublicar: false,
     recibeSolicitudes: false,
     veSolicitudes: false,
@@ -113,10 +117,10 @@ class ListaSolicitudesMercado extends StatelessWidget {
       case EstadoMapa.enEspera:
         // El mapa lo reemplaza entero por [MercadoEnEspera]; en una lista
         // va el mismo aviso, con el acceso a los documentos.
-        return AvisoCuentaEnEspera(
+        return AvisoEstadoCuenta(
           estado: esperaDelMercado(EstadoCuenta.sinDato, estado)!,
           paraOperador: true,
-          accion: AccesoSubirDocumentosOperador(alVolver: alVolverDeDocumentos),
+          alVolver: alVolverDeDocumentos,
         );
       case EstadoMapa.listo:
         if (visibles.isEmpty) {

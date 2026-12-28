@@ -25,6 +25,7 @@ import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 import 'package:agroya/nucleo/auth/acceso/presentation/puerta_acceso.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
 import 'package:agroya/operador/acceso/presentation/contenido_acceso_operador.dart';
@@ -44,6 +45,7 @@ import 'package:agroya/nucleo/auth/presentation/portada_acceso_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 
 import '../../cliente/dobles_cliente.dart';
+import '../../operador/dron/dobles_drones.dart';
 
 const _chico = Size(360, 640);
 const _grande = Size(412, 915);
@@ -86,14 +88,6 @@ class _AccesoFalso implements AccesoOperador {
 
   @override
   Future<void> cerrarSesion() async {}
-}
-
-class _DronesFalso implements RegistroDronesRepositorio {
-  @override
-  Future<int> registrarDron(DatosDron datos) async => 1;
-
-  @override
-  Future<void> subirFoto(int dronId, FotoDronLista foto) async {}
 }
 
 class _Imagenes implements SelectorImagen {
@@ -197,7 +191,7 @@ Widget _conAccesoOperador(Widget child) => MultiRepositoryProvider(
       value: VerificacionCodigoDemo(),
     ),
     RepositoryProvider<AccesoOperador>.value(value: _AccesoFalso()),
-    RepositoryProvider<RegistroDronesRepositorio>.value(value: _DronesFalso()),
+    RepositoryProvider<DronesRepositorio>.value(value: DronesFalso()),
     RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
   ],
   child: child,

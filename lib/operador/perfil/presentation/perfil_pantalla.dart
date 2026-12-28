@@ -28,6 +28,7 @@ import 'package:agroya/operador/perfil/presentation/perfil_estado.dart';
 ///   estrellas (solo lectura) y el menú ⋮ con la configuración de la app
 ///   ([MenuConfiguracionCampo]); debajo, cambiar la foto.
 /// - Aprobación (si no está aprobado) y cifras.
+/// - «Estado de tu cuenta»: lo que falta, los documentos y los drones.
 /// - «Mi cuenta»: datos personales, teléfono, contraseña y «Verificación y
 ///   documentos».
 /// - «Mi trabajo»: Mis drones, Disponibilidad, Hectáreas y
@@ -239,6 +240,10 @@ class _Contenido extends StatelessWidget {
                 EntradaCampo.escalonar([
                   _Aprobacion(proveedor: p),
                   _Metricas(metricas: datos.metricas),
+                  if (GrupoEstadoCuentaPerfil.disponible(context)) ...[
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    const GrupoEstadoCuentaPerfil(),
+                  ],
                   const SizedBox(height: EspaciadoCampo.xl),
                   GrupoFilasCampo(titulo: t.perfilR3MiCuenta, filas: miCuenta),
                   const SizedBox(height: EspaciadoCampo.xl),

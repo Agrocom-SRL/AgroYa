@@ -73,11 +73,3 @@ class FotoDronLista {
 /// Las pantallas del operador solo conocen este alias.
 typedef AccesoOperador =
     AccesoRepositorio<SesionProveedor, SiguientePasoProveedor?>;
-
-/// Alta de drones y de sus fotos para el proveedor de la sesión.
-abstract interface class RegistroDronesRepositorio {
-  /// Devuelve el id del dron creado.
-  Future<int> registrarDron(DatosDron datos);
-
-  Future<void> subirFoto(int dronId, FotoDronLista foto);
-}

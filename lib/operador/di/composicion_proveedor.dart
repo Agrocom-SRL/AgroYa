@@ -100,7 +100,6 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
         nombreDispositivo: 'AgroYa Operador',
         retirarPush: proveedor.registroPush.alCerrarSesion,
       ),
-      registroDrones: RegistroDronesRed(http),
       sesionExpirada: expiracion.stream,
     ),
     selectorImagen: SelectorImagenImagePicker(),
