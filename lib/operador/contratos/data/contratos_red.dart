@@ -30,4 +30,8 @@ class ContratosRed implements ContratosRepositorio {
   @override
   Future<Contrato?> trabajoPorSolicitud(int solicitudId) async =>
       (await listar()).where((c) => c.id == solicitudId).firstOrNull;
+
+  @override
+  Future<void> finalizar(int solicitudId) =>
+      _http.enviar('/api/solicitudes/$solicitudId/finalizar');
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../flavor.dart';
+import '../../ui/componentes/boton_secundario_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tema_campo.dart';
 import '../../ui/tipografia_campo.dart';
@@ -23,6 +24,7 @@ class RedactorChatCampo extends StatelessWidget {
     this.aviso,
     this.cerradoPorBloqueo = false,
     this.alDesbloquear,
+    this.alReclamar,
     this.margen = EspaciadoCampo.l,
     super.key,
   });
@@ -40,6 +42,10 @@ class RedactorChatCampo extends StatelessWidget {
 
   /// Con él (el bloqueo es mío) el aviso de cierre ofrece «Desbloquear».
   final VoidCallback? alDesbloquear;
+
+  /// Con el chat de solo lectura, «Reclamar a soporte»: envía la
+  /// conversación como prueba. `null` si el servidor no lo permite.
+  final VoidCallback? alReclamar;
   final VoidCallback alEnviar;
   final VoidCallback alAdjuntar;
   final double margen;
@@ -61,8 +67,20 @@ class RedactorChatCampo extends StatelessWidget {
                 icono: Icons.lock_outline_rounded,
                 mensaje: cerradoPorBloqueo
                     ? l10n.moderacionChatCerrado
+                    : alReclamar == null
+                    ? l10n.chatCerradoAvisoSinReclamo
                     : l10n.chatCerradoAviso,
               ),
+              if (alReclamar != null) ...[
+                const SizedBox(height: EspaciadoCampo.s),
+                BotonSecundarioCampo(
+                  key: const ValueKey('chat-reclamar'),
+                  texto: l10n.chatReclamarSoporte,
+                  icono: Icons.flag_outlined,
+                  anchoCompleto: true,
+                  onPressed: alReclamar,
+                ),
+              ],
               if (alDesbloquear != null)
                 Align(
                   alignment: Alignment.centerRight,

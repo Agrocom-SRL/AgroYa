@@ -142,11 +142,6 @@ abstract interface class SolicitudesRepositorio {
   /// Vuelve a abrir una solicitud expirada.
   Future<void> renovar(String id);
 
-  /// Marca «Trabajo terminado» (`POST /api/solicitudes/{id}/finalizar`). En
-  /// línea: la solicitud pasa a `finalizada` con el monto acordado. Falla con
-  /// [OperacionRechazada] si el servidor no lo permite (`409`).
-  Future<void> finalizar(String id);
-
   /// Rescinde el contrato adjudicado con [motivo] (de 10 a 500 caracteres).
   /// En línea: la solicitud pasa a `cancelada` con `rescindida_por`.
   Future<void> rescindir(String id, String motivo);

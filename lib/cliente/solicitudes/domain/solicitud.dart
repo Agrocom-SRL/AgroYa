@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/trabajo/domain/etapa_trabajo.dart';
 
 /// Centinela de [Solicitud.copiarCon]: distingue «no tocar» de «dejar en
 /// `null`».
@@ -12,14 +13,12 @@ enum EstadoSolicitud {
   borrador('Borrador', 'Todavía no está publicada.'),
   abierta('Buscando operador', 'Los operadores ya pueden ver tu solicitud.'),
   conOfertas('Buscando operador', 'Ya tienes ofertas para comparar.'),
-  adjudicada('Trabajo adjudicado', 'Acuerda en persona cómo trabajar el lote.'),
-  enEjecucion(
-    'Trabajo en marcha',
-    'Coordina con tu operador por el chat. Márcalo terminado al final.',
-  ),
+  adjudicada(EtapaTrabajo.enMarcha, _apoyoEnMarcha),
+  enEjecucion(EtapaTrabajo.enMarcha, _apoyoEnMarcha),
   finalizada(
-    'Trabajo terminado',
-    'Marcaste el trabajo como terminado. Califica al operador.',
+    EtapaTrabajo.terminado,
+    'El operador marcó el trabajo como terminado. Paga lo acordado fuera de '
+    'la app.',
   ),
   calificada('Calificada', 'Gracias por calificar el servicio.'),
   enReclamo('En reclamo', 'Soporte está revisando el caso.'),
@@ -29,6 +28,12 @@ enum EstadoSolicitud {
   const EstadoSolicitud(this.etiqueta, this.apoyo);
   final String etiqueta;
   final String apoyo;
+
+  static const _apoyoEnMarcha =
+      'Acuerda con tu operador cómo trabajar el lote.';
+
+  /// Hay un trabajo acordado sin terminar: se puede rescindir.
+  bool get enMarcha => this == adjudicada || this == enEjecucion;
 
   /// Se negocia: el cliente puede cambiar el precio o cancelar.
   bool get negociando => this == abierta || this == conOfertas;
@@ -397,21 +402,23 @@ class HitoSolicitud {
   final DateTime? momento;
 }
 
-/// Arma la línea de tiempo de una solicitud: publicada, ofertas, contrato
-/// adjudicado, contrato en ejecución, trabajo terminado y calificación. Una solicitud cancelada o
+/// Arma la línea de tiempo de una solicitud: publicada, ofertas, trabajo en
+/// marcha, trabajo terminado y calificación (ADR 0061). Una solicitud cancelada o
 /// expirada se detiene donde quedó: nada queda «en curso».
 List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
   // Índice del punto en curso y cuántos puntos ya pasaron.
   final (int actual, int hechos) = switch (s.estado) {
     EstadoSolicitud.borrador => (0, 0),
     EstadoSolicitud.abierta || EstadoSolicitud.conOfertas => (1, 1),
-    EstadoSolicitud.adjudicada => (2, 2),
-    EstadoSolicitud.enEjecucion => (3, 3),
-    EstadoSolicitud.finalizada || EstadoSolicitud.enReclamo => (4, 4),
-    EstadoSolicitud.calificada => (-1, 6),
+    EstadoSolicitud.adjudicada || EstadoSolicitud.enEjecucion => (2, 2),
+    EstadoSolicitud.finalizada || EstadoSolicitud.enReclamo => (3, 3),
+    EstadoSolicitud.calificada => (-1, 5),
     EstadoSolicitud.cancelada || EstadoSolicitud.expirada => (
       -1,
-      s.historial.any((c) => c.estado == EstadoSolicitud.adjudicada) ? 2 : 1,
+      s.rescindida ||
+              s.historial.any((c) => c.estado == EstadoSolicitud.adjudicada)
+          ? 3
+          : 1,
     ),
   };
   EstadoHito de(int i) => i == actual
@@ -439,32 +446,28 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
       momento: s.momentoDe(EstadoSolicitud.conOfertas),
     ),
     HitoSolicitud(
-      clave: 'adjudicada',
+      clave: 'en-marcha',
       estado: de(2),
-      titulo: 'Trabajo adjudicado',
+      titulo: EtapaTrabajo.enMarcha,
       detalle:
           '$proveedor ya tiene tu contacto. Acuerda en persona cómo '
           'trabajar el lote.',
-      momento: s.momentoDe(EstadoSolicitud.adjudicada),
-    ),
-    HitoSolicitud(
-      clave: 'ejecucion',
-      estado: de(3),
-      titulo: 'Trabajo en marcha',
-      detalle:
-          'Coordina con el operador por el chat. Márcalo terminado al final.',
-      momento: s.momentoDe(EstadoSolicitud.enEjecucion),
+      momento:
+          s.momentoDe(EstadoSolicitud.adjudicada) ??
+          s.momentoDe(EstadoSolicitud.enEjecucion),
     ),
     HitoSolicitud(
       clave: 'finalizada',
-      estado: de(4),
-      titulo: 'Trabajo terminado',
-      detalle: 'El operador terminó. Paga lo acordado fuera de la app.',
+      estado: de(3),
+      titulo: EtapaTrabajo.terminado,
+      detalle: s.estado.terminada
+          ? 'El operador terminó. Paga lo acordado fuera de la app.'
+          : 'Lo marca el operador cuando termina.',
       momento: s.momentoDe(EstadoSolicitud.finalizada),
     ),
     HitoSolicitud(
       clave: 'calificada',
-      estado: de(5),
+      estado: de(4),
       titulo: 'Calificación',
       detalle: 'Cuenta cómo te fue con el operador.',
       momento: s.momentoDe(EstadoSolicitud.calificada),

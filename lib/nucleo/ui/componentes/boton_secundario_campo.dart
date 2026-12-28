@@ -20,6 +20,7 @@ class BotonSecundarioCampo extends StatelessWidget {
     this.enAcento,
     this.enviando = false,
     this.textoEnviando,
+    this.compacto = false,
     super.key,
   });
 
@@ -44,6 +45,9 @@ class BotonSecundarioCampo extends StatelessWidget {
   /// Gerundio visible y anunciado mientras [enviando] («Rechazando…»).
   final String? textoEnviando;
 
+  /// Menos relleno a los lados, para que dos botones quepan en una fila.
+  final bool compacto;
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
@@ -64,7 +68,10 @@ class BotonSecundarioCampo extends StatelessWidget {
           foregroundColor: color,
           disabledForegroundColor: enviando ? color : null,
           minimumSize: Size(64, tema.altoBotonSecundario),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: compacto ? 16 : 24,
+            vertical: 12,
+          ),
           side: BorderSide(color: borde, width: grosor),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(tema.radioBotonSecundario),

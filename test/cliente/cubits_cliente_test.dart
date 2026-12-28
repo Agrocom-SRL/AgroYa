@@ -12,7 +12,6 @@ import 'package:agroya/cliente/problema/presentation/reportar_problema_cubit.dar
 import 'package:agroya/cliente/chat/data/chat_demo.dart';
 import 'package:agroya/nucleo/chat/presentation/chat_cubit.dart';
 import 'package:agroya/nucleo/chat/domain/chat.dart';
-import 'package:agroya/cliente/seguimiento/presentation/seguimiento_cubit.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/historial_cubit.dart';
@@ -188,7 +187,7 @@ void main() {
       final actual = cubit.state.hitos.where(
         (h) => h.estado == EstadoHito.actual,
       );
-      expect(actual.single.clave, 'ejecucion');
+      expect(actual.single.clave, 'en-marcha');
       await cubit.close();
     });
 
@@ -465,104 +464,6 @@ void main() {
     );
   });
 
-  group('SeguimientoCubit', () {
-    SeguimientoCubit crear(String id) => SeguimientoCubit(
-      solicitudes: SolicitudesDemo(almacen, latencia: Duration.zero),
-      solicitudId: id,
-    );
-
-    test('en ejecución carga el contrato con su precio acordado', () async {
-      final cubit = crear('4102');
-      await cubit.cargar();
-      expect(cubit.state.fase, FaseSeguimiento.listo);
-      expect(cubit.state.solicitud!.estado, EstadoSolicitud.enEjecucion);
-      expect(cubit.state.solicitud!.montoAcordado, isNotNull);
-      await cubit.close();
-    });
-
-    test('finalizar pasa a finalizada con el monto acordado', () async {
-      final cubit = crear('4102');
-      await cubit.cargar();
-      expect(await cubit.finalizar(), isTrue);
-      final s = cubit.state.solicitud!;
-      expect(s.estado, EstadoSolicitud.finalizada);
-      expect(s.montoFinal, s.montoAcordado);
-      expect(cubit.state.enCurso, isFalse);
-      await cubit.close();
-    });
-
-    test('finalizar dos veces: el segundo 409 se explica', () async {
-      final cubit = crear('4102');
-      await cubit.cargar();
-      await cubit.finalizar();
-      expect(await cubit.finalizar(), isFalse);
-      expect(cubit.state.fallo, FalloContrato.noPermitido);
-      await cubit.close();
-    });
-
-    test('rescindir cancela con quién y el motivo', () async {
-      final cubit = crear('4102');
-      await cubit.cargar();
-      expect(await cubit.rescindir('  No llegó el día acordado  '), isTrue);
-      final s = cubit.state.solicitud!;
-      expect(s.estado, EstadoSolicitud.cancelada);
-      expect(s.rescindidaPor, RescindidaPor.cliente);
-      expect(s.motivoRescision, 'No llegó el día acordado');
-      expect(s.rescindida, isTrue);
-      expect(s.calificacion.puedeCalificar, isTrue);
-      await cubit.close();
-    });
-
-    test('rescindir un contrato ya terminado es un 409', () async {
-      final cubit = crear('4103');
-      await cubit.cargar();
-      expect(await cubit.rescindir('Ya no lo necesito más'), isFalse);
-      expect(cubit.state.fallo, FalloContrato.noPermitido);
-      await cubit.close();
-    });
-
-    test('sin red, finalizar y rescindir avisan y no cambian nada', () async {
-      final cubit = crear('4102');
-      await cubit.cargar();
-      almacen.sinRed = true;
-      expect(await cubit.finalizar(), isFalse);
-      expect(cubit.state.fallo, FalloContrato.sinConexion);
-      expect(await cubit.rescindir('Motivo de prueba'), isFalse);
-      expect(cubit.state.fallo, FalloContrato.sinConexion);
-      expect(cubit.state.solicitud!.estado, EstadoSolicitud.enEjecucion);
-      await cubit.close();
-    });
-
-    test('sin red conserva lo último que llegó', () async {
-      final cubit = crear('4102');
-      await cubit.cargar();
-      almacen.sinRed = true;
-      await cubit.actualizar();
-      expect(cubit.state.fase, FaseSeguimiento.listo);
-      expect(cubit.state.sinConexion, isTrue);
-      almacen.sinRed = false;
-      await cubit.actualizar();
-      expect(cubit.state.sinConexion, isFalse);
-      await cubit.close();
-    });
-
-    test('sin red y sin datos queda en error', () async {
-      almacen.sinRed = true;
-      final cubit = crear('4102');
-      await cubit.cargar();
-      expect(cubit.state.fase, FaseSeguimiento.error);
-      expect(cubit.state.sinConexion, isTrue);
-      await cubit.close();
-    });
-
-    test('una solicitud ajena no se encuentra', () async {
-      final cubit = crear('9999');
-      await cubit.cargar();
-      expect(cubit.state.fase, FaseSeguimiento.noEncontrado);
-      await cubit.close();
-    });
-  });
-
   group('ChatCubit', () {
     ChatCubit crear({String id = '4102'}) => ChatCubit(
       lado: LadoChat.cliente,
@@ -655,19 +556,33 @@ void main() {
         EstadoHito.pendiente,
         EstadoHito.pendiente,
         EstadoHito.pendiente,
-        EstadoHito.pendiente,
       ]);
     });
 
-    test('en ejecución: lo anterior hecho y lo siguiente pendiente', () {
-      expect(estados(EstadoSolicitud.enEjecucion), [
-        EstadoHito.hecho,
-        EstadoHito.hecho,
-        EstadoHito.hecho,
-        EstadoHito.actual,
-        EstadoHito.pendiente,
-        EstadoHito.pendiente,
-      ]);
+    test('adjudicada y en ejecución son el mismo «Trabajo en marcha»', () {
+      for (final e in [
+        EstadoSolicitud.adjudicada,
+        EstadoSolicitud.enEjecucion,
+      ]) {
+        expect(e.etiqueta, 'Trabajo en marcha');
+        expect(estados(e), [
+          EstadoHito.hecho,
+          EstadoHito.hecho,
+          EstadoHito.actual,
+          EstadoHito.pendiente,
+          EstadoHito.pendiente,
+        ]);
+        expect(
+          [for (final h in lineaDeTiempo(con(e))) h.titulo],
+          [
+            'Solicitud publicada',
+            'Ofertas de operadores',
+            'Trabajo en marcha',
+            'Trabajo terminado',
+            'Calificación',
+          ],
+        );
+      }
     });
 
     test('calificada: todo hecho', () {

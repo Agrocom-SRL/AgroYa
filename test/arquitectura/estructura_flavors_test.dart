@@ -22,7 +22,6 @@ const _funciones = <String, Set<String>>{
     'ofertas',
     'problema',
     'propiedades',
-    'seguimiento',
     'solicitar',
     'solicitudes',
     'verificacion',

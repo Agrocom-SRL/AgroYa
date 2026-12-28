@@ -184,12 +184,7 @@ class TarjetaSolicitud extends StatelessWidget {
     TonoEstado.neutro,
     Icons.travel_explore_rounded,
   ),
-  EstadoSolicitud.adjudicada => (
-    s.estado.etiqueta,
-    TonoEstado.exito,
-    Icons.how_to_reg_rounded,
-  ),
-  EstadoSolicitud.enEjecucion => (
+  EstadoSolicitud.adjudicada || EstadoSolicitud.enEjecucion => (
     s.estado.etiqueta,
     TonoEstado.exito,
     Icons.flight_rounded,

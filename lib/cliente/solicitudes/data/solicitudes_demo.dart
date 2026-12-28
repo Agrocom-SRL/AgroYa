@@ -152,8 +152,9 @@ class SolicitudesDemo implements SolicitudesRepositorio {
     _almacen.reemplazar(s.copiarCon(estado: EstadoSolicitud.abierta));
   }
 
-  @override
-  Future<void> finalizar(String id) async {
+  /// Simula que el operador marcó «Trabajo terminado» (ADR 0061): el cliente
+  /// no puede hacerlo.
+  Future<void> terminadaPorElOperador(String id) async {
     await Future<void>.delayed(latencia);
     _almacen.exigirRed();
     final s = _almacen.porId(id);

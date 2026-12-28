@@ -1,15 +1,16 @@
 import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/trabajo/domain/etapa_trabajo.dart';
 
 /// Cómo está un contrato del proveedor. Agrocom no acompaña la ejecución en
 /// el lote: para el proveedor un contrato está en curso hasta que termina o
 /// una de las partes lo rescinde.
 enum EstadoContrato {
-  enCurso('Trabajo en marcha', 'Acordado con el cliente'),
+  enCurso(EtapaTrabajo.enMarcha, 'Acordado con el cliente'),
   enReclamo('Trabajo en reclamo', 'Soporte de AgroYa lo está revisando'),
-  finalizado('Trabajo finalizado', 'Ya puedes calificar al cliente'),
-  rescindido('Trabajo rescindido', 'El trabajo terminó antes de tiempo');
+  finalizado(EtapaTrabajo.terminado, 'Ya puedes calificar al cliente'),
+  rescindido(EtapaTrabajo.rescindido, 'El trabajo terminó antes de tiempo');
 
   const EstadoContrato(this.etiqueta, this.apoyo);
   final String etiqueta;
@@ -19,11 +20,8 @@ enum EstadoContrato {
   /// `GET /api/proveedores/mi/servicios`.
   static EstadoContrato deServidor(String? estado, {String? rescindidaPor}) {
     if (rescindidaPor != null || estado == 'cancelada') return rescindido;
-    return switch (estado) {
-      'finalizada' || 'calificada' => finalizado,
-      'en_reclamo' => enReclamo,
-      _ => enCurso,
-    };
+    if (EtapaTrabajo.estaTerminado(estado)) return finalizado;
+    return estado == 'en_reclamo' ? enReclamo : enCurso;
   }
 
   /// Sigue vivo: se puede chatear y, mientras corre, rescindir.
@@ -46,7 +44,8 @@ class Contrato {
     this.urgente = false,
     this.observaciones,
     this.terreno,
-    this.accesoDificil = false,
+    this.limpieza,
+    this.disposicionLotes,
     this.referenciasAcceso,
     this.colindantesSensibles,
     this.precioHaAcordado,
@@ -75,7 +74,10 @@ class Contrato {
 
   /// El terreno con su polígono, si el servidor lo cargó.
   final Lote? terreno;
-  final bool accesoDificil;
+
+  /// Los obstáculos del terreno que declaró el cliente (`limpieza`).
+  final String? limpieza;
+  final String? disposicionLotes;
   final String? referenciasAcceso;
   final String? colindantesSensibles;
 
@@ -106,33 +108,36 @@ class Contrato {
   Decimal? get montoAcordado =>
       precioHaAcordado == null ? null : precioHaAcordado! * hectareas;
 
-  Contrato copiarCon({EstadoContrato? estado}) => Contrato(
-    id: id,
-    estado: estado ?? this.estado,
-    hectareas: hectareas,
-    tipoAplicacion: tipoAplicacion,
-    cultivo: cultivo,
-    producto: producto,
-    aportaProducto: aportaProducto,
-    ventanaDesde: ventanaDesde,
-    ventanaHasta: ventanaHasta,
-    urgente: urgente,
-    observaciones: observaciones,
-    terreno: terreno,
-    accesoDificil: accesoDificil,
-    referenciasAcceso: referenciasAcceso,
-    colindantesSensibles: colindantesSensibles,
-    precioHaAcordado: precioHaAcordado,
-    montoFinal: montoFinal,
-    contactoNombre: contactoNombre,
-    contactoTelefono: contactoTelefono,
-    contactoCargo: contactoCargo,
-    contactoEmpresa: contactoEmpresa,
-    rescindidaPor: rescindidaPor,
-    motivoRescision: motivoRescision,
-    rescindidaEn: rescindidaEn,
-    puedeCalificarCliente: puedeCalificarCliente,
-  );
+  Contrato copiarCon({EstadoContrato? estado, bool? puedeCalificarCliente}) =>
+      Contrato(
+        id: id,
+        estado: estado ?? this.estado,
+        hectareas: hectareas,
+        tipoAplicacion: tipoAplicacion,
+        cultivo: cultivo,
+        producto: producto,
+        aportaProducto: aportaProducto,
+        ventanaDesde: ventanaDesde,
+        ventanaHasta: ventanaHasta,
+        urgente: urgente,
+        observaciones: observaciones,
+        terreno: terreno,
+        limpieza: limpieza,
+        disposicionLotes: disposicionLotes,
+        referenciasAcceso: referenciasAcceso,
+        colindantesSensibles: colindantesSensibles,
+        precioHaAcordado: precioHaAcordado,
+        montoFinal: montoFinal,
+        contactoNombre: contactoNombre,
+        contactoTelefono: contactoTelefono,
+        contactoCargo: contactoCargo,
+        contactoEmpresa: contactoEmpresa,
+        rescindidaPor: rescindidaPor,
+        motivoRescision: motivoRescision,
+        rescindidaEn: rescindidaEn,
+        puedeCalificarCliente:
+            puedeCalificarCliente ?? this.puedeCalificarCliente,
+      );
 }
 
 /// Los contratos del proveedor, leídos en línea
@@ -147,4 +152,10 @@ abstract interface class ContratosRepositorio {
   /// `GET /api/proveedores/mi/servicios/{id}` se cambia solo la
   /// implementación de red.
   Future<Contrato?> trabajoPorSolicitud(int solicitudId);
+
+  /// Marca «Trabajo terminado» (`POST /api/solicitudes/{id}/finalizar`): la
+  /// solicitud pasa a `finalizada`, el chat se cierra y se abre la
+  /// calificación (ADR 0061). Falla con [OperacionRechazada] y motivo
+  /// `estado_no_permite_finalizar` si ya no está en marcha.
+  Future<void> finalizar(int solicitudId);
 }

@@ -65,12 +65,6 @@ class SolicitudesRed implements SolicitudesRepositorio {
   }
 
   @override
-  Future<void> finalizar(String id) async {
-    await _http.enviar('/api/solicitudes/$id/finalizar');
-    await _fuente.invalidar();
-  }
-
-  @override
   Future<void> rescindir(String id, String motivo) async {
     await _http.enviar(
       '/api/solicitudes/$id/rescindir',

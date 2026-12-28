@@ -27,7 +27,6 @@ import 'package:agroya/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/problema/presentation/reportar_problema_pantalla.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
-import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
@@ -113,8 +112,7 @@ Widget _historial() => Scaffold(
 Widget _ofertas(String id) =>
     OfertasPantalla(solicitudId: id, reloj: () => ahoraDePrueba);
 
-Widget _seguimiento(String id) =>
-    SeguimientoPantalla(solicitudId: id, reloj: () => ahoraDePrueba);
+Widget _detalle(String id) => SolicitudDetallePantalla(solicitudId: id);
 
 Widget _chat(String id) => ChatConOperadorPantalla(solicitudId: id);
 
@@ -493,33 +491,8 @@ void main() {
     });
   });
 
-  group('seguimiento', () {
-    matriz('seguimiento_en_ejecucion', (tester, v) async {
-      await abrir(
-        tester,
-        almacenDePrueba(),
-        _seguimiento('4102'),
-        v,
-        conFotos: true,
-      );
-    });
-
-    unica('seguimiento_adjudicada', (tester, v) async {
-      final almacen = almacenDePrueba();
-      _adjudicar(almacen, 'of-4101-a');
-      await abrir(tester, almacen, _seguimiento('4101'), v);
-    });
-
-    unica('seguimiento_terminado', (tester, v) async {
-      // Ya calificado: si no, la calificación reemplaza al trabajo.
-      final almacen = almacenDePrueba();
-      almacen.reemplazar(
-        almacen.porId('4103')!.copiarCon(puntajeDelCliente: 4),
-      );
-      await abrir(tester, almacen, _seguimiento('4103'), v, conFotos: true);
-    });
-
-    unica('seguimiento_rescindido_por_el_operador', (tester, v) async {
+  group('trabajo', () {
+    unica('trabajo_rescindido_por_el_operador', (tester, v) async {
       final almacen = almacenDePrueba();
       final s = almacen.porId('4102')!;
       almacen.reemplazar(
@@ -530,39 +503,24 @@ void main() {
           calificacion: const CalificacionDeSolicitud(puedeCalificar: true),
         ),
       );
-      await abrir(tester, almacen, _seguimiento('4102'), v);
+      await abrir(tester, almacen, _detalle('4102'), v);
     });
 
-    unica('seguimiento_rescindir_dialogo', (tester, v) async {
-      await abrir(tester, almacenDePrueba(), _seguimiento('4102'), v);
-      await tester.tap(find.byKey(const ValueKey('rescindir-contrato')));
+    unica('trabajo_rescindir_dialogo', (tester, v) async {
+      await abrir(tester, almacenDePrueba(), _detalle('4102'), v);
+      final rescindir = find.byKey(const ValueKey('rescindir-contrato'));
+      await tester.ensureVisible(rescindir);
+      await asentar(tester);
+      await tester.tap(rescindir);
       await asentar(tester);
     });
 
-    unica('seguimiento_terminado_dialogo', (tester, v) async {
-      await abrir(tester, almacenDePrueba(), _seguimiento('4102'), v);
-      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
-      await asentar(tester);
-    });
-
-    unica('seguimiento_cargando', (tester, v) async {
-      final almacen = almacenDePrueba();
-      await montar(
-        tester,
-        flavor: Flavor.cliente,
-        pantalla: _seguimiento('4102'),
-        dependencias: dependenciasDePrueba(
-          almacen,
-          solicitudes: _SolicitudesPendientes(),
-        ),
-        variante: v,
+    unica('trabajo_en_marcha_pie', (tester, v) async {
+      await abrir(tester, almacenDePrueba(), _detalle('4102'), v);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('rescindir-contrato')),
       );
       await asentar(tester);
-    });
-
-    unica('seguimiento_sin_conexion', (tester, v) async {
-      final almacen = almacenDePrueba()..sinRed = true;
-      await abrir(tester, almacen, _seguimiento('4102'), v);
     });
   });
 
@@ -674,12 +632,3 @@ void main() {
 
 typedef DependenciasClienteFactory =
     DependenciasCliente Function(AlmacenDemoCliente almacen);
-
-/// Solicitudes que nunca llegan, para ver el esqueleto del seguimiento.
-class _SolicitudesPendientes implements SolicitudesRepositorio {
-  @override
-  Future<Solicitud?> porId(String id) => Completer<Solicitud?>().future;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}

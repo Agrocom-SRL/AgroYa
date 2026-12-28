@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
@@ -118,6 +119,8 @@ class TarjetaOtraParteTrabajo extends StatelessWidget {
                   color: paleta.texto,
                 ),
               ),
+              const SizedBox(height: EspaciadoCampo.s),
+              _Llamar(telefono: telefono!),
             ],
           ],
           if (alChat != null) ...[
@@ -135,6 +138,38 @@ class TarjetaOtraParteTrabajo extends StatelessWidget {
       ),
     );
   }
+}
+
+/// «Llamar»: abre el teléfono con el número marcado; la persona decide si
+/// llama. Si no se puede abrir, dice el número.
+class _Llamar extends StatelessWidget {
+  const _Llamar({required this.telefono});
+
+  final String telefono;
+
+  Future<void> _llamar(BuildContext context) async {
+    final mensajero = ScaffoldMessenger.maybeOf(context);
+    final aviso = AppLocalizations.of(context).trabajoLlamarFallo(telefono);
+    var abierto = false;
+    try {
+      abierto = await launchUrl(
+        Uri(scheme: 'tel', path: telefono.replaceAll(RegExp(r'[^0-9+]'), '')),
+      );
+    } on Object {
+      // Sin app de teléfono (una tableta, un simulador).
+    }
+    if (!abierto) mensajero?.showSnackBar(SnackBar(content: Text(aviso)));
+  }
+
+  @override
+  Widget build(BuildContext context) => BotonSecundarioCampo(
+    key: const ValueKey('trabajo-llamar'),
+    texto: AppLocalizations.of(context).trabajoLlamar,
+    icono: Icons.phone_outlined,
+    enAcento: true,
+    anchoCompleto: true,
+    onPressed: () => _llamar(context),
+  );
 }
 
 /// Lo acordado: el monto (hectáreas por precio, que calcula el servidor) y,

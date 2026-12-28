@@ -189,10 +189,10 @@ class OfertasCubit extends Cubit<OfertasEstado> {
           aviso: llegoNueva ? AvisoOfertas.nuevaOferta : state.aviso,
           mensajeAviso: llegoNueva ? null : state.mensajeAviso,
           // Si el servidor ya la adjudicó (la aceptó el operador), la
-          // pantalla lleva al seguimiento sin esperar una acción local.
+          // pantalla lleva al trabajo sin esperar una acción local.
           adjudicada:
               state.adjudicada ||
-              pantallaDeSolicitud(solicitud) == PantallaDestino.seguimiento,
+              pantallaDeSolicitud(solicitud) == PantallaDestino.trabajo,
         ),
       );
     } on Object catch (e) {

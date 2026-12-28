@@ -6,7 +6,8 @@ import 'dart:async';
 
 import 'package:agroya/nucleo/calificar/presentation/calificar_pagina.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
-import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
+import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
@@ -23,7 +24,11 @@ void main() {
   setUp(() => bus = BusDeCambios());
   tearDown(() => bus.cerrar());
 
-  Future<DependenciasCliente> abrir(WidgetTester tester, String id) async {
+  Future<DependenciasCliente> abrir(
+    WidgetTester tester,
+    String id, {
+    bool desdeAviso = false,
+  }) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -43,7 +48,10 @@ void main() {
             child: child!,
           ),
         ),
-        home: SeguimientoPantalla(solicitudId: id, reloj: () => ahoraDePrueba),
+        home: SolicitudDetallePantalla(
+          solicitudId: id,
+          ofrecerCalificar: desdeAviso,
+        ),
       ),
     );
     await asentar(tester);
@@ -66,13 +74,20 @@ void main() {
     final dependencias = await abrir(tester, '4102');
     expect(find.byType(CalificarPagina), findsNothing);
 
-    unawaited(dependencias.solicitudes.finalizar('4102'));
+    unawaited(
+      (dependencias.solicitudes as SolicitudesDemo).terminadaPorElOperador(
+        '4102',
+      ),
+    );
     await asentar(tester);
     await cambio(tester, fuente: FuenteDeCambio.socket);
     await cambio(tester, fuente: FuenteDeCambio.push);
     expect(find.byType(CalificarPagina), findsOneWidget);
     // No se apilan: el trabajo ya no está debajo.
-    expect(find.byType(SeguimientoPantalla, skipOffstage: false), findsNothing);
+    expect(
+      find.byType(SolicitudDetallePantalla, skipOffstage: false),
+      findsNothing,
+    );
 
     await cambio(tester);
     expect(find.byType(CalificarPagina), findsOneWidget);
@@ -80,20 +95,23 @@ void main() {
 
   testWidgets('tocar el aviso de un trabajo terminado y por calificar abre la '
       'calificación', (tester) async {
-    await abrir(tester, '4103');
+    await abrir(tester, '4103', desdeAviso: true);
     expect(find.byType(CalificarPagina), findsOneWidget);
-    expect(find.byType(SeguimientoPantalla, skipOffstage: false), findsNothing);
+    expect(
+      find.byType(SolicitudDetallePantalla, skipOffstage: false),
+      findsNothing,
+    );
   });
 
   testWidgets('sin calificar, «Ver el trabajo» lleva al trabajo terminado con '
       'el reclamo y no vuelve a saltar la calificación', (tester) async {
-    await abrir(tester, '4103');
+    await abrir(tester, '4103', desdeAviso: true);
     expect(find.byType(CalificarPagina), findsOneWidget);
     await tester.tap(find.byKey(const Key('calificar-ver-trabajo')));
     await asentar(tester, veces: 8);
     expect(find.byType(CalificarPagina), findsNothing);
-    expect(find.byType(SeguimientoPantalla), findsOneWidget);
-    final entrada = find.byKey(const ValueKey('reclamo-entrada'));
+    expect(find.byType(SolicitudDetallePantalla), findsOneWidget);
+    final entrada = find.text('Reportar un problema');
     await tester.ensureVisible(entrada);
     expect(entrada, findsOneWidget);
   });

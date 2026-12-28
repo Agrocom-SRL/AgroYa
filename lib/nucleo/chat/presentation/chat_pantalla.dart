@@ -314,8 +314,12 @@ class _CuerpoState extends State<_Cuerpo> {
                 Expanded(
                   child: mensajes.isEmpty && enVuelo == 0
                       ? VacioChatCampo(
-                          titulo: l10n.chatVacioTitulo,
+                          titulo: estado.soloLectura
+                              ? l10n.chatVacioCerradoTitulo
+                              : l10n.chatVacioTitulo,
                           detalle: switch (widget.lado) {
+                            _ when estado.soloLectura =>
+                              l10n.chatVacioCerradoDetalle,
                             LadoChat.cliente => l10n.chatVacioDetalle,
                             LadoChat.proveedor =>
                               l10n.proveedorNegociacionEscribeleClienteParaCoordinar,
@@ -393,6 +397,15 @@ class _CuerpoState extends State<_Cuerpo> {
                       ? () => desbloquearDesdeElChat(
                           context,
                           bloqueoId: estado.moderacion.bloqueoId!,
+                          alRefrescar: cubit.actualizar,
+                        )
+                      : null,
+                  // Sin mensajes no hay conversación que enviar como prueba.
+                  alReclamar:
+                      estado.moderacion.puedeReportar && mensajes.isNotEmpty
+                      ? () => reportarConversacionDelChat(
+                          context,
+                          titulo: l10n.chatReclamarSoporte,
                           alRefrescar: cubit.actualizar,
                         )
                       : null,
