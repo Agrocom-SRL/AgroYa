@@ -88,7 +88,7 @@ void main() {
 
   group('DronesCubit', () {
     blocTest<DronesCubit, DronesEstado>(
-      'ordena primero los drones que piden atención',
+      'ordena el principal primero y después los que piden atención',
       build: () => DronesCubit(
         _DronesFijos(
           () => Stream.value([
@@ -97,6 +97,7 @@ void main() {
             _dron('bateria', ciclos: 350),
             _dron('sin-aprobar', aprobacion: EstadoAprobacion.pendiente),
             _dron('ok-2'),
+            _dron('principal').copiarCon(principal: true),
           ]),
         ),
       ),
@@ -104,6 +105,7 @@ void main() {
       expect: () => [isA<DronesListos>()],
       verify: (c) {
         expect((c.state as DronesListos).drones.map((d) => d.id), [
+          'principal',
           'sin-aprobar',
           'bateria',
           'taller',
@@ -146,7 +148,11 @@ void main() {
           expect(repo.llamadas, ['principal:2']);
           expect(fin.cambiandoA, isNull);
           expect(fin.elegido?.id, '2');
-          expect([for (final d in fin.drones) d.principal], [false, true]);
+          // El nuevo principal pasa al primer lugar.
+          expect(
+            [for (final d in fin.drones) (d.id, d.principal)],
+            [('2', true), ('1', false)],
+          );
         },
       );
 

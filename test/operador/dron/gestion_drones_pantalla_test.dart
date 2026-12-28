@@ -209,6 +209,26 @@ void main() {
       );
     });
 
+    testWidgets('la disponibilidad solo se dice de un dron aprobado', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      expect(find.text('Disponible'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('dron-3')),
+          matching: find.text('Disponible'),
+        ),
+        findsOneWidget,
+      );
+      repo = DronesFalso([
+        dronDePrueba('4', aprobacion: EstadoAprobacion.suspendido),
+      ]);
+      await montar(tester, const DronesPantalla(key: Key('suspendido')));
+      expect(find.text('Suspendido'), findsOneWidget);
+      expect(find.text('Disponible'), findsNothing);
+    });
+
     testWidgets(
       'solo los pendientes y rechazados se corrigen; del aprobado se abren '
       'sus fotos',

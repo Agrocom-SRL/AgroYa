@@ -56,7 +56,7 @@ final class DronesListos extends DronesEstado {
   bool get puedeElegir =>
       drones.where((d) => d.aprobacion.habilitado).length > 1;
 
-  /// Primero los que piden atención (batería por agotarse, mantenimiento,
+  /// El principal primero; después los que piden atención (batería por agotarse, mantenimiento,
   /// sin aprobar), después el resto.
   final List<Dron> drones;
 }
@@ -116,12 +116,12 @@ class DronesCubit extends Cubit<DronesEstado> {
       DronesListos(
         principal == null
             ? ahora.drones
-            : [
+            : _ordenar([
                 for (final d in ahora.drones)
                   d.copiarCon(
                     principal: d.id == principal.id && principal.principal,
                   ),
-              ],
+              ]),
         falla: falla == null ? null : (dronId, falla),
         elegido: principal,
       ),
@@ -136,6 +136,7 @@ class DronesCubit extends Cubit<DronesEstado> {
   }
 
   static int _urgencia(Dron d) {
+    if (d.principal) return -1;
     if (!d.aprobacion.habilitado) return 0;
     if (d.bateriaPorAgotarse) return 1;
     if (d.estado == EstadoDron.mantenimiento) return 2;

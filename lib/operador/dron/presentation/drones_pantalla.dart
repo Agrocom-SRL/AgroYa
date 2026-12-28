@@ -215,7 +215,8 @@ class DronesVista extends StatelessWidget {
 }
 
 /// Un dron como tarjeta con foto: arriba la foto de referencia del modelo
-/// ([ImagenesCampo.deDron], decorativa) con la pastilla de su estado; abajo
+/// ([ImagenesCampo.deDron], decorativa) con la pastilla de su
+/// disponibilidad si está aprobado; abajo
 /// el modelo, matrícula, propiedad y tanque, la aprobación si falta, el
 /// resumen de sus fotos en revisión y cuánta batería le queda de vida útil.
 class TarjetaDron extends StatelessWidget {
@@ -301,17 +302,20 @@ class TarjetaDron extends StatelessWidget {
                     referencia: ImagenesCampo.deDron(dron.modelo),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(EspaciadoCampo.m),
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    child: ChipEstadoMarketplace(
-                      etiqueta: dron.estado.etiqueta,
-                      tono: tono,
-                      icono: icono,
+                // Sin aprobar no está disponible para nada: solo se dice su
+                // revisión, abajo.
+                if (dron.aprobacion.habilitado)
+                  Padding(
+                    padding: const EdgeInsets.all(EspaciadoCampo.m),
+                    child: Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: ChipEstadoMarketplace(
+                        etiqueta: dron.estado.etiqueta,
+                        tono: tono,
+                        icono: icono,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
