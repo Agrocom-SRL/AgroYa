@@ -382,9 +382,7 @@ void main() {
     expect(botonHabilitado(tester), isFalse);
   });
 
-  testWidgets('urgente: la app sugiere, el cliente marca y elige el límite', (
-    tester,
-  ) async {
+  testWidgets('urgente: el cliente la marca y elige el límite', (tester) async {
     prepararPantalla(tester, _telefono);
     await cubit.cargar();
     cubit
@@ -396,30 +394,14 @@ void main() {
     await tester.pumpWidget(vista());
     await tester.pumpAndSettle();
 
-    // Hoy viene elegido: es para ya, y se sugiere.
-    expect(
-      find.byKey(const ValueKey('publicar-sugerencia-urgente')),
-      findsOneWidget,
-    );
-    await elegirDia(tester, 'fecha-3');
-    expect(
-      find.byKey(const ValueKey('publicar-sugerencia-urgente')),
-      findsNothing,
-    );
+    // Un solo control para la urgencia: el interruptor, apagado.
+    expect(find.text('Marcar como urgente'), findsNothing);
     await elegirDia(tester, 'fecha-1');
-    expect(
-      find.byKey(const ValueKey('publicar-sugerencia-urgente')),
-      findsOneWidget,
-    );
     expect(cubit.state.urgente, isFalse, reason: 'nunca la marca sola');
     expect(botonHabilitado(tester), isTrue);
 
-    await tocar(tester, find.byKey(const ValueKey('publicar-marcar-urgente')));
+    await tocar(tester, find.byKey(const ValueKey('publicar-urgente')));
     expect(cubit.state.urgente, isTrue);
-    expect(
-      find.byKey(const ValueKey('publicar-sugerencia-urgente')),
-      findsNothing,
-    );
     await tester.scrollUntilVisible(
       find.text('Elige la fecha límite.'),
       120,

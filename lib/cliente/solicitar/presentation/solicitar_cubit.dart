@@ -252,13 +252,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     emit(state.copiarCon(cuadrosFecha: cuadros, errorFecha: null));
   }
 
-  /// Mostrar «¿Es urgente?» bajo la fecha deseada. Solo sugiere: la urgencia
-  /// la declara el cliente con el interruptor (ADR 0023).
-  bool get sugerirUrgente =>
-      !state.urgente &&
-      state.fecha != null &&
-      ReglasSolicitud.sugerirUrgente(state.fecha!, _hoy());
-
   /// El interruptor «Es urgente». Apagarlo conserva la fecha límite y el
   /// motivo por si se vuelve a encender, pero no se envían.
   void cambiarUrgente(bool urgente) => emit(state.copiarCon(urgente: urgente));

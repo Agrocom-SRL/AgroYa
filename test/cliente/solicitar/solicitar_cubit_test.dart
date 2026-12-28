@@ -393,24 +393,10 @@ void main() {
   });
 
   group('urgencia (ADR 0023)', () {
-    test(
-      'pedir para mañana solo sugiere marcarla: nunca la marca sola',
-      () async {
-        await completarHastaPrecio(cubit);
-        cubit.elegirFecha(cubit.state.fechas.first);
-        expect(cubit.sugerirUrgente, isTrue);
-        expect(cubit.state.urgente, isFalse);
-        cubit.elegirFecha(cubit.state.fechas[2]);
-        expect(cubit.sugerirUrgente, isFalse);
-      },
-    );
-
-    test('ya marcada, no se sugiere otra vez', () async {
+    test('la app nunca la marca sola, aunque la fecha sea hoy', () async {
       await cubit.cargar();
-      cubit
-        ..elegirFecha(cubit.state.fechas.first)
-        ..cambiarUrgente(true);
-      expect(cubit.sugerirUrgente, isFalse);
+      expect(cubit.state.fecha, DateTime(2026, 11, 23));
+      expect(cubit.state.urgente, isFalse);
     });
 
     test('urgente exige la fecha límite para seguir', () async {

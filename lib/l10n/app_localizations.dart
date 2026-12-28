@@ -3909,18 +3909,6 @@ abstract class AppLocalizations {
   /// **'Toca una propiedad para elegirla.'**
   String get publicarMapaHojaAyuda;
 
-  /// No description provided for @publicarSugerenciaUrgente.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Es urgente? Márcalo para avisar más seguido a los operadores.'**
-  String get publicarSugerenciaUrgente;
-
-  /// No description provided for @publicarMarcarUrgente.
-  ///
-  /// In es, this message translates to:
-  /// **'Marcar como urgente'**
-  String get publicarMarcarUrgente;
-
   /// No description provided for @publicarEsUrgente.
   ///
   /// In es, this message translates to:

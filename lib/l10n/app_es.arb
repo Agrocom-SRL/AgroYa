@@ -770,8 +770,6 @@
   "publicarFechaDeseada": "Fecha deseada",
   "publicarMapaHojaAyuda": "Toca una propiedad para elegirla.",
   "@publicarMapaHojaAyuda": {"description": "Ayuda en la hoja del mapa a pantalla completa del paso Propiedad de Publicar."},
-  "publicarSugerenciaUrgente": "¿Es urgente? Márcalo para avisar más seguido a los operadores.",
-  "publicarMarcarUrgente": "Marcar como urgente",
   "publicarEsUrgente": "Es urgente",
   "publicarUrgenteAyuda": "Avisaremos a los operadores más seguido y verán que es urgente. No cambia el precio: lo acuerdas con el operador.",
   "publicarFechaLimite": "Fecha límite",

@@ -21,12 +21,6 @@ abstract final class ReglasSolicitud {
   static const aplicacionesMinimas = 1;
   static const aplicacionesMaximas = 3;
 
-  /// Una fecha deseada a menos de estos días muestra la sugerencia de marcar
-  /// la solicitud como urgente; nunca la marca sola. Es el valor por defecto
-  /// de `dias_sugerencia` del catálogo de urgencia, que el contrato todavía
-  /// no publica (`docs/gestion/brechas-api.md`).
-  static const diasSugerenciaUrgencia = 2;
-
   /// Hasta cuántos días desde hoy se ofrece la fecha límite de una urgente;
   /// valor por defecto del tope del catálogo de urgencia.
   static const topeFechaLimiteDias = 14;
@@ -81,11 +75,6 @@ abstract final class ReglasSolicitud {
     }
     return null;
   }
-
-  /// Si conviene sugerir «¿Es urgente?» para [fecha]. Solo decide si se
-  /// muestra la sugerencia: la urgencia la declara el cliente (ADR 0023).
-  static bool sugerirUrgente(DateTime fecha, DateTime ahora) =>
-      _diasHasta(fecha, ahora) < diasSugerenciaUrgencia;
 
   /// Fechas límite que se pueden elegir: de hoy hasta el tope.
   static List<DateTime> fechasLimiteDisponibles(DateTime ahora) => [

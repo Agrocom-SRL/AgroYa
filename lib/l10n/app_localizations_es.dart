@@ -2324,13 +2324,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get publicarMapaHojaAyuda => 'Toca una propiedad para elegirla.';
 
   @override
-  String get publicarSugerenciaUrgente =>
-      '¿Es urgente? Márcalo para avisar más seguido a los operadores.';
-
-  @override
-  String get publicarMarcarUrgente => 'Marcar como urgente';
-
-  @override
   String get publicarEsUrgente => 'Es urgente';
 
   @override

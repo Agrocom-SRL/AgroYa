@@ -68,7 +68,7 @@ Esos campos están en la rama `feature/cliente-publicar-propiedades` de `agroya-
 
 | Falta en la API | Qué hace la app hoy |
 |---|---|
-| Que la app lea `GET /api/catalogos/urgencia` (tope de la fecha límite, `dias_sugerencia` y motivos) | El contrato ya lo publica; la app usa los mismos valores fijos en `ReglasSolicitud` (14 días, sugerencia a 2 días) y `MotivoUrgencia` (códigos iguales a los del catálogo). Leerlo de la red queda pendiente en la capa de presentación |
+| Que la app lea `GET /api/catalogos/urgencia` (tope de la fecha límite, `dias_sugerencia` y motivos) | El contrato ya lo publica; la app usa los mismos valores fijos en `ReglasSolicitud` (14 días; `dias_sugerencia` ya no se usa, ADR 0062) y `MotivoUrgencia` (códigos iguales a los del catálogo). Leerlo de la red queda pendiente en la capa de presentación |
 | Un objeto `urgencia` en la solicitud (insignia «Urgente · faltan N días» calculada por el servidor) | La solicitud trae `urgente`, `fecha_limite` y `motivo_urgencia`; el flavor cliente no muestra la insignia en sus listas |
 | `PUT /api/solicitudes/{id}/ajustes` para relanzar o ajustar una solicitud publicada (horario, urgencia, otros departamentos) | No hay pantalla de ajustes de una solicitud publicada |
 | El filtro `urgentes` en la lista de solicitudes abiertas del operador | Sin filtro «solo urgentes» |

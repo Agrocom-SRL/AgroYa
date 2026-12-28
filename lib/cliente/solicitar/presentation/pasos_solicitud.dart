@@ -638,22 +638,6 @@ class _PasoCuandoState extends State<PasoCuando> {
           const SizedBox(height: EspaciadoCampo.m),
           AvisoMarketplace(mensaje: e.errorFecha!, tono: TonoAviso.error),
         ],
-        if (cubit.sugerirUrgente) ...[
-          const SizedBox(height: EspaciadoCampo.m),
-          AvisoMarketplace(
-            key: const ValueKey('publicar-sugerencia-urgente'),
-            mensaje: l10n.publicarSugerenciaUrgente,
-            icono: Icons.bolt_rounded,
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          BotonSecundarioCampo(
-            key: const ValueKey('publicar-marcar-urgente'),
-            texto: l10n.publicarMarcarUrgente,
-            icono: Icons.bolt_rounded,
-            anchoCompleto: true,
-            onPressed: () => cubit.cambiarUrgente(true),
-          ),
-        ],
         _entreBloques,
         Material(
           color: paleta.superficie,

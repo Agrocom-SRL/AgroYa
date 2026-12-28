@@ -1,6 +1,6 @@
 # ADR 0062 — El cultivo y los obstáculos son de la solicitud, no de la propiedad
 
-**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-28 · **Decide:** el dueño · **Enmienda:** ADR 0014 (qué se pide en cada paso de publicar) · **Referencia:** ADR 0059 (la propiedad es un punto).
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-28 · **Decide:** el dueño · **Enmienda:** ADR 0014 (qué se pide en cada paso de publicar) y ADR 0023 (sugerencia de urgencia) · **Referencia:** ADR 0059 (la propiedad es un punto).
 
 ## Contexto
 
@@ -20,4 +20,4 @@ El registro de la propiedad pedía el cultivo y los obstáculos, que cambian de 
 - El contrato no cambia. `POST` y `PUT /api/terrenos` dejan de enviar `cultivo` y `limpieza`, y lo que tenía una propiedad antigua se conserva en el servidor.
 - El centro más cercano puede ser el del municipio vecino cerca de un límite: por eso los tres campos son editables.
 - Quince municipios del índice no traen provincia: se sugiere el departamento y el municipio, y la persona elige la provincia.
-- Como la fecha arranca en hoy, la sugerencia «¿Es urgente?» aparece desde el principio.
+- Como la fecha arranca en hoy, la sugerencia «¿Es urgente?» con su botón «Marcar como urgente» (ADR 0023) saldría siempre: se retira y queda solo el interruptor «Es urgente».
