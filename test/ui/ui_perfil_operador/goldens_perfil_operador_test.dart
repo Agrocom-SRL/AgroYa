@@ -14,7 +14,7 @@ import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dar
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
-    show EstadoAprobacion;
+    show EstadoAprobacion, EstadoFotoDron, FotoDelDron;
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart';
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
 import 'package:agroya/operador/di/dependencias_proveedor.dart';
@@ -23,8 +23,10 @@ import 'package:agroya/operador/perfil/presentation/perfil_pantalla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../operador/dron/dobles_drones.dart';
 import '../ui_negociacion_operador/ayudas.dart'
     show cargarFuentes, conGoldens, telefonoChico, telefonoGrande;
 
@@ -53,6 +55,46 @@ class _CuentaPorCompletar implements EstadoCuentaRepositorio {
     documentosPorSubir: ['selfie', 'cedula_anverso', 'cedula_reverso'],
     puedeOfertar: false,
     recibeSolicitudes: false,
+  );
+}
+
+/// Aprobada, con un dron sin fotos y otro rechazado (ADR 0063).
+class _CuentaConDrones implements EstadoCuentaRepositorio {
+  const _CuentaConDrones();
+
+  @override
+  Future<EstadoCuenta> cargar() async => EstadoCuenta(
+    aprobacion: EstadoAprobacion.aprobado,
+    drones: [
+      dronDePrueba('1', principal: true),
+      dronDePrueba(
+        '2',
+        modelo: 'Agras T50',
+        aprobacion: EstadoAprobacion.rechazado,
+        motivo: 'La capacidad no coincide',
+        fotos: const [FotoDelDron(id: 1, estado: EstadoFotoDron.enRevision)],
+      ),
+    ],
+  );
+}
+
+/// Aprobada, pero hoy sin equipo apto: su único dron está en revisión y no
+/// tiene fotos (ADR 0064).
+class _CuentaNoApta implements EstadoCuentaRepositorio {
+  const _CuentaNoApta();
+
+  @override
+  Future<EstadoCuenta> cargar() async => const EstadoCuenta(
+    aprobacion: EstadoAprobacion.aprobado,
+    resumenDrones: [
+      DronDeCuenta(
+        id: '1',
+        nombre: 'DJI Agras T40',
+        aprobacion: EstadoAprobacion.pendiente,
+        faltanFotos: true,
+      ),
+    ],
+    aptitud: AptitudCuenta(apto: false, motivos: [MotivoNoApto.dronNoAprobado]),
   );
 }
 
@@ -132,6 +174,27 @@ Future<void> _montar(
 void main() {
   setUpAll(cargarFuentes);
 
+  testWidgets('con un dron rechazado o sin fotos no dice que no falta nada', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      BlocProvider(
+        create: (_) => EstadoCuentaCubit(const _CuentaConDrones())..cargar(),
+        child: const EstadoCuentaPantalla(),
+      ),
+      modo: ModoVisualCampo.claro,
+      tamano: telefonoGrande,
+      escala: 1,
+    );
+    expect(find.text('No te falta nada'), findsNothing);
+    expect(
+      find.textContaining('Rechazado: La capacidad no coincide'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('No te impide trabajar'), findsOneWidget);
+  });
+
   final pantallas = <String, Widget Function()>{
     'perfil_operador': () => Scaffold(
       body: PerfilPantalla(reloj: _ahora, onVerDrones: () {}, alSalir: () {}),
@@ -142,6 +205,18 @@ void main() {
       body: PuertaAprobacion(
         cubit: EstadoCuentaCubit(const _CuentaPorCompletar())..cargar(),
         child: const SizedBox(),
+      ),
+    ),
+    'estado_cuenta_drones_operador': () => Scaffold(
+      body: BlocProvider(
+        create: (_) => EstadoCuentaCubit(const _CuentaConDrones())..cargar(),
+        child: const EstadoCuentaPantalla(),
+      ),
+    ),
+    'estado_cuenta_no_apta_operador': () => Scaffold(
+      body: BlocProvider(
+        create: (_) => EstadoCuentaCubit(const _CuentaNoApta())..cargar(),
+        child: const EstadoCuentaPantalla(),
       ),
     ),
   };

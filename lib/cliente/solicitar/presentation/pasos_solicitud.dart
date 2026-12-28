@@ -7,7 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 
-import 'package:agroya/cliente/solicitar/presentation/galeria_fotos_terreno.dart';
+import 'package:agroya/cliente/propiedades/presentation/galeria_fotos_terreno.dart';
 
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
@@ -18,6 +18,7 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../cultivos/presentation/texto_de_categoria.dart';
+import '../../propiedades/presentation/foto_propiedad.dart';
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart'
     show
@@ -42,18 +43,12 @@ const _margen = EdgeInsets.fromLTRB(
 /// Separación entre bloques de un paso.
 const _entreBloques = SizedBox(height: EspaciadoCampo.l);
 
-/// «420 ha · Soya»: la superficie y el cultivo de una propiedad.
-String detalleDePropiedad(Lote lote) => [
-  FormatoMarketplace.hectareas(lote.hectareas),
-  if (lote.cultivo.trim().isNotEmpty) lote.cultivo,
-].join(' · ');
+/// «420 ha»: la superficie de una propiedad.
+String detalleDePropiedad(Lote lote) =>
+    FormatoMarketplace.hectareas(lote.hectareas);
 
-/// La foto decorativa de una propiedad: la de su cultivo, como en el
-/// inicio y en Propiedades.
-String fotoDePropiedad(Lote lote) => ImagenesCampo.deCultivo(lote.cultivo);
-
-/// La propiedad elegida, arriba de los pasos 2 y 3: miniatura de su cultivo,
-/// nombre y «85,5 ha · Maíz» a la derecha. Informativa.
+/// La propiedad elegida, arriba de los pasos 2 y 3: miniatura de su terreno,
+/// nombre y «85,5 ha» a la derecha. Informativa.
 class _ResumenPropiedad extends StatelessWidget {
   const _ResumenPropiedad({required this.lote, super.key});
 
@@ -65,6 +60,7 @@ class _ResumenPropiedad extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: EspaciadoCampo.l),
       child: FilaSeleccionableCampo(
         foto: fotoDePropiedad(lote),
+        fotoRespaldo: ImagenesCampo.cultivoGenerico,
         titulo: lote.nombre,
         detalle: detalleDePropiedad(lote),
         detalleAlLado: true,
@@ -161,7 +157,7 @@ class _Caja extends StatelessWidget {
 // ── Paso 1: propiedad ──────────────────────────────────────────────────
 
 /// Las propiedades guardadas para elegir una, cada una con la foto de su
-/// cultivo (la nueva, si se agregó, va primero), y la acción secundaria
+/// terreno (la nueva, si se agregó, va primero), y la acción secundaria
 /// «Agregar propiedad» (contorno green-700: la principal, ámbar, es
 /// «Continuar»). El mapa queda arriba, fuera de esta lista.
 class PasoPropiedad extends StatelessWidget {
@@ -195,6 +191,7 @@ class PasoPropiedad extends StatelessWidget {
             FilaSeleccionableCampo(
               key: const ValueKey('propiedad-nueva'),
               foto: fotoDePropiedad(nueva),
+              fotoRespaldo: ImagenesCampo.cultivoGenerico,
               titulo: nueva.nombre,
               detalle: l10n.solicitarPropiedadNueva,
               seleccionada: true,
@@ -206,6 +203,7 @@ class PasoPropiedad extends StatelessWidget {
             FilaSeleccionableCampo(
               key: ValueKey('propiedad-${lote.id}'),
               foto: fotoDePropiedad(lote),
+              fotoRespaldo: ImagenesCampo.cultivoGenerico,
               titulo: lote.nombre,
               detalle: detalleDePropiedad(lote),
               seleccionada:
@@ -239,10 +237,10 @@ class PasoPropiedad extends StatelessWidget {
 // ── Paso 2: aplicación ─────────────────────────────────────────────────
 
 /// La propiedad elegida (con su foto), las hectáreas a fumigar, el cultivo
-/// si la propiedad no lo trae, el número de aplicaciones (1 a 3), la
+/// y los obstáculos (propios de cada solicitud), el número de aplicaciones
+/// (1 a 3), la
 /// presentación del producto (líquido o sólido) y, según ella, los productos
-/// a marcar. Una propiedad guardada pide además el estado del terreno
-/// (una nueva ya los declaró al agregarla).
+/// a marcar.
 class PasoAplicacion extends StatefulWidget {
   const PasoAplicacion({required this.estado, super.key});
 
@@ -265,6 +263,8 @@ IconData _iconoProducto(String producto) => switch (producto) {
 };
 
 class _PasoAplicacionState extends State<PasoAplicacion> {
+  late final _cultivo = TextEditingController(text: widget.estado.cultivo);
+
   late final _hectareas = TextEditingController(
     text: widget.estado.hectareasTexto,
   );
@@ -272,7 +272,74 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
   @override
   void dispose() {
     _hectareas.dispose();
+    _cultivo.dispose();
     super.dispose();
+  }
+
+  /// El cultivo, pasto o potrero de esta solicitud: chips con el catálogo por
+  /// categoría. El que sugiere una propiedad antigua y ya no está en el
+  /// catálogo va primero; sin catálogo se escribe.
+  List<Widget> _selectorCultivo(
+    AppLocalizations l10n,
+    SolicitarCubit cubit,
+    SolicitarEstado e,
+  ) {
+    if (e.cultivos.isEmpty) {
+      return [
+        CampoFormularioMarketplace(
+          key: const ValueKey('solicitar-cultivo-texto'),
+          etiqueta: l10n.solicitarCultivo,
+          controller: _cultivo,
+          onChanged: cubit.elegirCultivo,
+          textCapitalization: TextCapitalization.sentences,
+          inputFormatters: [LengthLimitingTextInputFormatter(80)],
+          ayuda: e.tieneCultivo ? null : l10n.solicitarFaltaCultivo,
+        ),
+      ];
+    }
+    final elegido = e.cultivo?.trim().toLowerCase();
+    Widget opcion(String nombre) => OpcionSeleccionableCampo(
+      key: ValueKey('cultivo-$nombre'),
+      etiqueta: nombre,
+      seleccionada: nombre.toLowerCase() == elegido,
+      onTap: () {
+        HapticaCampo.seleccion();
+        cubit.elegirCultivo(nombre);
+      },
+    );
+    final sugerido = e.lote?.cultivo.trim() ?? '';
+    final fueraDelCatalogo =
+        sugerido.isNotEmpty &&
+        !e.cultivos.any(
+          (c) => c.nombre.toLowerCase() == sugerido.toLowerCase(),
+        );
+    final grupos = agruparPorCategoria(e.cultivos);
+    return [
+      _Etiqueta(l10n.solicitarCultivo),
+      if (fueraDelCatalogo)
+        Align(alignment: Alignment.centerLeft, child: opcion(sugerido)),
+      for (final (categoria, cultivos) in grupos) ...[
+        if (grupos.length > 1)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: EspaciadoCampo.s),
+            child: Semantics(
+              header: true,
+              child: Text(
+                textoDeCategoria(l10n, categoria),
+                style: TipografiaCampo.etiqueta.copyWith(
+                  color: context.paleta.textoSecundario,
+                ),
+              ),
+            ),
+          ),
+        Wrap(
+          spacing: EspaciadoCampo.s,
+          runSpacing: EspaciadoCampo.s,
+          children: [for (final c in cultivos) opcion(c.nombre)],
+        ),
+      ],
+      if (!e.tieneCultivo) _Ayuda(l10n.solicitarFaltaCultivo),
+    ];
   }
 
   @override
@@ -281,9 +348,6 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
     final cubit = context.read<SolicitarCubit>();
     final e = widget.estado;
     final lote = e.lote;
-    final guardado = e.modoLote == ModoLote.guardado;
-    // El cultivo es de la propiedad: solo se pide si la propiedad no lo trae.
-    final sinCultivo = lote != null && lote.cultivo.trim().isEmpty;
     return ListView(
       padding: _margen,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -302,46 +366,35 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
           ),
           onChanged: cubit.cambiarHectareas,
         ),
-        if (sinCultivo) ...[
-          _entreBloques,
-          _Etiqueta(l10n.solicitarCultivo),
-          for (final (categoria, cultivos) in agruparPorCategoria(
-            e.cultivos,
-          )) ...[
-            if (agruparPorCategoria(e.cultivos).length > 1)
-              Padding(
-                padding: const EdgeInsets.only(
-                  top: EspaciadoCampo.s,
-                  bottom: EspaciadoCampo.s,
-                ),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    textoDeCategoria(l10n, categoria),
-                    style: TipografiaCampo.etiqueta.copyWith(
-                      color: context.paleta.textoSecundario,
-                    ),
-                  ),
-                ),
-              ),
-            Wrap(
-              spacing: EspaciadoCampo.s,
-              runSpacing: EspaciadoCampo.s,
-              children: [
-                for (final c in cultivos)
-                  OpcionSeleccionableCampo(
-                    key: ValueKey('cultivo-${c.nombre}'),
-                    etiqueta: c.nombre,
-                    seleccionada: c.nombre == e.cultivo,
-                    onTap: () {
-                      HapticaCampo.seleccion();
-                      cubit.elegirCultivo(c.nombre);
-                    },
-                  ),
-              ],
+        _entreBloques,
+        ..._selectorCultivo(l10n, cubit, e),
+        _entreBloques,
+        _Etiqueta(l10n.solicitarTipoTerreno),
+        GrupoOpcionesCampo<TipoTerreno>.segmentado(
+          opciones: [
+            OpcionCampo(
+              TipoTerreno.limpio,
+              l10n.solicitarTerrenoLimpio,
+              icono: Icons.check_circle_rounded,
+            ),
+            OpcionCampo(
+              TipoTerreno.algunosObstaculos,
+              l10n.solicitarTerrenoAlgunos,
+              icono: Icons.warning_amber_rounded,
+            ),
+            OpcionCampo(
+              TipoTerreno.muchosObstaculos,
+              l10n.solicitarTerrenoMuchos,
+              icono: Icons.warning_rounded,
             ),
           ],
-        ],
+          seleccionado: e.tipoTerreno,
+          onSeleccionar: (t) {
+            if (t != e.tipoTerreno) HapticaCampo.seleccion();
+            cubit.elegirTipoTerreno(t);
+          },
+        ),
+        if (e.tipoTerreno == null) _Ayuda(l10n.solicitarFaltaTerreno),
         _entreBloques,
         _Caja(
           child: _FilaConControl(
@@ -399,34 +452,6 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
             cambio.forEach(cubit.alternarProducto);
           },
         ),
-        if (guardado) ...[
-          _entreBloques,
-          _Etiqueta(l10n.solicitarTipoTerreno),
-          GrupoOpcionesCampo<TipoTerreno>.segmentado(
-            opciones: [
-              OpcionCampo(
-                TipoTerreno.limpio,
-                l10n.solicitarTerrenoLimpio,
-                icono: Icons.check_circle_rounded,
-              ),
-              OpcionCampo(
-                TipoTerreno.algunosObstaculos,
-                l10n.solicitarTerrenoAlgunos,
-                icono: Icons.warning_amber_rounded,
-              ),
-              OpcionCampo(
-                TipoTerreno.muchosObstaculos,
-                l10n.solicitarTerrenoMuchos,
-                icono: Icons.warning_rounded,
-              ),
-            ],
-            seleccionado: e.tipoTerreno,
-            onSeleccionar: (t) {
-              if (t != e.tipoTerreno) HapticaCampo.seleccion();
-              cubit.elegirTipoTerreno(t);
-            },
-          ),
-        ],
         _entreBloques,
         _Etiqueta(l10n.solicitarDisposicionLotes, apoyo: l10n.uiOpcional),
         GrupoOpcionesCampo<DisposicionLotes>.segmentado(
@@ -613,22 +638,6 @@ class _PasoCuandoState extends State<PasoCuando> {
           const SizedBox(height: EspaciadoCampo.m),
           AvisoMarketplace(mensaje: e.errorFecha!, tono: TonoAviso.error),
         ],
-        if (cubit.sugerirUrgente) ...[
-          const SizedBox(height: EspaciadoCampo.m),
-          AvisoMarketplace(
-            key: const ValueKey('publicar-sugerencia-urgente'),
-            mensaje: l10n.publicarSugerenciaUrgente,
-            icono: Icons.bolt_rounded,
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          BotonSecundarioCampo(
-            key: const ValueKey('publicar-marcar-urgente'),
-            texto: l10n.publicarMarcarUrgente,
-            icono: Icons.bolt_rounded,
-            anchoCompleto: true,
-            onPressed: () => cubit.cambiarUrgente(true),
-          ),
-        ],
         _entreBloques,
         Material(
           color: paleta.superficie,
@@ -763,7 +772,7 @@ class _PasoCuandoState extends State<PasoCuando> {
           maxLines: 5,
           textCapitalization: TextCapitalization.sentences,
           inputFormatters: [LengthLimitingTextInputFormatter(500)],
-          ayuda: l10n.solicitarCultivosVecinosLineasElectricas,
+          ayuda: l10n.solicitarObservacionesAyuda,
         ),
       ],
     );
@@ -902,7 +911,7 @@ class _PasoPrecioState extends State<PasoPrecio> {
             FormatoMarketplace.hectareas(hectareas),
             if ((e.cultivo ?? '').isNotEmpty) e.cultivo!,
           ].join(' · '),
-          foto: ImagenesCampo.deCultivo(e.cultivo ?? lote.cultivo),
+          foto: ImagenesCampo.deCultivo(e.cultivo ?? ''),
           filas: [
             FilaResumenCampo(
               etiqueta: l10n.publicarResumenAplicacion,

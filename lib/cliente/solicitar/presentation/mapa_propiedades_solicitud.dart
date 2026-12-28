@@ -7,9 +7,11 @@ import '../../../nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
 
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
+import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../propiedades/presentation/foto_propiedad.dart';
 import 'pasos_solicitud.dart';
 import 'solicitar_cubit.dart';
 import 'solicitar_estado.dart';
@@ -124,6 +126,7 @@ class _MapaPropiedadesSolicitudState extends State<MapaPropiedadesSolicitud> {
             child: TarjetaFotoFilaCampo(
               key: ValueKey('publicar-mapa-propiedad-${l.id}'),
               foto: fotoDePropiedad(l),
+              fotoRespaldo: ImagenesCampo.cultivoGenerico,
               titulo: l.nombre,
               dato: detalleDePropiedad(l),
               seleccionada: l.id == _resaltada,

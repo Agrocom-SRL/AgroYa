@@ -101,17 +101,6 @@ void main() {
       );
       expect(error(DateTime(2027, 11, 23)), isNull);
     });
-
-    test('solo un pedido para mañana sugiere marcarla urgente', () {
-      expect(
-        ReglasSolicitud.sugerirUrgente(DateTime(2026, 11, 24), ahoraDePrueba),
-        isTrue,
-      );
-      expect(
-        ReglasSolicitud.sugerirUrgente(DateTime(2026, 11, 25), ahoraDePrueba),
-        isFalse,
-      );
-    });
   });
 
   group('fecha límite de una urgente', () {

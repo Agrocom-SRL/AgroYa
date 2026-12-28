@@ -24,12 +24,14 @@ class BotonAbrirEnMapsCampo extends StatelessWidget {
     required this.punto,
     this.abridor = _abrirExterno,
     this.anchoCompleto = true,
+    this.compacto = false,
     super.key,
   });
 
   final GeoPunto punto;
   final AbridorDeMapa abridor;
   final bool anchoCompleto;
+  final bool compacto;
 
   /// La dirección de búsqueda de Google Maps para [punto].
   static Uri direccion(GeoPunto punto) => Uri.https(
@@ -54,6 +56,7 @@ class BotonAbrirEnMapsCampo extends StatelessWidget {
       texto: AppLocalizations.of(context).mapaAbrirEnGoogleMaps,
       icono: Icons.map_outlined,
       anchoCompleto: anchoCompleto,
+      compacto: compacto,
       onPressed: () => _abrir(context),
     );
   }

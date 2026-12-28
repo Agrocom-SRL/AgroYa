@@ -9,9 +9,10 @@ import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dar
 import 'package:agroya/nucleo/documentos/presentation/documentos_campo.dart'
     show ladoTactilDocumentos;
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
-    show EstadoAprobacion;
+    show EstadoAprobacion, EstadoFotoDron, FotoDelDron;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -21,7 +22,7 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 /// cuando ya no falta nada (aprobada, o en revisión con todo enviado), el
 /// inicio de su app ([child]). Ofertar o publicar lo frena el servidor, no
 /// esta puerta. Lee el único [EstadoCuentaCubit] de la app, que se relee
-/// solo con `cuenta.actualizada` y al volver a primer plano. Sin cubit (la
+/// solo cuando la cuenta cambia y al volver a primer plano. Sin cubit (la
 /// demo sin cuenta) o si la primera lectura falla, deja pasar.
 class PuertaAprobacion extends StatelessWidget {
   const PuertaAprobacion({
@@ -95,10 +96,14 @@ class _Cargando extends StatelessWidget {
 ///   (registro, documentos, revisión) con el paso en curso.
 /// - El motivo de un rechazo o una suspensión y el de la espera, si los hay.
 /// - «Qué falta»: una fila tocable por cada requisito (cada documento por
-///   subir, el dron o sus fotos) que lleva a donde se completa (lo decide la
+///   subir, con el motivo si se rechazó, o registrar un dron) que lleva a donde se completa (lo decide la
 ///   app con su [ContenidoEstadoCuenta]); los documentos ya enviados figuran
 ///   como «en revisión» y no se tocan. Si no falta nada y la cuenta no está
 ///   aprobada, lo dice claro: la oficina la está revisando.
+/// - «Por qué todavía no puedes ofertar» (solo el operador aprobado): los
+///   motivos de `aptitud`, cada uno con su acción (ADR 0064).
+/// - «Tus drones» (solo el operador): cada dron con su estado y sus fotos.
+///   Sin fotos es un aviso, no un requisito (ADR 0063).
 /// - Al pie, solo tras un rechazo y si la app lo admite, «Volver a enviar a
 ///   revisión».
 ///
@@ -115,10 +120,15 @@ class EstadoCuentaPantalla extends StatefulWidget {
   /// estado con el `EstadoCuentaRepositorio` de la app.
   static Future<void> abrir(BuildContext context) {
     final repo = context.read<EstadoCuentaRepositorio>();
+    final bus = context.read<BusDeCambios?>();
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => EstadoCuentaCubit(repo)..cargar(),
+          create: (_) => EstadoCuentaCubit(
+            repo,
+            alActualizar: bus?.cuentaActualizada,
+            alVolverAPrimerPlano: bus?.alVolverAPrimerPlano,
+          )..cargar(),
           child: const EstadoCuentaPantalla(conVolver: true),
         ),
       ),
@@ -208,6 +218,22 @@ class _EstadoCuentaPantallaState extends State<EstadoCuentaPantalla> {
       await cubit.cargar();
     }
 
+    final abrirDron = contenido?.abrirDron;
+    final sinFotos = {for (final d in cuenta.dronesSinFotos) d.id};
+    final conocidos = cuenta.dronesDeLaCuenta;
+    final drones = conocidos ?? const <DronDeCuenta>[];
+    // Sin los drones a la mano, el paso del servidor igual se dice.
+    final pasoDron = conocidos == null ? cuenta.siguientePaso : null;
+    // «No te falta nada» solo si de verdad no hay nada que decir abajo.
+    final nadaFalta =
+        !cuenta.hayAlgoPorHacer &&
+        !cuenta.faltanFotosDelDron &&
+        !cuenta.sinEquipoApto;
+    final enviados = [
+      ...cuenta.enviadosEnRevision,
+      if (pasoDron == RequisitoCuenta.esperarRevisionDron) pasoDron!,
+    ];
+
     return PaginaPerfilCampo(
       titulo: l10n.cuentaEstadoTitulo,
       conVolver: widget.conVolver,
@@ -250,28 +276,47 @@ class _EstadoCuentaPantallaState extends State<EstadoCuentaPantalla> {
                 ),
               ),
             ],
-            const SizedBox(height: PaginaPerfilCampo.separacion),
-            GrupoFilasCampo(
-              key: const Key('cuenta-que-falta'),
-              titulo: l10n.cuentaQueFalta,
-              filas: [
-                for (final requisito in cuenta.requisitos)
-                  FilaAjusteCampo(
-                    clave: Key('cuenta-falta-$requisito'),
-                    accionRequerida: true,
-                    icono: iconoRequisitoCuenta(requisito),
-                    titulo: etiquetaRequisitoCuenta(l10n, requisito),
-                    detalle: switch (requisito) {
-                      RequisitoCuenta.registrarDron =>
-                        l10n.cuentaFaltaDronDetalle,
-                      RequisitoCuenta.subirFotosDron =>
-                        l10n.cuentaFaltanFotosDronDetalle,
-                      _ => l10n.cuentaFaltaDocumentoDetalle,
-                    },
-                    alToque: contenido == null ? null : () => abrir(requisito),
-                  ),
-                if (!cuenta.aprobada)
-                  for (final documento in cuenta.enviadosEnRevision)
+            if (cuenta.motivosNoApto.isNotEmpty) ...[
+              const SizedBox(height: PaginaPerfilCampo.separacion),
+              GrupoFilasCampo(
+                key: const Key('cuenta-no-apto'),
+                titulo: l10n.estadoCuentaNoAptoTitulo,
+                filas: [
+                  for (final motivo in cuenta.motivosNoApto)
+                    _filaNoApto(l10n, motivo, contenido == null ? null : abrir),
+                ],
+              ),
+            ],
+            if (nadaFalta ||
+                cuenta.requisitos.isNotEmpty ||
+                enviados.isNotEmpty) ...[
+              const SizedBox(height: PaginaPerfilCampo.separacion),
+              GrupoFilasCampo(
+                key: const Key('cuenta-que-falta'),
+                titulo: l10n.cuentaQueFalta,
+                filas: [
+                  for (final requisito in cuenta.requisitos)
+                    FilaAjusteCampo(
+                      clave: Key('cuenta-falta-$requisito'),
+                      accionRequerida: true,
+                      icono: iconoRequisitoCuenta(requisito),
+                      titulo: etiquetaRequisitoCuenta(l10n, requisito),
+                      detalle: switch (requisito) {
+                        RequisitoCuenta.registrarDron =>
+                          l10n.cuentaFaltaDronDetalle,
+                        _ when cuenta.rechazos[requisito] != null =>
+                          l10n.estadoCuentaRechazadoDetalle(
+                            _sinPuntoFinal(cuenta.rechazos[requisito]!),
+                          ),
+                        _ when cuenta.rechazos.containsKey(requisito) =>
+                          l10n.estadoCuentaRechazadoSinMotivo,
+                        _ => l10n.cuentaFaltaDocumentoDetalle,
+                      },
+                      alToque: contenido == null
+                          ? null
+                          : () => abrir(requisito),
+                    ),
+                  for (final documento in enviados)
                     FilaAjusteCampo(
                       clave: Key('cuenta-enviado-$documento'),
                       icono: iconoRequisitoCuenta(documento),
@@ -282,26 +327,129 @@ class _EstadoCuentaPantallaState extends State<EstadoCuentaPantalla> {
                         color: context.paleta.textoSecundario,
                       ),
                     ),
-                if (cuenta.requisitos.isEmpty)
-                  FilaAjusteCampo(
-                    clave: const Key('cuenta-nada-falta'),
-                    icono: Icons.task_alt_rounded,
-                    titulo: cuenta.aprobada
-                        ? l10n.estadoCuentaNadaFalta
-                        : l10n.estadoCuentaNadaPorAhora,
-                    detalle: switch (cuenta.aprobacion) {
-                      EstadoAprobacion.aprobado => null,
-                      EstadoAprobacion.pendiente =>
-                        l10n.estadoCuentaNadaPorAhoraDetalle,
-                      _ => l10n.estadoCuentaSinDocumentosPendientes,
-                    },
-                  ),
-              ],
-            ),
+                  if (nadaFalta)
+                    FilaAjusteCampo(
+                      clave: const Key('cuenta-nada-falta'),
+                      icono: Icons.task_alt_rounded,
+                      titulo: cuenta.aprobada
+                          ? l10n.estadoCuentaNadaFalta
+                          : l10n.estadoCuentaNadaPorAhora,
+                      detalle: switch (cuenta.aprobacion) {
+                        EstadoAprobacion.aprobado => null,
+                        EstadoAprobacion.pendiente =>
+                          l10n.estadoCuentaNadaPorAhoraDetalle,
+                        _ => l10n.estadoCuentaSinDocumentosPendientes,
+                      },
+                    ),
+                ],
+              ),
+            ],
+            if (drones.isNotEmpty ||
+                pasoDron == RequisitoCuenta.subirFotosDron) ...[
+              const SizedBox(height: PaginaPerfilCampo.separacion),
+              GrupoFilasCampo(
+                key: const Key('cuenta-drones'),
+                titulo: l10n.estadoCuentaTusDrones,
+                filas: [
+                  for (final dron in drones)
+                    FilaAjusteCampo(
+                      clave: Key('cuenta-dron-${dron.id}'),
+                      accionRequerida:
+                          dron.aprobacion == EstadoAprobacion.rechazado,
+                      icono: Icons.flight_rounded,
+                      titulo: dron.nombre,
+                      detalle: _detalleDron(
+                        l10n,
+                        dron,
+                        sinFotos: sinFotos.contains(dron.id),
+                        // Los demás drones no dependen de esta revisión.
+                        soloEste: cuenta.aprobada && !cuenta.sinEquipoApto,
+                      ),
+                      alToque: abrirDron == null
+                          ? null
+                          : () async {
+                              final detalle = dron.detalle;
+                              // Sin su detalle, «Mis drones» lo muestra.
+                              if (detalle == null) {
+                                return abrir(RequisitoCuenta.misDrones);
+                              }
+                              await abrirDron(context, detalle);
+                              await cubit.cargar();
+                            },
+                    ),
+                  if (pasoDron == RequisitoCuenta.subirFotosDron)
+                    FilaAjusteCampo(
+                      clave: const Key('cuenta-fotos-dron'),
+                      icono: iconoRequisitoCuenta(pasoDron!),
+                      titulo: etiquetaRequisitoCuenta(l10n, pasoDron),
+                      detalle: l10n.cuentaFaltanFotosDronDetalle,
+                      alToque: contenido == null ? null : () => abrir(pasoDron),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  /// Un motivo por el que hoy no puede ofertar, con a dónde lleva
+  /// resolverlo; sin acción si solo queda esperar a la oficina.
+  static Widget _filaNoApto(
+    AppLocalizations l10n,
+    String motivo,
+    Future<void> Function(String requisito)? abrir,
+  ) {
+    final (icono, destino) = switch (motivo) {
+      MotivoNoApto.proveedorNoAprobado ||
+      MotivoNoApto.operadorNoAprobado ||
+      MotivoNoApto.documentosIncompletos => (Icons.hourglass_top_rounded, null),
+      MotivoNoApto.dronNoAprobado => (
+        Icons.flight_rounded,
+        RequisitoCuenta.misDrones,
+      ),
+      MotivoNoApto.sinDron => (
+        Icons.flight_rounded,
+        RequisitoCuenta.registrarDron,
+      ),
+      _ => (Icons.support_agent_rounded, RequisitoCuenta.soporte),
+    };
+    return FilaAjusteCampo(
+      clave: Key('cuenta-no-apto-$motivo'),
+      accionRequerida: destino != null,
+      icono: icono,
+      titulo: textoNoApto(l10n, motivo),
+      alToque: destino == null || abrir == null ? null : () => abrir(destino),
+    );
+  }
+
+  /// El estado del dron, el motivo si se rechazó y sus fotos por estado.
+  static String _detalleDron(
+    AppLocalizations l10n,
+    DronDeCuenta dron, {
+    required bool sinFotos,
+    required bool soloEste,
+  }) {
+    final motivo = dron.motivo;
+    final fotos = dron.detalle?.fotos ?? const <FotoDelDron>[];
+    return [
+      if (dron.principal) l10n.proveedorDronPrincipal,
+      switch (dron.aprobacion) {
+        EstadoAprobacion.rechazado when motivo != null =>
+          l10n.estadoCuentaDronRechazadoMotivo(_sinPuntoFinal(motivo)),
+        EstadoAprobacion.rechazado => l10n.estadoCuentaDronRechazado,
+        EstadoAprobacion.pendiente when soloEste =>
+          l10n.estadoCuentaDronEnRevision,
+        final otra => otra.etiqueta,
+      },
+      if (fotos.isNotEmpty) resumenFotosDron(l10n, fotos),
+      // Con el dron sin aprobar lo que frena es la revisión, no las fotos.
+      if (sinFotos)
+        dron.aprobacion.habilitado
+            ? l10n.estadoCuentaDronSinFotosNoImpide
+            : l10n.estadoCuentaDronSinFotos,
+    ].join('. ');
   }
 }
 
@@ -314,7 +462,7 @@ class _TarjetaEstado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final faltan = cuenta.requisitos.isNotEmpty;
+    final faltan = cuenta.hayAlgoPorHacer;
     final (
       titulo,
       detalle,
@@ -345,7 +493,9 @@ class _TarjetaEstado extends StatelessWidget {
       ),
       EstadoAprobacion.aprobado => (
         l10n.estadoCuentaAprobadaTitulo,
-        l10n.estadoCuentaAprobadaDetalle,
+        cuenta.sinEquipoApto
+            ? l10n.estadoCuentaNoAptoDetalle
+            : l10n.estadoCuentaAprobadaDetalle,
         Icons.verified_outlined,
         TonoEstado.exito,
         l10n.perfilEstadoAprobado,
@@ -421,10 +571,42 @@ String etiquetaRequisitoCuenta(AppLocalizations l10n, String requisito) =>
       'cedula_anverso' => l10n.documentosTipoCedulaAnverso,
       'cedula_reverso' => l10n.documentosTipoCedulaReverso,
       'documento_identidad' => l10n.estadoCuentaDocumentoIdentidad,
-      RequisitoCuenta.registrarDron => l10n.cuentaFaltaDron,
+      RequisitoCuenta.registrarDron ||
+      RequisitoCuenta.esperarRevisionDron => l10n.cuentaFaltaDron,
       RequisitoCuenta.subirFotosDron => l10n.cuentaFaltanFotosDron,
       _ => _legible(requisito),
     };
+
+/// Por qué la cuenta no puede ofertar hoy, según el código del servidor.
+String textoNoApto(AppLocalizations l10n, String motivo) => switch (motivo) {
+  MotivoNoApto.proveedorNoAprobado ||
+  MotivoNoApto.operadorNoAprobado => l10n.cuentaNoAptoCuenta,
+  MotivoNoApto.dronNoAprobado => l10n.cuentaNoAptoDron,
+  MotivoNoApto.documentosIncompletos => l10n.cuentaNoAptoDocumentos,
+  MotivoNoApto.sinDron => l10n.cuentaNoAptoSinDron,
+  MotivoNoApto.sinEquipo => l10n.cuentaNoAptoSinEquipo,
+  MotivoNoApto.fueraDeVigencia => l10n.cuentaNoAptoVigencia,
+  _ => l10n.cuentaNoAptoOtro,
+};
+
+/// El motivo que escribió la oficina, para seguir la frase tras él.
+String _sinPuntoFinal(String motivo) =>
+    motivo.endsWith('.') ? motivo.substring(0, motivo.length - 1) : motivo;
+
+/// «Fotos: 1 aprobada · 2 en revisión», según el estado de cada una.
+String resumenFotosDron(AppLocalizations l10n, List<FotoDelDron> fotos) {
+  int cuantas(EstadoFotoDron e) => fotos.where((f) => f.estado == e).length;
+  final enRevision = cuantas(EstadoFotoDron.enRevision);
+  final aprobadas = cuantas(EstadoFotoDron.aprobada);
+  final rechazadas = cuantas(EstadoFotoDron.rechazada);
+  return l10n.proveedorDronFotos(
+    [
+      if (enRevision > 0) l10n.proveedorDronFotosEnRevision(enRevision),
+      if (aprobadas > 0) l10n.proveedorDronFotosAprobadas(aprobadas),
+      if (rechazadas > 0) l10n.proveedorDronFotosRechazadas(rechazadas),
+    ].join(' · '),
+  );
+}
 
 String _legible(String codigo) {
   final texto = codigo.replaceAll('_', ' ').trim();
@@ -438,7 +620,8 @@ IconData iconoRequisitoCuenta(String requisito) => switch (requisito) {
   'selfie' => Icons.face_retouching_natural_outlined,
   'cedula_anverso' || 'documento_identidad' => Icons.badge_outlined,
   'cedula_reverso' => Icons.flip_outlined,
-  RequisitoCuenta.registrarDron => Icons.flight_rounded,
+  RequisitoCuenta.registrarDron ||
+  RequisitoCuenta.esperarRevisionDron => Icons.flight_rounded,
   RequisitoCuenta.subirFotosDron => Icons.add_a_photo_outlined,
   _ => Icons.description_outlined,
 };

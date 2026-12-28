@@ -8,6 +8,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/paginacion/pagina_de.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/ubicacion/data/buscador_lugares_asset.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,14 +45,10 @@ bool _seleccionada(WidgetTester tester, String id) => tester
     .widget<TarjetaFotoFilaCampo>(find.byKey(ValueKey('propiedad-$id')))
     .seleccionada;
 
-// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
-// ocupa dos líneas y el centro del campo cae sobre ella.
-final _selectorCultivo = find.descendant(
-  of: find.byKey(const ValueKey('propiedad-cultivo')),
-  matching: find.byType(InkWell),
-);
-
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BuscadorLugaresAsset.compartido.indice);
+
   testWidgets('mapa a sangre, sin cabecera ni conmutador, con la hoja', (
     tester,
   ) async {
@@ -79,13 +76,14 @@ void main() {
     );
     expect(find.text('Toca un pin para ver la propiedad.'), findsOneWidget);
     expect(find.text('Girasol El Palmar'), findsOneWidget);
-    expect(find.text('64 ha · Girasol'), findsOneWidget);
+    expect(find.text('64 ha'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Muchos obstáculos'),
+      find.text('210 ha'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('210 ha · Trigo'), findsOneWidget);
+    expect(find.text('210 ha'), findsOneWidget);
+    expect(find.text('Muchos obstáculos'), findsNothing);
     expect(find.byKey(const Key('propiedades-agregar')), findsOneWidget);
   });
 
@@ -273,19 +271,23 @@ void main() {
       ),
       '33',
     );
-    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Maíz').last);
-    await tester.pumpAndSettle();
-    await elegirUbicacionPropiedad(tester);
     await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
     await tester.pumpAndSettle();
 
     expect(find.byType(NuevaPropiedadPantalla), findsNothing);
     expect(repo.guardadas.single.lote.nombre, 'Aroma');
     expect(find.text('Guardamos «Aroma» en tus propiedades.'), findsOneWidget);
+    // Llega a su vista con las fotos primero y a la vista, sin obligar.
+    expect(find.byType(PropiedadDetallePantalla), findsOneWidget);
+    expect(
+      find.byKey(const Key('fotos-terreno-agregar')).hitTestable(),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
     expect(find.text('8 · 807 ha'), findsOneWidget);
-    expect(find.text('33 ha · Maíz'), findsOneWidget);
+    expect(find.text('33 ha'), findsOneWidget);
   });
 
   testWidgets('al desplazar la hoja hasta el final pide la página que sigue', (

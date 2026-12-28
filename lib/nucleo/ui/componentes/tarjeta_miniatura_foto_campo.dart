@@ -19,6 +19,7 @@ class TarjetaMiniaturaFotoCampo extends StatelessWidget {
   const TarjetaMiniaturaFotoCampo({
     required this.foto,
     required this.titulo,
+    this.fotoRespaldo,
     this.dato,
     this.onTap,
     super.key,
@@ -26,6 +27,9 @@ class TarjetaMiniaturaFotoCampo extends StatelessWidget {
 
   /// `assets/…` o URL (decorativa).
   final String foto;
+
+  /// `assets/…` que reemplaza a [foto] si es de red y no llega.
+  final String? fotoRespaldo;
   final String titulo;
   final String? dato;
   final VoidCallback? onTap;
@@ -62,7 +66,11 @@ class TarjetaMiniaturaFotoCampo extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(RadioCampo.chip),
-                child: ImagenRedCampo(referencia: foto, alto: altoFoto),
+                child: ImagenRedCampo(
+                  referencia: foto,
+                  rutaRespaldo: fotoRespaldo,
+                  alto: altoFoto,
+                ),
               ),
               const SizedBox(height: EspaciadoCampo.s),
               Padding(

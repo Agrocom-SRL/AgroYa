@@ -25,7 +25,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
     'cliente/propiedades/presentation/propiedad_detalle_pantalla.dart',
     'cliente/propiedades/presentation/propiedades_pantalla.dart',
-    'cliente/seguimiento/presentation/seguimiento_pantalla.dart',
     'cliente/solicitar/presentation/solicitar_pantalla.dart',
     'cliente/solicitudes/presentation/historial_pantalla.dart',
     'cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart',
@@ -39,7 +38,6 @@ const _deudaClasesGemelas = <String, List<String>>{
   ],
   '_Contenido': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
-    'cliente/seguimiento/presentation/seguimiento_pantalla.dart',
     'cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart',
     'operador/contratos/presentation/contrato_pantalla.dart',
     'operador/negociacion/presentation/solicitud_abierta_pantalla.dart',
@@ -87,10 +85,6 @@ const _deudaClasesGemelas = <String, List<String>>{
   '_Saludo': [
     'cliente/inicio/presentation/inicio_cliente_pantalla.dart',
     'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
-  ],
-  '_Terreno': [
-    'cliente/solicitar/presentation/nueva_propiedad_pantalla.dart',
-    'operador/negociacion/presentation/solicitud_abierta_pantalla.dart',
   ],
   '_Vista': [
     'cliente/contactos/presentation/contactos_pantalla.dart',

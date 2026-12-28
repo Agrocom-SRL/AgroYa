@@ -22,6 +22,17 @@ class GeoPunto {
   String toString() => 'GeoPunto($latitud, $longitud)';
 }
 
+/// Distancia aproximada entre dos puntos, en kilómetros (proyección local:
+/// de sobra para comparar cercanías dentro de Bolivia).
+double distanciaKm(GeoPunto a, GeoPunto b) {
+  const kmPorGrado = 111.195;
+  final dLat = a.latitud - b.latitud;
+  final dLng =
+      (a.longitud - b.longitud) *
+      math.cos((a.latitud + b.latitud) / 2 * math.pi / 180);
+  return kmPorGrado * math.sqrt(dLat * dLat + dLng * dLng);
+}
+
 /// Centro aproximado (promedio de vértices) de un polígono.
 GeoPunto centroDe(List<GeoPunto> poligono) {
   assert(poligono.isNotEmpty);

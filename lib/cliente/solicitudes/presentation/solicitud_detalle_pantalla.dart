@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,8 +27,16 @@ import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitu
 import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/problema/domain/problema_repositorio.dart';
 import 'package:agroya/cliente/problema/presentation/reportar_problema_pantalla.dart';
-import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
+import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/destino_cliente.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
+import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
+import 'package:agroya/nucleo/soporte/presentation/nuevo_ticket_pantalla.dart';
+import 'package:agroya/nucleo/trabajo/presentation/seccion_avances.dart';
+import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
+import 'package:agroya/nucleo/trabajo/presentation/hoja_rescision.dart';
+import 'package:agroya/nucleo/trabajo/presentation/secciones_trabajo.dart';
 import 'package:agroya/cliente/solicitudes/presentation/abrir_solicitud.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
@@ -34,13 +44,32 @@ import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_pantall
 import 'package:agroya/cliente/solicitudes/presentation/republicar_solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_cubit.dart';
 
-/// Detalle de una solicitud: en qué está, qué se pidió, el operador elegido y
-/// la única acción que corresponde a su estado (ver las ofertas, seguir el
-/// trabajo, calificar o volver a abrirla).
+/// Detalle de una solicitud y, desde que se adjudica, de su trabajo (ADR
+/// 0061): en qué está, qué se pidió, el operador con su contacto y sus
+/// mensajes, lo acordado, y la acción que corresponde a su estado (ver las
+/// ofertas, calificar o volver a abrirla). «Trabajo terminado» lo marca el
+/// operador; aquí se puede rescindir o reportar un problema.
 class SolicitudDetallePantalla extends StatelessWidget {
-  const SolicitudDetallePantalla({required this.solicitudId, super.key});
+  const SolicitudDetallePantalla({
+    required this.solicitudId,
+    this.ofrecerCalificar = false,
+    super.key,
+  });
 
   final String solicitudId;
+
+  /// Se llega desde un aviso: si el trabajo ya terminó y falta calificar,
+  /// abre la calificación. Si termina con la pantalla abierta, la abre
+  /// siempre.
+  final bool ofrecerCalificar;
+
+  /// Terminado y con la calificación del cliente pendiente. Lo dice el
+  /// servidor (`calificacion`); la app no calcula el plazo.
+  static bool _faltaCalificar(Solicitud? s) =>
+      s != null &&
+      s.estado == EstadoSolicitud.finalizada &&
+      s.calificacion.puedeCalificar &&
+      s.puntajeDelCliente == null;
 
   @override
   Widget build(BuildContext context) {
@@ -53,69 +82,67 @@ class SolicitudDetallePantalla extends StatelessWidget {
         solicitudId: solicitudId,
       ),
       child: Builder(
-        builder: (context) => SuscripcionASolicitud(
-          solicitudId: int.tryParse(solicitudId) ?? 0,
-          alRecargar: (_) => context.read<SolicitudDetalleCubit>().recargar(),
-          child: BlocConsumer<SolicitudDetalleCubit, SolicitudDetalleEstado>(
-            // Si el operador adjudicó mientras se miraba, lo que sigue es el
-            // trabajo en marcha.
-            listenWhen: (a, b) =>
-                a.solicitud != null &&
-                b.solicitud != null &&
-                pantallaDeSolicitud(a.solicitud!) !=
-                    PantallaDestino.seguimiento &&
-                pantallaDeSolicitud(b.solicitud!) ==
-                    PantallaDestino.seguimiento,
-            listener: (context, estado) =>
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        SeguimientoPantalla(solicitudId: estado.solicitud!.id),
-                  ),
-                ),
-            builder: (context, estado) => Scaffold(
-              // Listo: el mapa va a sangre y el botón de volver flota encima;
-              // mientras carga, si falla o no existe, la banda de pasto con el
-              // título y la flecha de volver.
-              body: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (estado.fase != FaseDetalle.listo)
-                    CabeceraPaginaCliente(titulo: l10n.solicitudesSolicitud),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: MovimientoCampo.duracion(
-                        context,
-                        MovimientoCampo.media,
+        builder: (context) => _conMarca(
+          SuscripcionASolicitud(
+            solicitudId: int.tryParse(solicitudId) ?? 0,
+            alRecargar: (_) => context.read<SolicitudDetalleCubit>().recargar(),
+            child: BlocConsumer<SolicitudDetalleCubit, SolicitudDetalleEstado>(
+              listenWhen: (a, b) =>
+                  _faltaCalificar(b.solicitud) &&
+                  !_faltaCalificar(a.solicitud) &&
+                  (a.solicitud != null || ofrecerCalificar),
+              listener: (context, estado) {
+                if (ModalRoute.of(context)?.isCurrent != true) return;
+                // Reemplaza al trabajo: no quedan dos pantallas apiladas.
+                unawaited(
+                  abrirCalificar(context, estado.solicitud!, reemplazar: true),
+                );
+              },
+              builder: (context, estado) => Scaffold(
+                // Listo: el mapa va a sangre y el botón de volver flota encima;
+                // mientras carga, si falla o no existe, la banda de pasto con el
+                // título y la flecha de volver.
+                body: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (estado.fase != FaseDetalle.listo)
+                      CabeceraPaginaCliente(titulo: l10n.solicitudesSolicitud),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: MovimientoCampo.duracion(
+                          context,
+                          MovimientoCampo.media,
+                        ),
+                        switchInCurve: MovimientoCampo.entrada,
+                        child: switch (estado.fase) {
+                          FaseDetalle.cargando => const _Cargando(
+                            key: ValueKey('carga'),
+                          ),
+                          FaseDetalle.error => EstadoFalla(
+                            key: const ValueKey('error'),
+                            sinConexion: estado.sinConexion,
+                            queNoCargo: l10n.solicitudesSolicitud2,
+                            alReintentar: context
+                                .read<SolicitudDetalleCubit>()
+                                .reintentar,
+                          ),
+                          FaseDetalle.noEncontrado => EstadoVacioMarketplace(
+                            key: ValueKey('no-encontrado'),
+                            icono: Icons.search_off_rounded,
+                            ilustracion: IlustracionCampo.noEncontrado,
+                            titulo: l10n.solicitudesEncontramosEstaSolicitud,
+                            detalle:
+                                l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
+                          ),
+                          FaseDetalle.listo => _Contenido(
+                            key: const ValueKey('contenido'),
+                            estado: estado,
+                          ),
+                        },
                       ),
-                      switchInCurve: MovimientoCampo.entrada,
-                      child: switch (estado.fase) {
-                        FaseDetalle.cargando => const _Cargando(
-                          key: ValueKey('carga'),
-                        ),
-                        FaseDetalle.error => EstadoFalla(
-                          key: const ValueKey('error'),
-                          sinConexion: estado.sinConexion,
-                          queNoCargo: l10n.solicitudesSolicitud2,
-                          alReintentar: context
-                              .read<SolicitudDetalleCubit>()
-                              .reintentar,
-                        ),
-                        FaseDetalle.noEncontrado => EstadoVacioMarketplace(
-                          key: ValueKey('no-encontrado'),
-                          icono: Icons.search_off_rounded,
-                          ilustracion: IlustracionCampo.noEncontrado,
-                          titulo: l10n.solicitudesEncontramosEstaSolicitud,
-                          detalle: l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
-                        ),
-                        FaseDetalle.listo => _Contenido(
-                          key: const ValueKey('contenido'),
-                          estado: estado,
-                        ),
-                      },
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -123,6 +150,13 @@ class SolicitudDetallePantalla extends StatelessWidget {
       ),
     );
   }
+
+  /// Con el trabajo a la vista, sus avisos no interrumpen.
+  Widget _conMarca(Widget hijo) => MarcaPantallaAbierta(
+    solicitudId: int.tryParse(solicitudId) ?? 0,
+    pantalla: PantallaDeSolicitud.trabajo,
+    child: hijo,
+  );
 }
 
 class _Contenido extends StatelessWidget {
@@ -138,12 +172,44 @@ class _Contenido extends StatelessWidget {
     );
   }
 
-  void _seguir(BuildContext context, Solicitud s) {
+  void _mensajes(BuildContext context, Solicitud s) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SeguimientoPantalla(solicitudId: s.id),
+        builder: (_) => ChatConOperadorPantalla(solicitudId: s.id),
       ),
     );
+  }
+
+  Future<void> _rescindir(BuildContext context, Solicitud s) async {
+    final cubit = context.read<SolicitudDetalleCubit>();
+    if (!await mostrarRescision(context, solicitudId: int.parse(s.id))) return;
+    await cubit.recargar();
+    if (context.mounted) await _calificar(context, s);
+  }
+
+  /// Con el trabajo en marcha el servidor todavía no admite un reclamo: el
+  /// problema llega al equipo como un ticket de este trabajo.
+  void _pedirCierre(BuildContext context, Solicitud s) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NuevoTicketPantalla(solicitudId: int.tryParse(s.id)),
+      ),
+    );
+  }
+
+  /// El reclamo ya abierto: su estado y sus mensajes.
+  Future<void> _verReclamo(BuildContext context, Solicitud s) async {
+    final cubit = context.read<SolicitudDetalleCubit>();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ReclamoPantalla(
+          solicitudId: int.parse(s.id),
+          lado: LadoReclamo.cliente,
+        ),
+      ),
+    );
+    await cubit.recargar();
+    await cubit.recargarAnexos();
   }
 
   Future<void> _calificar(BuildContext context, Solicitud s) async {
@@ -238,14 +304,6 @@ class _Contenido extends StatelessWidget {
           key: const ValueKey('ver-ofertas'),
           texto: l10n.solicitudesVerLasOfertas,
           onPressed: () => _verOfertas(context, s),
-        );
-      case EstadoSolicitud.adjudicada || EstadoSolicitud.enEjecucion:
-        return BotonPrimarioCampo(
-          anchoCompleto: true,
-          key: const ValueKey('ver-seguimiento'),
-          texto: l10n.solicitudesVerSeguimientoChat,
-          icono: Icons.handshake_outlined,
-          onPressed: () => _seguir(context, s),
         );
       case EstadoSolicitud.finalizada || EstadoSolicitud.cancelada:
         if (_ofreceCalificar(s)) {
@@ -355,6 +413,8 @@ class _Contenido extends StatelessWidget {
       color: paleta.textoSecundario,
     );
     final venceEn = s.venceEn;
+    // Desde que hay operador elegido, el detalle es también el del trabajo.
+    final conTrabajo = s.estado.conOperador || s.rescindida;
     final cuerpo = <Widget>[
       Row(
         children: [
@@ -400,36 +460,62 @@ class _Contenido extends StatelessWidget {
           ),
         ),
       const SizedBox(height: EspaciadoCampo.m),
-      PuntoEnMapsSolicitud(punto: s.lote.centro),
+      PuntoEnMapsSolicitud(
+        punto: s.lote.centro,
+        alMensajes: s.estado.conOperador ? () => _mensajes(context, s) : null,
+      ),
       const SizedBox(height: EspaciadoCampo.l),
-      GrupoStatsCampo(
-        children: [
-          _Celda(
-            etiqueta: l10n.solicitudesSuperficie,
-            valor: FormatoMarketplace.hectareasNumero(s.hectareas),
-            unidad: 'ha',
-          ),
-          _Celda(
-            etiqueta: s.precioHaAcordado != null
-                ? l10n.solicitudesPrecioAcordado
-                : l10n.solicitudesPrecio,
-            valor: FormatoMarketplace.bsNumero(s.precioHaVigente),
-            prefijo: 'Bs',
-            unidad: '/ha',
-            claveValor: const ValueKey('precio-propuesto'),
-          ),
-        ],
-      ),
-      const SizedBox(height: EspaciadoCampo.s),
-      GrupoStatsCampo(
-        children: [
-          _Celda(etiqueta: l10n.solicitudesCultivo, texto: s.cultivo),
-          _Celda(
-            etiqueta: l10n.solicitudesDesde,
-            texto: FormatoMarketplace.fechaCorta(s.ventanaDesde),
-          ),
-        ],
-      ),
+      if (conTrabajo) ...[
+        TarjetaOtraParteTrabajo(
+          rotulo: l10n.seguimientoOperador,
+          nombre: s.nombreProveedor,
+          dron: s.dronProveedor,
+          telefono: s.telefonoProveedor,
+        ),
+        const SizedBox(height: EspaciadoCampo.l),
+        TarjetaAcordadoTrabajo(
+          hectareas: s.hectareas,
+          precioHa: s.precioHaAcordado,
+          monto: s.montoAcordado,
+          periodoDesde: s.ventanaDesde,
+          periodoHasta: s.ventanaHasta,
+        ),
+        SeccionAvances(
+          key: const ValueKey('avances'),
+          solicitudId: int.tryParse(s.id) ?? 0,
+          parte: ParteTrabajo.cliente,
+          enMarcha: s.estado.enMarcha,
+        ),
+      ] else ...[
+        GrupoStatsCampo(
+          children: [
+            _Celda(
+              etiqueta: l10n.solicitudesSuperficie,
+              valor: FormatoMarketplace.hectareasNumero(s.hectareas),
+              unidad: 'ha',
+            ),
+            _Celda(
+              etiqueta: s.precioHaAcordado != null
+                  ? l10n.solicitudesPrecioAcordado
+                  : l10n.solicitudesPrecio,
+              valor: FormatoMarketplace.bsNumero(s.precioHaVigente),
+              prefijo: 'Bs',
+              unidad: '/ha',
+              claveValor: const ValueKey('precio-propuesto'),
+            ),
+          ],
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        GrupoStatsCampo(
+          children: [
+            _Celda(etiqueta: l10n.solicitudesCultivo, texto: s.cultivo),
+            _Celda(
+              etiqueta: l10n.solicitudesDesde,
+              texto: FormatoMarketplace.fechaCorta(s.ventanaDesde),
+            ),
+          ],
+        ),
+      ],
       const SizedBox(height: EspaciadoCampo.m),
       if (s.estado == EstadoSolicitud.conOfertas)
         AvisoMarketplace(
@@ -478,6 +564,29 @@ class _Contenido extends StatelessWidget {
               estado.mensajeFallo,
             ),
           ),
+        ),
+      ],
+      if (estado.sinConexion && !estado.anexosIncompletos) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        AvisoMarketplace(
+          tono: TonoAviso.alerta,
+          icono: Icons.wifi_off_rounded,
+          mensaje: l10n.seguimientoSinConexionVesUltimo,
+        ),
+      ],
+      if (s.estado.enMarcha) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        AvisoMarketplace(
+          key: const ValueKey('cierre-del-operador'),
+          mensaje: l10n.trabajoLoMarcaElOperador,
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        BotonSecundarioCampo(
+          key: const ValueKey('reportar-problema'),
+          anchoCompleto: true,
+          texto: l10n.solicitudesReportarProblema,
+          icono: Icons.flag_outlined,
+          onPressed: () => _pedirCierre(context, s),
         ),
       ],
       if (estado.anexosIncompletos) ...[
@@ -543,29 +652,10 @@ class _Contenido extends StatelessWidget {
       ],
       TituloSeccion(l10n.solicitudesEstado),
       LineaTiempoSolicitud(hitos: estado.hitos),
-      if (s.nombreProveedor != null &&
-          (s.estado.conOperador || s.rescindida)) ...[
-        TituloSeccion(l10n.solicitudesQuienFumiga),
-        SuperficieMarketplace(
-          child: Row(
-            children: [
-              Icon(Icons.person_rounded, color: paleta.acentoTexto),
-              const SizedBox(width: EspaciadoCampo.m),
-              Expanded(
-                child: Text(
-                  s.nombreProveedor!,
-                  style: TipografiaCampo.tituloTarjeta.copyWith(
-                    color: paleta.texto,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
       TituloSeccion(l10n.solicitudesQuePediste),
       SuperficieMarketplace(
         child: ListaDatos([
+          if (conTrabajo) FilaDato(l10n.solicitudesCultivo, s.cultivo),
           FilaDato(l10n.solicitudesProducto, s.producto),
           FilaDato(
             l10n.solicitudesFechaDeseada,
@@ -574,6 +664,8 @@ class _Contenido extends StatelessWidget {
           if (etiquetaDisposicionLotes(l10n, s.disposicionLotes)
               case final lotes?)
             FilaDato(l10n.detalleSolicitudLotes, lotes),
+          if (etiquetaObstaculos(l10n, s.limpieza) case final obstaculos?)
+            FilaDato(l10n.detalleSolicitudObstaculos, obstaculos),
           if (s.accesos != null) FilaDato(l10n.solicitudesAccesos, s.accesos!),
           if (s.observaciones != null)
             FilaDato(l10n.solicitudesObservaciones, s.observaciones!),
@@ -597,6 +689,26 @@ class _Contenido extends StatelessWidget {
             icono: Icons.close_rounded,
             onPressed: estado.enCurso ? null : () => _cancelar(context),
           ),
+        ),
+      ],
+      if (s.estado.terminada &&
+          (problema != null || s.estado == EstadoSolicitud.enReclamo)) ...[
+        const SizedBox(height: EspaciadoCampo.xl),
+        Center(
+          child: BotonSecundarioCampo(
+            key: const ValueKey('reclamo-entrada'),
+            texto: l10n.reclamoEntradaVer,
+            icono: Icons.flag_outlined,
+            onPressed: () => _verReclamo(context, s),
+          ),
+        ),
+      ],
+      // La salida destructiva, siempre al final.
+      if (s.estado.enMarcha) ...[
+        const SizedBox(height: EspaciadoCampo.xl),
+        AccionRescindirTrabajo(
+          alto: ObjetivoTactilCampo.minimo,
+          onPressed: estado.enCurso ? null : () => _rescindir(context, s),
         ),
       ],
       if (puedeReportar) ...[

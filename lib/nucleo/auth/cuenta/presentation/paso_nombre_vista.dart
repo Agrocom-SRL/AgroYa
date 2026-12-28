@@ -202,10 +202,11 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
             l10n.registroCelularNombreApoyo,
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
-          const SizedBox(height: EspaciadoCampo.xl),
+          const SizedBox(height: EspaciadoCampo.l),
           CampoFormularioMarketplace(
             key: const Key('paso-nombre-nombre'),
             etiqueta: l10n.registroCelularNombreEtiqueta,
+            icono: Icons.person_outline_rounded,
             controller: _nombre,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
@@ -222,6 +223,7 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
           CampoFormularioMarketplace(
             key: const Key('paso-nombre-apellido'),
             etiqueta: l10n.registroCelularApellidoEtiqueta,
+            icono: Icons.person_outline_rounded,
             controller: _apellido,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
@@ -262,6 +264,7 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
             CampoFormularioMarketplace(
               key: const Key('paso-nombre-empresa'),
               etiqueta: widget.etiquetaEmpresa!,
+              icono: Icons.storefront_outlined,
               controller: _empresa,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.done,
@@ -271,10 +274,10 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
             ),
           ],
           if (widget.antesDelBoton case final antes?) ...[
-            const SizedBox(height: EspaciadoCampo.xl),
+            const SizedBox(height: EspaciadoCampo.m),
             antes,
           ],
-          const SizedBox(height: EspaciadoCampo.xl),
+          const SizedBox(height: EspaciadoCampo.l),
           BotonPrincipalMarketplace(
             key: const Key('paso-nombre-continuar'),
             texto: l10n.cuentaContinuar,

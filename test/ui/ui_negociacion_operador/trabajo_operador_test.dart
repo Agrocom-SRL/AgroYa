@@ -255,13 +255,13 @@ void main() {
       await esperar(tester);
       final enCurso = find.byType(TarjetaFotoEstadoCampo).evaluate().length;
       expect(enCurso, lessThanOrEqualTo(todas));
-      expect(find.text('Trabajo finalizado'), findsNothing);
+      expect(find.text('Trabajo terminado'), findsNothing);
       await tester.tap(
         find.byKey(const ValueKey('servicios-filtro-terminados')),
       );
       await esperar(tester);
       expect(find.text('Trabajo en marcha'), findsNothing);
-      expect(find.text('Trabajo finalizado'), findsOneWidget);
+      expect(find.text('Trabajo terminado'), findsOneWidget);
     });
 
     testWidgets('los filtros miden 56 de alto para usarse con guantes', (
@@ -329,6 +329,8 @@ void main() {
         tester.getSize(find.byKey(const ValueKey('cabecera-volver'))).height,
         greaterThanOrEqualTo(56),
       );
+      // El mapa va después de las fotos del avance.
+      await irA(tester, find.byType(MapaExpandibleCampo));
       expect(find.byType(MapaExpandibleCampo), findsOneWidget);
     });
 
@@ -344,6 +346,10 @@ void main() {
         findsOneWidget,
       );
       // Las hectáreas y el cultivo bajan al cuerpo, en mono.
+      await irA(
+        tester,
+        find.byKey(const ValueKey('servicio-hectareas-cultivo')),
+      );
       expect(
         find.byKey(const ValueKey('servicio-hectareas-cultivo')),
         findsOneWidget,

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../chat/presentation/chat_pantalla.dart';
 import '../../ofertas/presentation/ofertas_pantalla.dart';
-import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../domain/destino_cliente.dart';
 import '../domain/solicitudes_repositorio.dart';
 import 'solicitud_detalle_pantalla.dart';
@@ -12,7 +11,10 @@ import 'solicitud_detalle_pantalla.dart';
 Widget pantallaDeSolicitudPorDestino(PantallaDestino destino, String id) =>
     switch (destino) {
       PantallaDestino.comparador => OfertasPantalla(solicitudId: id),
-      PantallaDestino.seguimiento => SeguimientoPantalla(solicitudId: id),
+      PantallaDestino.trabajo => SolicitudDetallePantalla(
+        solicitudId: id,
+        ofrecerCalificar: true,
+      ),
       PantallaDestino.detalle => SolicitudDetallePantalla(solicitudId: id),
     };
 

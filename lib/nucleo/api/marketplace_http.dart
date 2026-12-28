@@ -96,6 +96,7 @@ class MarketplaceHttp {
   /// Sube un archivo (multipart) con sus campos de texto. Con [reemplazar]
   /// la ruta es `PUT` en el contrato, pero PHP solo parsea multipart en
   /// `POST`: se envía `POST` con `_method=PUT` (method spoofing de Laravel).
+  /// [alAvanzar] recibe cuánto se envió, de 0 a 1.
   Future<Map<String, dynamic>> subir(
     String ruta, {
     required Map<String, Object?> campos,
@@ -103,6 +104,7 @@ class MarketplaceHttp {
     required List<int> bytes,
     String nombreArchivo = 'foto.jpg',
     bool reemplazar = false,
+    void Function(double avance)? alAvanzar,
   }) => _proteger(() async {
     final formulario = FormData.fromMap({
       for (final e in campos.entries)
@@ -110,7 +112,15 @@ class MarketplaceHttp {
       if (reemplazar) '_method': 'PUT',
       campoArchivo: MultipartFile.fromBytes(bytes, filename: nombreArchivo),
     });
-    final r = await _api.post(ruta, data: formulario);
+    final r = alAvanzar == null
+        ? await _api.post(ruta, data: formulario)
+        : await _api.postConProgreso(
+            ruta,
+            data: formulario,
+            alEnviar: (enviados, total) {
+              if (total > 0) alAvanzar(enviados / total);
+            },
+          );
     return _mapa(r.data);
   });
 

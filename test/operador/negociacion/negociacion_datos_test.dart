@@ -4,7 +4,7 @@
 
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
+import 'package:agroya/nucleo/entorno/url_servidor.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_red.dart';
@@ -104,9 +104,7 @@ void main() {
       });
       expect(
         s.fotoPortadaUrl,
-        ImagenTerreno.resolver(
-          '/api/terrenos/fotos/5/archivo?expires=1&firma=a',
-        ),
+        resolverUrlServidor('/api/terrenos/fotos/5/archivo?expires=1&firma=a'),
       );
       expect(s.fotoPortadaUrl, startsWith('http'));
       expect(
@@ -149,7 +147,6 @@ void main() {
           terreno: {
             'nombre': 'Lote Norte',
             'hectareas': '80.0000',
-            'acceso_dificil': true,
             'referencias_acceso': 'Camino vecinal',
             'geometria': {
               'type': 'Polygon',
@@ -167,8 +164,26 @@ void main() {
       );
       expect(s.terreno!.poligono, hasLength(3));
       expect(s.terreno!.poligono.first, const GeoPunto(-17.5, -63.2));
-      expect(s.accesoDificil, isTrue);
       expect(s.referenciasAcceso, 'Camino vecinal');
+    });
+
+    test('lee los obstáculos y el cultivo de la solicitud manda sobre el del '
+        'terreno', () {
+      final s = MapeoNegociacion.solicitud({
+        ..._abierta(
+          terreno: {
+            'nombre': 'Lote Norte',
+            'hectareas': '80',
+            'cultivo': 'maiz',
+          },
+        ),
+        'cultivo': 'soya',
+        'limpieza': 'algunos_obstaculos',
+        'observaciones': '  ',
+      });
+      expect(s.terreno!.cultivo, 'soya');
+      expect(s.limpieza, 'algunos_obstaculos');
+      expect(s.observaciones, isNull);
     });
 
     test(

@@ -8,7 +8,8 @@ import '../tokens_campo.dart';
 import 'galeria_fotos_campo.dart';
 
 /// Abre las fotos a pantalla completa, en la [inicial]: deslizar entre ellas,
-/// pellizcar para acercar, «2 de 5» arriba, cerrar con ✕ o arrastrando hacia
+/// pellizcar para acercar, «2 de 5» arriba (con una sola foto no hay
+/// contador; el lector oye la descripción de la imagen), cerrar con ✕ o arrastrando hacia
 /// abajo. Con [heroId] (el de la galería que lo abre) la foto sale de su
 /// celda con una transición corta; sin ella, o con «reducir movimiento», solo
 /// aparece.
@@ -152,24 +153,26 @@ class _VisorFotosCampoState extends State<VisorFotosCampo> {
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          l10n.galeriaContador(_actual + 1, total),
-                          key: const ValueKey('visor-fotos-contador'),
-                          textAlign: TextAlign.center,
-                          style: TipografiaCampo.dato.copyWith(
-                            color: paleta.sobreGrafito,
-                            fontWeight: FontWeight.w700,
+                    if (total > 1) ...[
+                      Expanded(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            l10n.galeriaContador(_actual + 1, total),
+                            key: const ValueKey('visor-fotos-contador'),
+                            textAlign: TextAlign.center,
+                            style: TipografiaCampo.dato.copyWith(
+                              color: paleta.sobreGrafito,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    // Equilibra la fila para que el contador quede al centro.
-                    const SizedBox.square(
-                      dimension: ObjetivoTactilCampo.minimo,
-                    ),
+                      // Equilibra la fila para que el contador quede al centro.
+                      const SizedBox.square(
+                        dimension: ObjetivoTactilCampo.minimo,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -259,8 +262,9 @@ class _PaginaFotoState extends State<_PaginaFoto> {
     if (tag != null) visor = Hero(tag: tag, child: visor);
     return Semantics(
       image: true,
+      container: widget.foto.conAcciones,
       label: widget.foto.descripcion,
-      excludeSemantics: true,
+      excludeSemantics: !widget.foto.conAcciones,
       child: visor,
     );
   }

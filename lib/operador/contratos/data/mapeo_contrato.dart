@@ -47,7 +47,8 @@ abstract final class MapeoContrato {
             ) ??
             CatalogoUbicaciones.sinIndicar,
       ),
-      accesoDificil: terrenoJson['acceso_dificil'] == true,
+      limpieza: _texto(j['limpieza']),
+      disposicionLotes: _texto(j['disposicion_lotes']),
       referenciasAcceso: _texto(terrenoJson['referencias_acceso']),
       colindantesSensibles: _texto(terrenoJson['colindantes_sensibles']),
       precioHaAcordado: MapeoNegociacion.decimalOpcional(

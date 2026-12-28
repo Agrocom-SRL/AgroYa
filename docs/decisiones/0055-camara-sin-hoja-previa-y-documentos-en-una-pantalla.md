@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-17 · **Decide:** el dueño · **Enmienda:** ADR 0026 (explicación previa de los permisos, solo en la cámara) y ADR 0043 (documentos con versiones en la app: deja de haber una pantalla propia de versiones).
 
+> **Nota:** El punto 2 lo enmienda el ADR 0063 (2026-12-28): el Estado de cuenta lista cada dron con sus fotos, y el aviso de cuenta lleva a él con «Verificar identidad».
+
 ## Contexto
 
 El dueño probó la app `operador` con un registro nuevo. Tres cosas sobraban:

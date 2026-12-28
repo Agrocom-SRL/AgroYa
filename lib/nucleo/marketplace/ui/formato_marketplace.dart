@@ -69,6 +69,9 @@ abstract final class FormatoMarketplace {
   ];
 
   /// «23 nov».
+  /// «dic», para el eje de los gráficos por mes.
+  static String mesCorto(DateTime f) => _meses[f.month - 1];
+
   static String fechaCorta(DateTime f) => '${f.day} ${_meses[f.month - 1]}';
 
   static const _dias = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];

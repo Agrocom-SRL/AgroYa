@@ -15,12 +15,12 @@ class LegalDemo
     terminos: DocumentoLegal(
       version: '2026-3',
       vigenteDesde: '2026-11-30',
-      url: 'https://agroya.com.bo/terminos',
+      url: 'https://app.agroya.com.bo/terminos',
     ),
     privacidad: DocumentoLegal(
       version: '2026-3',
       vigenteDesde: '2026-11-30',
-      url: 'https://agroya.com.bo/privacidad',
+      url: 'https://app.agroya.com.bo/privacidad',
     ),
     edadMinima: 18,
     contacto: ContactoSoporte(
@@ -35,12 +35,12 @@ class LegalDemo
     terminos: DocumentoLegal(
       version: '2026-4',
       vigenteDesde: '2026-12-01',
-      url: 'https://agroya.com.bo/terminos',
+      url: 'https://app.agroya.com.bo/terminos',
     ),
     privacidad: DocumentoLegal(
       version: '2026-3',
       vigenteDesde: '2026-11-30',
-      url: 'https://agroya.com.bo/privacidad',
+      url: 'https://app.agroya.com.bo/privacidad',
     ),
     edadMinima: 18,
   );

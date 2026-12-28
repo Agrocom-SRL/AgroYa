@@ -6,40 +6,25 @@ import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 
 /// Una propiedad del cliente: el terreno donde pide servicios, marcado con
-/// un punto (la entrada del campo), con su nombre, hectáreas y cultivo en
-/// [lote]. El estado del terreno y cómo se llega son lo que el
-/// cliente declaró; [terreno] es `null` cuando el terreno no lo tiene (uno
-/// registrado antes de que existiera ese campo).
+/// un punto (la entrada del campo), con su nombre y sus hectáreas en [lote], y
+/// cómo se llega. El cultivo y los obstáculos son de cada solicitud
+/// (ADR 0062).
 class Propiedad {
-  const Propiedad({required this.lote, this.terreno, this.accesos});
+  const Propiedad({required this.lote, this.accesos});
 
   final Lote lote;
-  final TipoTerreno? terreno;
   final String? accesos;
 
   String get id => lote.id;
   String get nombre => lote.nombre;
   Decimal get hectareas => lote.hectareas;
-  String get cultivo => lote.cultivo;
 
   /// El punto de la propiedad en el mapa.
   GeoPunto get ubicacion => lote.centro;
 
-  /// La misma propiedad con otro [cultivo] (`null` o vacío = sin cultivo).
-  Propiedad conCultivo(String? cultivo) => Propiedad(
-    lote: Lote(
-      id: lote.id,
-      nombre: lote.nombre,
-      ubicacion: lote.ubicacion,
-      cultivo: cultivo ?? '',
-      hectareas: lote.hectareas,
-      poligono: lote.poligono,
-      fotos: lote.fotos,
-      lugar: lote.lugar,
-    ),
-    terreno: terreno,
-    accesos: accesos,
-  );
+  /// La misma propiedad con otras [fotos].
+  Propiedad conFotos(List<FotoTerreno> fotos) =>
+      Propiedad(lote: lote.conFotos(fotos), accesos: accesos);
 }
 
 /// Campos del formulario de una propiedad que el servidor puede rechazar
@@ -47,7 +32,6 @@ class Propiedad {
 enum CampoPropiedad {
   nombre,
   hectareas,
-  cultivo,
   accesos,
   departamento,
   provincia,

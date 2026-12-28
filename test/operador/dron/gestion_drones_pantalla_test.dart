@@ -11,6 +11,7 @@ import 'dart:io' show Platform;
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart'
     show DatosDron;
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
@@ -19,6 +20,7 @@ import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/foto_dron_remota.dart';
+import 'package:agroya/operador/dron/presentation/fotos_dron_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -150,13 +152,18 @@ void main() {
     await escribir(tester, 'capacidad_tanque_l', '40,5');
   }
 
-  /// Agrega una foto de la galería: las fotos son libres, sin tipo.
+  /// Agrega una foto de la galería desde su página individual y vuelve.
   Future<void> galeria(WidgetTester tester) async {
-    final b = find.byKey(const Key('dron-foto-elegir'));
+    final b = find.byKey(const Key('dron-foto-agregar'));
     await ver(tester, b);
     await tester.tap(b);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dron-foto-accion')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('dron-foto-galeria')));
+    await tester.pumpAndSettle();
+    expect(find.text('En revisión'), findsOneWidget);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
   }
 
@@ -189,35 +196,66 @@ void main() {
       },
     );
 
-    testWidgets('cada dron dice su estado y el rechazado su motivo', (
-      tester,
-    ) async {
+    testWidgets(
+      'el dron sin aprobar dice su revisión y el rechazado su motivo',
+      (tester) async {
+        await montar(tester, const DronesPantalla());
+        expect(
+          find.byKey(const Key('dron-estado-aprobacion')),
+          findsNWidgets(2),
+        );
+        expect(find.text('Rechazado'), findsWidgets);
+        expect(find.text('En revisión'), findsWidgets);
+        expect(
+          find.text('Motivo del rechazo: Las fotos no se ven bien.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('una sola pastilla: «Principal», o la revisión si no está '
+        'aprobado', (tester) async {
+      repo = DronesFalso([
+        dronDePrueba('1', principal: true),
+        dronDePrueba('2'),
+        dronDePrueba('3', aprobacion: EstadoAprobacion.suspendido),
+      ]);
       await montar(tester, const DronesPantalla());
-      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(3));
-      expect(find.text('Rechazado'), findsWidgets);
-      expect(find.text('En revisión'), findsWidgets);
-      expect(find.text('Aprobado'), findsWidgets);
-      expect(
-        find.text('Motivo del rechazo: Las fotos no se ven bien.'),
-        findsOneWidget,
-      );
+      List<String> pastillas(String id) => [
+        for (final chip in tester.widgetList<ChipEstadoMarketplace>(
+          find.descendant(
+            of: find.byKey(ValueKey('dron-$id')),
+            matching: find.byType(ChipEstadoMarketplace),
+          ),
+        ))
+          chip.etiqueta,
+      ];
+      expect(pastillas('1'), ['Principal']);
+      expect(pastillas('2'), isEmpty);
+      expect(pastillas('3'), ['Suspendido']);
     });
 
-    testWidgets('solo los pendientes y rechazados se corrigen', (tester) async {
-      await montar(tester, const DronesPantalla());
-      expect(find.byKey(const Key('dron-corregir-1')), findsOneWidget);
-      expect(find.text('Corregir y reenviar'), findsOneWidget);
-      expect(find.byKey(const Key('dron-corregir-2')), findsOneWidget);
-      expect(find.byKey(const Key('dron-corregir-3')), findsNothing);
-    });
+    testWidgets(
+      'solo los pendientes y rechazados se corrigen; del aprobado se abren '
+      'sus fotos',
+      (tester) async {
+        await montar(tester, const DronesPantalla());
+        expect(find.byKey(const Key('dron-corregir-1')), findsOneWidget);
+        expect(find.text('Corregir y reenviar'), findsOneWidget);
+        expect(find.byKey(const Key('dron-corregir-2')), findsOneWidget);
+        expect(find.byKey(const Key('dron-corregir-3')), findsNothing);
+        expect(find.byKey(const Key('dron-fotos-3')), findsOneWidget);
+      },
+    );
 
     testWidgets('en solo lectura no hay «+» ni edición', (tester) async {
       await montar(tester, const DronesPantalla(soloLectura: true));
       expect(find.byKey(const Key('drones-agregar')), findsNothing);
       expect(find.byKey(const Key('dron-corregir-1')), findsNothing);
       expect(find.byKey(const Key('dron-corregir-2')), findsNothing);
-      // Igual ve el estado de cada dron.
-      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(3));
+      expect(find.byKey(const Key('dron-fotos-3')), findsNothing);
+      // Igual ve la revisión de los que no están aprobados.
+      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(2));
     });
 
     testWidgets('sin drones invita a agregar el primero', (tester) async {
@@ -261,6 +299,101 @@ void main() {
     });
   });
 
+  group('dron principal (ADR 0064)', () {
+    final usar2 = find.byKey(const Key('dron-usar-principal-2'));
+
+    setUp(() {
+      repo = DronesFalso([
+        dronDePrueba('1', principal: true),
+        dronDePrueba('2', modelo: 'Agras T50'),
+        dronDePrueba('3', aprobacion: EstadoAprobacion.pendiente),
+      ]);
+    });
+
+    testWidgets('marca el principal y ofrece cambiarlo solo en los demás '
+        'aprobados', (tester) async {
+      await montar(tester, const DronesPantalla());
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-2')), findsNothing);
+      expect(find.text('Usar como principal'), findsOneWidget);
+      expect(usar2, findsOneWidget);
+      expect(
+        find.byKey(const Key('drones-principal-explicacion')),
+        findsOneWidget,
+      );
+      // El que está en revisión no bloquea al resto.
+      expect(
+        find.byKey(const Key('dron-solo-este-en-revision')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('al elegir otro, la marca se mueve y se confirma', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      await ver(tester, usar2);
+      await tester.tap(usar2);
+      await tester.pumpAndSettle();
+      expect(repo.llamadas, ['principal:2']);
+      expect(find.text('Ahora ofertas con DJI Agras T50.'), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-2')), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-1')), findsNothing);
+    });
+
+    testWidgets('sin señal lo dice en ese dron y la marca no se mueve', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      repo.falla = const SinConexion();
+      await ver(tester, usar2);
+      await tester.tap(usar2);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dron-principal-falla')), findsOneWidget);
+      expect(find.textContaining('Sin conexión.'), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(usar2, findsOneWidget);
+    });
+
+    testWidgets('con un solo dron aprobado no hay nada que elegir', (
+      tester,
+    ) async {
+      repo.drones.removeAt(1);
+      await montar(tester, const DronesPantalla());
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.text('Usar como principal'), findsNothing);
+      expect(
+        find.byKey(const Key('drones-principal-explicacion')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('en solo lectura se ve la marca, sin acción', (tester) async {
+      await montar(tester, const DronesPantalla(soloLectura: true));
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.text('Usar como principal'), findsNothing);
+    });
+
+    for (final (tamano, escala) in [(_chico, 1.0), (_chico, 2.0)]) {
+      final id = '360x640_x${escala.toInt()}';
+      testWidgets('golden: elegir el principal, $id', (tester) async {
+        await montar(
+          tester,
+          const DronesPantalla(),
+          tamano: tamano,
+          escala: escala,
+        );
+        await golden(tester, 'drones_principal_$id');
+        await ver(tester, find.byKey(const Key('dron-principal-1')));
+        await golden(tester, 'drones_marca_principal_$id');
+        await ver(tester, usar2);
+        await golden(tester, 'drones_usar_principal_$id');
+        await ver(tester, find.byKey(const Key('dron-estado-aprobacion')));
+        await golden(tester, 'drones_en_revision_$id');
+      });
+    }
+  });
+
   group('alta', () {
     testWidgets('el formulario pide marca, modelo y capacidad, y fotos '
         'libres', (tester) async {
@@ -279,8 +412,9 @@ void main() {
         find.textContaining(RegExp('serie|placa|Año|pasada')),
         findsNothing,
       );
-      await ver(tester, find.byKey(const Key('dron-foto-agregar')));
-      expect(find.text('Agregar una foto'), findsOneWidget);
+      // Las fotos van después de crear el dron (ADR 0063).
+      expect(find.byKey(const Key('dron-foto-agregar')), findsNothing);
+      expect(find.textContaining('Primero registra tu dron'), findsOneWidget);
       await golden(tester, 'dron_alta_412x915_x1');
     });
 
@@ -289,10 +423,11 @@ void main() {
       await tester.tap(find.byKey(const Key('drones-agregar')));
       await tester.pumpAndSettle();
       await llenar(tester);
+      await enviar(tester);
       await galeria(tester);
       await galeria(tester);
       expect(find.text('Agregar otra foto'), findsOneWidget);
-      await enviar(tester);
+      expect(find.text('Foto 2'), findsOneWidget);
 
       expect(repo.llamadas, ['registrar', 'subir:n50', 'subir:n50']);
       expect(repo.ultimosDatos!.capacidadTanqueL.toString(), '40.5');
@@ -305,16 +440,19 @@ void main() {
       expect(find.text('4 drones registrados'), findsOneWidget);
     });
 
-    testWidgets('sin ninguna foto no envía y lo dice', (tester) async {
+    testWidgets('sin ninguna foto igual registra el dron (ADR 0063)', (
+      tester,
+    ) async {
       await montar(tester, const DronesPantalla());
       await tester.tap(find.byKey(const Key('drones-agregar')));
       await tester.pumpAndSettle();
       await llenar(tester);
       await enviar(tester);
-      expect(repo.llamadas, isEmpty);
-      await ver(tester, find.byKey(const Key('dron-faltan-fotos')));
-      expect(find.byKey(const Key('dron-faltan-fotos')), findsOneWidget);
-      expect(find.text('Sube al menos una foto de tu dron.'), findsOneWidget);
+      expect(repo.llamadas, ['registrar']);
+      expect(find.text('Dron en revisión'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('dron-listo')));
+      await tester.pumpAndSettle();
+      expect(find.text('4 drones registrados'), findsOneWidget);
     });
 
     testWidgets('campos vacíos o inválidos no se envían', (tester) async {
@@ -337,7 +475,6 @@ void main() {
       await tester.tap(find.byKey(const Key('drones-agregar')));
       await tester.pumpAndSettle();
       await llenar(tester);
-      await galeria(tester);
       await enviar(tester);
       expect(find.text('Dron en revisión'), findsNothing);
       await ver(tester, campo('capacidad_tanque_l'));
@@ -353,7 +490,6 @@ void main() {
       await tester.tap(find.byKey(const Key('drones-agregar')));
       await tester.pumpAndSettle();
       await llenar(tester);
-      await galeria(tester);
       await enviar(tester);
       await tester.scrollUntilVisible(
         find.byKey(const Key('dron-error')),
@@ -369,7 +505,6 @@ void main() {
       await tester.tap(find.byKey(const Key('drones-agregar')));
       await tester.pumpAndSettle();
       await llenar(tester);
-      await galeria(tester);
       await tester.tap(find.byKey(const Key('dron-enviar')));
       await tester.pump();
       await tester.pump();
@@ -419,35 +554,43 @@ void main() {
       expect(find.byKey(const Key('dron-motivo-rechazo')), findsOneWidget);
       expect(find.text('Corregir dron'), findsWidgets);
       await golden(tester, 'dron_corregir_412x915_x1');
-      // La foto aprobada no se quita.
-      await ver(tester, find.byKey(const Key('dron-foto-existente-12')));
-      expect(
-        find.byKey(const Key('dron-foto-quitar-existente-12')),
-        findsNothing,
-      );
-      // La rechazada sí, con su motivo.
-      await ver(tester, find.byKey(const Key('dron-foto-existente-11')));
+      // La foto aprobada solo se ve.
+      await ver(tester, find.byKey(const Key('dron-foto-12')));
+      await tester.tap(find.byKey(const Key('dron-foto-12')));
+      await tester.pumpAndSettle();
+      expect(find.text('Foto 2'), findsWidgets);
+      expect(find.byKey(const Key('dron-foto-accion')), findsNothing);
+      expect(find.byKey(const Key('dron-foto-quitar')), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      // La rechazada dice su motivo y se cambia por otra en su página.
+      await ver(tester, find.byKey(const Key('dron-foto-11')));
+      await tester.tap(find.byKey(const Key('dron-foto-11')));
+      await tester.pumpAndSettle();
       expect(find.text('Foto rechazada: Borrosa'), findsOneWidget);
-      final quitar = find.byKey(const Key('dron-foto-quitar-existente-11'));
-      await ver(tester, quitar);
-      await tester.tap(quitar);
+      await golden(tester, 'dron_foto_rechazada_412x915_x1');
+      await tester.tap(find.byKey(const Key('dron-foto-accion')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('dron-foto-galeria')));
+      await tester.pumpAndSettle();
+      expect(find.text('Foto rechazada: Borrosa'), findsNothing);
+      expect(find.text('Foto 1'), findsWidgets);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
-      await galeria(tester);
       await tester.tap(find.text('Corregir y reenviar').last);
       await tester.pumpAndSettle();
       expect(repo.llamadas, [
-        'actualizar:1',
-        'borrar:1:11',
         'subir:1',
+        'borrar:1:11',
+        'actualizar:1',
         'reenviar:1',
       ]);
       expect(find.text('Dron reenviado a revisión'), findsOneWidget);
     });
 
-    testWidgets('quitar una foto en revisión la borra al guardar', (
-      tester,
-    ) async {
+    testWidgets('quitar una foto en revisión pide confirmar y la borra en el '
+        'momento', (tester) async {
       repo.fotosPorDron['2'] = [
         const FotoDelDron(id: 21, estado: EstadoFotoDron.enRevision),
       ];
@@ -455,14 +598,43 @@ void main() {
       await ver(tester, find.byKey(const Key('dron-corregir-2')));
       await tester.tap(find.byKey(const Key('dron-corregir-2')));
       await tester.pumpAndSettle();
-      final quitar = find.byKey(const Key('dron-foto-quitar-existente-21'));
+      final foto = find.byKey(const Key('dron-foto-21'));
+      await ver(tester, foto);
+      await tester.tap(foto);
+      await tester.pumpAndSettle();
+      final quitar = find.byKey(const Key('dron-foto-quitar'));
       await ver(tester, quitar);
       await tester.tap(quitar);
       await tester.pumpAndSettle();
-      expect(quitar, findsNothing);
-      await tester.tap(find.text('Guardar cambios'));
+      expect(repo.llamadas, isEmpty);
+      await tester.tap(find.byKey(const Key('dron-foto-quitar-confirmar')));
       await tester.pumpAndSettle();
-      expect(repo.llamadas, ['actualizar:2', 'borrar:2:21']);
+      expect(repo.llamadas, ['borrar:2:21']);
+      // Vuelve al dron, ya sin esa foto.
+      expect(find.text('Editar dron'), findsWidgets);
+      expect(foto, findsNothing);
+    });
+
+    testWidgets('con el dron aprobado se suben fotos sin tocar sus datos', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      await ver(tester, find.byKey(const Key('dron-fotos-3')));
+      await tester.tap(find.byKey(const Key('dron-fotos-3')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dron-enviar')), findsNothing);
+      await galeria(tester);
+      expect(repo.llamadas, ['subir:3']);
+      await golden(tester, 'dron_fotos_aprobado_412x915_x1');
+    });
+
+    testWidgets('si no es el titular, lo dice y no ofrece subir', (
+      tester,
+    ) async {
+      repo.fallaFotos = const OperacionRechazada('x', codigo: 403);
+      await montar(tester, FotosDronPantalla(dron: _tres().last));
+      expect(find.byKey(const Key('dron-fotos-solo-titular')), findsOneWidget);
+      expect(find.byKey(const Key('dron-foto-agregar')), findsNothing);
     });
   });
 
@@ -500,11 +672,32 @@ void main() {
       });
     }
 
+    for (final escala in [1.0, 2.0]) {
+      testWidgets('la página de una foto no desborda en 360x640 '
+          'x${escala.toInt()}', (tester) async {
+        await montar(
+          tester,
+          FotosDronPantalla(dron: _tres().last),
+          tamano: _chico,
+          escala: escala,
+        );
+        final agregar = find.byKey(const Key('dron-foto-agregar'));
+        await ver(tester, agregar);
+        await tester.tap(agregar);
+        await tester.pumpAndSettle();
+        await golden(tester, 'dron_foto_nueva_360x640_x${escala.toInt()}');
+      });
+    }
+
     testWidgets('los botones de foto y de enviar miden 56 dp o más', (
       tester,
     ) async {
-      await montar(tester, const DronFormularioPantalla(), tamano: _chico);
-      final agregar = find.byKey(const Key('dron-foto-elegir'));
+      await montar(
+        tester,
+        DronFormularioPantalla(dron: _tres().first),
+        tamano: _chico,
+      );
+      final agregar = find.byKey(const Key('dron-foto-agregar'));
       await ver(tester, agregar);
       expect(tester.getSize(agregar).height, greaterThanOrEqualTo(56));
       expect(
@@ -516,11 +709,14 @@ void main() {
     testWidgets('un solo «Agregar foto» abre la hoja con cámara y galería', (
       tester,
     ) async {
-      await montar(tester, const DronFormularioPantalla());
+      await montar(tester, FotosDronPantalla(dron: _tres().last));
+      final casilla = find.byKey(const Key('dron-foto-agregar'));
+      await tester.tap(casilla);
+      await tester.pumpAndSettle();
       // Ya no hay dos botones sueltos en la pantalla: los da la hoja.
       expect(find.byKey(const Key('dron-foto-camara')), findsNothing);
       expect(find.byKey(const Key('dron-foto-galeria')), findsNothing);
-      final agregar = find.byKey(const Key('dron-foto-elegir'));
+      final agregar = find.byKey(const Key('dron-foto-accion'));
       await ver(tester, agregar);
       await tester.tap(agregar);
       await tester.pumpAndSettle();

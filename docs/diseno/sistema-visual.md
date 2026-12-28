@@ -179,7 +179,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 **Oferta en el mapa (proveedor).** Cada solicitud abierta es un marcador con el precio por hectárea escrito; el detalle muestra ubicación (departamento, provincia, municipio), hectáreas, cultivo, producto, fecha y los requisitos del cliente. Jerarquía: precio propuesto como título; aceptarlo o contraofertar abajo (56 px, ancho completo). En «Mis ofertas» se ordena por quién tiene el turno. La oferta que ya no está vigente y la solicitud ya adjudicada quedan a la vista con un texto neutro, sin color de error. Ofertar y responder requieren red: si no hay señal, el botón muestra el estado y no se queda a medias.
 
-**Línea de tiempo del servicio (cliente).** Cinco puntos en vertical: publicada, ofertas, operador elegido, trabajo terminado y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
+**Línea de tiempo del servicio (cliente).** Cinco puntos en vertical: publicada, ofertas, trabajo en marcha, trabajo terminado y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
 
 **Evidencias y acta (cliente).** Superficie confirmada como dato protagonista, estado del acta con ícono y texto, datos de la aplicación y grilla de evidencias con la leyenda debajo de cada foto. La acción principal es dar la conformidad, con una confirmación en hoja; reportar un problema es la acción secundaria en texto.
 
@@ -187,7 +187,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 **Perfil de proveedor.** Encabezado con nombre, tipo, calificación promedio y cantidad de servicios; estado de aprobación con chip semántico y lo que significa para operar; aviso si un documento pide atención. Debajo, cuatro métricas operativas (servicios, hectáreas, aceptación y cancelación), hectáreas por mes, documentos con su estado, su disponibilidad y calificaciones recibidas con su distribución. Sin métricas decorativas.
 
-**Mis drones (proveedor).** Una tarjeta por dron: modelo, matrícula, propiedad y tanque; estado con chip; ciclos de batería con barra y los ciclos que quedan. Desde tres cuartos de vida útil la barra pasa a ámbar y el texto pide planificar el recambio. Primero se listan los drones que piden atención.
+**Mis drones (proveedor).** Una tarjeta por dron: modelo y tanque; un solo chip, «Principal» en el dron con el que oferta o, si no está aprobado, su revisión; ciclos de batería con barra y los ciclos que quedan. Desde tres cuartos de vida útil la barra pasa a ámbar y el texto pide planificar el recambio. Primero va el dron principal, después los que piden atención y luego el resto.
 
 **Contrato (operador).** El contrato vigente arriba y grande: estado, lote, hectáreas, precio y monto acordados y el contacto del cliente, con «Escribir al cliente» anclado abajo. Debajo, los próximos y los terminados como filas tocables de al menos 56 px. Todo se lee en línea; lo que se hace en el lote no se registra en la app (ADR 0018 y 0030).
 

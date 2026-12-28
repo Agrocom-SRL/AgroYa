@@ -1,4 +1,3 @@
-import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/propiedades/presentation/nueva_propiedad_cubit.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedades_cubit.dart';
@@ -13,12 +12,7 @@ const _inicio = GeoPunto(-17.2, -62.65);
 
 NuevaPropiedadCubit _formulario({
   Future<Propiedad> Function(PropiedadNueva)? guardar,
-  List<CultivoSugerido> cultivos = const [
-    CultivoSugerido('Soya'),
-    CultivoSugerido('Maíz'),
-  ],
 }) => NuevaPropiedadCubit(
-  cultivos: () async => cultivos,
   inicial: _inicio,
   ubicacionMarcada: 'Ubicación marcada',
   guardar: guardar,
@@ -28,7 +22,6 @@ NuevaPropiedadCubit _formulario({
 void _completar(NuevaPropiedadCubit c) => c
   ..cambiarNombre('El Palmar')
   ..cambiarHectareas('420,5')
-  ..elegirCultivo('Soya')
   ..elegirDepartamento('07')
   ..elegirProvincia('0711');
 
@@ -43,10 +36,6 @@ void main() {
       expect(s.propiedades, hasLength(7));
       expect(s.hectareasTotales, Decimal.parse('774'));
       expect(s.seleccionada, isNull);
-      final trigo = s.propiedades.firstWhere((p) => p.id == 'lote-trigo');
-      expect(trigo.terreno, TipoTerreno.muchosObstaculos);
-      final soya = s.propiedades.firstWhere((p) => p.id == 'lote-soya-norte');
-      expect(soya.terreno, TipoTerreno.algunosObstaculos);
     });
 
     test('sin red queda en falla sin conexión; otro error, en falla', () async {
@@ -87,6 +76,26 @@ void main() {
       expect((cubit.state as PropiedadesListas).propiedades, hasLength(7));
     });
 
+    test('refrescar cambia la propiedad en su lugar y, si falla, conserva la '
+        'que hay', () async {
+      final repo = PropiedadesControladas();
+      final cubit = PropiedadesCubit(repo);
+      addTearDown(cubit.close);
+      await cubit.cargar();
+      final antes = (cubit.state as PropiedadesListas).propiedades;
+      final otra = antes[1].conFotos(const [FotoTerreno(id: 9, url: 'x')]);
+      repo.fijas = [otra];
+
+      await cubit.refrescar(otra.id);
+      final s = cubit.state as PropiedadesListas;
+      expect(s.propiedades.map((p) => p.id), antes.map((p) => p.id));
+      expect(s.propiedades[1].lote.fotos.single.id, 9);
+
+      repo.falloPropiedad = const SinConexion();
+      await cubit.refrescar(otra.id);
+      expect((cubit.state as PropiedadesListas).propiedades[1], same(otra));
+    });
+
     test('la propiedad agregada entra ordenada y resaltada', () async {
       final repo = PropiedadesControladas()..fijas = const [];
       final cubit = PropiedadesCubit(repo);
@@ -110,31 +119,15 @@ void main() {
   });
 
   group('NuevaPropiedadCubit', () {
-    test('carga los cultivos y pide nombre, hectáreas y cultivo', () async {
+    test('pide nombre, hectáreas y ubicación; ni cultivo ni obstáculos', () {
       final c = _formulario();
       addTearDown(c.close);
-      await c.cargarCultivos();
-      expect(c.state.cultivos.map((c) => c.nombre), ['Soya', 'Maíz']);
       expect(c.state.completa, isFalse);
       c
         ..cambiarNombre('El Palmar')
         ..cambiarHectareas('420');
-      expect(c.state.completa, isFalse, reason: 'falta el cultivo');
-      c.elegirCultivo('Soya');
       expect(c.state.completa, isFalse, reason: 'falta la ubicación');
       c
-        ..elegirDepartamento('07')
-        ..elegirProvincia('0711');
-      expect(c.state.completa, isTrue);
-    });
-
-    test('sin lista de cultivos el cultivo no se pide', () async {
-      final c = _formulario(cultivos: const []);
-      addTearDown(c.close);
-      await c.cargarCultivos();
-      c
-        ..cambiarNombre('El Palmar')
-        ..cambiarHectareas('420')
         ..elegirDepartamento('07')
         ..elegirProvincia('0711');
       expect(c.state.completa, isTrue);
@@ -152,19 +145,16 @@ void main() {
     test('sin guardar, arma la propiedad con el punto del mapa', () async {
       final c = _formulario();
       addTearDown(c.close);
-      await c.cargarCultivos();
+      // Como en la pantalla: primero el punto (paso 1) y después los datos.
+      c.marcarPunto(const GeoPunto(-17.3, -62.7));
       _completar(c);
-      c
-        ..marcarPunto(const GeoPunto(-17.3, -62.7))
-        ..elegirTerreno(TipoTerreno.muchosObstaculos)
-        ..cambiarAccesos('  Tranca norte ');
+      c.cambiarAccesos('  Tranca norte ');
       await c.enviar();
       final r = c.state.resultado!;
       expect(r.lote.nombre, 'El Palmar');
       expect(r.lote.hectareas, Decimal.parse('420.5'));
-      expect(r.lote.cultivo, 'Soya');
+      expect(r.lote.cultivo, isEmpty);
       expect(r.lote.poligono, [const GeoPunto(-17.3, -62.7)]);
-      expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
       expect(r.accesos, 'Tranca norte');
     });
 
@@ -172,7 +162,6 @@ void main() {
       final repo = PropiedadesControladas();
       final c = _formulario(guardar: repo.guardar);
       addTearDown(c.close);
-      await c.cargarCultivos();
       _completar(c);
       await c.enviar();
       expect(repo.guardadas, hasLength(1));
@@ -184,7 +173,6 @@ void main() {
       final repo = PropiedadesControladas()..falloGuardar = const SinConexion();
       final c = _formulario(guardar: repo.guardar);
       addTearDown(c.close);
-      await c.cargarCultivos();
       _completar(c);
       await c.enviar();
       expect(c.state.aviso, isA<SinRedNuevaPropiedad>());
@@ -196,7 +184,6 @@ void main() {
       final repo = PropiedadesControladas()..falloGuardar = const SinConexion();
       final c = _formulario(guardar: repo.guardar);
       addTearDown(c.close);
-      await c.cargarCultivos();
       _completar(c);
       await c.enviar();
       repo.falloGuardar = null;
@@ -216,7 +203,6 @@ void main() {
         );
       final c = _formulario(guardar: repo.guardar);
       addTearDown(c.close);
-      await c.cargarCultivos();
       _completar(c);
       await c.enviar();
       expect(
@@ -233,7 +219,6 @@ void main() {
         ..falloGuardar = const OperacionRechazada('Tu cuenta está suspendida.');
       final c = _formulario(guardar: repo.guardar);
       addTearDown(c.close);
-      await c.cargarCultivos();
       _completar(c);
       await c.enviar();
       expect(

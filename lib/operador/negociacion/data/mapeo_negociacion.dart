@@ -3,7 +3,7 @@ import 'package:decimal/decimal.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
+import 'package:agroya/nucleo/entorno/url_servidor.dart';
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 
@@ -77,7 +77,9 @@ abstract final class MapeoNegociacion {
         id: 'terreno-${j['id']}',
         nombre: '${terreno['nombre'] ?? 'Terreno'}',
         ubicacion: lugar ?? CatalogoUbicaciones.sinIndicar,
-        cultivo: '${terreno['cultivo'] ?? j['cultivo'] ?? ''}',
+        // El cultivo es de la solicitud; el del terreno es de propiedades
+        // viejas.
+        cultivo: '${j['cultivo'] ?? terreno['cultivo'] ?? ''}',
         hectareas: decimal(terreno['hectareas']),
         poligono: contornoOMarcador(
           terreno['geometria'],
@@ -106,9 +108,9 @@ abstract final class MapeoNegociacion {
       aportaProducto: j['aporta_producto'] as String?,
       urgente: j['urgente'] == true,
       enOtroDepartamento: j['en_otro_departamento'] == true,
-      observaciones: j['observaciones'] as String?,
+      observaciones: _texto(j['observaciones']),
       terreno: lote,
-      accesoDificil: terreno is Map && terreno['acceso_dificil'] == true,
+      limpieza: _texto(j['limpieza']),
       referenciasAcceso: terreno is Map
           ? terreno['referencias_acceso'] as String?
           : null,
@@ -119,7 +121,7 @@ abstract final class MapeoNegociacion {
       justificacionPrecio: j['justificacion_precio'] as String?,
       diasRestantes: (j['dias_restantes'] as num?)?.toInt(),
       fotoPortadaUrl: switch (_texto(j['foto_portada_url'])) {
-        final url? => ImagenTerreno.resolver(url),
+        final url? => resolverUrlServidor(url),
         null => null,
       },
     );

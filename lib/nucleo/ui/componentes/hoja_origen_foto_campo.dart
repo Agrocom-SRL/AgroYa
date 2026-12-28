@@ -5,19 +5,21 @@ import '../paleta_campo.dart';
 import '../tokens_campo.dart';
 
 /// Lo que se eligió en [mostrarHojaOrigenFotoCampo].
-enum EleccionHojaFoto { camara, galeria, quitar }
+enum EleccionHojaFoto { ver, camara, galeria, quitar }
 
 /// Hoja inferior para sumar una foto: asa arriba y dos filas con ícono en el
 /// acento, «Tomar una foto» y «Elegir de la galería». Con [textoQuitar] suma
-/// una tercera fila en el tono de peligro.
+/// una última fila en el tono de peligro, y con [textoVer] una primera para ver
+/// la foto que ya hay.
 ///
-/// Las filas llevan la clave `<prefijoClave>-camara`, `<prefijoClave>-galeria`
-/// y `<prefijoClave>-quitar-hoja`. Devuelve la elección, o `null` si la hoja
+/// Las filas llevan la clave `<prefijoClave>-ver`, `<prefijoClave>-camara`,
+/// `<prefijoClave>-galeria` y `<prefijoClave>-quitar-hoja`. Devuelve la elección, o `null` si la hoja
 /// se cerró sin elegir; el permiso de cámara lo pide quien llama.
 Future<EleccionHojaFoto?> mostrarHojaOrigenFotoCampo(
   BuildContext context, {
   required String prefijoClave,
   String? textoQuitar,
+  String? textoVer,
 }) {
   final l10n = AppLocalizations.of(context);
   return showModalBottomSheet<EleccionHojaFoto>(
@@ -27,6 +29,13 @@ Future<EleccionHojaFoto?> mostrarHojaOrigenFotoCampo(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (textoVer != null)
+            OpcionHojaFotoCampo(
+              key: Key('$prefijoClave-ver'),
+              icono: Icons.visibility_outlined,
+              texto: textoVer,
+              alToque: () => Navigator.pop(hoja, EleccionHojaFoto.ver),
+            ),
           OpcionHojaFotoCampo(
             key: Key('$prefijoClave-camara'),
             icono: Icons.photo_camera_outlined,

@@ -146,6 +146,7 @@ class _ShellOperadorState extends State<ShellOperador> {
     irAPestana: (i) {
       if (mounted) setState(() => _indice = i);
     },
+    abrirDrones: _verDrones,
   );
 
   /// Solo la app real con cuenta revisa solicitudes y avisos al frente.
@@ -153,8 +154,8 @@ class _ShellOperadorState extends State<ShellOperador> {
   ControlNotificaciones? _control;
   PuenteSocket? _socket;
 
-  /// El estado de la cuenta que dicta el servidor; se relee con
-  /// `cuenta.actualizada` y al volver a primer plano (ADR 0041).
+  /// El estado de la cuenta que dicta el servidor; se relee solo
+  /// cuando la cuenta cambia y al volver a primer plano (ADR 0041).
   EstadoCuentaCubit? _estadoCuenta;
 
   @override
@@ -171,11 +172,8 @@ class _ShellOperadorState extends State<ShellOperador> {
     unawaited(_socket?.iniciar());
     final repoCuenta = context.read<EstadoCuentaRepositorio?>();
     if (repoCuenta != null) {
-      _estadoCuenta = EstadoCuentaCubit(
-        repoCuenta,
-        alActualizar: _puente.cuentaActualizada,
-        alVolverAPrimerPlano: _puente.alVolverAPrimerPlano,
-      )..cargar();
+      _estadoCuenta = EstadoCuentaCubit.deLaSesion(repoCuenta, _puente)
+        ..cargar();
     }
     if (!widget.conCuenta) return;
     // Con sesión se registra el token de push. No bloquea ni falla la
@@ -261,7 +259,8 @@ class _ShellOperadorState extends State<ShellOperador> {
 
   /// Solicitudes, la página de inicio: el mapa es solo el medio; el avatar
   /// del saludo abre la pestaña del perfil.
-  Widget _mapa() => MapaSolicitudesPantalla(
+  Widget _mapa({Widget? avisoAlarma}) => MapaSolicitudesPantalla(
+    avisoAlarma: avisoAlarma,
     alVerPerfil: () => setState(() => _indice = 3),
     estadoCuenta: _estadoCuenta,
   );
@@ -308,11 +307,12 @@ class _ShellOperadorState extends State<ShellOperador> {
             widget.conCuenta
                 ? PuertaAprobacion(
                     cubit: _estadoCuenta,
-                    siAprobada: (mapa) => ConAvisoDePermisosAlarma(
-                      evaluador: EvaluadorDePermisosDeAlarma(
-                        PlataformaDeAlarmaReal(),
+                    siAprobada: (_) => _mapa(
+                      avisoAlarma: AvisoPermisosAlarma(
+                        evaluador: EvaluadorDePermisosDeAlarma(
+                          PlataformaDeAlarmaReal(),
+                        ),
                       ),
-                      child: mapa,
                     ),
                     child: _mapa(),
                   )
@@ -324,6 +324,7 @@ class _ShellOperadorState extends State<ShellOperador> {
           2 => ContratosPantalla(alIrAlMapa: () => setState(() => _indice = 0)),
           _ => PerfilPantalla(
             onVerDrones: _verDrones,
+            alVerSolicitudes: () => setState(() => _indice = 0),
             alSalir: widget.alSalir,
             conCuenta: widget.conCuenta,
           ),

@@ -3,7 +3,6 @@ import 'package:decimal/decimal.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/ui/saludo_por_hora.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
-import '../../cultivos/domain/grupo_cultivo.dart';
 import '../../solicitudes/domain/solicitud.dart';
 
 enum TonoAvisoInicio { info, alerta }
@@ -41,7 +40,6 @@ class ResumenInicio {
     this.estadoCuenta = EstadoCuentaCliente.aprobado,
     this.propiedades = 0,
     this.hectareasTotales,
-    this.campos = const [],
     this.misCampos = const [],
     this.franja = FranjaDelDia.manana,
   });
@@ -88,9 +86,6 @@ class ResumenInicio {
   final int propiedades;
   final Decimal? hectareasTotales;
 
-  /// Superficie por cultivo, de mayor a menor.
-  final List<GrupoCultivo> campos;
-
   /// Las propiedades del carrusel «Mis campos», primero las de actividad
   /// más reciente (ver `ReglasInicioCliente.ordenarPorActividad`).
   final List<Lote> misCampos;
@@ -122,7 +117,6 @@ class ResumenInicio {
     estadoCuenta: estadoCuenta,
     propiedades: propiedades,
     hectareasTotales: hectareasTotales,
-    campos: campos,
     misCampos: misCampos,
     franja: franja,
   );

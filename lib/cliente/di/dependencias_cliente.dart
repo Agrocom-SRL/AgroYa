@@ -24,6 +24,9 @@ import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/trabajo/domain/avances.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_demo.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_red.dart';
 import 'package:agroya/nucleo/trabajo/data/trabajo_demo.dart';
 import 'package:agroya/nucleo/trabajo/data/trabajo_red.dart';
 import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
@@ -39,7 +42,7 @@ import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 
 import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
-import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/propiedades/domain/fotos_terreno_repositorio.dart';
 
 import 'package:agroya/nucleo/notificaciones/data/almacenes_locales.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart'
@@ -103,9 +106,6 @@ import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_red.dart';
 import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
-import 'package:agroya/cliente/cultivos/data/cultivos_demo.dart';
-import 'package:agroya/cliente/cultivos/data/cultivos_red.dart';
-import 'package:agroya/cliente/cultivos/domain/cultivos_repositorio.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_demo.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
@@ -159,12 +159,12 @@ class DependenciasCliente {
     this.estadoCuenta,
     this.soporte,
     this.trabajo,
+    this.avances,
     this.reclamos,
     this.moderacion,
     this.notaAcceso,
     this.sesionExpirada,
     PropiedadesRepositorio? propiedades,
-    CultivosRepositorio? cultivos,
     ConectividadServicio? conectividad,
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
@@ -177,7 +177,6 @@ class DependenciasCliente {
     this.preguntaNotificaciones,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
-       _cultivos = cultivos,
        conectividad = conectividad ?? ConectividadFalsa(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
@@ -262,6 +261,7 @@ class DependenciasCliente {
       trabajo: TrabajoDemo(
         alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
       ),
+      avances: AvancesDemo.conFotos(),
       reclamos: ReclamosDemo(),
       moderacion: ModeracionDemo(
         latencia: latencia ?? const Duration(milliseconds: 300),
@@ -332,12 +332,16 @@ class DependenciasCliente {
       olvidar();
       expiracion.add(null);
     };
+    Future<Map<dynamic, dynamic>?> leerVerificacion() async {
+      final v = (await http.obtener('/api/verificacion'))['verificacion'];
+      return v is Map ? v : null;
+    }
+
     return DependenciasCliente(
       crearPuenteSocket: (bus) => armarPuenteSocket(api: api, bus: bus),
       solicitudes: SolicitudesRed(http, fuente),
       solicitud: solicitud,
       propiedades: propiedadesRed,
-      cultivos: CultivosRed(api, http, propiedadesRed),
       ofertas: OfertasRed(http, fuente),
       chat: ChatRed(http),
       calificacion: CalificacionRed(http, fuente),
@@ -387,17 +391,17 @@ class DependenciasCliente {
       contactos: ContactosRed(http),
       soporte: SoporteRed(marketplace),
       trabajo: TrabajoRed(marketplace),
+      avances: AvancesRed(marketplace),
       reclamos: ReclamosRed(marketplace),
       moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosRed(http),
       // `mis-datos` ya dice qué sigue y qué falta subir; la verificación
-      // solo se lee con un servidor anterior (v1.0.3) que no lo informa.
+      // completa el motivo de lo rechazado (y los pasos, con un servidor
+      // anterior a v1.0.3 que no los informa).
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
-        leerPasos: () async {
-          final v = (await http.obtener('/api/verificacion'))['verificacion'];
-          return v is Map ? v : null;
-        },
+        leerPasos: leerVerificacion,
+        leerVerificacion: leerVerificacion,
       ),
       datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,
@@ -419,11 +423,6 @@ class DependenciasCliente {
   /// [solicitud] con lo nuevo en memoria (pruebas que no lo necesitan).
   final PropiedadesRepositorio propiedades;
 
-  /// «Mis cultivos»: el cultivo de cada propiedad. Sin él, la demo en
-  /// memoria sobre [propiedades].
-  late final CultivosRepositorio cultivos =
-      _cultivos ?? CultivosDemo(propiedades);
-  final CultivosRepositorio? _cultivos;
   final OfertasRepositorio ofertas;
   final ChatRepositorio chat;
   final CalificacionRepositorio calificacion;
@@ -475,6 +474,10 @@ class DependenciasCliente {
   /// «Rescindir trabajo» con la vista previa de la consecuencia (ADR 0058);
   /// sin él, la pantalla de seguimiento no ofrece rescindir.
   final TrabajoRepositorio? trabajo;
+
+  /// Las fotos del avance que sube el operador (ADR 0066); sin él, el detalle
+  /// no muestra la sección.
+  final AvancesRepositorio? avances;
 
   /// El reclamo de un trabajo terminado (desde su seguimiento).
   final ReclamosRepositorio? reclamos;
@@ -538,7 +541,6 @@ class DependenciasCliente {
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
       RepositoryProvider<PropiedadesRepositorio>.value(value: propiedades),
-      RepositoryProvider<CultivosRepositorio>.value(value: cultivos),
       RepositoryProvider<OfertasRepositorio>.value(value: ofertas),
       RepositoryProvider<ChatRepositorio>.value(value: chat),
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),
@@ -577,6 +579,8 @@ class DependenciasCliente {
         RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
       if (trabajo != null)
         RepositoryProvider<TrabajoRepositorio>.value(value: trabajo!),
+      if (avances != null)
+        RepositoryProvider<AvancesRepositorio>.value(value: avances!),
       if (reclamos != null)
         RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
       if (moderacion != null)

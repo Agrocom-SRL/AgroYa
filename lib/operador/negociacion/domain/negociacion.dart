@@ -125,7 +125,7 @@ class SolicitudAbierta {
     this.urgente = false,
     this.observaciones,
     this.terreno,
-    this.accesoDificil = false,
+    this.limpieza,
     this.referenciasAcceso,
     this.colindantesSensibles,
     this.disposicionLotes,
@@ -177,7 +177,10 @@ class SolicitudAbierta {
 
   /// El terreno con su polígono; solo viene en el detalle.
   final Lote? terreno;
-  final bool accesoDificil;
+
+  /// Los obstáculos del terreno que declaró el cliente (`limpieza`); solo
+  /// viene en el detalle.
+  final String? limpieza;
   final String? referenciasAcceso;
   final String? colindantesSensibles;
 

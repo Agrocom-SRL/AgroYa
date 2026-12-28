@@ -33,11 +33,11 @@ class DronesRed implements DronesRepositorio {
     final drones = <Dron>[];
     for (final d in (cuerpo['data'] as List? ?? const [])) {
       final j = Map<String, dynamic>.from(d as Map);
-      var fotos = const <FotoDelDron>[];
+      List<FotoDelDron>? fotos;
       try {
         fotos = await this.fotos('${j['id']}');
       } on OperacionRechazada {
-        // Las fotos son un extra de la lista: sin ellas se muestra el dron.
+        // Solo el titular las lee: sin ellas igual se muestra el dron.
       }
       drones.add(_aDominio(j, fotos));
     }
@@ -71,6 +71,14 @@ class DronesRed implements DronesRepositorio {
   @override
   Future<void> reenviar(String dronId) async {
     await _http.enviar('/api/proveedores/drones/$dronId/reenviar');
+  }
+
+  @override
+  Future<Dron> elegirPrincipal(String dronId) async {
+    final cuerpo = await _http.guardar(
+      '/api/proveedores/drones/$dronId/principal',
+    );
+    return _aDominio(Map<String, dynamic>.from(cuerpo['dron'] as Map), null);
   }
 
   @override
@@ -119,17 +127,19 @@ class DronesRed implements DronesRepositorio {
     },
     motivo: x['motivo'] as String?,
     urlMiniatura: (x['url_miniatura'] ?? x['url']) as String?,
+    urlMedia: (x['url_media'] ?? x['url']) as String?,
   );
 
-  static Dron _aDominio(Map<String, dynamic> j, List<FotoDelDron> fotos) {
+  static Dron _aDominio(Map<String, dynamic> j, List<FotoDelDron>? fotos) {
     return Dron(
       id: '${j['id']}',
       modelo: '${j['marca']} ${j['modelo']}',
       marca: '${j['marca']}',
       nombreModelo: '${j['modelo']}',
       motivoEstado: j['motivo_estado'] as String?,
+      // Un servidor anterior no lo manda: ninguno es el principal.
+      principal: j['principal'] == true,
       capacidadLitros: MapeoNegociacion.decimal(j['capacidad_tanque_l']),
-      estado: EstadoDron.disponible,
       propiedad: j['origen'] == 'externo'
           ? PropiedadDron.tercero
           : PropiedadDron.agrocom,
@@ -141,7 +151,8 @@ class DronesRed implements DronesRepositorio {
         'rechazado' => EstadoAprobacion.rechazado,
         _ => EstadoAprobacion.pendiente,
       },
-      fotos: fotos,
+      fotos: fotos ?? const [],
+      fotosLeidas: fotos != null,
     );
   }
 }

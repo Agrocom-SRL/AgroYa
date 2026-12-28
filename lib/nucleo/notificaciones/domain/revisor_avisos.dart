@@ -14,6 +14,8 @@ import 'presentador_avisos.dart';
 /// - Un mensaje del chat que ya está abierto no suena ni se destaca.
 /// - Un aviso de la negociación que ya está abierta no avisa: publica el
 ///   cambio en el [BusDeCambios] y la pantalla se refresca.
+/// - Un aviso nuevo de la cuenta hace releer la cuenta, aunque ya se haya
+///   presentado por push, se haya leído o su canal esté en silencio.
 /// - Cuando llegó algo, la campana relee su insignia.
 ///
 /// No interpreta rondas ni vigencias: el texto y el destino son los del aviso.
@@ -30,11 +32,23 @@ class RevisorAvisos {
   final PresentadorAvisos _presentador;
   final BusDeCambios _bus;
 
+  /// El id más alto de los avisos de la cuenta ya vistos (el servidor los
+  /// numera en orden); `null` hasta la primera lectura.
+  int? _ultimoDeCuenta;
+  bool _huboFalla = false;
+
   /// Lee la bandeja y devuelve los avisos nuevos de la negociación (canal de
   /// ofertas) que conviene destacar con un banner o una alarma. Lanza
   /// `FallaMarketplace` sin red: quien llama no hace nada y reintenta luego.
   Future<List<Aviso>> revisar() async {
-    final bandeja = await _bandeja.leer();
+    final Bandeja bandeja;
+    try {
+      bandeja = await _bandeja.leer();
+    } on Object {
+      _huboFalla = true;
+      rethrow;
+    }
+    _revisarCuenta(bandeja);
     final nuevos = await _presentador.presentarNuevos(
       bandeja,
       omitir: (a) {
@@ -58,6 +72,20 @@ class RevisorAvisos {
       for (final a in nuevos)
         if (a.canal == CanalAviso.ofertas) a,
     ];
+  }
+
+  /// La primera lectura solo toma nota: la cuenta se acaba de leer al entrar.
+  /// Si antes hubo una falla ya pasó un rato y conviene releerla.
+  void _revisarCuenta(Bandeja bandeja) {
+    var ultimo = _ultimoDeCuenta ?? 0;
+    for (final a in bandeja.avisos) {
+      if (a.cambiaLaCuenta && a.id > ultimo) ultimo = a.id;
+    }
+    final hayNuevo = ultimo > (_ultimoDeCuenta ?? 0);
+    if (hayNuevo && (_ultimoDeCuenta != null || _huboFalla)) {
+      _bus.publicarCuentaActualizada();
+    }
+    _ultimoDeCuenta = ultimo;
   }
 
   /// Cada aviso nuevo de una solicitud entra al bus: las pantallas abiertas

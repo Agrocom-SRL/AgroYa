@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../paginacion/cursor_api.dart';
+import 'aviso_de_cuenta.dart';
 import 'canal_aviso.dart';
 import 'categoria_aviso.dart';
 import 'destino_aviso.dart';
@@ -104,6 +105,10 @@ class Aviso {
 
   /// Categoría de aviso (canal de Android y sonido) de este aviso.
   CategoriaAviso get categoria => CategoriaAviso.deTipo(tipo);
+
+  /// Pudo cambiar la cuenta: hay que releer `mis-datos`.
+  bool get cambiaLaCuenta =>
+      avisoCambiaLaCuenta(recursoTipo: recursoTipo, categoria: categoria);
 
   /// La contraparte rescindió el trabajo al eliminar su cuenta y el servidor
   /// volvió a publicar la solicitud como una copia nueva.

@@ -12,10 +12,15 @@ import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 /// decide la demo: un dron nuevo queda «En revisión».
 class DronesDemo implements DronesRepositorio {
   DronesDemo(AlmacenDemoProveedor almacen)
-    : _drones = [...almacen.operador.drones];
+    : _drones = [
+        // El primero aprobado es el principal, como en el servidor.
+        for (final (i, d) in almacen.operador.drones.indexed)
+          d.copiarCon(principal: i == 0),
+      ];
 
   final List<Dron> _drones;
   final _fotos = <String, List<FotoDelDron>>{};
+  final _bytes = <int, Uint8List>{};
   final _cambios = StreamController<List<Dron>>.broadcast();
   var _siguiente = 100;
 
@@ -38,7 +43,6 @@ class DronesDemo implements DronesRepositorio {
     marca: d.marca.trim(),
     nombreModelo: d.modelo.trim(),
     capacidadLitros: d.capacidadTanqueL,
-    estado: EstadoDron.disponible,
     propiedad: PropiedadDron.tercero,
     ciclosBateria: 0,
     cicloMaximoBateria: 1000,
@@ -76,24 +80,44 @@ class DronesDemo implements DronesRepositorio {
   }
 
   @override
+  Future<Dron> elegirPrincipal(String dronId) async {
+    final i = _drones.indexWhere((d) => d.id == dronId);
+    if (i < 0) {
+      throw const OperacionRechazada('No encontramos ese dron.', codigo: 404);
+    }
+    for (var j = 0; j < _drones.length; j++) {
+      _drones[j] = _drones[j].copiarCon(principal: j == i);
+    }
+    _publicar();
+    return _drones[i];
+  }
+
+  @override
   Future<List<FotoDelDron>> fotos(String dronId) async =>
       List.of(_fotos[dronId] ?? const []);
 
   @override
   Future<FotoDelDron> subirFoto(String dronId, FotoDronLista foto) async {
+    final id = _siguiente++;
     final nueva = FotoDelDron(
-      id: _siguiente++,
+      id: id,
       estado: EstadoFotoDron.enRevision,
+      urlMiniatura: 'demo/$id',
     );
+    _bytes[id] = foto.bytes;
     (_fotos[dronId] ??= []).add(nueva);
+    _publicar();
     return nueva;
   }
 
   @override
   Future<void> borrarFoto(String dronId, int fotoId) async {
     _fotos[dronId]?.removeWhere((f) => f.id == fotoId);
+    _bytes.remove(fotoId);
+    _publicar();
   }
 
   @override
-  Future<Uint8List> descargarFoto(FotoDelDron foto) async => Uint8List(0);
+  Future<Uint8List> descargarFoto(FotoDelDron foto) async =>
+      _bytes[foto.id] ?? Uint8List(0);
 }

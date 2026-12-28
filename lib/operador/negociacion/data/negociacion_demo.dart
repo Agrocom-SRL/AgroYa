@@ -174,7 +174,7 @@ class AlmacenNegociacionDemo {
     int ofertas = 0,
     MiNegociacion mia = MiNegociacion.ninguna,
     String? observaciones,
-    bool accesoDificil = false,
+    String? limpieza,
     String? disposicionLotes,
     Duration vence = const Duration(days: 6),
     int? diasRestantes,
@@ -199,7 +199,7 @@ class AlmacenNegociacionDemo {
     observaciones: observaciones,
     terreno: _lote(id, ubicacion, cultivo, ha, centro),
     fotoPortadaUrl: id.isOdd ? fotosDemoDeTerreno.first.url : null,
-    accesoDificil: accesoDificil,
+    limpieza: limpieza,
     referenciasAcceso: 'Camino vecinal a 3 km de la ruta principal.',
     disposicionLotes: disposicionLotes,
     // Urgente es la que trae fecha límite: así el filtro «Urgente» muestra
@@ -221,6 +221,7 @@ class AlmacenNegociacionDemo {
       // Vence hoy: el lote sale en ámbar en el mapa.
       vence: const Duration(hours: 6),
       observaciones: 'Hay una línea de alta tensión en el borde sur.',
+      limpieza: 'limpio',
       disposicionLotes: 'continuos',
     ),
     _solicitud(
@@ -244,7 +245,7 @@ class AlmacenNegociacionDemo {
       precio: '130',
       centro: const GeoPunto(-18.49, -64.08),
       ahora: ahora,
-      accesoDificil: true,
+      limpieza: 'muchos_obstaculos',
       diasRestantes: 3,
       observaciones: 'Terreno con pendiente. Acceso por camino de ripio.',
       disposicionLotes: 'distantes',

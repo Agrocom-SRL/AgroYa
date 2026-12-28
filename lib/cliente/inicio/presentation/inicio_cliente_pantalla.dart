@@ -6,8 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
+import '../../../nucleo/marketplace/dominio/dominio.dart' show EstadoAprobacion;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 
+import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/avatar_cuenta_propia.dart';
 import 'package:agroya/cliente/inicio/presentation/abrir_bandeja_avisos.dart';
 
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -20,13 +22,11 @@ import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../cultivos/presentation/cultivos_pantalla.dart';
-import '../../seguimiento/presentation/seguimiento_pantalla.dart';
+import '../../propiedades/presentation/foto_propiedad.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
-import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import '../../../nucleo/cuenta/estado/domain/estado_cuenta.dart';
-import '../../../nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
+import '../../../nucleo/cuenta/estado/presentation/aviso_estado_cuenta.dart';
 import '../../../nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import '../domain/inicio_cliente_repositorio.dart';
 import '../domain/reglas_inicio_cliente.dart';
@@ -128,11 +128,7 @@ class InicioClientePantalla extends StatelessWidget {
               ),
             ),
             if (estadoCuenta == null)
-              _Pie(
-                cuenta: cuenta,
-                alSolicitar: alSolicitar,
-                alVerPerfil: alVerPerfil,
-              )
+              _Pie(cuenta: cuenta, alSolicitar: alSolicitar)
             else
               BlocBuilder<EstadoCuentaCubit, EstadoCuenta>(
                 bloc: estadoCuenta,
@@ -141,7 +137,6 @@ class InicioClientePantalla extends StatelessWidget {
                   servidor: servidor,
                   alVolver: estadoCuenta!.cargar,
                   alSolicitar: alSolicitar,
-                  alVerPerfil: alVerPerfil,
                 ),
               ),
           ],
@@ -186,15 +181,12 @@ EdgeInsets _margen(double ancho) {
 }
 
 /// La acción principal, anclada al final del contenido. Con la cuenta sin
-/// aprobar, un aviso dice por qué no se puede publicar y el botón queda
-/// bloqueado. Con la cuenta rechazada el aviso lleva una salida al perfil:
-/// el cliente todavía no tiene una pantalla de verificación propia y el
-/// perfil es lo más cercano a su cuenta.
+/// aprobar o en espera, [AvisoEstadoCuenta] dice qué falta y lleva al Estado
+/// de cuenta, y el botón queda bloqueado.
 class _Pie extends StatelessWidget {
   const _Pie({
     required this.cuenta,
     required this.alSolicitar,
-    this.alVerPerfil,
     this.servidor = EstadoCuenta.sinDato,
     this.alVolver,
   });
@@ -205,22 +197,30 @@ class _Pie extends StatelessWidget {
 
   final EstadoCuentaCliente cuenta;
   final VoidCallback alSolicitar;
-  final VoidCallback? alVerPerfil;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final aviso = switch (cuenta) {
-      EstadoCuentaCliente.aprobado => null,
-      EstadoCuentaCliente.pendiente => l10n.inicioCuentaPendiente,
-      EstadoCuentaCliente.rechazado => l10n.inicioCuentaRechazada,
-      EstadoCuentaCliente.suspendido => l10n.inicioCuentaSuspendida,
-    };
-    // La cuenta aprobada pero en espera o con documentos por subir: el aviso
-    // lleva el acceso directo a subirlos. La cuenta sin aprobar ya tiene el
-    // suyo (arriba) y no se repite.
-    final avisoEspera = aviso == null && servidor.conAviso;
-    final bloqueada = !cuenta.aprobada || !servidor.puedePublicar;
+    // Lo que dice el servidor o, sin esa lectura, lo que trajo el inicio.
+    final estado = servidor.aprobacion != null || servidor.enEspera
+        ? servidor
+        : EstadoCuenta(
+            aprobacion: switch (cuenta) {
+              EstadoCuentaCliente.aprobado => null,
+              EstadoCuentaCliente.pendiente => EstadoAprobacion.pendiente,
+              EstadoCuentaCliente.rechazado => EstadoAprobacion.rechazado,
+              EstadoCuentaCliente.suspendido => EstadoAprobacion.suspendido,
+            },
+            documentosFaltantes: servidor.documentosFaltantes,
+            documentosPorSubir: servidor.documentosPorSubir,
+            lectura: servidor.lectura,
+          );
+    // El resumen del inicio y `mis-datos` se leen por separado: si ya se sabe
+    // lo que dice `mis-datos`, un resumen anterior no deja el botón apagado.
+    final aprobada = servidor.aprobacion == null
+        ? cuenta.aprobada
+        : servidor.aprobada;
+    final bloqueada = !aprobada || !servidor.puedePublicar;
     return LayoutBuilder(
       builder: (context, c) {
         final margen = _margen(c.maxWidth);
@@ -235,55 +235,14 @@ class _Pie extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (avisoEspera) ...[
-                AvisoCuentaEnEspera(
-                  estado: servidor,
-                  paraOperador: false,
-                  accion: servidor.faltanDocumentos
-                      ? _AccesoSubirDocumentos(alVolver: alVolver)
-                      : null,
-                ),
-                if (servidor.enEspera)
-                  Padding(
-                    padding: const EdgeInsets.only(top: EspaciadoCampo.s),
-                    child: Text(
-                      l10n.cuentaEsperaPublicarMotivo,
-                      key: const Key('inicio-publicar-bloqueado-motivo'),
-                      style: TipografiaCampo.etiquetaCampo,
-                    ),
+              if (estado.conAviso) ...[
+                AvisoAncladoCuenta(
+                  child: AvisoEstadoCuenta(
+                    estado: estado,
+                    paraOperador: false,
+                    alVolver: alVolver,
                   ),
-                const SizedBox(height: EspaciadoCampo.s),
-              ],
-              if (aviso != null) ...[
-                AvisoMarketplace(
-                  key: const ValueKey('inicio-aviso-cuenta'),
-                  mensaje: aviso,
-                  tono: TonoAviso.alerta,
-                  icono: Icons.verified_user_outlined,
                 ),
-                // La verificación de identidad es la salida de una cuenta sin
-                // aprobar; sin ella (pruebas, demos mínimas) queda el perfil.
-                if (cuenta.puedeVerificar &&
-                    BotonVerificarIdentidad.disponible(context))
-                  const BotonVerificarIdentidad()
-                else if (cuenta == EstadoCuentaCliente.rechazado &&
-                    alVerPerfil != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      key: const Key('inicio-aviso-cuenta-perfil'),
-                      onPressed: alVerPerfil,
-                      style: TextButton.styleFrom(
-                        foregroundColor: context.paleta.acentoTexto,
-                        minimumSize: const Size(
-                          ObjetivoTactilCampo.minimo,
-                          ObjetivoTactilCampo.minimo,
-                        ),
-                        textStyle: TipografiaCampo.etiquetaCampo,
-                      ),
-                      child: Text(l10n.inicioCuentaIrAPerfil),
-                    ),
-                  ),
                 const SizedBox(height: EspaciadoCampo.s),
               ],
               BotonPrimarioCampo(
@@ -443,7 +402,7 @@ class _Saludo extends StatelessWidget {
       franja: resumen.franja,
       nombre: nombre,
       colapsaConTextoGrande: false,
-      avatar: AvatarCuenta(
+      avatar: AvatarCuentaPropia(
         key: const Key('inicio-avatar'),
         cuentaId: resumen.cuentaId,
         iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
@@ -481,7 +440,7 @@ class _TarjetaDestacada extends StatelessWidget {
       );
     }
     final titulo = '${s.cultivo} · ${s.lote.nombre}';
-    final contrato = s.estado == EstadoSolicitud.enEjecucion;
+    final contrato = s.estado.enMarcha;
     final pastilla = ChipEstadoMarketplace(
       etiqueta: s.estado.etiqueta,
       tono: TonoEstado.sobreFoto,
@@ -499,19 +458,17 @@ class _TarjetaDestacada extends StatelessWidget {
       accion: contrato ? l10n.inicioVerContrato : l10n.inicioVerSolicitud,
       onAccion: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => contrato
-              ? SeguimientoPantalla(solicitudId: s.id)
-              : SolicitudDetallePantalla(solicitudId: s.id),
+          builder: (_) => SolicitudDetallePantalla(solicitudId: s.id),
         ),
       ),
     );
   }
 
   static IconData _iconoDe(EstadoSolicitud e) => switch (e) {
+    EstadoSolicitud.adjudicada ||
     EstadoSolicitud.enEjecucion => Icons.flight_rounded,
     EstadoSolicitud.conOfertas => Icons.local_offer_rounded,
     EstadoSolicitud.abierta => Icons.travel_explore_rounded,
-    EstadoSolicitud.adjudicada => Icons.how_to_reg_rounded,
     EstadoSolicitud.finalizada => Icons.task_alt_rounded,
     EstadoSolicitud.enReclamo => Icons.gavel_rounded,
     _ => Icons.info_outline_rounded,
@@ -600,7 +557,8 @@ class _MisCampos extends StatelessWidget {
                       width: ancho,
                       child: TarjetaMiniaturaFotoCampo(
                         key: ValueKey('inicio-campo-${lote.id}'),
-                        foto: ImagenesCampo.deCultivo(lote.cultivo),
+                        foto: fotoDePropiedad(lote),
+                        fotoRespaldo: ImagenesCampo.cultivoGenerico,
                         titulo: lote.nombre,
                         dato: FormatoMarketplace.hectareas(lote.hectareas),
                         onTap: alVerCampo == null
@@ -821,12 +779,7 @@ class _FilaReciente extends StatelessWidget {
         // Tocar la fila abre el trabajo terminado sin saltar a calificar.
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => s.calificacion.puedeCalificar
-                ? SeguimientoPantalla(
-                    solicitudId: s.id,
-                    calificacionOfrecida: true,
-                  )
-                : SolicitudDetallePantalla(solicitudId: s.id),
+            builder: (_) => SolicitudDetallePantalla(solicitudId: s.id),
           ),
         ),
         borde: context.bordeTarjetaCompacta,
@@ -1129,38 +1082,6 @@ class _Fallo extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// «Subir documentos»: abre la verificación de identidad del cliente y, al
-/// volver, relee el estado de la cuenta.
-class _AccesoSubirDocumentos extends StatelessWidget {
-  const _AccesoSubirDocumentos({this.alVolver});
-
-  final VoidCallback? alVolver;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!BotonVerificarIdentidad.disponible(context)) {
-      return const SizedBox.shrink();
-    }
-    final l10n = AppLocalizations.of(context);
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: TextButton(
-        key: const Key('inicio-subir-documentos'),
-        onPressed: () => abrirVerificacion(context, alVolver: alVolver),
-        style: TextButton.styleFrom(
-          foregroundColor: context.paleta.acentoTexto,
-          minimumSize: const Size(
-            ObjetivoTactilCampo.minimo,
-            ObjetivoTactilCampo.minimo,
-          ),
-          textStyle: TipografiaCampo.etiquetaCampo,
-        ),
-        child: Text(l10n.cuentaDocumentosSubir),
       ),
     );
   }

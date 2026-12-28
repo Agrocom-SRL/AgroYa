@@ -5,16 +5,16 @@
 
 import 'dart:async';
 
+import 'package:agroya/cliente/propiedades/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
-import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedad_detalle_pantalla.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedades_pantalla.dart';
-import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:decimal/decimal.dart';
+import 'package:agroya/nucleo/ubicacion/data/buscador_lugares_asset.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,6 +30,20 @@ const _fotos = [
   FotoTerreno(id: 3, url: 'assets/imagenes/fondo_dron_pulverizando.jpg'),
 ];
 
+class _FotosSinSenal extends FotosTerrenoDemo {
+  bool sinSenal = true;
+
+  @override
+  Future<FotoTerreno> subir(
+    int terrenoId,
+    List<int> bytes, {
+    String? descripcion,
+  }) async {
+    if (sinSenal) throw const SinConexion();
+    return super.subir(terrenoId, bytes, descripcion: descripcion);
+  }
+}
+
 Propiedad _propiedad({List<FotoTerreno> fotos = _fotos}) => Propiedad(
   lote: Lote(
     id: '7',
@@ -40,7 +54,6 @@ Propiedad _propiedad({List<FotoTerreno> fotos = _fotos}) => Propiedad(
     poligono: const [GeoPunto(-17.2, -62.65)],
     fotos: fotos,
   ),
-  terreno: TipoTerreno.algunosObstaculos,
   accesos: 'Tranca azul, segundo camino a la derecha',
 );
 
@@ -51,12 +64,14 @@ Future<void> _abrir(
   Propiedad? inicial,
   ValueChanged<Propiedad>? alPublicar,
   ValueChanged<Propiedad>? alActualizada,
+  FotosTerrenoRepositorio? fotos,
 }) async {
   prepararPantallaPropiedades(tester);
   await tester.pumpWidget(
     envolverPropiedades(
       repositorio: repo,
       conScaffold: false,
+      fotos: fotos,
       child: PropiedadDetallePantalla(
         propiedadId: id,
         inicial: inicial,
@@ -95,6 +110,9 @@ Finder _campo(String clave) => find.descendant(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BuscadorLugaresAsset.compartido.indice);
+
   group('datos', () {
     testWidgets('la cabecera lleva el nombre y las filas los datos', (
       tester,
@@ -103,8 +121,6 @@ void main() {
       expect(find.text('El Palmar'), findsOneWidget);
       for (final (clave, texto) in [
         ('hectareas', '120 ha'),
-        ('cultivo', 'Soya'),
-        ('terreno', 'Algunos obstáculos'),
         ('accesos', 'Tranca azul, segundo camino a la derecha'),
         ('ubicacion', 'Cuatro Cañadas'),
       ]) {
@@ -121,6 +137,19 @@ void main() {
           reason: 'ícono de $clave',
         );
       }
+    });
+
+    testWidgets('ni el cultivo ni los obstáculos salen, aunque una propiedad '
+        'antigua los tenga', (tester) async {
+      await _abrir(tester, _repo());
+      expect(
+        find.byKey(const ValueKey('propiedad-dato-cultivo')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('propiedad-dato-terreno')),
+        findsNothing,
+      );
     });
 
     testWidgets('el mapa del punto no se puede mover', (tester) async {
@@ -171,27 +200,31 @@ void main() {
       final semantica = tester.ensureSemantics();
       await _abrir(tester, _repo());
       expect(find.bySemanticsLabel('Hectáreas: 120 ha'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(
-          '${lookupAppLocalizations(const Locale('es')).nuevaPropiedadCultivo}: Soya',
-        ),
-        findsOneWidget,
-      );
       semantica.dispose();
     });
   });
 
   group('fotos', () {
-    testWidgets('muestra la galería y un toque abre el visor en esa foto', (
-      tester,
-    ) async {
+    final agregar = find.byKey(const Key('fotos-terreno-agregar'));
+
+    Future<void> elegirDeGaleria(WidgetTester tester) async {
+      await _hastaVerla(tester, agregar);
+      await tester.ensureVisible(agregar);
+      await tester.pumpAndSettle();
+      await tester.tap(agregar);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('fotos-terreno-galeria')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('muestra las fotos con su contador y un toque abre el visor '
+        'en esa foto', (tester) async {
       await _abrir(tester, _repo());
-      final foto = find.byKey(const ValueKey('visor-foto-1'));
-      await _hastaVerla(tester, foto);
+      await _hastaVerla(tester, agregar);
+      expect(find.text('3/8'), findsOneWidget);
+      final foto = find.bySemanticsLabel(RegExp('^Foto 2 de la propiedad'));
       await tester.ensureVisible(foto);
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('visor-foto-0')), findsOneWidget);
-      expect(find.byKey(const ValueKey('visor-foto-2')), findsOneWidget);
       await tester.tap(foto);
       await tester.pumpAndSettle();
       expect(find.byType(VisorFotosCampo), findsOneWidget);
@@ -201,12 +234,89 @@ void main() {
       expect(find.byType(VisorFotosCampo), findsNothing);
     });
 
-    testWidgets('sin fotos lo dice, sin hueco', (tester) async {
-      await _abrir(tester, _repo(propiedad: _propiedad(fotos: const [])));
-      final texto = find.byKey(const ValueKey('propiedad-sin-fotos'));
-      await _hastaVerla(tester, texto);
-      expect(texto, findsOneWidget);
-      expect(find.byKey(const ValueKey('visor-foto-0')), findsNothing);
+    testWidgets('sin fotos lo dice y deja agregar la primera, que llega a la '
+        'lista', (tester) async {
+      final fotos = FotosTerrenoDemo();
+      Propiedad? avisada;
+      await _abrir(
+        tester,
+        _repo(propiedad: _propiedad(fotos: const [])),
+        fotos: fotos,
+        alActualizada: (p) => avisada = p,
+      );
+      await _hastaVerla(tester, agregar);
+      expect(find.byKey(const ValueKey('propiedad-sin-fotos')), findsOneWidget);
+      expect(avisada, isNull);
+      await elegirDeGaleria(tester);
+      expect(fotos.de(7), hasLength(1));
+      expect(find.text('1/8'), findsOneWidget);
+      expect(find.text('Foto guardada.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('propiedad-sin-fotos')), findsNothing);
+      expect(avisada?.lote.fotos, hasLength(1));
+      expect(avisada?.accesos, isNotNull);
+    });
+
+    testWidgets('quitar pide confirmación y avisa a la lista', (tester) async {
+      Propiedad? avisada;
+      await _abrir(tester, _repo(), alActualizada: (p) => avisada = p);
+      await _hastaVerla(tester, agregar);
+      final quitar = find.byKey(const Key('fotos-terreno-quitar-1'));
+      await tester.ensureVisible(quitar);
+      await tester.pumpAndSettle();
+      await tester.tap(quitar);
+      await tester.pumpAndSettle();
+      expect(find.text('¿Quitar esta foto?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('fotos-terreno-quitar-confirmar')));
+      await tester.pumpAndSettle();
+      expect(find.text('2/8'), findsOneWidget);
+      expect(avisada?.lote.fotos.map((f) => f.id), [2, 3]);
+    });
+
+    testWidgets('sin señal lo dice, conserva la foto y deja reintentar', (
+      tester,
+    ) async {
+      final fotos = _FotosSinSenal();
+      Propiedad? avisada;
+      await _abrir(
+        tester,
+        _repo(propiedad: _propiedad(fotos: const [])),
+        fotos: fotos,
+        alActualizada: (p) => avisada = p,
+      );
+      await elegirDeGaleria(tester);
+      expect(find.textContaining('Sin conexión'), findsOneWidget);
+      expect(avisada, isNull);
+      fotos.sinSenal = false;
+      final reintentar = find.byKey(const Key('fotos-terreno-reintentar-1'));
+      await tester.ensureVisible(reintentar);
+      await tester.pumpAndSettle();
+      await tester.tap(reintentar);
+      await tester.pumpAndSettle();
+      expect(find.text('Foto guardada.'), findsOneWidget);
+      expect(avisada?.lote.fotos, hasLength(1));
+    });
+
+    testWidgets('las que se subieron en una solicitud aparecen al refrescar', (
+      tester,
+    ) async {
+      await _abrir(tester, _repo(), inicial: _propiedad(fotos: const []));
+      await _hastaVerla(tester, agregar);
+      expect(find.text('3/8'), findsOneWidget);
+    });
+
+    testWidgets('«Publicar solicitud aquí» entrega las fotos de ahora', (
+      tester,
+    ) async {
+      Propiedad? entregada;
+      await _abrir(
+        tester,
+        _repo(propiedad: _propiedad(fotos: const [])),
+        alPublicar: (p) => entregada = p,
+      );
+      await elegirDeGaleria(tester);
+      await tester.tap(find.byKey(const ValueKey('propiedad-publicar')));
+      await tester.pumpAndSettle();
+      expect(entregada?.lote.fotos, hasLength(1));
     });
   });
 
@@ -340,7 +450,6 @@ void main() {
             .text,
         '120',
       );
-      expect(find.text('Soya'), findsWidgets);
       expect(find.text('Guardar cambios'), findsOneWidget);
     });
 

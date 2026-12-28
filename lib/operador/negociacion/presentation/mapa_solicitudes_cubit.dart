@@ -79,6 +79,8 @@ class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
   /// Recarga en silencio ante un cambio del bus: conserva lo que se ve y, si
   /// falla, no cambia nada.
   Future<void> refrescar() async {
+    // La cuenta pudo salir de «en espera»: se vuelve a preguntar.
+    if (state.estado == EstadoMapa.enEspera) return _consultar(state.filtros);
     if (state.estado != EstadoMapa.listo) return;
     try {
       final pagina = await _mercado.solicitudes(state.filtros);

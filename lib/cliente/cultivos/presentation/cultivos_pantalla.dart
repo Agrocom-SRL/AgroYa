@@ -8,17 +8,15 @@ import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/transiciones_campo.dart';
-import '../domain/cultivos_repositorio.dart';
+import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/grupo_cultivo.dart';
 import 'cultivo_detalle_pantalla.dart';
-import 'cultivo_formulario_pantalla.dart';
 import 'cultivos_cubit.dart';
 
-/// «Mis cultivos»: lo que el cliente siembra, agrupado desde sus propiedades.
-/// Cada cultivo muestra a qué propiedades pertenece y sus hectáreas; tocarlo
-/// abre su detalle y el botón ámbar «+» de la cabecera agrega un cultivo a una
-/// propiedad. En la API el cultivo es un texto de cada propiedad: no hay un
-/// registro de cultivos aparte.
+/// «Mis cultivos»: lo que el cliente pidió fumigar, agrupado desde sus
+/// solicitudes (ADR 0062). Cada cultivo muestra en qué propiedades se pidió y
+/// las hectáreas que suma; tocarlo abre sus solicitudes. No se edita aquí: el
+/// cultivo se elige al publicar cada solicitud.
 class CultivosPantalla extends StatelessWidget {
   const CultivosPantalla({super.key});
 
@@ -26,7 +24,7 @@ class CultivosPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          CultivosCubit(context.read<CultivosRepositorio>())..cargar(),
+          CultivosCubit(context.read<SolicitudesRepositorio>())..cargar(),
       child: const _Pagina(),
     );
   }
@@ -44,16 +42,6 @@ class _Pagina extends StatelessWidget {
     return BlocBuilder<CultivosCubit, CultivosEstado>(
       builder: (context, estado) => PaginaPerfilCampo(
         titulo: t.cultivosTitulo,
-        acciones: [
-          BotonIconoAmbarCampo(
-            key: const ValueKey('cultivos-agregar'),
-            icono: Icons.add_rounded,
-            etiqueta: t.cultivosAgregar,
-            onPressed: estado is CultivosListos
-                ? () => abrirFormularioCultivo(context)
-                : null,
-          ),
-        ],
         cuerpo: switch (estado) {
           CultivosCargando() => const Padding(
             padding: PaginaPerfilCampo.relleno,
@@ -65,12 +53,13 @@ class _Pagina extends StatelessWidget {
             sinConexion: sinConexion,
             onReintentar: cubit.cargar,
           ),
-          CultivosListos() when estado.grupos.isEmpty => EstadoVacioMarketplace(
-            icono: Icons.eco_outlined,
-            ilustracion: IlustracionCampo.vacioCultivos,
-            titulo: t.cultivosVacioTitulo,
-            detalle: t.cultivosVacioDetalle,
-          ),
+          CultivosListos(:final grupos) when grupos.isEmpty =>
+            EstadoVacioMarketplace(
+              icono: Icons.eco_outlined,
+              ilustracion: IlustracionCampo.vacioCultivos,
+              titulo: t.cultivosVacioTitulo,
+              detalle: t.cultivosVacioDetalle,
+            ),
           CultivosListos(:final grupos) => ListView(
             padding: PaginaPerfilCampo.relleno,
             children: [
@@ -92,12 +81,7 @@ class _Pagina extends StatelessWidget {
                         grupo: grupos[i],
                         onTap: () => Navigator.of(context).push(
                           TransicionesCampo.detalle<void>(
-                            (_) => BlocProvider.value(
-                              value: cubit,
-                              child: CultivoDetallePantalla(
-                                clave: grupos[i].clave,
-                              ),
-                            ),
+                            (_) => CultivoDetallePantalla(grupo: grupos[i]),
                           ),
                         ),
                       ),
@@ -114,8 +98,7 @@ class _Pagina extends StatelessWidget {
 }
 
 /// Un cultivo: su foto (o el ícono sobre green-100), el nombre, las
-/// propiedades que lo tienen (por nombre) y las hectáreas en mono a la
-/// derecha. Con [onTap] se encoge al tocarla y abre el detalle.
+/// propiedades donde se pidió y las hectáreas en mono a la derecha. Con [onTap] se encoge al tocarla y abre el detalle.
 class FilaCultivo extends StatelessWidget {
   const FilaCultivo({required this.grupo, this.onTap, super.key});
 
@@ -131,7 +114,7 @@ class FilaCultivo extends StatelessWidget {
     final ha = t.perfilHectareasUnidad(
       FormatoMarketplace.hectareasNumero(grupo.hectareas),
     );
-    final propiedades = grupo.nombres.join(', ');
+    final propiedades = grupo.propiedades.join(', ');
     return Semantics(
       container: true,
       button: onTap != null,

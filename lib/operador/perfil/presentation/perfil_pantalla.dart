@@ -15,6 +15,7 @@ import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart';
 import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/refresco_por_cuenta.dart';
 import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
 import 'package:agroya/operador/perfil/presentation/actividad_pantalla.dart';
 import 'package:agroya/operador/perfil/presentation/perfil_cubit.dart';
@@ -28,6 +29,7 @@ import 'package:agroya/operador/perfil/presentation/perfil_estado.dart';
 ///   estrellas (solo lectura) y el menú ⋮ con la configuración de la app
 ///   ([MenuConfiguracionCampo]); debajo, cambiar la foto.
 /// - Aprobación (si no está aprobado) y cifras.
+/// - «Estado de tu cuenta»: lo que falta, los documentos y los drones.
 /// - «Mi cuenta»: datos personales, teléfono, contraseña y «Verificación y
 ///   documentos».
 /// - «Mi trabajo»: Mis drones, Disponibilidad, Hectáreas y
@@ -41,6 +43,7 @@ class PerfilPantalla extends StatelessWidget {
   const PerfilPantalla({
     this.reloj = DateTime.now,
     this.onVerDrones,
+    this.alVerSolicitudes,
     this.conAvisos = true,
     this.alSalir,
     this.conCuenta = false,
@@ -52,6 +55,9 @@ class PerfilPantalla extends StatelessWidget {
   /// Abre «Mis drones». Sin él la fila no se muestra (el flavor ya los
   /// tiene como destino de la navegación).
   final VoidCallback? onVerDrones;
+
+  /// Lleva a la pestaña Solicitudes desde «Hectáreas» sin trabajos.
+  final VoidCallback? alVerSolicitudes;
 
   /// Muestra la fila «Notificaciones de solicitudes» (solo con negociación).
   final bool conAvisos;
@@ -68,12 +74,18 @@ class PerfilPantalla extends StatelessWidget {
     return BlocProvider(
       create: (context) =>
           PerfilCubit(context.read<PerfilRepositorio>())..cargar(),
-      child: PerfilVista(
-        reloj: reloj,
-        onVerDrones: onVerDrones,
-        conAvisos: conAvisos,
-        alSalir: alSalir,
-        conCuenta: conCuenta,
+      child: Builder(
+        builder: (context) => RefrescoPorCuenta(
+          alRefrescar: context.read<PerfilCubit>().refrescar,
+          child: PerfilVista(
+            reloj: reloj,
+            onVerDrones: onVerDrones,
+            alVerSolicitudes: alVerSolicitudes,
+            conAvisos: conAvisos,
+            alSalir: alSalir,
+            conCuenta: conCuenta,
+          ),
+        ),
       ),
     );
   }
@@ -84,6 +96,7 @@ class PerfilVista extends StatelessWidget {
   const PerfilVista({
     this.reloj = DateTime.now,
     this.onVerDrones,
+    this.alVerSolicitudes,
     this.conAvisos = true,
     this.alSalir,
     this.conCuenta = false,
@@ -92,6 +105,7 @@ class PerfilVista extends StatelessWidget {
 
   final DateTime Function() reloj;
   final VoidCallback? onVerDrones;
+  final VoidCallback? alVerSolicitudes;
   final bool conAvisos;
   final VoidCallback? alSalir;
   final bool conCuenta;
@@ -117,6 +131,7 @@ class PerfilVista extends StatelessWidget {
               datos: estado,
               ahora: reloj(),
               onVerDrones: onVerDrones,
+              alVerSolicitudes: alVerSolicitudes,
               conAvisos: conAvisos,
               alSalir: alSalir,
               conCuenta: conCuenta,
@@ -146,6 +161,7 @@ class _Contenido extends StatelessWidget {
     required this.datos,
     required this.ahora,
     required this.onVerDrones,
+    required this.alVerSolicitudes,
     required this.conAvisos,
     required this.alSalir,
     required this.conCuenta,
@@ -155,6 +171,7 @@ class _Contenido extends StatelessWidget {
   final PerfilListo datos;
   final DateTime ahora;
   final VoidCallback? onVerDrones;
+  final VoidCallback? alVerSolicitudes;
   final bool conAvisos;
   final VoidCallback? alSalir;
   final bool conCuenta;
@@ -163,6 +180,12 @@ class _Contenido extends StatelessWidget {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
+  }
+
+  /// Cierra «Hectáreas» y muestra la pestaña Solicitudes.
+  void _verSolicitudes(BuildContext context) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    alVerSolicitudes?.call();
   }
 
   /// Sale de la app: antes cierra lo apilado sobre la navegación.
@@ -239,6 +262,10 @@ class _Contenido extends StatelessWidget {
                 EntradaCampo.escalonar([
                   _Aprobacion(proveedor: p),
                   _Metricas(metricas: datos.metricas),
+                  if (GrupoEstadoCuentaPerfil.disponible(context)) ...[
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    const GrupoEstadoCuentaPerfil(),
+                  ],
                   const SizedBox(height: EspaciadoCampo.xl),
                   GrupoFilasCampo(titulo: t.perfilR3MiCuenta, filas: miCuenta),
                   const SizedBox(height: EspaciadoCampo.xl),
@@ -270,7 +297,12 @@ class _Contenido extends StatelessWidget {
                         detalle: t.perfilActividadDetalle,
                         alToque: () => _abrir(
                           context,
-                          ActividadPantalla(meses: datos.hectareasPorMes),
+                          ActividadPantalla(
+                            meses: datos.hectareasPorMes,
+                            alVerSolicitudes: alVerSolicitudes == null
+                                ? null
+                                : () => _verSolicitudes(context),
+                          ),
                         ),
                       ),
                       if (conAvisos)

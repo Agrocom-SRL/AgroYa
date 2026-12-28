@@ -164,6 +164,7 @@ enum CategoriaAviso {
     'penalizacion_resuelta' => rescisiones,
     'mensaje_nuevo' => mensajes,
     'trabajo_iniciado' ||
+    'avance_registrado' ||
     'inicio_vencido' ||
     'solicitud_finalizada' ||
     'calificacion_registrada' => trabajo,
@@ -183,6 +184,7 @@ enum CategoriaAviso {
       tipo.startsWith('sujeto_') ||
       tipo.startsWith('documento_') ||
       tipo.startsWith('restriccion_') ||
+      tipo == 'dron_principal_cambiado' ||
       tipo == 'reincidencia_aviso';
 
   /// La categoría de un push, con compatibilidad hacia atrás: manda

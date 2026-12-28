@@ -14,6 +14,7 @@ import 'package:agroya/nucleo/soporte/domain/soporte.dart';
 import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
@@ -38,6 +39,9 @@ enum PantallaDestino {
 
   /// «Mis datos»: el panel resolvió una solicitud de cambio de datos.
   datosPersonales,
+
+  /// «Mis drones»: el servidor cambió el dron principal (ADR 0064).
+  misDrones,
   ninguna,
 }
 
@@ -48,10 +52,18 @@ enum PantallaDestino {
 /// [contexto] es el de la navegación del operador (el del shell); [irAPestana]
 /// cambia de pestaña (0 mapa, 1 ofertas, 2 servicios, 3 perfil).
 class EnrutadorOperador {
-  EnrutadorOperador({required this.contexto, required this.irAPestana});
+  EnrutadorOperador({
+    required this.contexto,
+    required this.irAPestana,
+    this.abrirDrones,
+  });
 
   final BuildContext Function() contexto;
   final void Function(int pestana) irAPestana;
+
+  /// Abre «Mis drones» como la abre el Perfil (en solo lectura para el
+  /// operador de una empresa). Sin él, la página de siempre.
+  final VoidCallback? abrirDrones;
 
   /// Qué abre la carga de una notificación del sistema. `solicitud` se
   /// resuelve al leer la solicitud ([paraSolicitud]).
@@ -61,6 +73,7 @@ class EnrutadorOperador {
         'reclamo_respondido' => PantallaDestino.reclamo,
         // Solo se muestra en la campana, sin navegar.
         'reporte_revisado' => PantallaDestino.ninguna,
+        'dron_principal_cambiado' => PantallaDestino.misDrones,
         _ => _paraRecurso(destino),
       };
 
@@ -152,6 +165,10 @@ class EnrutadorOperador {
         irAPestana(0);
       case PantallaDestino.datosPersonales:
         await abrirDatosPersonales(contexto());
+      case PantallaDestino.misDrones:
+        final abrir = abrirDrones;
+        if (abrir != null) return abrir();
+        await _empujar(const DronesPantalla());
       case _:
         break;
     }

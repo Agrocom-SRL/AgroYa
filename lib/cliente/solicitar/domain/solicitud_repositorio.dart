@@ -8,7 +8,23 @@ import '../../solicitudes/domain/solicitud.dart';
 /// eléctricas): el catálogo `limpieza` del lote (HU-73 de `agrocom-api`:
 /// `limpio`, `algunos_obstaculos`, `muchos_obstaculos`). El operador lo lee
 /// antes de ofertar.
-enum TipoTerreno { limpio, algunosObstaculos, muchosObstaculos }
+enum TipoTerreno {
+  limpio('limpio'),
+  algunosObstaculos('algunos_obstaculos'),
+  muchosObstaculos('muchos_obstaculos');
+
+  const TipoTerreno(this.codigo);
+
+  /// El código del contrato (`limpieza`).
+  final String codigo;
+
+  static TipoTerreno? deCodigo(Object? codigo) {
+    for (final t in values) {
+      if (t.codigo == codigo) return t;
+    }
+    return null;
+  }
+}
 
 /// Cómo están dispuestos los lotes a fumigar (`disposicion_lotes`): todo
 /// junto, en lotes separados pero cercanos o en lotes distantes entre sí. Es
@@ -52,18 +68,17 @@ abstract final class CatalogoProductos {
 enum MotivoUrgencia { plaga, siembra, cosecha, clima, otro }
 
 /// Lo que el cliente declara al agregar una propiedad: la ubicación marcada
-/// con un punto (dentro de [lote]), sus hectáreas, el estado del terreno y
-/// cómo se llega. No hay contorno dibujado.
+/// con un punto y sus hectáreas (dentro de [lote]) y cómo se llega. El cultivo
+/// y los obstáculos no son de la propiedad: se piden en cada solicitud
+/// (ADR 0062).
 class PropiedadNueva {
   const PropiedadNueva({
     required this.lote,
-    this.tipoTerreno = TipoTerreno.limpio,
     this.accesos,
     this.claveIdempotencia,
   });
 
   final Lote lote;
-  final TipoTerreno tipoTerreno;
   final String? accesos;
 
   /// UUID que nace en el dispositivo al abrir «Agregar propiedad» y se
@@ -113,11 +128,11 @@ class NuevaSolicitud {
     required this.fechaDeseada,
     required this.precioHa,
     required this.claveIdempotencia,
+    required this.tipoTerreno,
     this.accesos,
     this.observaciones,
     this.contactoId,
     this.justificacionPrecio,
-    this.tipoTerreno = TipoTerreno.limpio,
     this.tipoProducto = TipoProducto.liquido,
     this.aplicaciones = 1,
     this.urgente = false,
@@ -150,7 +165,7 @@ class NuevaSolicitud {
   /// caracteres); el operador lo lee antes de ofertar.
   final String? justificacionPrecio;
 
-  /// Obstáculos del terreno: ninguno, algunos o muchos.
+  /// Obstáculos del terreno, como los eligió el cliente.
   final TipoTerreno tipoTerreno;
 
   /// Si el producto que se aplica es líquido o sólido.

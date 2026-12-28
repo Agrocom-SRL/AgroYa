@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,8 +18,12 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../../solicitar/presentation/nueva_propiedad_pantalla.dart';
 import '../domain/propiedad.dart';
+import 'foto_propiedad.dart';
 import 'propiedad_detalle_pantalla.dart';
 import 'propiedades_cubit.dart';
+
+/// Abre el flujo de publicar una solicitud con la propiedad elegida.
+typedef AlPublicarPropiedad = FutureOr<void> Function(Propiedad propiedad);
 
 /// Pestaña «Propiedades»: el mapa a sangre, por detrás de la barra de
 /// estado y sin cabecera encima, con un pin por propiedad (una propiedad es
@@ -25,7 +31,7 @@ import 'propiedades_cubit.dart';
 /// (`MapaConHojaCampo` en compacto, como Apple Maps: mínima, media y
 /// página completa): «Mis
 /// propiedades», cuántas son y cuántas hectáreas suman, y una tarjeta por
-/// propiedad (foto, hectáreas y cultivo, estado del terreno). Los controles
+/// propiedad (foto, nombre y hectáreas). Los controles
 /// flotantes, chicos y translúcidos, respetan el área segura; uno abre el
 /// mapa a pantalla completa y, abajo a la derecha sobre la hoja, «Usar mi
 /// ubicación» centra el mapa en el teléfono (solo en el dispositivo). Sin botones de zoom: se pellizca (con lector de
@@ -35,12 +41,15 @@ import 'propiedades_cubit.dart';
 ///
 /// Tocar una tarjeta abre la vista de la propiedad ([PropiedadDetallePantalla])
 /// y deja su pin resaltado; un pin solo la resalta. «Publicar solicitud
-/// aquí» de esa vista llega a [alPublicar].
+/// aquí» de esa vista llega a [alPublicar]. Al terminar de registrar una
+/// propiedad se llega a su vista, con las fotos primero.
 class PropiedadesPantalla extends StatelessWidget {
   const PropiedadesPantalla({this.alPublicar, super.key});
 
-  /// Abre el flujo de publicar con la propiedad elegida en su vista.
-  final ValueChanged<Propiedad>? alPublicar;
+  /// Abre el flujo de publicar con la propiedad elegida en su vista. Si
+  /// devuelve un futuro, al completarse se vuelve a leer la propiedad: en ese
+  /// flujo pudo cambiar sus fotos o sus datos.
+  final AlPublicarPropiedad? alPublicar;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +64,7 @@ class PropiedadesPantalla extends StatelessWidget {
 class _Vista extends StatelessWidget {
   const _Vista({this.alPublicar});
 
-  final ValueChanged<Propiedad>? alPublicar;
+  final AlPublicarPropiedad? alPublicar;
 
   Future<void> _agregar(BuildContext context) async {
     final cubit = context.read<PropiedadesCubit>();
@@ -75,6 +84,13 @@ class _Vista extends StatelessWidget {
     cubit.agregada(propiedad);
     mensajes.showSnackBar(
       SnackBar(content: Text(l10n.propiedadesGuardada(propiedad.nombre))),
+    );
+    if (!context.mounted) return;
+    _abrirPropiedad(
+      context,
+      propiedad,
+      alPublicar: alPublicar,
+      recienRegistrada: true,
     );
   }
 
@@ -104,6 +120,33 @@ class _Vista extends StatelessWidget {
   }
 }
 
+/// La vista de [propiedad] sobre la navegación; si allí se corrige o cambian
+/// sus fotos, la lista y el mapa se ponen al día.
+void _abrirPropiedad(
+  BuildContext context,
+  Propiedad propiedad, {
+  required AlPublicarPropiedad? alPublicar,
+  bool recienRegistrada = false,
+}) {
+  final cubit = context.read<PropiedadesCubit>();
+  Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => PropiedadDetallePantalla(
+        propiedadId: propiedad.id,
+        inicial: propiedad,
+        recienRegistrada: recienRegistrada,
+        alPublicar: alPublicar == null
+            ? null
+            : (p) async {
+                await alPublicar(p);
+                await cubit.refrescar(p.id);
+              },
+        alActualizada: cubit.agregada,
+      ),
+    ),
+  );
+}
+
 List<PuntoMapaCampo> _puntos(List<Propiedad> propiedades) => [
   for (final p in propiedades)
     PuntoMapaCampo(id: p.id, punto: p.ubicacion, etiqueta: p.nombre),
@@ -125,7 +168,7 @@ class _MapaConLista extends StatefulWidget {
 
   final PropiedadesEstado estado;
   final Widget? pie;
-  final ValueChanged<Propiedad>? alPublicar;
+  final AlPublicarPropiedad? alPublicar;
 
   @override
   State<_MapaConLista> createState() => _MapaConListaState();
@@ -168,22 +211,6 @@ class _MapaConListaState extends State<_MapaConLista> {
       }
       if (mounted) await _hoja.mostrar(_clave(id));
     });
-  }
-
-  /// La vista de la propiedad sobre la navegación; si se corrige allí, la
-  /// lista y el mapa se ponen al día.
-  void _abrir(Propiedad propiedad) {
-    final cubit = context.read<PropiedadesCubit>();
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => PropiedadDetallePantalla(
-          propiedadId: propiedad.id,
-          inicial: propiedad,
-          alPublicar: widget.alPublicar,
-          alActualizada: cubit.agregada,
-        ),
-      ),
-    );
   }
 
   @override
@@ -258,7 +285,7 @@ class _MapaConListaState extends State<_MapaConLista> {
             alCargarMas: cubit.cargarMas,
             alTocar: (p) {
               cubit.seleccionar(p.id);
-              _abrir(p);
+              _abrirPropiedad(context, p, alPublicar: widget.alPublicar);
             },
           ),
         },
@@ -386,8 +413,8 @@ class _PieDePaginaState extends State<_PieDePagina> {
   }
 }
 
-/// Tarjeta de una propiedad: foto por cultivo, «ha · cultivo» y el estado
-/// del terreno con ícono y texto. Con [seleccionada], es la del pin elegido.
+/// Tarjeta de una propiedad: la foto de su terreno (o la genérica), el
+/// nombre y las hectáreas. Con [seleccionada], es la del pin elegido.
 class _Tarjeta extends StatelessWidget {
   const _Tarjeta({
     required this.propiedad,
@@ -401,31 +428,12 @@ class _Tarjeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final hectareas = FormatoMarketplace.hectareas(propiedad.hectareas);
-    final terreno = propiedad.terreno;
     return TarjetaFotoFilaCampo(
       key: ValueKey('propiedad-${propiedad.id}'),
-      foto: ImagenesCampo.deCultivo(propiedad.cultivo),
+      foto: fotoDePropiedad(propiedad.lote),
+      fotoRespaldo: ImagenesCampo.cultivoGenerico,
       titulo: propiedad.nombre,
-      dato: propiedad.cultivo.isEmpty
-          ? hectareas
-          : l10n.propiedadesDetalle(hectareas, propiedad.cultivo),
-      nota: switch (terreno) {
-        TipoTerreno.limpio => l10n.propiedadesTerrenoLimpio,
-        TipoTerreno.algunosObstaculos => l10n.propiedadesTerrenoAlgunos,
-        TipoTerreno.muchosObstaculos => l10n.propiedadesTerrenoMuchos,
-        null => null,
-      },
-      notaIcono: switch (terreno) {
-        TipoTerreno.limpio => Icons.check_circle_rounded,
-        TipoTerreno.algunosObstaculos => Icons.warning_amber_rounded,
-        TipoTerreno.muchosObstaculos => Icons.warning_rounded,
-        null => null,
-      },
-      notaTono: terreno == null || terreno == TipoTerreno.limpio
-          ? TonoNotaCampo.marca
-          : TonoNotaCampo.aviso,
+      dato: FormatoMarketplace.hectareas(propiedad.hectareas),
       onTap: alTocar,
       seleccionada: seleccionada,
     );

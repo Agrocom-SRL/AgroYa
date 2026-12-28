@@ -10,7 +10,7 @@ import 'package:agroya/nucleo/ui/paleta_campo.dart';
 
 import '../nucleo/marketplace/ayudas_prueba.dart';
 
-// Con el reloj real: las pantallas de ofertas y seguimiento calculan lo que
+// Con el reloj real: las pantallas de ofertas calculan lo que
 // falta con la hora del dispositivo, y la demo parte de esa misma hora.
 DependenciasCliente _demo() => DependenciasCliente.demo(
   almacen: AlmacenDemoCliente(),
@@ -69,6 +69,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2 de 4'), findsOneWidget);
 
+    // Los obstáculos se eligen siempre, también con una propiedad guardada.
+    await tocar(find.byKey(const ValueKey('opcion-TipoTerreno.limpio')));
     await tocar(find.byKey(const ValueKey('opcion-Insecticida')));
     await tester.tap(find.byKey(continuar));
     await tester.pumpAndSettle();
@@ -109,7 +111,7 @@ void main() {
   });
 
   testWidgets(
-    'comparar las ofertas y elegir un operador lleva al seguimiento',
+    'comparar las ofertas y elegir un operador lleva al detalle del trabajo',
     (tester) async {
       prepararTelefono(tester);
       await tester.pumpWidget(
@@ -148,7 +150,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
       expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
       expect(find.byKey(const ValueKey('trabajo-chat')), findsOneWidget);
     },

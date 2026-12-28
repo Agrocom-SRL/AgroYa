@@ -42,7 +42,7 @@ El script usa `flutter drive` con `integration_test/<flavor>_capturas_test.dart`
 
 ## Qué falta
 
-1. **Perfil del proveedor**: documentos y hectáreas por mes; agregar un dron después del alta (ADR 0018).
+1. **Perfil del proveedor**: documentos; agregar un dron después del alta (ADR 0018).
 2. **Android**: no hay emulador ni `adb` en esta máquina; las capturas y la auditoría visual de Android quedan pendientes.
 3. **Rendimiento en dispositivo real**: fotogramas en perfil, en el control remoto del operador y en un teléfono de gama baja.
 4. **Suite `ui_pase_transversal`** de la tarea 47: goldens de estados y escalas de texto por pantalla de operador.

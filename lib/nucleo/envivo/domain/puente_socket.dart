@@ -9,8 +9,9 @@ import 'canal_en_vivo.dart';
 /// escucha `private-usuario.{id}`; cada `solicitud.cambio` se publica en el
 /// bus (las pantallas releen por la API), cada `avisos.retirados` (el servidor
 /// quitó los avisos de una solicitud que ya no está disponible) se publica
-/// aparte para que la bandeja y las alertas en cola se pongan al día y, al reconectar tras una caída,
-/// avisa que se relea todo porque los eventos perdidos no se reponen.
+/// aparte para que la bandeja y las alertas en cola se pongan al día y, al reconectar tras una caída
+/// o si la primera conexión llegó tarde, avisa que se relea todo porque los
+/// eventos perdidos no se reponen.
 ///
 /// Nunca falla: sin configuración o sin red no hace nada.
 class PuenteSocket {
@@ -18,9 +19,12 @@ class PuenteSocket {
     required CanalEnVivo canal,
     required BusDeCambios bus,
     required Future<int?> Function() idDeUsuario,
+    DateTime Function()? reloj,
+    this.margenDeArranque = const Duration(seconds: 5),
   }) : _canal = canal,
        _bus = bus,
-       _idDeUsuario = idDeUsuario;
+       _idDeUsuario = idDeUsuario,
+       _reloj = reloj ?? DateTime.now;
 
   final CanalEnVivo _canal;
   final BusDeCambios _bus;
@@ -28,7 +32,15 @@ class PuenteSocket {
   StreamSubscription<EventoEnVivo>? _eventos;
   StreamSubscription<EstadoCanal>? _estados;
   String? _canalUsuario;
-  var _hubo = false;
+  final DateTime Function() _reloj;
+
+  /// Una primera conexión más lenta que esto (o tras un intento fallido) es
+  /// tardía: las pantallas ya leyeron sin el socket y pudieron perderse algo.
+  final Duration margenDeArranque;
+  DateTime? _inicio;
+
+  /// Al conectar hay que pedir la relectura.
+  var _releer = false;
 
   /// `true` con el socket conectado: la consulta periódica puede espaciarse
   /// (nunca apagarse).
@@ -36,6 +48,7 @@ class PuenteSocket {
 
   Future<void> iniciar() async {
     if (!_canal.habilitado || _eventos != null) return;
+    _inicio = _reloj();
     _eventos = _canal.eventos.listen(_alEvento);
     _estados = _canal.estados.listen(_alEstado);
     await _preparar();
@@ -108,8 +121,16 @@ class PuenteSocket {
 
   void _alEstado(EstadoCanal e) {
     final ahora = e == EstadoCanal.conectado;
-    if (ahora && _hubo) _bus.publicarPrimerPlano();
-    if (ahora) _hubo = true;
+    if (ahora) {
+      final inicio = _inicio;
+      final tarde =
+          inicio != null && _reloj().difference(inicio) > margenDeArranque;
+      if (_releer || tarde) _bus.publicarPrimerPlano();
+      _inicio = null;
+      _releer = false;
+    } else if (e == EstadoCanal.caido) {
+      _releer = true;
+    }
     conectado.value = ahora;
   }
 
@@ -155,6 +176,7 @@ class PuenteSocket {
     if (c != null) await _canal.desuscribir(c);
     await _canal.cerrar();
     conectado.value = false;
-    _hubo = false;
+    _inicio = null;
+    _releer = false;
   }
 }

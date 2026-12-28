@@ -17,13 +17,13 @@ void main() {
     });
 
     test('adjudicada y en ejecución llevan al seguimiento', () {
-      expect(pantallaPorEstado('adjudicada'), PantallaDestino.seguimiento);
-      expect(pantallaPorEstado('en_ejecucion'), PantallaDestino.seguimiento);
+      expect(pantallaPorEstado('adjudicada'), PantallaDestino.trabajo);
+      expect(pantallaPorEstado('en_ejecucion'), PantallaDestino.trabajo);
     });
 
     test('terminada o calificada lleva al seguimiento', () {
-      expect(pantallaPorEstado('finalizada'), PantallaDestino.seguimiento);
-      expect(pantallaPorEstado('calificada'), PantallaDestino.seguimiento);
+      expect(pantallaPorEstado('finalizada'), PantallaDestino.trabajo);
+      expect(pantallaPorEstado('calificada'), PantallaDestino.trabajo);
     });
 
     test('cancelada, desconocida o ausente llevan al detalle', () {
@@ -38,7 +38,7 @@ void main() {
       expect(claveDeEstado(EstadoSolicitud.enEjecucion), 'en_ejecucion');
       expect(
         pantallaPorEstado(claveDeEstado(EstadoSolicitud.enEjecucion)),
-        PantallaDestino.seguimiento,
+        PantallaDestino.trabajo,
       );
     });
   });
@@ -65,7 +65,7 @@ void main() {
       final cubit = crear(almacen, '4102');
       expect(
         pantallaDeSolicitud(almacen.porId('4102')!),
-        PantallaDestino.seguimiento,
+        PantallaDestino.trabajo,
       );
       await cubit.cargar();
       expect(cubit.state.adjudicada, isTrue);

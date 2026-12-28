@@ -13,16 +13,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Future<void> montar(WidgetTester tester, List<HectareasMensuales> meses) =>
-      tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('es'),
-          theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
-          home: ActividadPantalla(meses: meses),
-        ),
-      );
+  Future<void> montar(
+    WidgetTester tester,
+    List<HectareasMensuales> meses, {
+    VoidCallback? alVerSolicitudes,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('es'),
+      theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
+      home: ActividadPantalla(meses: meses, alVerSolicitudes: alVerSolicitudes),
+    ),
+  );
 
   testWidgets('el gráfico escribe las hectáreas de cada mes con datos', (
     tester,
@@ -42,5 +45,19 @@ void main() {
       HectareasMensuales(etiqueta: 'Nov', hectareas: Decimal.zero),
     ]);
     expect(find.byType(BarrasMesCampo), findsNothing);
+    expect(find.byKey(const Key('hectareas-vacio')), findsOneWidget);
+    expect(find.text('Ver solicitudes'), findsNothing);
+  });
+
+  testWidgets('sin hectáreas, el botón lleva a las solicitudes', (
+    tester,
+  ) async {
+    var toques = 0;
+    await montar(tester, const [], alVerSolicitudes: () => toques++);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Ver solicitudes'));
+    await tester.tap(find.text('Ver solicitudes'));
+    expect(toques, 1);
+    expect(tester.takeException(), isNull);
   });
 }

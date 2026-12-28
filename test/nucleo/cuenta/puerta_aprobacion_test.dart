@@ -15,7 +15,7 @@ import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dar
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
-    show EstadoAprobacion;
+    show EstadoAprobacion, EstadoFotoDron, FotoDelDron;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -25,6 +25,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../operador/dron/dobles_drones.dart';
 import '../../ui/ui_negociacion_operador/ayudas.dart'
     show cargarFuentes, conGoldens;
 
@@ -75,6 +76,7 @@ class _App {
   ContenidoEstadoCuenta contenido({bool conReenvio = true}) =>
       ContenidoEstadoCuenta(
         abrirRequisito: (_, r) async => abiertos.add(r),
+        abrirDron: (_, d) async => abiertos.add('dron:${d.id}'),
         reenviarARevision: conReenvio
             ? (_) async {
                 reenvios++;
@@ -229,6 +231,96 @@ void main() {
     expect(app.abiertos, ['registrar_dron']);
   });
 
+  testWidgets('la foto rechazada dice su motivo', (tester) async {
+    await _montar(
+      tester,
+      _Repo(
+        const EstadoCuenta(
+          aprobacion: EstadoAprobacion.pendiente,
+          documentosPorSubir: ['selfie'],
+          rechazos: {'selfie': 'Se ve borrosa'},
+        ),
+      ),
+      contenido: _App().contenido(),
+    );
+    expect(
+      find.text('Rechazado: Se ve borrosa. Tócalo para enviarlo de nuevo.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('lista cada dron con su estado y sus fotos, también con la '
+      'cuenta aprobada', (tester) async {
+    final app = _App();
+    await _montar(
+      tester,
+      _Repo(
+        EstadoCuenta(
+          aprobacion: EstadoAprobacion.aprobado,
+          siguientePaso: 'esperar_revision_dron',
+          drones: [
+            dronDePrueba('1'),
+            dronDePrueba(
+              '2',
+              aprobacion: EstadoAprobacion.pendiente,
+              fotos: const [
+                FotoDelDron(id: 1, estado: EstadoFotoDron.aprobada),
+                FotoDelDron(id: 2, estado: EstadoFotoDron.enRevision),
+              ],
+            ),
+          ],
+        ),
+      ),
+      contenido: app.contenido(),
+      pantalla: _pagina,
+    );
+    expect(
+      find.text('Aprobado. Falta subir sus fotos. No te impide trabajar'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'En revisión. Tu cuenta sigue aprobada: solo se revisa este dron. '
+        'Fotos: 1 en revisión · 1 aprobada',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('cuenta-dron-2')));
+    await tester.pumpAndSettle();
+    expect(app.abiertos, ['dron:2']);
+  });
+
+  testWidgets('sin poder leer los drones, el paso del servidor igual se dice', (
+    tester,
+  ) async {
+    final app = _App();
+    final repo = _Repo(
+      const EstadoCuenta(
+        aprobacion: EstadoAprobacion.aprobado,
+        siguientePaso: 'esperar_revision_dron',
+      ),
+    );
+    final cubit = await _montar(
+      tester,
+      repo,
+      contenido: app.contenido(),
+      pantalla: _pagina,
+    );
+    expect(
+      find.byKey(const Key('cuenta-enviado-esperar_revision_dron')),
+      findsOneWidget,
+    );
+    repo.valor = const EstadoCuenta(
+      aprobacion: EstadoAprobacion.aprobado,
+      siguientePaso: 'subir_fotos_dron',
+    );
+    await cubit.cargar();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('cuenta-fotos-dron')));
+    await tester.pumpAndSettle();
+    expect(app.abiertos, ['subir_fotos_dron']);
+  });
+
   testWidgets('pendiente con todo enviado: lleva al inicio (ADR 0058)', (
     tester,
   ) async {
@@ -326,6 +418,8 @@ void main() {
     final antes = repo.lecturas;
     repo.valor = const EstadoCuenta(aprobacion: EstadoAprobacion.aprobado);
     aviso.add(null);
+    // Los avisos cercanos se juntan antes de leer.
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
     expect(repo.lecturas, antes + 1);
     expect(find.text(_hijo), findsOneWidget);

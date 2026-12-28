@@ -16,7 +16,6 @@ import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/solicitudes/presentation/solicitud_detalle_comun.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
-import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/hoja_cuenta_en_revision.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
@@ -24,6 +23,7 @@ import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/presentation/observaciones_cliente.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
 import 'package:agroya/operador/negociacion/presentation/fotos_solicitud_pantalla.dart';
@@ -310,6 +310,10 @@ class _Contenido extends StatelessWidget {
       ],
       const SizedBox(height: EspaciadoCampo.l),
       _Precio(solicitud: s),
+      if (s.observaciones case final texto?) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        ObservacionesCliente(texto),
+      ],
       const SizedBox(height: EspaciadoCampo.xl),
       _Titulo(l10n.operadorDetalleQuePide),
       _QuePide(solicitud: s),
@@ -604,8 +608,8 @@ class _QuePide extends StatelessWidget {
   }
 }
 
-/// El estado del terreno y, como filas de texto, cómo llegar, qué cuidar y las
-/// observaciones del cliente.
+/// Los obstáculos y la disposición de los lotes y, como filas de texto, cómo
+/// llegar y qué cuidar.
 class _Terreno extends StatelessWidget {
   const _Terreno({required this.solicitud});
 
@@ -618,16 +622,7 @@ class _Terreno extends StatelessWidget {
     return ListaDatosSolicitud(
       key: const ValueKey('detalle-terreno'),
       filas: [
-        FilaDatoSolicitud(
-          icono: s.accesoDificil
-              ? Icons.warning_amber_rounded
-              : Icons.check_circle_outline_rounded,
-          etiqueta: l10n.proveedorNegociacionEstadoDelTerreno,
-          valor: s.accesoDificil
-              ? l10n.proveedorNegociacionAccesoDificil
-              : l10n.proveedorNegociacionAccesoNormal,
-          aviso: s.accesoDificil,
-        ),
+        ?filaObstaculos(l10n, s.limpieza),
         ?filaDisposicionLotes(l10n, s.disposicionLotes),
         if (s.referenciasAcceso != null)
           FilaDatoSolicitud(
@@ -641,13 +636,6 @@ class _Terreno extends StatelessWidget {
             icono: Icons.shield_outlined,
             etiqueta: l10n.proveedorNegociacionCuidar,
             valor: s.colindantesSensibles!,
-            largo: true,
-          ),
-        if (s.observaciones != null)
-          FilaDatoSolicitud(
-            icono: Icons.notes_rounded,
-            etiqueta: l10n.proveedorNegociacionObservaciones,
-            valor: s.observaciones!,
             largo: true,
           ),
       ],
@@ -670,23 +658,27 @@ class _Pie extends StatelessWidget {
   final double margen;
 
   /// La cuenta en revisión ve el detalle pero no oferta (ADR 0058): lo dice
-  /// el servidor (`puede_ofertar` de `mis-datos`). Si no puede, la hoja lo
+  /// el servidor (`puede_ofertar` de `mis-datos`), igual que si no tiene un
+  /// equipo apto (`aptitud`, ADR 0064). Si no puede, la hoja lo
   /// explica y lleva al Estado de cuenta. Sin dato (sin red), deja seguir: el
   /// servidor responde `403 cuenta_no_aprobada` si corresponde.
   Future<bool> _puedeOfertar(BuildContext context) async {
     final repo = context.read<EstadoCuentaRepositorio?>();
     if (repo == null) return true;
-    final EstadoCuenta cuenta;
+    EstadoCuenta cuenta;
     try {
       cuenta = await repo.cargar();
     } on Object {
       return true;
     }
-    if (cuenta.puedeOfertar || !context.mounted) return cuenta.puedeOfertar;
+    if (cuenta.puedeOfertar && !cuenta.sinEquipoApto) return true;
+    // Qué falta y qué se rechazó, para decirlo en la hoja.
+    if (repo is EstadoCuentaConDetalle) cuenta = await repo.completar(cuenta);
+    if (!context.mounted) return false;
     await mostrarHojaCuentaEnRevision(
       context,
-      detalle: AppLocalizations.of(context).cuentaEnRevisionOfertar,
-      alVerEstado: () => unawaited(EstadoCuentaPantalla.abrir(context)),
+      estado: cuenta,
+      paraOperador: true,
     );
     return false;
   }

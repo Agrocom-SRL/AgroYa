@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_demo.dart';
+import 'package:agroya/cliente/propiedades/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agroya/nucleo/paginacion/pagina_de.dart';
@@ -17,6 +18,7 @@ import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -24,6 +26,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../nucleo/marketplace/dobles_foto.dart';
 
 /// Lunes 23 de noviembre de 2026, 10:00.
 DateTime relojFijo() => DateTime(2026, 11, 23, 10);
@@ -171,6 +175,7 @@ Widget envolverPropiedades({
   required Widget child,
   bool conScaffold = true,
   ModoVisualCampo modo = ModoVisualCampo.claro,
+  FotosTerrenoRepositorio? fotos,
 }) {
   return MultiRepositoryProvider(
     providers: [
@@ -178,6 +183,10 @@ Widget envolverPropiedades({
       RepositoryProvider<SolicitudRepositorio>.value(
         value: repositorio.solicitudes,
       ),
+      RepositoryProvider<FotosTerrenoRepositorio>.value(
+        value: fotos ?? FotosTerrenoDemo(),
+      ),
+      RepositoryProvider<PreparadorFoto>.value(value: preparadorDePrueba()),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -242,6 +251,9 @@ Future<void> marcarPuntoPropiedad(
     find.byKey(const ValueKey('nueva-propiedad-mapa')),
   );
   mapa.alMover!(punto);
+  // El índice de municipios se leyó fuera del reloj falso (`setUpAll`): un
+  // turno del reloj real lo entrega y sale la ubicación sugerida.
+  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   await tester.pump(const Duration(milliseconds: 400));
 }
 
@@ -259,11 +271,11 @@ Future<void> tocarPinPropiedad(WidgetTester tester, String id) async {
 Future<void> elegirUbicacionPropiedad(
   WidgetTester tester, {
   String departamento = 'Santa Cruz',
-  String provincia = 'Ñuflo de Chávez',
+  String? provincia = 'Ñuflo de Chávez',
 }) async {
   for (final (clave, nombre) in [
     ('propiedad-departamento', departamento),
-    ('propiedad-provincia', provincia),
+    if (provincia != null) ('propiedad-provincia', provincia),
   ]) {
     final campo = find.byKey(ValueKey(clave));
     await llevarAPropiedades(tester, campo);

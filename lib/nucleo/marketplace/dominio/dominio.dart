@@ -2,6 +2,7 @@
 library;
 
 export 'calificacion.dart';
+export 'dia_bolivia.dart';
 export 'falla.dart';
 export 'foto_terreno.dart';
 export 'geo.dart';

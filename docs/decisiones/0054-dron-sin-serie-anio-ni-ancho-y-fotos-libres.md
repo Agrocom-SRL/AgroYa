@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-17 · **Decide:** el dueño · **Contraparte:** ADR 0090 de `agroya-web` (PR Agrocom-SRL/AgroYa-web#604, dron sin número de serie, año ni ancho de pasada) y ADR 0091 de `agroya-web` (PR Agrocom-SRL/AgroYa-web#606, fotos del dron libres) · **Enmienda:** ADR 0018 (alta del operador independiente: fotos frontal, lateral y placa de serie).
 
+> **Nota:** El punto 3 lo enmienda el ADR 0063 (2026-12-28): el dron se registra sin fotos y su falta es solo un aviso.
+
 ## Contexto
 
 El número de serie y el ID del control del dron son datos privados de cada piloto: identifican la propiedad del equipo. Pedirlos, o pedir una foto de la placa de serie, expone a las apps a observaciones de privacidad de Google Play y App Store sin aportar a la aprobación, que se apoya en la identidad de la persona (selfie y cédula de identidad, anverso y reverso). El año y el ancho de pasada tampoco deciden nada en el marketplace.

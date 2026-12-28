@@ -1,4 +1,4 @@
-// El aviso de permisos de la alarma en el Inicio del operador, en claro y
+// El aviso de permisos de la alarma en la hoja bajo el mapa del operador, en claro y
 // oscuro, a 360 x 640 y 412 x 915 y con el texto a 1,0 y 2,0, con la fuente
 // real. Los goldens solo corren en macOS; lo demás en cualquier plataforma.
 
@@ -93,11 +93,15 @@ void main() {
                 child: child!,
               ),
               home: Scaffold(
-                body: ConAvisoDePermisosAlarma(
-                  evaluador: EvaluadorDePermisosDeAlarma(_Faltan()),
-                  child: const ColoredBox(
-                    color: Color(0xFFB7C4B0),
-                    child: SizedBox.expand(),
+                body: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: AvisoPermisosAlarma(
+                        evaluador: EvaluadorDePermisosDeAlarma(_Faltan()),
+                      ),
+                    ),
                   ),
                 ),
               ),

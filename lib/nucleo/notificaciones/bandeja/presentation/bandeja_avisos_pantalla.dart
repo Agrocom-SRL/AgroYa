@@ -371,7 +371,7 @@ class _FilaAviso extends StatelessWidget {
             ),
             child: Row(
               children: [
-                IconoBurbujaCampo(canal.icono),
+                IconoBurbujaCampo(aviso.icono),
                 const SizedBox(width: EspaciadoCampo.m),
                 Expanded(
                   child: Column(

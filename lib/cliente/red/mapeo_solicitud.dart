@@ -7,9 +7,7 @@ import '../../nucleo/marketplace/dominio/estado_cola_oferta.dart';
 import '../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../ofertas/domain/comparador_ofertas.dart';
 import '../ofertas/domain/oferta_recibida.dart';
-import '../solicitar/domain/solicitud_repositorio.dart';
 import '../solicitudes/domain/solicitud.dart';
-import 'mapeo_catalogo.dart';
 
 /// Traducción entre el JSON de la API (`SolicitudServicio`, `Terreno`) y el
 /// dominio de la app. Funciones puras: se prueban sin red. Los importes y las
@@ -135,11 +133,11 @@ abstract final class MapeoSolicitud {
 
   /// Cuerpo de `POST /api/terrenos` para una propiedad marcada con un punto
   /// (el centro de [lote]). [uuidCliente] nace en el dispositivo y se
-  /// reutiliza en los reintentos: el servidor devuelve el mismo terreno.
+  /// reutiliza en los reintentos: el servidor devuelve el mismo terreno. Sin
+  /// `cultivo` ni `limpieza`: son de cada solicitud (ADR 0062).
   static Map<String, dynamic> terrenoNuevo({
     required String uuidCliente,
     required Lote lote,
-    TipoTerreno? limpieza,
     String? accesos,
   }) {
     final referencias = accesos?.trim();
@@ -147,11 +145,9 @@ abstract final class MapeoSolicitud {
       'uuid_cliente': uuidCliente,
       'nombre': lote.nombre,
       'hectareas': '${lote.hectareas}',
-      if (lote.cultivo.isNotEmpty) 'cultivo': lote.cultivo,
       'geometria': geoJsonPunto(lote.centro),
       if (referencias != null && referencias.isNotEmpty)
         'referencias_acceso': referencias,
-      if (limpieza != null) 'limpieza': MapeoCatalogo.limpieza(limpieza),
       // Dónde queda: códigos del catálogo y texto libre. El municipio
       // viaja siempre (vacío como `null`) para que al corregir un terreno
       // se pueda borrarlo.
@@ -191,6 +187,7 @@ abstract final class MapeoSolicitud {
       hectareas: hectareas,
       poligono: poligono,
       fotos: FotoTerreno.lista(terreno['fotos']),
+      limpieza: _texto(terreno['limpieza']),
       lugar: UbicacionTerreno(
         departamentoCodigo: _texto(terreno['departamento_codigo']),
         provinciaCodigo: _texto(terreno['provincia_codigo']),

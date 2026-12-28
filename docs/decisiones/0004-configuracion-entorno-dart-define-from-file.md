@@ -27,4 +27,4 @@ Se versionan tres archivos de ejemplo: `config/env.local.json.example`, `config/
 
 ## Nota del 2026-12-15: dominio de producción
 
-El valor de producción de `API_BASE_URL` es `https://agroya.com.bo` (ADR 0046, que sustituye a `drones.agrocom.com.bo`; contraparte: ADR 0084 de `agroya-web`). El mecanismo de este ADR no cambia.
+El valor de producción de `API_BASE_URL` es `https://app.agroya.com.bo` (ADR 0046, que sustituye a `drones.agrocom.com.bo`; contraparte: ADR 0084 de `agroya-web`). El mecanismo de este ADR no cambia.
