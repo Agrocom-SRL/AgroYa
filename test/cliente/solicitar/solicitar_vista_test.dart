@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:decimal/decimal.dart';
+import 'package:agroya/cliente/propiedades/presentation/fotos_terreno_cubit.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/cliente/solicitar/presentation/mapa_solicitud.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
@@ -10,6 +11,7 @@ import 'package:agroya/cliente/solicitar/presentation/solicitar_cubit.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ubicacion/data/buscador_lugares_asset.dart';
@@ -103,6 +105,31 @@ void main() {
           )
           .onPressed !=
       null;
+
+  testWidgets('una foto subida aquí queda en la propiedad de la lista', (
+    tester,
+  ) async {
+    prepararPantalla(tester, _telefono);
+    await tester.pumpWidget(vista());
+    unawaited(cubit.cargar());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('La Curva'));
+    await tester.pumpAndSettle();
+    final antes = cubit.state.loteGuardado!;
+
+    final fotos = BlocProvider.of<FotosTerrenoCubit>(
+      tester.element(find.byType(SolicitarVista)),
+    );
+    await fotos.agregar(OrigenFoto.galeria);
+    await tester.pumpAndSettle();
+    final ahora = cubit.state.loteGuardado!;
+    expect(ahora.id, antes.id);
+    expect(ahora.fotos, hasLength(antes.fotos.length + 1));
+    expect(
+      cubit.state.lotes.firstWhere((l) => l.id == antes.id).fotos,
+      hasLength(antes.fotos.length + 1),
+    );
+  });
 
   testWidgets('recorre los cuatro pasos, publica y confirma', (tester) async {
     prepararPantalla(tester, _telefono);

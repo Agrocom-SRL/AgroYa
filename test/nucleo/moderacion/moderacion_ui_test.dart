@@ -443,6 +443,9 @@ void main() {
       await t.pumpWidget(_app(const BloqueosPantalla()));
       await t.pumpAndSettle();
       expect(find.text('No bloqueaste a nadie'), findsOneWidget);
+      // Dice cómo se bloquea y que aquí se desbloquea.
+      expect(find.textContaining('chat de un trabajo'), findsOneWidget);
+      expect(find.textContaining('desbloquearla'), findsOneWidget);
     });
 
     testWidgets('sin red ofrece reintentar', (t) async {

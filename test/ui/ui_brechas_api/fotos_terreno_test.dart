@@ -4,9 +4,10 @@
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
-import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
-import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_cubit.dart';
-import 'package:agroya/cliente/solicitar/presentation/galeria_fotos_terreno.dart';
+import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
+import 'package:agroya/cliente/propiedades/domain/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/propiedades/presentation/fotos_terreno_cubit.dart';
+import 'package:agroya/cliente/propiedades/presentation/galeria_fotos_terreno.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -123,6 +124,37 @@ void main() {
       },
     );
 
+    test(
+      'sincronizar trae lo del servidor sin perder lo recién hecho',
+      () async {
+        final repo = _Inestable();
+        final c = _cubit(repo)..usarTerreno(7, _fotosDelServidor);
+        await c.quitar('servidor-1');
+        repo.fallos = 1;
+        await c.agregar(OrigenFoto.galeria);
+        expect(c.state.cambios, 1, reason: 'una subida fallida no cambia nada');
+
+        // La lectura salió antes de quitar la 1 y trae una foto nueva, la 9.
+        c.sincronizar(7, const [
+          ..._fotosDelServidor,
+          FotoTerreno(id: 9, url: 'assets/imagenes/fondo_dron_sobre_agua.jpg'),
+        ]);
+        expect(c.state.fotos.map((f) => f.id), [2, 9, null]);
+        expect(c.state.fotos.last.situacion, SituacionFoto.fallida);
+        expect(c.state.guardadas.map((f) => f.id), [2, 9]);
+      },
+    );
+
+    test('mientras se quita lo muestra y un segundo toque no repite', () async {
+      final repo = _Inestable();
+      final c = _cubit(repo)..usarTerreno(7, _fotosDelServidor);
+      final primera = c.quitar('servidor-1');
+      expect(c.state.fotos.first.situacion, SituacionFoto.quitando);
+      await c.quitar('servidor-1');
+      await primera;
+      expect(repo.borrados, [1]);
+    });
+
     test('un contorno nuevo guarda las fotos y las sube al publicar', () async {
       final repo = _Inestable();
       final c = _cubit(repo)..usarTerreno(null);
@@ -163,9 +195,14 @@ void main() {
   group('GaleriaFotosTerreno', () {
     testWidgets('vacía, orienta y ofrece agregar', (tester) async {
       await montar(tester, _galeria(_cubit(_Inestable())..usarTerreno(7)));
-      expect(find.text('Fotos del terreno'), findsOneWidget);
+      expect(find.text('Fotos de la propiedad'), findsOneWidget);
       expect(find.text('0/8'), findsOneWidget);
-      expect(find.textContaining('el operador las ve'), findsOneWidget);
+      expect(find.textContaining('Los operadores las ven'), findsOneWidget);
+      expect(find.text('Agregar foto'), findsOneWidget);
+      expect(
+        find.text('Evita que se vean personas o viviendas.'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('fotos-terreno-agregar')), findsOneWidget);
     });
 
@@ -197,7 +234,45 @@ void main() {
       await montar(tester, _galeria(cubit));
       await tester.tap(find.byKey(const Key('fotos-terreno-quitar-1')));
       await asentar(tester);
+      expect(find.text('¿Quitar esta foto?'), findsOneWidget);
+      expect(find.textContaining('que ya publicaste'), findsOneWidget);
+      await tester.tap(find.text('Volver'));
+      await asentar(tester);
+      expect(find.text('2/8'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('fotos-terreno-quitar-1')));
+      await asentar(tester);
+      await tester.tap(find.byKey(const Key('fotos-terreno-quitar-confirmar')));
+      await asentar(tester);
       expect(find.text('1/8'), findsOneWidget);
+    });
+
+    testWidgets('una foto que no subió se quita sin preguntar', (tester) async {
+      final cubit = _cubit(_Inestable()..fallos = 1)..usarTerreno(7);
+      await montar(tester, _galeria(cubit));
+      await cubit.agregar(OrigenFoto.galeria);
+      await asentar(tester);
+      await tester.tap(find.byKey(const Key('fotos-terreno-quitar-1')));
+      await asentar(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('0/8'), findsOneWidget);
+    });
+
+    testWidgets('con 8 fotos dice que es el máximo y no ofrece agregar', (
+      tester,
+    ) async {
+      final cubit = _cubit(_Inestable())
+        ..usarTerreno(7, [
+          for (var i = 1; i <= 8; i++)
+            FotoTerreno(
+              id: i,
+              url: 'assets/imagenes/fondo_dron_pulverizando.jpg',
+            ),
+        ]);
+      await montar(tester, _galeria(cubit));
+      expect(find.text('8/8'), findsOneWidget);
+      expect(find.textContaining('el máximo'), findsOneWidget);
+      expect(find.byKey(const Key('fotos-terreno-agregar')), findsNothing);
     });
 
     testWidgets('quitar tiene un objetivo táctil de 48 dp', (tester) async {
@@ -229,10 +304,10 @@ void main() {
       await asentar(tester);
       await tester.tap(find.byType(InkWell).first);
       await asentar(tester);
-      expect(find.text('1 de 1'), findsOneWidget);
+      expect(find.byType(VisorFotosCampo), findsOneWidget);
       await tester.tap(find.byTooltip('Cerrar las fotos'));
       await asentar(tester, veces: 10);
-      expect(find.text('1 de 1'), findsNothing);
+      expect(find.byType(VisorFotosCampo), findsNothing);
     });
 
     for (final v in matrizCliente) {

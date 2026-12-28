@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,6 +22,9 @@ import 'foto_propiedad.dart';
 import 'propiedad_detalle_pantalla.dart';
 import 'propiedades_cubit.dart';
 
+/// Abre el flujo de publicar una solicitud con la propiedad elegida.
+typedef AlPublicarPropiedad = FutureOr<void> Function(Propiedad propiedad);
+
 /// Pestaña «Propiedades»: el mapa a sangre, por detrás de la barra de
 /// estado y sin cabecera encima, con un pin por propiedad (una propiedad es
 /// un punto). Las propiedades van en la hoja translúcida de tres alturas
@@ -36,12 +41,15 @@ import 'propiedades_cubit.dart';
 ///
 /// Tocar una tarjeta abre la vista de la propiedad ([PropiedadDetallePantalla])
 /// y deja su pin resaltado; un pin solo la resalta. «Publicar solicitud
-/// aquí» de esa vista llega a [alPublicar].
+/// aquí» de esa vista llega a [alPublicar]. Al terminar de registrar una
+/// propiedad se llega a su vista, con las fotos primero.
 class PropiedadesPantalla extends StatelessWidget {
   const PropiedadesPantalla({this.alPublicar, super.key});
 
-  /// Abre el flujo de publicar con la propiedad elegida en su vista.
-  final ValueChanged<Propiedad>? alPublicar;
+  /// Abre el flujo de publicar con la propiedad elegida en su vista. Si
+  /// devuelve un futuro, al completarse se vuelve a leer la propiedad: en ese
+  /// flujo pudo cambiar sus fotos o sus datos.
+  final AlPublicarPropiedad? alPublicar;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +64,7 @@ class PropiedadesPantalla extends StatelessWidget {
 class _Vista extends StatelessWidget {
   const _Vista({this.alPublicar});
 
-  final ValueChanged<Propiedad>? alPublicar;
+  final AlPublicarPropiedad? alPublicar;
 
   Future<void> _agregar(BuildContext context) async {
     final cubit = context.read<PropiedadesCubit>();
@@ -76,6 +84,13 @@ class _Vista extends StatelessWidget {
     cubit.agregada(propiedad);
     mensajes.showSnackBar(
       SnackBar(content: Text(l10n.propiedadesGuardada(propiedad.nombre))),
+    );
+    if (!context.mounted) return;
+    _abrirPropiedad(
+      context,
+      propiedad,
+      alPublicar: alPublicar,
+      recienRegistrada: true,
     );
   }
 
@@ -105,6 +120,33 @@ class _Vista extends StatelessWidget {
   }
 }
 
+/// La vista de [propiedad] sobre la navegación; si allí se corrige o cambian
+/// sus fotos, la lista y el mapa se ponen al día.
+void _abrirPropiedad(
+  BuildContext context,
+  Propiedad propiedad, {
+  required AlPublicarPropiedad? alPublicar,
+  bool recienRegistrada = false,
+}) {
+  final cubit = context.read<PropiedadesCubit>();
+  Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => PropiedadDetallePantalla(
+        propiedadId: propiedad.id,
+        inicial: propiedad,
+        recienRegistrada: recienRegistrada,
+        alPublicar: alPublicar == null
+            ? null
+            : (p) async {
+                await alPublicar(p);
+                await cubit.refrescar(p.id);
+              },
+        alActualizada: cubit.agregada,
+      ),
+    ),
+  );
+}
+
 List<PuntoMapaCampo> _puntos(List<Propiedad> propiedades) => [
   for (final p in propiedades)
     PuntoMapaCampo(id: p.id, punto: p.ubicacion, etiqueta: p.nombre),
@@ -126,7 +168,7 @@ class _MapaConLista extends StatefulWidget {
 
   final PropiedadesEstado estado;
   final Widget? pie;
-  final ValueChanged<Propiedad>? alPublicar;
+  final AlPublicarPropiedad? alPublicar;
 
   @override
   State<_MapaConLista> createState() => _MapaConListaState();
@@ -169,22 +211,6 @@ class _MapaConListaState extends State<_MapaConLista> {
       }
       if (mounted) await _hoja.mostrar(_clave(id));
     });
-  }
-
-  /// La vista de la propiedad sobre la navegación; si se corrige allí, la
-  /// lista y el mapa se ponen al día.
-  void _abrir(Propiedad propiedad) {
-    final cubit = context.read<PropiedadesCubit>();
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => PropiedadDetallePantalla(
-          propiedadId: propiedad.id,
-          inicial: propiedad,
-          alPublicar: widget.alPublicar,
-          alActualizada: cubit.agregada,
-        ),
-      ),
-    );
   }
 
   @override
@@ -259,7 +285,7 @@ class _MapaConListaState extends State<_MapaConLista> {
             alCargarMas: cubit.cargarMas,
             alTocar: (p) {
               cubit.seleccionar(p.id);
-              _abrir(p);
+              _abrirPropiedad(context, p, alPublicar: widget.alPublicar);
             },
           ),
         },

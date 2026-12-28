@@ -3,13 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
-import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
-import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_estado.dart';
+import 'package:agroya/cliente/propiedades/domain/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/propiedades/presentation/fotos_terreno_estado.dart';
 
-export 'package:agroya/cliente/solicitar/presentation/fotos_terreno_estado.dart';
+export 'package:agroya/cliente/propiedades/presentation/fotos_terreno_estado.dart';
 
-/// Galería de hasta 8 fotos del terreno (ADR 0020), compartida por el
-/// alta y la edición del lote del cliente.
+/// Galería de hasta 8 fotos de la propiedad (ADR 0020), compartida por el
+/// detalle de la propiedad y la publicación de una solicitud: las fotos son de
+/// la propiedad, se suban donde se suban.
 ///
 /// Con un terreno ya guardado cada foto sube al elegirla. Con un contorno
 /// nuevo todavía no hay terreno al que subir: las fotos quedan pendientes en
@@ -25,6 +26,7 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
 
   final _porTerreno = <int, List<FotoDeTerreno>>{};
   var _pendientes = <FotoDeTerreno>[];
+  final _quitadas = <int>{};
   var _siguiente = 0;
 
   String _clave() => 'foto-${_siguiente++}';
@@ -36,17 +38,37 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
         ? _pendientes
         : _porTerreno.putIfAbsent(
             terrenoId,
-            () => [
-              for (final f in iniciales)
-                FotoDeTerreno(
-                  clave: 'servidor-${f.id}',
-                  situacion: SituacionFoto.guardada,
-                  id: f.id,
-                  url: f.url,
-                ),
-            ],
+            () => [for (final f in iniciales) FotoDeTerreno.guardada(f)],
           );
-    emit(FotosTerrenoEstado(fotos: fotos, terrenoId: terrenoId));
+    emit(
+      FotosTerrenoEstado(
+        fotos: fotos,
+        terrenoId: terrenoId,
+        cambios: state.cambios,
+      ),
+    );
+  }
+
+  /// Pone al día las fotos de [terrenoId] con las que acaba de leer el
+  /// servidor. Lo que la persona hizo mientras llegaba esa lectura manda: una
+  /// foto que subió o que falló se queda y una que quitó no vuelve.
+  void sincronizar(int terrenoId, List<FotoTerreno> delServidor) {
+    if (isClosed) return;
+    final actuales = _porTerreno[terrenoId] ?? const <FotoDeTerreno>[];
+    final porId = {
+      for (final f in actuales)
+        if (f.id != null) f.id!: f,
+    };
+    final ids = {for (final f in delServidor) f.id};
+    final fotos = [
+      for (final f in delServidor)
+        if (!_quitadas.contains(f.id))
+          porId[f.id]?.copiarCon(servidor: f) ?? FotoDeTerreno.guardada(f),
+      for (final f in actuales)
+        if (f.bytes != null && !ids.contains(f.id)) f,
+    ];
+    _porTerreno[terrenoId] = fotos;
+    emit(state.copiarCon(fotos: fotos, terrenoId: terrenoId));
   }
 
   void _guardarLista(List<FotoDeTerreno> fotos) {
@@ -132,12 +154,9 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
       _cambiar(
         terreno,
         clave,
-        (f) => f.copiarCon(
-          situacion: SituacionFoto.guardada,
-          id: subida.id,
-          url: subida.url,
-        ),
+        (f) => f.copiarCon(situacion: SituacionFoto.guardada, servidor: subida),
         mensaje: _l10n.terrenosFotoGuardada,
+        cambio: true,
       );
     } on Object catch (e) {
       final falla = describirFalla(
@@ -163,17 +182,20 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
     return null;
   }
 
+  /// Cambia la foto [clave] de [terreno], o la saca si [transformar] devuelve
+  /// `null`. Con [cambio], el servidor ya tiene una foto más o una menos.
   void _cambiar(
     int terreno,
     String clave,
-    FotoDeTerreno Function(FotoDeTerreno) cambio, {
+    FotoDeTerreno? Function(FotoDeTerreno) transformar, {
     String? mensaje,
     bool error = false,
     bool sinRed = false,
+    bool cambio = false,
   }) {
     final lista = [
       for (final f in _porTerreno[terreno] ?? const <FotoDeTerreno>[])
-        f.clave == clave ? cambio(f) : f,
+        ?(f.clave == clave ? transformar(f) : f),
     ];
     _porTerreno[terreno] = lista;
     if (isClosed || state.terrenoId != terreno) return;
@@ -183,6 +205,7 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
         mensaje: mensaje,
         esError: error,
         sinRed: sinRed,
+        cambios: cambio ? state.cambios + 1 : null,
       ),
     );
   }
@@ -197,51 +220,54 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
       for (final f in state.fotos)
         if (f.clave == clave) f,
     ].firstOrNull;
-    if (foto == null || foto.situacion == SituacionFoto.subiendo) return;
-    final resto = [
-      for (final f in state.fotos)
-        if (f.clave != clave) f,
-    ];
+    if (foto == null ||
+        foto.situacion == SituacionFoto.subiendo ||
+        foto.situacion == SituacionFoto.quitando) {
+      return;
+    }
     if (terreno == null ||
         foto.id == null ||
         foto.situacion != SituacionFoto.guardada) {
-      _emitir(resto, mensaje: _l10n.terrenosFotoQuitada);
+      _emitir([
+        for (final f in state.fotos)
+          if (f.clave != clave) f,
+      ], mensaje: _l10n.terrenosFotoQuitada);
       return;
     }
+    _cambiar(
+      terreno,
+      clave,
+      (f) => f.copiarCon(situacion: SituacionFoto.quitando),
+    );
     try {
       await _repositorio.borrar(terreno, foto.id!);
-      _porTerreno[terreno] = resto;
-      if (isClosed || state.terrenoId != terreno) return;
-      emit(
-        state.copiarCon(
-          fotos: resto,
-          mensaje: _l10n.terrenosFotoQuitada,
-          esError: false,
-          sinRed: false,
-        ),
-      );
-    } on OperacionRechazada catch (e) {
+    } on Object catch (e) {
       // 404: ya no estaba en el servidor; la pantalla la quita igual.
-      if (e.codigo == 404) {
-        _porTerreno[terreno] = resto;
-        if (!isClosed && state.terrenoId == terreno) {
-          emit(state.copiarCon(fotos: resto, mensaje: null, esError: false));
-        }
+      if (e is! OperacionRechazada || e.codigo != 404) {
+        final falla = describirFalla(
+          e,
+          l10n: _l10n,
+          porDefecto: _l10n.terrenosFotoNoQuitada,
+        );
+        _cambiar(
+          terreno,
+          clave,
+          (f) => f.copiarCon(situacion: SituacionFoto.guardada),
+          mensaje: falla.mensaje,
+          error: true,
+          sinRed: falla.sinRed,
+        );
         return;
       }
-      emit(state.copiarCon(mensaje: e.mensaje, esError: true, sinRed: false));
-    } on Object catch (e) {
-      final f = describirFalla(
-        e,
-        l10n: _l10n,
-        porDefecto: _l10n.terrenosFotoNoQuitada,
-      );
-      if (!isClosed) {
-        emit(
-          state.copiarCon(mensaje: f.mensaje, esError: true, sinRed: f.sinRed),
-        );
-      }
     }
+    _quitadas.add(foto.id!);
+    _cambiar(
+      terreno,
+      clave,
+      (_) => null,
+      mensaje: _l10n.terrenosFotoQuitada,
+      cambio: true,
+    );
   }
 
   /// Sube las fotos que se eligieron antes de que el terreno existiera.

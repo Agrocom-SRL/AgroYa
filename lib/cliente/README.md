@@ -7,9 +7,9 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `demo/`: datos de demostración (`MODO_DEMO`).
 - `acceso/`: portada, ingreso, registro y puerta de entrada según el estado de la cuenta; el código de verificación usa `CampoCodigoSeisCasillas` (`nucleo/ui/componentes/`).
 - `inicio/`: inicio del cliente (la bandeja de avisos es la plantilla compartida de `nucleo/notificaciones/bandeja`).
-- `propiedades/`: propiedades del cliente, cada una un marcador en el mapa (sin contornos).
+- `propiedades/`: propiedades del cliente, cada una un marcador en el mapa (sin contornos), y sus fotos (la galería que también usa `solicitar/`).
 - `cultivos/`: «Mis cultivos», armado desde las solicitudes (ADR 0062).
-- `solicitar/`: publicar una solicitud con precio por hectárea, fotos del terreno y mapa.
+- `solicitar/`: publicar una solicitud con precio por hectárea, fotos de la propiedad y mapa.
 - `solicitudes/`: lista y estado de las solicitudes; `destino_cliente.dart` mapea el estado del servidor a la pantalla (comparador o detalle) y `abrir_solicitud.dart` abre la que corresponde. El detalle es también el del trabajo: operador, mensajes, lo acordado, fotos del avance (ADR 0066), rescindir y reclamo (ADR 0061). Las pantallas de una solicitud se recargan con el bus de cambios (sin sondeo).
 - `ofertas/`: comparador de ofertas, contraoferta, perfil del proveedor (las fotos del dron van en `TiraFotosCampo`, miniaturas con visor) y «Preguntar por este precio» (abre el chat con la oferta citada si el servidor dice «En conversación»).
 - `en_vivo/`: con la app al frente revisa los avisos cada 30 s (`RevisorEnPrimerPlano` y `RevisorAvisos` de `nucleo/`): alarma de pantalla completa si un operador acepta, banner con «Ver» para una oferta o contraoferta, y refresco del comparador abierto por `BusDeCambios` y `MarcaPantallaAbierta`.

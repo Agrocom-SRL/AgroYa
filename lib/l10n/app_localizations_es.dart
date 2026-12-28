@@ -2764,10 +2764,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get terrenosAgregaFotosDelEstado =>
-      'Agrega fotos del estado del terreno: el operador las ve antes de ofertar y ajusta mejor su precio.';
-
-  @override
   String get terrenosSubenCuandoPubliquesSolicitud =>
       'Se suben cuando publiques la solicitud.';
 
@@ -2782,7 +2778,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get terrenosElegirGaleria => 'Elegir de la galería';
 
   @override
-  String get terrenosAgregarUnaFotoDel => 'Agregar una foto del terreno';
+  String get terrenosAgregarUnaFotoDel => 'Agregar una foto de la propiedad';
 
   @override
   String get terrenosAgregar => 'Agregar';
@@ -2919,6 +2915,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get terrenosFotoQuitada => 'Quitamos la foto.';
 
   @override
+  String get terrenosQuitarDetalle =>
+      'Se borra de la propiedad. Los operadores dejarán de verla, también en las solicitudes que ya publicaste.';
+
+  @override
+  String get terrenosFotoEstadoGuardada => 'guardada';
+
+  @override
+  String get terrenosFotoEstadoSubiendo => 'subiendo';
+
+  @override
+  String get terrenosFotoEstadoQuitando => 'quitando';
+
+  @override
   String get terrenosFotoNoQuitada =>
       'No pudimos quitar la foto. Vuelve a intentarlo.';
 
@@ -3043,7 +3052,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String terrenosFotoDelTerreno(int numero, String estado) {
-    return 'Foto $numero del terreno, $estado';
+    return 'Foto $numero de la propiedad, $estado';
   }
 
   @override
@@ -8541,7 +8550,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bloqueadosVacioDetalle =>
-      'Si bloqueas a alguien desde un chat, aparece aquí y puedes desbloquearlo cuando quieras.';
+      'Para bloquear a alguien, abre el chat de un trabajo, toca el menú ⋮ y elige «Bloquear». Aquí verás a esa persona y podrás desbloquearla cuando quieras.';
 
   @override
   String bloqueadosDesde(String fecha) {

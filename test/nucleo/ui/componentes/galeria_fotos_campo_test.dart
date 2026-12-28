@@ -168,6 +168,28 @@ void main() {
       );
     });
 
+    testWidgets('con una sola foto no hay contador y el lector conserva su '
+        'descripción', (tester) async {
+      final semantica = tester.ensureSemantics();
+      await _montar(tester, 1);
+      await tester.tap(_celda(0));
+      await tester.pumpAndSettle();
+      expect(find.byType(VisorFotosCampo), findsOneWidget);
+      expect(find.byKey(const ValueKey('visor-fotos-contador')), findsNothing);
+      expect(find.text('1 de 1'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(VisorFotosCampo),
+          matching: find.bySemanticsLabel(_fotos(1).single.descripcion),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Cerrar las fotos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(VisorFotosCampo), findsNothing);
+      semantica.dispose();
+    });
+
     testWidgets('la foto «+N» abre el visor en la quinta', (tester) async {
       await _montar(tester, 8);
       await tester.tap(_celda(4));

@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 
-import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 
+import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -13,13 +13,16 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../../solicitar/presentation/nueva_propiedad_pantalla.dart';
+import '../domain/fotos_terreno_repositorio.dart';
 import '../domain/propiedad.dart';
+import 'fotos_terreno_cubit.dart';
+import 'galeria_fotos_terreno.dart';
 import 'propiedad_detalle_cubit.dart';
 
 /// Ver una propiedad (cliente): cabecera de pasto con el nombre y, en tarjetas
 /// de la página común, el mapa del punto sin interacción, sus datos en filas
-/// con ícono (hectáreas y kilómetros en mono) y la galería de fotos
-/// del terreno, que se abren a pantalla completa. Al pie, la acción
+/// con ícono (hectáreas y kilómetros en mono) y sus fotos, que se agregan, se
+/// ven en grande y se quitan aquí mismo ([GaleriaFotosTerreno]). Al pie, la acción
 /// principal «Publicar solicitud aquí» y «Editar» como secundaria.
 ///
 /// Es online-first: lee la propiedad del servidor. Con [inicial] (la de la
@@ -31,12 +34,16 @@ import 'propiedad_detalle_cubit.dart';
 /// [alActualizada] para que la lista de propiedades se ponga al día.
 /// «Publicar solicitud aquí» cierra esta página y entrega la propiedad a
 /// [alPublicar], que abre el flujo de publicar con ella ya elegida.
+///
+/// Recién registrada ([recienRegistrada]) las fotos van primero, para que
+/// agregarlas quede a la vista sin ser un paso obligatorio.
 class PropiedadDetallePantalla extends StatelessWidget {
   const PropiedadDetallePantalla({
     required this.propiedadId,
     this.inicial,
     this.alPublicar,
     this.alActualizada,
+    this.recienRegistrada = false,
     super.key,
   });
 
@@ -46,27 +53,56 @@ class PropiedadDetallePantalla extends StatelessWidget {
   /// Abre el flujo de publicar con esta propiedad. Sin él, no se ofrece.
   final ValueChanged<Propiedad>? alPublicar;
 
-  /// La propiedad se guardó con cambios.
+  /// La propiedad se guardó con cambios, o se agregó o quitó una de sus fotos.
   final ValueChanged<Propiedad>? alActualizada;
+
+  /// Se llega aquí al terminar de registrarla.
+  final bool recienRegistrada;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => PropiedadDetalleCubit(
-        context.read<PropiedadesRepositorio>(),
-        propiedadId,
-        inicial: inicial,
-      )..cargar(),
-      child: _Vista(alPublicar: alPublicar, alActualizada: alActualizada),
+    final l10n = AppLocalizations.of(context);
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => PropiedadDetalleCubit(
+            context.read<PropiedadesRepositorio>(),
+            propiedadId,
+            inicial: inicial,
+          )..cargar(),
+        ),
+        BlocProvider(
+          create: (context) {
+            final cubit = FotosTerrenoCubit(
+              context.read<FotosTerrenoRepositorio>(),
+              context.read<PreparadorFoto>(),
+              l10n,
+            );
+            final lote = inicial?.lote;
+            if (lote != null) cubit.usarTerreno(lote.terrenoId, lote.fotos);
+            return cubit;
+          },
+        ),
+      ],
+      child: _Vista(
+        alPublicar: alPublicar,
+        alActualizada: alActualizada,
+        fotosPrimero: recienRegistrada,
+      ),
     );
   }
 }
 
 class _Vista extends StatelessWidget {
-  const _Vista({required this.alPublicar, required this.alActualizada});
+  const _Vista({
+    required this.alPublicar,
+    required this.alActualizada,
+    required this.fotosPrimero,
+  });
 
   final ValueChanged<Propiedad>? alPublicar;
   final ValueChanged<Propiedad>? alActualizada;
+  final bool fotosPrimero;
 
   Future<void> _editar(BuildContext context, Propiedad propiedad) async {
     final cubit = context.read<PropiedadDetalleCubit>();
@@ -93,80 +129,106 @@ class _Vista extends StatelessWidget {
   }
 
   void _publicar(BuildContext context, Propiedad propiedad) {
+    final fotos = context.read<FotosTerrenoCubit>().state.guardadas;
     Navigator.of(context).pop();
-    alPublicar?.call(propiedad);
+    alPublicar?.call(propiedad.conFotos(fotos));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<PropiedadDetalleCubit, PropiedadDetalleEstado>(
-      builder: (context, estado) {
-        final cubit = context.read<PropiedadDetalleCubit>();
-        return switch (estado) {
-          PropiedadDetalleCargando() => PaginaPerfilCampo(
-            titulo: l10n.propiedadesTitulo,
-            cuerpo: const _Cargando(key: ValueKey('propiedad-detalle-carga')),
-          ),
-          PropiedadDetalleFallida(:final sinConexion) => PaginaPerfilCampo(
-            titulo: l10n.propiedadesTitulo,
-            cuerpo: ListView(
-              children: [
-                EstadoErrorMarketplace(
-                  key: const ValueKey('propiedad-detalle-fallo'),
-                  sinConexion: sinConexion,
-                  titulo: sinConexion
-                      ? l10n.estadoSinConexionTitulo
-                      : l10n.estadoErrorTitulo,
-                  detalle: sinConexion
-                      ? l10n.estadoSinConexionDetalle(
-                          l10n.propiedadDetalleQueNoCargo,
-                        )
-                      : l10n.estadoErrorDetalle(
-                          l10n.propiedadDetalleQueNoCargo,
-                        ),
-                  onReintentar: cubit.cargar,
-                ),
-              ],
+    return MultiBlocListener(
+      listeners: [
+        // Lo que lee el servidor pone al día la galería…
+        BlocListener<PropiedadDetalleCubit, PropiedadDetalleEstado>(
+          listener: (context, estado) {
+            if (estado is! PropiedadDetalleLista) return;
+            final lote = estado.propiedad.lote;
+            context.read<FotosTerrenoCubit>().sincronizar(
+              lote.terrenoId,
+              lote.fotos,
+            );
+          },
+        ),
+        // …y una foto agregada o quitada, a quien muestra la propiedad.
+        BlocListener<FotosTerrenoCubit, FotosTerrenoEstado>(
+          listenWhen: (antes, ahora) => antes.cambios != ahora.cambios,
+          listener: (context, fotos) {
+            final estado = context.read<PropiedadDetalleCubit>().state;
+            if (estado is! PropiedadDetalleLista) return;
+            alActualizada?.call(estado.propiedad.conFotos(fotos.guardadas));
+          },
+        ),
+      ],
+      child: BlocBuilder<PropiedadDetalleCubit, PropiedadDetalleEstado>(
+        builder: (context, estado) {
+          final cubit = context.read<PropiedadDetalleCubit>();
+          return switch (estado) {
+            PropiedadDetalleCargando() => PaginaPerfilCampo(
+              titulo: l10n.propiedadesTitulo,
+              cuerpo: const _Cargando(key: ValueKey('propiedad-detalle-carga')),
             ),
-          ),
-          PropiedadDetalleLista(:final propiedad) => PaginaPerfilCampo(
-            titulo: propiedad.nombre,
-            cuerpo: _Cuerpo(propiedad: propiedad),
-            pie: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (alPublicar != null) ...[
-                  BotonPrimarioCampo(
-                    key: const ValueKey('propiedad-publicar'),
-                    texto: l10n.propiedadDetallePublicar,
-                    icono: Icons.campaign_outlined,
-                    anchoCompleto: true,
-                    onPressed: () => _publicar(context, propiedad),
+            PropiedadDetalleFallida(:final sinConexion) => PaginaPerfilCampo(
+              titulo: l10n.propiedadesTitulo,
+              cuerpo: ListView(
+                children: [
+                  EstadoErrorMarketplace(
+                    key: const ValueKey('propiedad-detalle-fallo'),
+                    sinConexion: sinConexion,
+                    titulo: sinConexion
+                        ? l10n.estadoSinConexionTitulo
+                        : l10n.estadoErrorTitulo,
+                    detalle: sinConexion
+                        ? l10n.estadoSinConexionDetalle(
+                            l10n.propiedadDetalleQueNoCargo,
+                          )
+                        : l10n.estadoErrorDetalle(
+                            l10n.propiedadDetalleQueNoCargo,
+                          ),
+                    onReintentar: cubit.cargar,
                   ),
-                  const SizedBox(height: EspaciadoCampo.s),
                 ],
-                BotonSecundarioCampo(
-                  key: const ValueKey('propiedad-editar'),
-                  texto: l10n.propiedadDetalleEditar,
-                  icono: Icons.edit_outlined,
-                  anchoCompleto: true,
-                  onPressed: () => _editar(context, propiedad),
-                ),
-              ],
+              ),
             ),
-          ),
-        };
-      },
+            PropiedadDetalleLista(:final propiedad) => PaginaPerfilCampo(
+              titulo: propiedad.nombre,
+              cuerpo: _Cuerpo(propiedad: propiedad, fotosPrimero: fotosPrimero),
+              pie: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (alPublicar != null) ...[
+                    BotonPrimarioCampo(
+                      key: const ValueKey('propiedad-publicar'),
+                      texto: l10n.propiedadDetallePublicar,
+                      icono: Icons.campaign_outlined,
+                      anchoCompleto: true,
+                      onPressed: () => _publicar(context, propiedad),
+                    ),
+                    const SizedBox(height: EspaciadoCampo.s),
+                  ],
+                  BotonSecundarioCampo(
+                    key: const ValueKey('propiedad-editar'),
+                    texto: l10n.propiedadDetalleEditar,
+                    icono: Icons.edit_outlined,
+                    anchoCompleto: true,
+                    onPressed: () => _editar(context, propiedad),
+                  ),
+                ],
+              ),
+            ),
+          };
+        },
+      ),
     );
   }
 }
 
 class _Cuerpo extends StatelessWidget {
-  const _Cuerpo({required this.propiedad});
+  const _Cuerpo({required this.propiedad, required this.fotosPrimero});
 
   final Propiedad propiedad;
+  final bool fotosPrimero;
 
   /// Alto del mapa del punto.
   static const double altoMapa = 160;
@@ -197,11 +259,20 @@ class _Cuerpo extends StatelessWidget {
         valor: p.lote.ubicacion,
       ),
     ];
-    final fotos = p.lote.fotos;
+    final fotos = TarjetaPaginaCampo(
+      key: const ValueKey('propiedad-fotos'),
+      child: GaleriaFotosTerreno(
+        estiloTitulo: EscalaPaginaCampo.tituloSeccion(context),
+      ),
+    );
     return ListView(
       key: const ValueKey('propiedad-detalle-desplazable'),
       padding: PaginaPerfilCampo.relleno,
       children: [
+        if (fotosPrimero) ...[
+          fotos,
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+        ],
         TarjetaPaginaCampo(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -246,27 +317,10 @@ class _Cuerpo extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: PaginaPerfilCampo.separacion),
-        TarjetaPaginaCampo(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TituloSeccionPaginaCampo(titulo: l10n.terrenosFotosDelTerreno),
-              const SizedBox(height: EspaciadoCampo.m),
-              if (fotos.isEmpty)
-                Text(
-                  l10n.propiedadDetalleSinFotos,
-                  key: const ValueKey('propiedad-sin-fotos'),
-                  style: EscalaPaginaCampo.cuerpo(context),
-                )
-              else
-                GaleriaTerreno(
-                  key: const ValueKey('propiedad-fotos'),
-                  fotos: fotos,
-                ),
-            ],
-          ),
-        ),
+        if (!fotosPrimero) ...[
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+          fotos,
+        ],
       ],
     );
   }
