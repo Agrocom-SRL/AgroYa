@@ -20,8 +20,8 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 /// Dice qué falta enviar, qué se rechazó (con su motivo), qué está en
 /// revisión y por qué la cuenta aprobada no puede ofertar (ADR 0064); con algo por hacer, un botón lleva al Estado de cuenta
 /// ([EstadoCuentaPantalla.abrir]) y debajo se explica qué sigue. Si ya se
-/// envió todo, dice que está en revisión y no pide nada. La regla es del
-/// servidor; acá solo se muestra. [paraOperador] cambia lo que podrá hacer.
+/// envió todo, un solo mensaje corto dice que está en revisión y no pide nada,
+/// sin repetir los documentos ni explicar aparte. La regla es del servidor; acá solo se muestra. [paraOperador] cambia lo que podrá hacer.
 class AvisoEstadoCuenta extends StatelessWidget {
   const AvisoEstadoCuenta({
     required this.estado,
@@ -188,10 +188,23 @@ class AvisoEstadoCuenta extends StatelessWidget {
           final motivo? => l10n.cuentaAvisoRechazadoMotivo(d.nombre, motivo),
           null => l10n.cuentaAvisoRechazado(d.nombre),
         },
-      if (estado.enviadosEnRevision.isNotEmpty)
+      if (_todoEnviado)
+        paraOperador
+            ? l10n.cuentaAvisoTodoEnviadoOperador
+            : l10n.cuentaAvisoTodoEnviadoCliente
+      else if (estado.enviadosEnRevision.isNotEmpty)
         l10n.cuentaAvisoEnRevision(documentos(estado.enviadosEnRevision)),
     ];
   }
+
+  /// La persona ya hizo lo suyo y solo espera la primera aprobación.
+  bool get _todoEnviado =>
+      !estado.enEspera &&
+      !estado.aprobada &&
+      !estado.hayAlgoPorHacer &&
+      !estado.sinDetalle &&
+      estado.aprobacion != EstadoAprobacion.rechazado &&
+      estado.aprobacion != EstadoAprobacion.suspendido;
 
   /// Qué sigue: enviar todo, esperar la revisión y recién ahí operar.
   String? _explicacion(AppLocalizations l10n) {
@@ -216,9 +229,8 @@ class AvisoEstadoCuenta extends StatelessWidget {
           ? l10n.cuentaEnRevisionOfertar
           : l10n.cuentaEnRevisionPublicar;
     }
-    return paraOperador
-        ? l10n.cuentaAvisoTodoEnviadoOperador
-        : l10n.cuentaAvisoTodoEnviadoCliente;
+    // Con todo enviado, el recuadro ya lo dice ([_todoEnviado]).
+    return null;
   }
 
   static String _documento(AppLocalizations l10n, String clave) =>

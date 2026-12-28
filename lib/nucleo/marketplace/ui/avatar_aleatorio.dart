@@ -163,8 +163,8 @@ class FuenteAvatarAmbito extends InheritedWidget {
   bool updateShouldNotify(FuenteAvatarAmbito old) => fuente != old.fuente;
 }
 
-/// El avatar de una cuenta: siempre un avatar de avataaars fijo por cuenta
-/// (nunca su foto de perfil). Debajo (mientras carga, sin red o sin id) quedan
+/// El avatar de una cuenta: su [foto] de perfil si la hay o, si no, un dibujo
+/// de avataaars fijo por cuenta. Debajo (mientras carga, sin red o sin id) quedan
 /// las iniciales. Nunca usa la selfie ni el documento de la verificación. Con
 /// [alTocar] es un botón de al menos [ladoTocable].
 class AvatarCuenta extends StatelessWidget {
@@ -172,13 +172,17 @@ class AvatarCuenta extends StatelessWidget {
     required this.cuentaId,
     required this.iniciales,
     required this.etiqueta,
+    this.foto,
     this.tamano = 48,
     this.alTocar,
     this.ladoTocable = 48,
     super.key,
   });
 
-  /// Id de la cuenta: de él (y de nada más) sale el avatar.
+  /// La foto de perfil que subió la persona; gana sobre el dibujo.
+  final ImageProvider? foto;
+
+  /// Id de la cuenta: de él (y de nada más) sale el dibujo.
   final String? cuentaId;
   final String iniciales;
   final String etiqueta;
@@ -209,6 +213,20 @@ class AvatarCuenta extends StatelessWidget {
               ).construir(url, tamano, const SizedBox.shrink()),
             ],
           ),
+        ),
+      );
+    }
+    final foto = this.foto;
+    if (foto != null) {
+      final dibujo = avatar;
+      avatar = ClipOval(
+        child: Image(
+          image: foto,
+          width: tamano,
+          height: tamano,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => dibujo,
         ),
       );
     }

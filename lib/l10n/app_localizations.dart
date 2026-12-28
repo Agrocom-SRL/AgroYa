@@ -904,11 +904,29 @@ abstract class AppLocalizations {
   /// **'Hectáreas por mes'**
   String get perfilProveedorHectareasMes;
 
-  /// No description provided for @perfilProveedorHectareasMesVacio.
+  /// No description provided for @perfilProveedorHectareasVacioTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Las hectáreas de cada mes aparecen aquí después de tu primer servicio.'**
-  String get perfilProveedorHectareasMesVacio;
+  /// **'Todavía no tienes hectáreas'**
+  String get perfilProveedorHectareasVacioTitulo;
+
+  /// No description provided for @perfilProveedorHectareasVacioDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando termines un trabajo, verás aquí cuántas hectáreas hiciste cada mes.'**
+  String get perfilProveedorHectareasVacioDetalle;
+
+  /// No description provided for @perfilProveedorHectareasVerSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver solicitudes'**
+  String get perfilProveedorHectareasVerSolicitudes;
+
+  /// No description provided for @perfilProveedorHectareasTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} en los últimos {meses} meses'**
+  String perfilProveedorHectareasTotal(String hectareas, int meses);
 
   /// No description provided for @perfilProveedorCalificaciones.
   ///
@@ -3582,13 +3600,13 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaAvisoTodoEnviadoCliente.
   ///
   /// In es, this message translates to:
-  /// **'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás publicar solicitudes.'**
+  /// **'Ya enviaste todo. Te avisamos cuando puedas publicar solicitudes.'**
   String get cuentaAvisoTodoEnviadoCliente;
 
   /// No description provided for @cuentaAvisoTodoEnviadoOperador.
   ///
   /// In es, this message translates to:
-  /// **'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás ofertar.'**
+  /// **'Ya enviaste todo. Te avisamos cuando puedas ofertar.'**
   String get cuentaAvisoTodoEnviadoOperador;
 
   /// No description provided for @cuentaAvisoFotosDronTitulo.
@@ -13333,14 +13351,8 @@ abstract class AppLocalizations {
   /// No description provided for @permisosAlarmaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Activa las alarmas para no perder solicitudes'**
+  /// **'Activa las alarmas'**
   String get permisosAlarmaTitulo;
-
-  /// No description provided for @permisosAlarmaMotivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin esto, una solicitud nueva puede no sonar con la app cerrada o la pantalla apagada, y otro operador la tomaría antes que tú.'**
-  String get permisosAlarmaMotivo;
 
   /// No description provided for @permisosAlarmaActivar.
   ///
@@ -13348,70 +13360,34 @@ abstract class AppLocalizations {
   /// **'Activar'**
   String get permisosAlarmaActivar;
 
-  /// No description provided for @permisosAlarmaPasos.
-  ///
-  /// In es, this message translates to:
-  /// **'{cantidad, plural, =1{Falta 1 paso más} other{Faltan {cantidad} pasos más}}'**
-  String permisosAlarmaPasos(int cantidad);
-
-  /// No description provided for @permisosAlarmaNotificaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Notificaciones'**
-  String get permisosAlarmaNotificaciones;
-
   /// No description provided for @permisosAlarmaNotificacionesDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Permite que AgroYa te avise.'**
+  /// **'Permite las notificaciones para no perder solicitudes.'**
   String get permisosAlarmaNotificacionesDetalle;
-
-  /// No description provided for @permisosAlarmaPantallaCompleta.
-  ///
-  /// In es, this message translates to:
-  /// **'Pantalla completa'**
-  String get permisosAlarmaPantallaCompleta;
 
   /// No description provided for @permisosAlarmaPantallaCompletaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Abre la solicitud sobre la pantalla bloqueada.'**
+  /// **'Permite verlas con el teléfono bloqueado.'**
   String get permisosAlarmaPantallaCompletaDetalle;
-
-  /// No description provided for @permisosAlarmaSobreOtrasApps.
-  ///
-  /// In es, this message translates to:
-  /// **'Mostrar sobre otras apps'**
-  String get permisosAlarmaSobreOtrasApps;
 
   /// No description provided for @permisosAlarmaSobreOtrasAppsDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Muestra la alarma aunque estés en otra app.'**
+  /// **'Permite verlas aunque uses otra app.'**
   String get permisosAlarmaSobreOtrasAppsDetalle;
-
-  /// No description provided for @permisosAlarmaBateria.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin ahorro de batería'**
-  String get permisosAlarmaBateria;
 
   /// No description provided for @permisosAlarmaBateriaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Evita que el teléfono duerma la app y pierdas notificaciones.'**
+  /// **'Quita el ahorro de batería para que suenen.'**
   String get permisosAlarmaBateriaDetalle;
-
-  /// No description provided for @permisosAlarmaCanalSilenciado.
-  ///
-  /// In es, this message translates to:
-  /// **'Sonido de solicitudes nuevas'**
-  String get permisosAlarmaCanalSilenciado;
 
   /// No description provided for @permisosAlarmaCanalSilenciadoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'El canal está silenciado en los ajustes del teléfono.'**
+  /// **'Activa el sonido de las solicitudes nuevas.'**
   String get permisosAlarmaCanalSilenciadoDetalle;
 
   /// No description provided for @republicarBoton.

@@ -482,8 +482,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilProveedorHectareasMes => 'Hectáreas por mes';
 
   @override
-  String get perfilProveedorHectareasMesVacio =>
-      'Las hectáreas de cada mes aparecen aquí después de tu primer servicio.';
+  String get perfilProveedorHectareasVacioTitulo =>
+      'Todavía no tienes hectáreas';
+
+  @override
+  String get perfilProveedorHectareasVacioDetalle =>
+      'Cuando termines un trabajo, verás aquí cuántas hectáreas hiciste cada mes.';
+
+  @override
+  String get perfilProveedorHectareasVerSolicitudes => 'Ver solicitudes';
+
+  @override
+  String perfilProveedorHectareasTotal(String hectareas, int meses) {
+    return '$hectareas en los últimos $meses meses';
+  }
 
   @override
   String get perfilProveedorCalificaciones => 'Calificaciones recibidas';
@@ -2117,11 +2129,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaAvisoTodoEnviadoCliente =>
-      'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás publicar solicitudes.';
+      'Ya enviaste todo. Te avisamos cuando puedas publicar solicitudes.';
 
   @override
   String get cuentaAvisoTodoEnviadoOperador =>
-      'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás ofertar.';
+      'Ya enviaste todo. Te avisamos cuando puedas ofertar.';
 
   @override
   String get cuentaAvisoFotosDronTitulo => 'Falta subir fotos de tu dron';
@@ -8213,61 +8225,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefAvisosHorarios => 'Canales de este teléfono';
 
   @override
-  String get permisosAlarmaTitulo =>
-      'Activa las alarmas para no perder solicitudes';
-
-  @override
-  String get permisosAlarmaMotivo =>
-      'Sin esto, una solicitud nueva puede no sonar con la app cerrada o la pantalla apagada, y otro operador la tomaría antes que tú.';
+  String get permisosAlarmaTitulo => 'Activa las alarmas';
 
   @override
   String get permisosAlarmaActivar => 'Activar';
 
   @override
-  String permisosAlarmaPasos(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: 'Faltan $cantidad pasos más',
-      one: 'Falta 1 paso más',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get permisosAlarmaNotificaciones => 'Notificaciones';
-
-  @override
   String get permisosAlarmaNotificacionesDetalle =>
-      'Permite que AgroYa te avise.';
-
-  @override
-  String get permisosAlarmaPantallaCompleta => 'Pantalla completa';
+      'Permite las notificaciones para no perder solicitudes.';
 
   @override
   String get permisosAlarmaPantallaCompletaDetalle =>
-      'Abre la solicitud sobre la pantalla bloqueada.';
-
-  @override
-  String get permisosAlarmaSobreOtrasApps => 'Mostrar sobre otras apps';
+      'Permite verlas con el teléfono bloqueado.';
 
   @override
   String get permisosAlarmaSobreOtrasAppsDetalle =>
-      'Muestra la alarma aunque estés en otra app.';
-
-  @override
-  String get permisosAlarmaBateria => 'Sin ahorro de batería';
+      'Permite verlas aunque uses otra app.';
 
   @override
   String get permisosAlarmaBateriaDetalle =>
-      'Evita que el teléfono duerma la app y pierdas notificaciones.';
-
-  @override
-  String get permisosAlarmaCanalSilenciado => 'Sonido de solicitudes nuevas';
+      'Quita el ahorro de batería para que suenen.';
 
   @override
   String get permisosAlarmaCanalSilenciadoDetalle =>
-      'El canal está silenciado en los ajustes del teléfono.';
+      'Activa el sonido de las solicitudes nuevas.';
 
   @override
   String get republicarBoton => 'Volver a publicar';

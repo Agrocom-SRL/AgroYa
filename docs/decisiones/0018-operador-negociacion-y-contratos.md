@@ -34,5 +34,5 @@ El alta del operador independiente tiene tres pasos: datos de la persona, dron (
 
 - La rescisión y la negociación con red son críticas: se anotan para la revisión línea por línea (ver `CLAUDE.md`).
 - El perfil de una cuenta que es operador de un tercero (cuenta de proveedor con `rol_en_proveedor: operador`, sin proveedor propio) muestra a la persona y su reputación, sin drones: `proveedores/mi` le responde `403`.
-- Pendiente de contrato: la vida útil de la batería por dron (la app usa un valor fijo para dibujar el desgaste) y las hectáreas por mes del perfil.
+- Pendiente de contrato: la vida útil de la batería por dron (la app usa un valor fijo para dibujar el desgaste). Las hectáreas por mes del perfil ya se suman en la app desde `GET /api/proveedores/mi/servicios` (2026-12-28).
 - Pendiente de producto: agregar un dron después del alta.

@@ -621,31 +621,31 @@ void main() {
       },
     );
 
-    testWidgets('el avatar es de avataaars aunque haya foto de perfil', (
-      tester,
-    ) async {
-      prepararTelefono(tester);
-      final base = _resumenDemo();
-      await _abrir(
-        tester,
-        InicioControlado.fijo(
-          ReglasInicioCliente.resumir(
-            nombre: 'Hugo',
-            fotoUrl: 'https://ejemplo.invalid/foto.jpg',
-            cuentaId: 'demo-cliente-1',
-            solicitudes: almacenFijo().solicitudes,
-            avisos: base.avisos,
-            ahora: relojFijo(),
+    testWidgets(
+      'sin una foto propia leída, el avatar es el dibujo de la cuenta',
+      (tester) async {
+        prepararTelefono(tester);
+        final base = _resumenDemo();
+        await _abrir(
+          tester,
+          InicioControlado.fijo(
+            ReglasInicioCliente.resumir(
+              nombre: 'Hugo',
+              fotoUrl: 'https://ejemplo.invalid/foto.jpg',
+              cuentaId: 'demo-cliente-1',
+              solicitudes: almacenFijo().solicitudes,
+              avisos: base.avisos,
+              ahora: relojFijo(),
+            ),
           ),
-        ),
-      );
-      await tester.pump();
-      final avatar = tester.widget<AvatarCuenta>(
-        find.byKey(const Key('inicio-avatar')),
-      );
-      expect(avatar.cuentaId, 'demo-cliente-1');
-      expect(find.byType(SvgPicture), findsOneWidget);
-    });
+        );
+        await tester.pump();
+        final avatar = tester.widget<AvatarCuenta>(find.byType(AvatarCuenta));
+        expect(avatar.cuentaId, 'demo-cliente-1');
+        expect(avatar.foto, isNull);
+        expect(find.byType(SvgPicture), findsOneWidget);
+      },
+    );
 
     testWidgets('el avatar lleva al perfil', (tester) async {
       prepararTelefono(tester);

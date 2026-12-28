@@ -9,6 +9,7 @@ import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/dominio/dominio.dart' show EstadoAprobacion;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 
+import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/avatar_cuenta_propia.dart';
 import 'package:agroya/cliente/inicio/presentation/abrir_bandeja_avisos.dart';
 
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -401,7 +402,7 @@ class _Saludo extends StatelessWidget {
       franja: resumen.franja,
       nombre: nombre,
       colapsaConTextoGrande: false,
-      avatar: AvatarCuenta(
+      avatar: AvatarCuentaPropia(
         key: const Key('inicio-avatar'),
         cuentaId: resumen.cuentaId,
         iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),

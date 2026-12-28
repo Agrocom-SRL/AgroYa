@@ -259,7 +259,8 @@ class _ShellOperadorState extends State<ShellOperador> {
 
   /// Solicitudes, la página de inicio: el mapa es solo el medio; el avatar
   /// del saludo abre la pestaña del perfil.
-  Widget _mapa() => MapaSolicitudesPantalla(
+  Widget _mapa({Widget? avisoAlarma}) => MapaSolicitudesPantalla(
+    avisoAlarma: avisoAlarma,
     alVerPerfil: () => setState(() => _indice = 3),
     estadoCuenta: _estadoCuenta,
   );
@@ -306,11 +307,12 @@ class _ShellOperadorState extends State<ShellOperador> {
             widget.conCuenta
                 ? PuertaAprobacion(
                     cubit: _estadoCuenta,
-                    siAprobada: (mapa) => ConAvisoDePermisosAlarma(
-                      evaluador: EvaluadorDePermisosDeAlarma(
-                        PlataformaDeAlarmaReal(),
+                    siAprobada: (_) => _mapa(
+                      avisoAlarma: AvisoPermisosAlarma(
+                        evaluador: EvaluadorDePermisosDeAlarma(
+                          PlataformaDeAlarmaReal(),
+                        ),
                       ),
-                      child: mapa,
                     ),
                     child: _mapa(),
                   )
@@ -322,6 +324,7 @@ class _ShellOperadorState extends State<ShellOperador> {
           2 => ContratosPantalla(alIrAlMapa: () => setState(() => _indice = 0)),
           _ => PerfilPantalla(
             onVerDrones: _verDrones,
+            alVerSolicitudes: () => setState(() => _indice = 0),
             alSalir: widget.alSalir,
             conCuenta: widget.conCuenta,
           ),
