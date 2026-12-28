@@ -77,7 +77,9 @@ abstract final class MapeoNegociacion {
         id: 'terreno-${j['id']}',
         nombre: '${terreno['nombre'] ?? 'Terreno'}',
         ubicacion: lugar ?? CatalogoUbicaciones.sinIndicar,
-        cultivo: '${terreno['cultivo'] ?? j['cultivo'] ?? ''}',
+        // El cultivo es de la solicitud; el del terreno es de propiedades
+        // viejas.
+        cultivo: '${j['cultivo'] ?? terreno['cultivo'] ?? ''}',
         hectareas: decimal(terreno['hectareas']),
         poligono: contornoOMarcador(
           terreno['geometria'],
@@ -106,9 +108,9 @@ abstract final class MapeoNegociacion {
       aportaProducto: j['aporta_producto'] as String?,
       urgente: j['urgente'] == true,
       enOtroDepartamento: j['en_otro_departamento'] == true,
-      observaciones: j['observaciones'] as String?,
+      observaciones: _texto(j['observaciones']),
       terreno: lote,
-      accesoDificil: terreno is Map && terreno['acceso_dificil'] == true,
+      limpieza: _texto(j['limpieza']),
       referenciasAcceso: terreno is Map
           ? terreno['referencias_acceso'] as String?
           : null,

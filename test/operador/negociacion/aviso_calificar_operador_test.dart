@@ -27,6 +27,9 @@ class _Contratos implements ContratosRepositorio {
   int lecturas = 0;
 
   @override
+  Future<void> finalizar(int solicitudId) async {}
+
+  @override
   Future<List<Contrato>> listar() async => [?trabajo];
 
   @override

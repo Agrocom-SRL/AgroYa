@@ -24,6 +24,7 @@ import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/presentation/observaciones_cliente.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
 import 'package:agroya/operador/negociacion/presentation/fotos_solicitud_pantalla.dart';
@@ -310,6 +311,10 @@ class _Contenido extends StatelessWidget {
       ],
       const SizedBox(height: EspaciadoCampo.l),
       _Precio(solicitud: s),
+      if (s.observaciones case final texto?) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        ObservacionesCliente(texto),
+      ],
       const SizedBox(height: EspaciadoCampo.xl),
       _Titulo(l10n.operadorDetalleQuePide),
       _QuePide(solicitud: s),
@@ -604,8 +609,8 @@ class _QuePide extends StatelessWidget {
   }
 }
 
-/// El estado del terreno y, como filas de texto, cómo llegar, qué cuidar y las
-/// observaciones del cliente.
+/// Los obstáculos y la disposición de los lotes y, como filas de texto, cómo
+/// llegar y qué cuidar.
 class _Terreno extends StatelessWidget {
   const _Terreno({required this.solicitud});
 
@@ -618,16 +623,7 @@ class _Terreno extends StatelessWidget {
     return ListaDatosSolicitud(
       key: const ValueKey('detalle-terreno'),
       filas: [
-        FilaDatoSolicitud(
-          icono: s.accesoDificil
-              ? Icons.warning_amber_rounded
-              : Icons.check_circle_outline_rounded,
-          etiqueta: l10n.proveedorNegociacionEstadoDelTerreno,
-          valor: s.accesoDificil
-              ? l10n.proveedorNegociacionAccesoDificil
-              : l10n.proveedorNegociacionAccesoNormal,
-          aviso: s.accesoDificil,
-        ),
+        ?filaObstaculos(l10n, s.limpieza),
         ?filaDisposicionLotes(l10n, s.disposicionLotes),
         if (s.referenciasAcceso != null)
           FilaDatoSolicitud(
@@ -641,13 +637,6 @@ class _Terreno extends StatelessWidget {
             icono: Icons.shield_outlined,
             etiqueta: l10n.proveedorNegociacionCuidar,
             valor: s.colindantesSensibles!,
-            largo: true,
-          ),
-        if (s.observaciones != null)
-          FilaDatoSolicitud(
-            icono: Icons.notes_rounded,
-            etiqueta: l10n.proveedorNegociacionObservaciones,
-            valor: s.observaciones!,
             largo: true,
           ),
       ],
