@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -120,15 +120,6 @@ class _TarjetaPermisos extends StatelessWidget {
         ),
       ],
     );
-    final boton = BotonSecundarioCampo(
-      key: const Key('permisos-alarma-activar'),
-      texto: l10n.permisosAlarmaActivar,
-      enAcento: true,
-      compacto: true,
-      onPressed: alActivar,
-    );
-    // Con el texto grande el botón baja: al costado aplastaría las palabras.
-    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return Semantics(
       container: true,
       child: Container(
@@ -137,23 +128,20 @@ class _TarjetaPermisos extends StatelessWidget {
           color: fondo,
           borderRadius: BorderRadius.circular(RadioCampo.media),
         ),
-        child: grande
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  textos,
-                  const SizedBox(height: EspaciadoCampo.m),
-                  boton,
-                ],
-              )
-            : Row(
-                children: [
-                  Expanded(child: textos),
-                  const SizedBox(width: EspaciadoCampo.m),
-                  boton,
-                ],
-              ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            textos,
+            const SizedBox(height: EspaciadoCampo.m),
+            BotonPrimarioCampo(
+              key: const Key('permisos-alarma-activar'),
+              texto: l10n.permisosAlarmaActivar,
+              anchoCompleto: true,
+              onPressed: alActivar,
+            ),
+          ],
+        ),
       ),
     );
   }

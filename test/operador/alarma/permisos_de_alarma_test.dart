@@ -198,7 +198,7 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(AvisoPermisosAlarma)).height,
-        lessThan(170),
+        lessThan(200),
       );
     });
 
