@@ -2117,11 +2117,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaAvisoTodoEnviadoCliente =>
-      'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás publicar solicitudes.';
+      'Ya enviaste todo. Te avisamos cuando puedas publicar solicitudes.';
 
   @override
   String get cuentaAvisoTodoEnviadoOperador =>
-      'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás ofertar.';
+      'Ya enviaste todo. Te avisamos cuando puedas ofertar.';
 
   @override
   String get cuentaAvisoFotosDronTitulo => 'Falta subir fotos de tu dron';

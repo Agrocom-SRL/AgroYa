@@ -3582,13 +3582,13 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaAvisoTodoEnviadoCliente.
   ///
   /// In es, this message translates to:
-  /// **'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás publicar solicitudes.'**
+  /// **'Ya enviaste todo. Te avisamos cuando puedas publicar solicitudes.'**
   String get cuentaAvisoTodoEnviadoCliente;
 
   /// No description provided for @cuentaAvisoTodoEnviadoOperador.
   ///
   /// In es, this message translates to:
-  /// **'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás ofertar.'**
+  /// **'Ya enviaste todo. Te avisamos cuando puedas ofertar.'**
   String get cuentaAvisoTodoEnviadoOperador;
 
   /// No description provided for @cuentaAvisoFotosDronTitulo.

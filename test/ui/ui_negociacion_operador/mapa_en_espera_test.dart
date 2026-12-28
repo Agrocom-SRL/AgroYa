@@ -102,7 +102,7 @@ void main() {
     expect(find.byType(MapaSolicitudes), findsOneWidget);
   });
 
-  testWidgets('cuenta con permiso y sin documentos: aviso sobre el mapa', (
+  testWidgets('cuenta con permiso y sin documentos: aviso bajo el mapa', (
     tester,
   ) async {
     final c = await cubit(const EstadoCuenta(documentosFaltantes: ['selfie']));
@@ -129,7 +129,21 @@ void main() {
     await montarMapa(tester, c);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Tu cuenta está en revisión'), findsOneWidget);
-    expect(find.text('En revisión: tu selfie.'), findsOneWidget);
+    // Un solo mensaje corto, en la hoja bajo el mapa y antes de los filtros.
+    final aviso = find.text(
+      'Ya enviaste todo. Te avisamos cuando puedas ofertar.',
+    );
+    expect(aviso, findsOneWidget);
+    expect(find.textContaining('En revisión:'), findsNothing);
+    expect(find.byKey(const Key('aviso-cuenta-explicacion')), findsNothing);
+    expect(
+      tester.getTopLeft(aviso).dy,
+      greaterThan(tester.getTopLeft(find.byType(MapaSolicitudes)).dy + 100),
+    );
+    expect(
+      tester.getTopLeft(aviso).dy,
+      lessThan(tester.getTopLeft(find.byType(TextField)).dy),
+    );
     expect(find.byKey(const Key('aviso-cuenta-abrir')), findsNothing);
     expect(find.byType(MapaSolicitudes), findsOneWidget);
     await golden(tester, 'mapa_cuenta_en_revision_412x915_x1');
