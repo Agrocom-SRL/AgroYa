@@ -4,24 +4,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/permisos/domain/permiso.dart';
-import 'package:agroya/nucleo/permisos/presentation/hoja_permiso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 import 'package:agroya/operador/dron/presentation/dron_gestion_cubit.dart';
-import 'package:agroya/operador/dron/presentation/foto_dron_remota.dart';
+import 'package:agroya/operador/dron/presentation/fotos_dron_pantalla.dart';
 
 /// Registra un dron (con [dron] nulo) o corrige uno `pendiente` o `rechazado`:
-/// los datos que pide la API y sus fotos (cámara o galería). Página del
-/// perfil ([PaginaPerfilCampo]) con la acción principal al pie. Al terminar
-/// queda «En revisión» y la página lo dice; se cierra con `true`.
+/// los datos que pide la API. Página del perfil ([PaginaPerfilCampo]) con la
+/// acción principal al pie; se cierra con `true`.
+///
+/// El dron se crea sin esperar fotos (ADR 0063): al registrarlo sigue la
+/// página de sus fotos ([FotosDronPantalla]). Al corregirlo se ven sus vistas
+/// previas, y cada una abre su propia página.
 class DronFormularioPantalla extends StatelessWidget {
   const DronFormularioPantalla({this.dron, super.key});
 
@@ -33,12 +32,8 @@ class DronFormularioPantalla extends StatelessWidget {
     // dentro de un `build` que no puede escuchar las localizaciones.
     final l10n = AppLocalizations.of(context);
     return BlocProvider(
-      create: (context) => DronGestionCubit(
-        context.read<DronesRepositorio>(),
-        context.read<PreparadorFoto>(),
-        l10n,
-        dron: dron,
-      )..iniciar(),
+      create: (context) =>
+          DronGestionCubit(context.read<DronesRepositorio>(), l10n, dron: dron),
       child: _Formulario(dron: dron),
     );
   }
@@ -60,7 +55,6 @@ class _FormularioState extends State<_Formulario> {
   late final _capacidad = TextEditingController(
     text: widget.dron?.capacidadLitros.toString(),
   );
-  var _intentoEnviar = false;
 
   @override
   void dispose() {
@@ -85,12 +79,8 @@ class _FormularioState extends State<_Formulario> {
   Decimal _aDecimal(TextEditingController c) =>
       Decimal.parse(c.text.trim().replaceAll(',', '.'));
 
-  void _enviar(DronGestionCubit cubit, DronGestionEstado estado) {
-    setState(() => _intentoEnviar = true);
+  void _enviar(DronGestionCubit cubit) {
     if (!(_clave.currentState?.validate() ?? false)) return;
-    if ((!cubit.esEdicion || cubit.reenvia) && !estado.fotosListas) {
-      return;
-    }
     cubit.enviar(
       DatosDron(
         marca: _marca.text,
@@ -100,35 +90,11 @@ class _FormularioState extends State<_Formulario> {
     );
   }
 
-  Future<void> _elegir(DronGestionCubit cubit, OrigenFoto origen) async {
-    if (origen == OrigenFoto.camara) {
-      final gestor = context.read<GestorPermisos>();
-      final permiso = await pedirPermisoConExplicacion(
-        context,
-        gestor,
-        PermisoApp.camara,
-      );
-      if (permiso != ResultadoPermiso.concedido || !mounted) return;
-    }
-    await cubit.elegirFoto(
-      origen: origen,
-      alDenegar: () {
-        context.read<GestorPermisos>().registrarDenegadoParaSiempre(
-          PermisoApp.camara,
-        );
-        pedirPermisoConExplicacion(
-          context,
-          context.read<GestorPermisos>(),
-          PermisoApp.camara,
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = _l10n;
     final cubit = context.read<DronGestionCubit>();
+    final dron = widget.dron;
     return BlocConsumer<DronGestionCubit, DronGestionEstado>(
       // Un `422` por campo vuelve a validar para que el mensaje se vea.
       listenWhen: (a, b) => a.erroresPorCampo != b.erroresPorCampo,
@@ -139,6 +105,10 @@ class _FormularioState extends State<_Formulario> {
             : cubit.reenvia
             ? l10n.proveedorDronCorregir
             : l10n.proveedorDronEditar;
+        final registrado = estado.registrado;
+        if (registrado != null) {
+          return FotosDronPantalla(dron: registrado, recienRegistrado: true);
+        }
         if (estado.terminado) {
           return PaginaPerfilCampo(
             titulo: titulo,
@@ -152,28 +122,22 @@ class _FormularioState extends State<_Formulario> {
           );
         }
         final textoBoton = widget.dron == null
-            ? l10n.proveedorDronEnviarRevision
+            ? l10n.proveedorDronRegistrar
             : cubit.reenvia
             ? l10n.proveedorDronCorregirReenviar
             : l10n.proveedorDronGuardarCambios;
-        final exigeFotos = widget.dron == null || cubit.reenvia;
-        final faltanFotos =
-            exigeFotos && !estado.cargando && !estado.fotosListas;
         return PantallaEnviandoCampo(
           enviando: estado.enviando,
           mensaje: widget.dron == null
               ? l10n.proveedorDronEnviandoRegistro
               : l10n.proveedorDronGuardando,
-          progreso: cubit.progreso,
           child: PaginaPerfilCampo(
             titulo: titulo,
             pie: BotonPrimarioCampo(
               key: const Key('dron-enviar'),
               texto: textoBoton,
               anchoCompleto: true,
-              onPressed: estado.enviando || estado.cargando
-                  ? null
-                  : () => _enviar(cubit, estado),
+              onPressed: estado.enviando ? null : () => _enviar(cubit),
             ),
             // Una columna y no un `ListView`: el formulario no se descarta al
             // salir de pantalla, así validar siempre ve todos los campos.
@@ -210,58 +174,17 @@ class _FormularioState extends State<_Formulario> {
                   const SizedBox(height: PaginaPerfilCampo.separacion),
                   TituloSeccionPaginaCampo(
                     titulo: l10n.proveedorDronFotosTitulo,
-                    detalle: l10n.proveedorDronFotosAyuda,
+                    detalle: dron == null
+                        ? l10n.proveedorDronFotosTrasRegistrar
+                        : l10n.proveedorDronFotosAyuda,
                   ),
-                  const SizedBox(height: EspaciadoCampo.m),
-                  if (estado.avisoFoto != null) ...[
-                    AvisoMarketplace(
-                      mensaje: estado.avisoFoto!,
-                      tono: TonoAviso.error,
-                    ),
+                  if (dron != null) ...[
                     const SizedBox(height: EspaciadoCampo.m),
-                  ],
-                  if (estado.cargando)
-                    const EsqueletoColumnaCampo(
-                      separacion: EspaciadoCampo.m,
-                      hijos: [EsqueletoTarjetaDron()],
-                    )
-                  else ...[
-                    for (final (i, f) in estado.existentes.indexed) ...[
-                      _TarjetaFoto(
-                        key: Key('dron-foto-existente-${f.id}'),
-                        clave: 'existente-${f.id}',
-                        numero: i + 1,
-                        existente: f,
-                        bloqueada: estado.fotoCargando || estado.enviando,
-                        alQuitar: () => cubit.quitarExistente(f.id),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.m),
-                    ],
-                    for (final (i, e) in estado.nuevas.entries.indexed) ...[
-                      _TarjetaFoto(
-                        key: Key('dron-foto-nueva-${e.key}'),
-                        clave: 'nueva-${e.key}',
-                        numero: estado.existentes.length + i + 1,
-                        nueva: e.value,
-                        bloqueada: estado.fotoCargando || estado.enviando,
-                        alQuitar: () => cubit.quitarNueva(e.key),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.m),
-                    ],
-                    _AgregarFoto(
-                      hayFotos: estado.fotosListas,
-                      cargando: estado.fotoCargando,
-                      bloqueada: estado.enviando,
-                      alElegir: (origen) => _elegir(cubit, origen),
+                    ProveedorFotosDron(
+                      dronId: dron.id,
+                      child: const SeccionFotosDron(),
                     ),
-                    const SizedBox(height: EspaciadoCampo.m),
                   ],
-                  if (faltanFotos && _intentoEnviar)
-                    AvisoMarketplace(
-                      key: const Key('dron-faltan-fotos'),
-                      mensaje: l10n.proveedorDronFaltaUnaFoto,
-                      tono: TonoAviso.alerta,
-                    ),
                 ],
               ),
             ),
@@ -333,7 +256,7 @@ class _FormularioState extends State<_Formulario> {
   }
 }
 
-/// El estado final: el dron quedó «En revisión» (o los cambios se guardaron).
+/// El estado final de una corrección.
 class _Final extends StatelessWidget {
   const _Final({required this.resultado});
 
@@ -343,11 +266,7 @@ class _Final extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (titulo, detalle) = switch (resultado) {
-      ResultadoGestionDron.registrado => (
-        l10n.proveedorDronRegistradoTitulo,
-        l10n.proveedorDronRegistradoDetalle,
-      ),
-      ResultadoGestionDron.guardado => (
+      ResultadoGestionDron.registrado || ResultadoGestionDron.guardado => (
         l10n.proveedorDronGuardadoTitulo,
         l10n.proveedorDronGuardadoDetalle,
       ),
@@ -365,199 +284,6 @@ class _Final extends StatelessWidget {
           titulo: titulo,
           detalle: detalle,
         ),
-      ],
-    );
-  }
-}
-
-/// Una foto del dron: la que ya tiene el servidor (con su estado y, si la
-/// rechazaron, el motivo) o la recién elegida, con «Quitar» de 56 dp. Una
-/// aprobada no se quita. Las fotos son libres, sin tipo (ADR 0054).
-class _TarjetaFoto extends StatelessWidget {
-  const _TarjetaFoto({
-    required this.clave,
-    required this.numero,
-    required this.bloqueada,
-    required this.alQuitar,
-    this.nueva,
-    this.existente,
-    super.key,
-  });
-
-  /// `nueva-<clave local>` o `existente-<id del servidor>`.
-  final String clave;
-  final int numero;
-  final Uint8List? nueva;
-  final FotoDelDron? existente;
-  final bool bloqueada;
-  final VoidCallback alQuitar;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final nueva = this.nueva;
-    final existente = this.existente;
-    final aprobada =
-        nueva == null && existente?.estado == EstadoFotoDron.aprobada;
-    final (tono, icono, texto) = switch ((nueva, existente?.estado)) {
-      (Uint8List _, _) => (
-        TonoEstado.info,
-        Icons.hourglass_top_rounded,
-        l10n.proveedorAccesoLista,
-      ),
-      (_, EstadoFotoDron.aprobada) => (
-        TonoEstado.exito,
-        Icons.check_circle_rounded,
-        EstadoFotoDron.aprobada.etiqueta,
-      ),
-      (_, EstadoFotoDron.rechazada) => (
-        TonoEstado.error,
-        Icons.cancel_outlined,
-        EstadoFotoDron.rechazada.etiqueta,
-      ),
-      _ => (
-        TonoEstado.info,
-        Icons.hourglass_top_rounded,
-        EstadoFotoDron.enRevision.etiqueta,
-      ),
-    };
-    final estilo = EscalaPaginaCampo.secundario(context);
-    return TarjetaPaginaCampo(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: EspaciadoCampo.m,
-            runSpacing: EspaciadoCampo.s,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.proveedorDronFotoNumero(numero),
-                  style: EscalaPaginaCampo.tituloFila(context),
-                ),
-              ),
-              ChipEstadoMarketplace(etiqueta: texto, tono: tono, icono: icono),
-            ],
-          ),
-          const SizedBox(height: EspaciadoCampo.m),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(RadioCampo.chip),
-            child: SizedBox(
-              height: 120,
-              child: nueva != null
-                  ? Image.memory(
-                      nueva,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      semanticLabel: l10n.proveedorDronFotoNumeroDelDron(
-                        numero,
-                      ),
-                      errorBuilder: (_, _, _) => ColoredBox(
-                        color: paleta.borde,
-                        child: Icon(
-                          Icons.image_outlined,
-                          color: paleta.textoSecundario,
-                        ),
-                      ),
-                    )
-                  : FotoDronRemota(
-                      foto: existente!,
-                      etiqueta: l10n.proveedorDronFotoDeServidor(
-                        numero,
-                        existente.estado.etiqueta.toLowerCase(),
-                      ),
-                    ),
-            ),
-          ),
-          if (nueva == null &&
-              existente?.estado == EstadoFotoDron.rechazada &&
-              existente?.motivo != null) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            Text(
-              l10n.proveedorDronFotoRechazada(existente!.motivo!),
-              style: estilo.copyWith(color: paleta.error),
-            ),
-          ],
-          if (!aprobada) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                key: Key('dron-foto-quitar-$clave'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(
-                    ObjetivoTactilCampo.guantes,
-                    ObjetivoTactilCampo.guantes,
-                  ),
-                ),
-                onPressed: bloqueada ? null : alQuitar,
-                child: Text(l10n.proveedorAccesoQuitar),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Agrega una foto más del dron: un solo botón de 56 dp que abre la hoja
-/// con «Tomar una foto» y «Elegir de la galería».
-class _AgregarFoto extends StatelessWidget {
-  const _AgregarFoto({
-    required this.hayFotos,
-    required this.cargando,
-    required this.bloqueada,
-    required this.alElegir,
-  });
-
-  final bool hayFotos;
-  final bool cargando;
-  final bool bloqueada;
-  final void Function(OrigenFoto) alElegir;
-
-  Future<void> _abrirHoja(BuildContext context) async {
-    final eleccion = await mostrarHojaOrigenFotoCampo(
-      context,
-      prefijoClave: 'dron-foto',
-    );
-    switch (eleccion) {
-      case EleccionHojaFoto.camara:
-        alElegir(OrigenFoto.camara);
-      case EleccionHojaFoto.galeria:
-        alElegir(OrigenFoto.galeria);
-      case EleccionHojaFoto.quitar || null:
-        break;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final inactivo = cargando || bloqueada;
-    return Column(
-      key: const Key('dron-foto-agregar'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BotonSecundarioCampo(
-          key: const Key('dron-foto-elegir'),
-          icono: Icons.add_a_photo_outlined,
-          anchoCompleto: true,
-          enAcento: true,
-          onPressed: inactivo ? null : () => _abrirHoja(context),
-          texto: hayFotos
-              ? l10n.proveedorDronAgregarOtraFoto
-              : l10n.proveedorDronAgregarFoto,
-        ),
-        if (cargando)
-          const Padding(
-            padding: EdgeInsets.only(top: EspaciadoCampo.s),
-            child: LinearProgressIndicator(),
-          ),
       ],
     );
   }

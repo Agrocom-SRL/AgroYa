@@ -332,6 +332,11 @@ class DependenciasCliente {
       olvidar();
       expiracion.add(null);
     };
+    Future<Map<dynamic, dynamic>?> leerVerificacion() async {
+      final v = (await http.obtener('/api/verificacion'))['verificacion'];
+      return v is Map ? v : null;
+    }
+
     return DependenciasCliente(
       crearPuenteSocket: (bus) => armarPuenteSocket(api: api, bus: bus),
       solicitudes: SolicitudesRed(http, fuente),
@@ -391,13 +396,12 @@ class DependenciasCliente {
       moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosRed(http),
       // `mis-datos` ya dice qué sigue y qué falta subir; la verificación
-      // solo se lee con un servidor anterior (v1.0.3) que no lo informa.
+      // completa el motivo de lo rechazado (y los pasos, con un servidor
+      // anterior a v1.0.3 que no los informa).
       estadoCuenta: EstadoCuentaRed(
         () => http.obtener('/api/cuenta/mis-datos'),
-        leerPasos: () async {
-          final v = (await http.obtener('/api/verificacion'))['verificacion'];
-          return v is Map ? v : null;
-        },
+        leerPasos: leerVerificacion,
+        leerVerificacion: leerVerificacion,
       ),
       datosPersonales: DatosPersonalesRed(marketplace),
       notaAcceso: notaAcceso,

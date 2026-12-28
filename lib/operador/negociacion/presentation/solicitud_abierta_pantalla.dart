@@ -16,7 +16,6 @@ import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/solicitudes/presentation/solicitud_detalle_comun.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
-import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/hoja_cuenta_en_revision.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
@@ -676,17 +675,20 @@ class _Pie extends StatelessWidget {
   Future<bool> _puedeOfertar(BuildContext context) async {
     final repo = context.read<EstadoCuentaRepositorio?>();
     if (repo == null) return true;
-    final EstadoCuenta cuenta;
+    EstadoCuenta cuenta;
     try {
       cuenta = await repo.cargar();
     } on Object {
       return true;
     }
-    if (cuenta.puedeOfertar || !context.mounted) return cuenta.puedeOfertar;
+    if (cuenta.puedeOfertar) return true;
+    // Qué falta y qué se rechazó, para decirlo en la hoja.
+    if (repo is EstadoCuentaConDetalle) cuenta = await repo.completar(cuenta);
+    if (!context.mounted) return false;
     await mostrarHojaCuentaEnRevision(
       context,
-      detalle: AppLocalizations.of(context).cuentaEnRevisionOfertar,
-      alVerEstado: () => unawaited(EstadoCuentaPantalla.abrir(context)),
+      estado: cuenta,
+      paraOperador: true,
     );
     return false;
   }

@@ -5,15 +5,18 @@ import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/contenido_estado_cuenta.dart';
 import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/dron/presentation/abrir_dron.dart';
 import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 
 /// Lo que el operador aporta al estado de la cuenta (ADR 0060, fase 2): cada
-/// foto de identidad abre la verificación compartida con el cliente (fase 3); sin dron, el formulario del dron; con el dron
-/// sin fotos, «Mis drones», donde se abre el dron para agregarlas. Tras un
+/// foto de identidad abre la verificación compartida con el cliente (fase 3); sin
+/// dron, el formulario del dron. Cada dron abre su ficha con sus fotos; «Mis
+/// drones» si el servidor pide fotos y no se pudo leer cuál. Tras un
 /// rechazo, se reenvía a revisión con `POST /api/proveedores/mi/reenviar`.
 final contenidoEstadoCuentaOperador = ContenidoEstadoCuenta(
   abrirRequisito: _abrir,
+  abrirDron: abrirDron,
   reenviarARevision: (context) =>
       context.read<CuentaProveedorRepositorio>().reenviarARevision(),
 );

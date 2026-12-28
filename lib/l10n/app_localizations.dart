@@ -3651,12 +3651,6 @@ abstract class AppLocalizations {
   /// **'Tu cuenta no fue aprobada. Revisa tu verificación de identidad para poder publicar solicitudes.'**
   String get inicioCuentaRechazada;
 
-  /// No description provided for @inicioCuentaIrAPerfil.
-  ///
-  /// In es, this message translates to:
-  /// **'Ir a mi perfil'**
-  String get inicioCuentaIrAPerfil;
-
   /// No description provided for @cuentaEsperaTitulo.
   ///
   /// In es, this message translates to:
@@ -3681,11 +3675,95 @@ abstract class AppLocalizations {
   /// **'Motivo: {motivo}'**
   String cuentaEsperaMotivo(String motivo);
 
-  /// No description provided for @cuentaDocumentosFaltan.
+  /// No description provided for @cuentaAvisoVerificar.
   ///
   /// In es, this message translates to:
-  /// **'Te falta subir: {documentos}.'**
-  String cuentaDocumentosFaltan(String documentos);
+  /// **'Verificar identidad'**
+  String get cuentaAvisoVerificar;
+
+  /// No description provided for @cuentaAvisoFaltaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta completar tu cuenta'**
+  String get cuentaAvisoFaltaTitulo;
+
+  /// No description provided for @cuentaAvisoDronRechazadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay un dron por corregir'**
+  String get cuentaAvisoDronRechazadoTitulo;
+
+  /// No description provided for @cuentaAvisoDocumentosEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus documentos están en revisión'**
+  String get cuentaAvisoDocumentosEnRevision;
+
+  /// No description provided for @cuentaAvisoFaltaEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta enviar: {documentos}.'**
+  String cuentaAvisoFaltaEnviar(String documentos);
+
+  /// No description provided for @cuentaAvisoRechazado.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado: {documento}.'**
+  String cuentaAvisoRechazado(String documento);
+
+  /// No description provided for @cuentaAvisoRechazadoMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado: {documento}. Motivo: {motivo}'**
+  String cuentaAvisoRechazadoMotivo(String documento, String motivo);
+
+  /// No description provided for @cuentaAvisoEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión: {documentos}.'**
+  String cuentaAvisoEnRevision(String documentos);
+
+  /// No description provided for @cuentaAvisoFaltaDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta registrar tu dron.'**
+  String get cuentaAvisoFaltaDron;
+
+  /// No description provided for @cuentaAvisoQueSigueCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando envíes todos tus documentos, tu cuenta entrará en revisión. Al aprobarla podrás publicar solicitudes.'**
+  String get cuentaAvisoQueSigueCliente;
+
+  /// No description provided for @cuentaAvisoQueSigueOperador.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando envíes todo, tu cuenta entrará en revisión. Al aprobarla podrás ofertar.'**
+  String get cuentaAvisoQueSigueOperador;
+
+  /// No description provided for @cuentaAvisoTodoEnviadoCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás publicar solicitudes.'**
+  String get cuentaAvisoTodoEnviadoCliente;
+
+  /// No description provided for @cuentaAvisoTodoEnviadoOperador.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya enviaste todo. La oficina está revisando tu cuenta y, cuando la apruebe, podrás ofertar.'**
+  String get cuentaAvisoTodoEnviadoOperador;
+
+  /// No description provided for @cuentaAvisoFotosDronTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta subir fotos de tu dron'**
+  String get cuentaAvisoFotosDronTitulo;
+
+  /// No description provided for @cuentaAvisoFotosDronDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes seguir trabajando sin ellas, pero ayudan a que te elijan.'**
+  String get cuentaAvisoFotosDronDetalle;
 
   /// No description provided for @cuentaDocumentosSelfie.
   ///
@@ -3710,18 +3788,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'tu documento de identidad'**
   String get cuentaDocumentosIdentidad;
-
-  /// No description provided for @cuentaDocumentosSubir.
-  ///
-  /// In es, this message translates to:
-  /// **'Subir documentos'**
-  String get cuentaDocumentosSubir;
-
-  /// No description provided for @cuentaEsperaPublicarMotivo.
-  ///
-  /// In es, this message translates to:
-  /// **'No puedes publicar mientras tu cuenta esté en espera. Sube tus documentos para seguir.'**
-  String get cuentaEsperaPublicarMotivo;
 
   /// No description provided for @inicioCuentaSuspendida.
   ///
@@ -5147,7 +5213,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorAccesoFotosDronApoyo.
   ///
   /// In es, this message translates to:
-  /// **'Sube al menos una foto de tu dron, la que quieras.'**
+  /// **'Sube las fotos que quieras. También puedes hacerlo después.'**
   String get proveedorAccesoFotosDronApoyo;
 
   /// No description provided for @proveedorAccesoTelefono.
@@ -5192,12 +5258,6 @@ abstract class AppLocalizations {
   /// **'Crear cuenta'**
   String get proveedorAccesoCrearCuenta;
 
-  /// No description provided for @proveedorAccesoFaltaUnaFoto.
-  ///
-  /// In es, this message translates to:
-  /// **'Sube al menos una foto de tu dron.'**
-  String get proveedorAccesoFaltaUnaFoto;
-
   /// No description provided for @proveedorAccesoPaso.
   ///
   /// In es, this message translates to:
@@ -5210,41 +5270,11 @@ abstract class AppLocalizations {
   /// **'PASO {paso} DE {total}'**
   String proveedorAccesoPaso2(int paso, int total);
 
-  /// No description provided for @proveedorAccesoAdministradorLasRevisaAntes.
-  ///
-  /// In es, this message translates to:
-  /// **'Un administrador las revisa antes de aprobar tu dron. Cada foto se comprime sola a menos de 300 KB.'**
-  String get proveedorAccesoAdministradorLasRevisaAntes;
-
-  /// No description provided for @proveedorAccesoLista.
-  ///
-  /// In es, this message translates to:
-  /// **'Lista'**
-  String get proveedorAccesoLista;
-
-  /// No description provided for @proveedorAccesoFalta.
-  ///
-  /// In es, this message translates to:
-  /// **'Falta'**
-  String get proveedorAccesoFalta;
-
   /// No description provided for @proveedorAccesoTomarOtra.
   ///
   /// In es, this message translates to:
   /// **'Tomar otra'**
   String get proveedorAccesoTomarOtra;
-
-  /// No description provided for @proveedorAccesoCamara.
-  ///
-  /// In es, this message translates to:
-  /// **'Cámara'**
-  String get proveedorAccesoCamara;
-
-  /// No description provided for @proveedorAccesoGaleria.
-  ///
-  /// In es, this message translates to:
-  /// **'Galería'**
-  String get proveedorAccesoGaleria;
 
   /// No description provided for @proveedorAccesoQuitar.
   ///
@@ -6488,12 +6518,6 @@ abstract class AppLocalizations {
   /// **'{cantidad, plural, =1{1 trabajo en marcha} other{{cantidad} trabajos en marcha}}'**
   String contratoServiciosEnEjecucion(int cantidad);
 
-  /// No description provided for @proveedorAccesoPudimosAchicarEsaFoto.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos reducir el tamaño de esa foto. Prueba con otra o tómala de nuevo.'**
-  String get proveedorAccesoPudimosAchicarEsaFoto;
-
   /// No description provided for @proveedorAccesoSinConexionQueEscribiste.
   ///
   /// In es, this message translates to:
@@ -6637,6 +6661,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo cuando tengas señal.'**
   String get proveedorNegociacionHayConexionQueEscribiste;
+
+  /// No description provided for @proveedorDronFotosEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} en revisión'**
+  String proveedorDronFotosEnRevision(int n);
+
+  /// No description provided for @proveedorDronFotosAprobadas.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 aprobada} other{{n} aprobadas}}'**
+  String proveedorDronFotosAprobadas(int n);
+
+  /// No description provided for @proveedorDronFotosRechazadas.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 rechazada} other{{n} rechazadas}}'**
+  String proveedorDronFotosRechazadas(int n);
 
   /// No description provided for @proveedorDronFotos.
   ///
@@ -6994,7 +7036,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaFaltanFotosDronDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Faltan. Tócalo para agregar las fotos.'**
+  /// **'Faltan. No te impide trabajar. Tócalo para subirlas.'**
   String get cuentaFaltanFotosDronDetalle;
 
   /// No description provided for @cuentaReenviar.
@@ -11204,20 +11246,104 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronFotosAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Sube al menos una foto de tu dron, la que quieras. Un administrador las revisa antes de aprobarlo.'**
+  /// **'Sube las fotos que quieras de tu dron. No son obligatorias para trabajar, pero ayudan a que te elijan.'**
   String get proveedorDronFotosAyuda;
+
+  /// No description provided for @proveedorDronFotosTrasRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero registra tu dron. Después podrás subir sus fotos.'**
+  String get proveedorDronFotosTrasRegistrar;
+
+  /// No description provided for @proveedorDronVerFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos del dron'**
+  String get proveedorDronVerFotos;
+
+  /// No description provided for @proveedorDronFotoInstrucciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Una foto de tu dron con buena luz, donde se vea completo.'**
+  String get proveedorDronFotoInstrucciones;
+
+  /// No description provided for @proveedorDronFotoCambiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar la foto'**
+  String get proveedorDronFotoCambiar;
+
+  /// No description provided for @proveedorDronFotoTomar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar la foto'**
+  String get proveedorDronFotoTomar;
+
+  /// No description provided for @proveedorDronFotoQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la foto'**
+  String get proveedorDronFotoQuitar;
+
+  /// No description provided for @proveedorDronFotoQuitarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar esta foto?'**
+  String get proveedorDronFotoQuitarTitulo;
+
+  /// No description provided for @proveedorDronFotoQuitarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra de tu dron. Puedes subir otra cuando quieras.'**
+  String get proveedorDronFotoQuitarDetalle;
+
+  /// No description provided for @proveedorDronFotoQuitarCancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get proveedorDronFotoQuitarCancelar;
+
+  /// No description provided for @proveedorDronFotoQuitando.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitando la foto…'**
+  String get proveedorDronFotoQuitando;
+
+  /// No description provided for @proveedorDronFotoAprobadaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta foto está aprobada y ya no se cambia. Puedes agregar otras.'**
+  String get proveedorDronFotoAprobadaNota;
+
+  /// No description provided for @proveedorDronFotoErrorSubir.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos subir la foto. Vuelve a intentarlo.'**
+  String get proveedorDronFotoErrorSubir;
+
+  /// No description provided for @proveedorDronFotoErrorQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos quitar la foto. Vuelve a intentarlo.'**
+  String get proveedorDronFotoErrorQuitar;
+
+  /// No description provided for @proveedorDronFotosErrorCarga.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las fotos de tu dron'**
+  String get proveedorDronFotosErrorCarga;
+
+  /// No description provided for @proveedorDronFotosSoloTitular.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo el titular de la cuenta puede ver y subir las fotos de este dron. Pídele que las suba desde su app.'**
+  String get proveedorDronFotosSoloTitular;
 
   /// No description provided for @proveedorDronFotoNumero.
   ///
   /// In es, this message translates to:
   /// **'Foto {numero}'**
   String proveedorDronFotoNumero(int numero);
-
-  /// No description provided for @proveedorDronFotoNumeroDelDron.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto {numero} del dron'**
-  String proveedorDronFotoNumeroDelDron(int numero);
 
   /// No description provided for @proveedorDronAgregarFoto.
   ///
@@ -11231,11 +11357,11 @@ abstract class AppLocalizations {
   /// **'Agregar otra foto'**
   String get proveedorDronAgregarOtraFoto;
 
-  /// No description provided for @proveedorDronEnviarRevision.
+  /// No description provided for @proveedorDronRegistrar.
   ///
   /// In es, this message translates to:
-  /// **'Enviar a revisión'**
-  String get proveedorDronEnviarRevision;
+  /// **'Registrar dron'**
+  String get proveedorDronRegistrar;
 
   /// No description provided for @proveedorDronGuardarCambios.
   ///
@@ -11267,12 +11393,6 @@ abstract class AppLocalizations {
   /// **'No pudimos guardar tu dron. Vuelve a intentarlo.'**
   String get proveedorDronNoPudimosGuardar;
 
-  /// No description provided for @proveedorDronFaltaUnaFoto.
-  ///
-  /// In es, this message translates to:
-  /// **'Sube al menos una foto de tu dron.'**
-  String get proveedorDronFaltaUnaFoto;
-
   /// No description provided for @proveedorDronRegistradoTitulo.
   ///
   /// In es, this message translates to:
@@ -11282,7 +11402,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronRegistradoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Un administrador revisa tu dron y sus fotos. Cuando lo apruebe, podrás recibir ofertas con él.'**
+  /// **'Un administrador lo revisa. Mientras tanto, puedes subir sus fotos.'**
   String get proveedorDronRegistradoDetalle;
 
   /// No description provided for @proveedorDronGuardadoTitulo.
@@ -13024,11 +13144,11 @@ abstract class AppLocalizations {
   /// **'Guardar dron'**
   String get registroOperadorGuardarDron;
 
-  /// No description provided for @registroOperadorGuardarFotos.
+  /// No description provided for @registroOperadorTerminar.
   ///
   /// In es, this message translates to:
-  /// **'Guardar fotos'**
-  String get registroOperadorGuardarFotos;
+  /// **'Terminar'**
+  String get registroOperadorTerminar;
 
   /// No description provided for @avisosCategoriaNuevasSolicitudes.
   ///
@@ -14421,6 +14541,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Podrás publicar solicitudes cuando la oficina apruebe tu cuenta. Mientras tanto puedes ver tus propiedades y preparar lo que necesites.'**
   String get cuentaEnRevisionPublicar;
+
+  /// No description provided for @estadoCuentaRechazadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado: {motivo}. Tócalo para enviarlo de nuevo.'**
+  String estadoCuentaRechazadoDetalle(String motivo);
+
+  /// No description provided for @estadoCuentaRechazadoSinMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado. Tócalo para enviarlo de nuevo.'**
+  String get estadoCuentaRechazadoSinMotivo;
+
+  /// No description provided for @estadoCuentaTusDrones.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus drones'**
+  String get estadoCuentaTusDrones;
+
+  /// No description provided for @estadoCuentaDronSinFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta subir sus fotos'**
+  String get estadoCuentaDronSinFotos;
 
   /// No description provided for @estadoCuentaVer.
   ///

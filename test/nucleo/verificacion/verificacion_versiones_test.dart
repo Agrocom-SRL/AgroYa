@@ -275,11 +275,11 @@ void main() {
         );
         expect(find.text('Pendiente de verificación'), findsOne);
         expect(find.textContaining('sigue siendo válido'), findsOne);
-        // Aprobado con `puede_subir`: se puede tomar un reemplazo, solo con
-        // la cámara (no hay botón para elegir un archivo).
+        // El documento anterior solo se muestra: aunque diga `puede_subir`,
+        // el servidor rechaza `tipo=documento_identidad` (ADR 0063).
         expect(
           find.byKey(const Key('verificacion-documento_identidad-accion')),
-          findsOne,
+          findsNothing,
         );
         expect(
           find.byKey(const Key('verificacion-documento_identidad-archivo')),

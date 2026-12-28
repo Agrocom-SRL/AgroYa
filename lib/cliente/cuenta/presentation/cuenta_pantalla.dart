@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
-import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
@@ -194,22 +192,9 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                           ),
                         ],
                       ),
-                      if (context.read<EstadoCuentaRepositorio?>() != null) ...[
+                      if (GrupoEstadoCuentaPerfil.disponible(context)) ...[
                         const SizedBox(height: EspaciadoCampo.xl),
-                        // El estado de la cuenta es la página común de las
-                        // dos apps (ADR 0060, fase 2).
-                        GrupoFilasCampo(
-                          filas: [
-                            FilaAjusteCampo(
-                              clave: const Key('estado-cuenta-abrir'),
-                              icono: Icons.verified_user_outlined,
-                              titulo: t.estadoCuentaVer,
-                              detalle: t.estadoCuentaVerDetalle,
-                              alToque: () =>
-                                  EstadoCuentaPantalla.abrir(context),
-                            ),
-                          ],
-                        ),
+                        const GrupoEstadoCuentaPerfil(),
                       ],
                       if (miCuenta.isNotEmpty) ...[
                         const SizedBox(height: EspaciadoCampo.xl),

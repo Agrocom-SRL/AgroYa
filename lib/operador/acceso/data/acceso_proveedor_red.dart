@@ -1,4 +1,3 @@
-import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/auth/acceso/data/acceso_red.dart';
 import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
@@ -59,36 +58,4 @@ class AccesoRedOperador
   @override
   SiguientePasoProveedor? siguientePaso(Map<String, dynamic> cuerpo) =>
       SiguientePasoProveedor.deCodigo(cuerpo['siguiente_paso']);
-}
-
-/// Alta de drones y de sus fotos (`POST /api/proveedores/drones` y
-/// `/{id}/fotos`).
-class RegistroDronesRed implements RegistroDronesRepositorio {
-  RegistroDronesRed(this._http);
-
-  final MarketplaceHttp _http;
-
-  @override
-  Future<int> registrarDron(DatosDron d) async {
-    final cuerpo = await _http.enviar(
-      '/api/proveedores/drones',
-      datos: {
-        'marca': d.marca.trim(),
-        'modelo': d.modelo.trim(),
-        'capacidad_tanque_l': d.capacidadTanqueL.toString(),
-      },
-    );
-    return (Map<String, dynamic>.from(cuerpo['dron'] as Map))['id'] as int;
-  }
-
-  @override
-  Future<void> subirFoto(int dronId, FotoDronLista foto) async {
-    await _http.subir(
-      '/api/proveedores/drones/$dronId/fotos',
-      campos: const {},
-      campoArchivo: 'archivo',
-      bytes: foto.bytes,
-      nombreArchivo: 'foto.jpg',
-    );
-  }
 }

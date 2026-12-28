@@ -9,7 +9,9 @@ import '../domain/estado_cuenta.dart';
 /// apps (ADR 0060, fase 2). Se lee al entrar y se vuelve a leer en cada
 /// `cuenta.actualizada` (en vivo), al volver a primer plano y al volver de
 /// completar un requisito. Una lectura fallida conserva lo último que se
-/// supo; si nunca se leyó, lo marca en [EstadoCuenta.lectura].
+/// supo; si nunca se leyó, lo marca en [EstadoCuenta.lectura]. Con un
+/// [EstadoCuentaConDetalle], tras el estado se lee su detalle (rechazos y
+/// drones).
 class EstadoCuentaCubit extends Cubit<EstadoCuenta> {
   EstadoCuentaCubit(
     this._repo, {
@@ -27,8 +29,18 @@ class EstadoCuentaCubit extends Cubit<EstadoCuenta> {
 
   Future<void> cargar() async {
     try {
-      final e = await _repo.cargar();
-      if (!isClosed) emit(e.conLectura(LecturaEstadoCuenta.leida));
+      final repo = _repo;
+      final leido = (await repo.cargar()).conLectura(LecturaEstadoCuenta.leida);
+      if (isClosed) return;
+      if (repo is! EstadoCuentaConDetalle) return emit(leido);
+      // Mientras llega el detalle nuevo vale el último que se supo.
+      final e = leido.conDetalle(
+        rechazos: state.rechazos,
+        drones: state.drones,
+      );
+      emit(e);
+      final completo = await repo.completar(e);
+      if (!isClosed) emit(completo);
     } on SinConexion {
       _fallo(LecturaEstadoCuenta.sinRed);
     } on Object {

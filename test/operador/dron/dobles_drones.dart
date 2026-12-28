@@ -16,6 +16,7 @@ Dron dronDePrueba(
   String marca = 'DJI',
   String modelo = 'Agras T40',
   List<FotoDelDron> fotos = const [],
+  bool fotosLeidas = true,
 }) => Dron(
   id: id,
   modelo: '$marca $modelo',
@@ -29,6 +30,7 @@ Dron dronDePrueba(
   aprobacion: aprobacion,
   motivoEstado: motivo,
   fotos: fotos,
+  fotosLeidas: fotosLeidas,
 );
 
 class DronesFalso implements DronesRepositorio {
@@ -41,6 +43,9 @@ class DronesFalso implements DronesRepositorio {
 
   /// Si está, la próxima operación lo lanza (y se limpia).
   Object? falla;
+
+  /// Si está, leer las fotos lo lanza siempre.
+  Object? fallaFotos;
 
   /// Con `true`, la lectura de la lista falla.
   bool fallaLectura = false;
@@ -91,20 +96,33 @@ class DronesFalso implements DronesRepositorio {
   }
 
   @override
-  Future<List<FotoDelDron>> fotos(String dronId) async =>
-      List.of(fotosPorDron[dronId] ?? const []);
+  Future<List<FotoDelDron>> fotos(String dronId) async {
+    final f = fallaFotos;
+    if (f != null) throw f;
+    return List.of(fotosPorDron[dronId] ?? const []);
+  }
 
   @override
   Future<FotoDelDron> subirFoto(String dronId, FotoDronLista foto) async {
     llamadas.add('subir:$dronId');
     _fallarSiToca();
-    return FotoDelDron(id: _siguiente++, estado: EstadoFotoDron.enRevision);
+    final nueva = FotoDelDron(
+      id: _siguiente++,
+      estado: EstadoFotoDron.enRevision,
+      urlMiniatura: '/miniatura',
+    );
+    fotosPorDron[dronId] = [...?fotosPorDron[dronId], nueva];
+    return nueva;
   }
 
   @override
   Future<void> borrarFoto(String dronId, int fotoId) async {
     llamadas.add('borrar:$dronId:$fotoId');
     _fallarSiToca();
+    fotosPorDron[dronId] = [
+      for (final f in fotosPorDron[dronId] ?? const <FotoDelDron>[])
+        if (f.id != fotoId) f,
+    ];
   }
 
   @override

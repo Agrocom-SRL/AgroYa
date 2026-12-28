@@ -10,7 +10,10 @@ import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart'
+    show resumenFotosDron;
 import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
+import 'package:agroya/operador/dron/presentation/abrir_dron.dart';
 import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_cubit.dart';
 
@@ -20,7 +23,8 @@ import 'package:agroya/operador/dron/presentation/drones_cubit.dart';
 /// foto por dron ([TarjetaDron]).
 ///
 /// El titular los gestiona: el «+» ámbar de la cabecera registra uno y cada
-/// dron `pendiente` o `rechazado` se abre para corregirlo. Con
+/// dron `pendiente` o `rechazado` se abre para corregirlo; de los demás se
+/// abren sus fotos. Con
 /// [soloLectura] (el operador de un proveedor, que ve los drones de su equipo)
 /// no hay «+» ni edición.
 class DronesPantalla extends StatelessWidget {
@@ -45,7 +49,7 @@ class DronesPantalla extends StatelessWidget {
                   icono: Icons.add_rounded,
                   etiqueta: l10n.proveedorDronAgregar,
                   lado: ObjetivoTactilCampo.guantes,
-                  onPressed: () => abrirFormularioDron(context),
+                  onPressed: () => _abrir(context),
                 ),
             ],
             cuerpo: DronesVista(soloLectura: soloLectura),
@@ -56,13 +60,17 @@ class DronesPantalla extends StatelessWidget {
   }
 }
 
-/// Abre el formulario de un dron (nuevo, o [dron] para corregirlo) y, al
-/// volver, relee la lista.
-Future<void> abrirFormularioDron(BuildContext context, {Dron? dron}) async {
+/// Abre el formulario de un dron nuevo o la ficha de [dron] y, al volver,
+/// relee la lista.
+Future<void> _abrir(BuildContext context, {Dron? dron}) async {
   final cubit = context.read<DronesCubit>();
-  await Navigator.of(context).push(
-    MaterialPageRoute<bool>(builder: (_) => DronFormularioPantalla(dron: dron)),
-  );
+  if (dron != null) {
+    await abrirDron(context, dron);
+  } else {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const DronFormularioPantalla()),
+    );
+  }
   if (!cubit.isClosed) cubit.iniciar();
 }
 
@@ -132,9 +140,7 @@ class DronesVista extends StatelessWidget {
                     etiquetaAccion: soloLectura
                         ? null
                         : l10n.proveedorDronAgregarPrimero,
-                    alAccion: soloLectura
-                        ? null
-                        : () => abrirFormularioDron(context),
+                    alAccion: soloLectura ? null : () => _abrir(context),
                   ),
                 DronesListos(:final drones) => Column(
                   key: const ValueKey('lista'),
@@ -143,9 +149,9 @@ class DronesVista extends StatelessWidget {
                     for (final d in drones) ...[
                       TarjetaDron(
                         dron: d,
-                        alCorregir: !soloLectura && _seCorrige(d)
-                            ? () => abrirFormularioDron(context, dron: d)
-                            : null,
+                        alAbrir: soloLectura
+                            ? null
+                            : () => _abrir(context, dron: d),
                       ),
                       const SizedBox(height: PaginaPerfilCampo.separacion),
                     ],
@@ -160,24 +166,18 @@ class DronesVista extends StatelessWidget {
   }
 }
 
-/// Solo un dron en revisión o rechazado se corrige: uno aprobado cambiaría lo
-/// que el administrador revisó.
-bool _seCorrige(Dron d) =>
-    d.aprobacion == EstadoAprobacion.pendiente ||
-    d.aprobacion == EstadoAprobacion.rechazado;
-
 /// Un dron como tarjeta con foto: arriba la foto de referencia del modelo
 /// ([ImagenesCampo.deDron], decorativa) con la pastilla de su estado; abajo
 /// el modelo, matrícula, propiedad y tanque, la aprobación si falta, el
 /// resumen de sus fotos en revisión y cuánta batería le queda de vida útil.
 class TarjetaDron extends StatelessWidget {
-  const TarjetaDron({required this.dron, this.alCorregir, super.key});
+  const TarjetaDron({required this.dron, this.alAbrir, super.key});
 
   final Dron dron;
 
-  /// Abre el formulario del dron; sin él (aprobado o solo lectura) la
-  /// tarjeta no se toca.
-  final VoidCallback? alCorregir;
+  /// Abre la ficha del dron: el formulario si se corrige o, si no, sus fotos
+  /// (también con el dron aprobado, ADR 0063). Sin él, solo lectura.
+  final VoidCallback? alAbrir;
 
   /// Alto de la foto.
   static const double altoFoto = 132;
@@ -373,19 +373,28 @@ class TarjetaDron extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (alCorregir != null) ...[
+                if (alAbrir != null) ...[
                   const SizedBox(height: EspaciadoCampo.l),
-                  BotonSecundarioCampo(
-                    key: Key('dron-corregir-${dron.id}'),
-                    icono: dron.aprobacion == EstadoAprobacion.rechazado
-                        ? Icons.edit_note_rounded
-                        : Icons.edit_outlined,
-                    texto: dron.aprobacion == EstadoAprobacion.rechazado
-                        ? l10n.proveedorDronCorregirReenviar
-                        : l10n.proveedorDronEditar,
-                    anchoCompleto: true,
-                    onPressed: alCorregir,
-                  ),
+                  if (dronSeCorrige(dron))
+                    BotonSecundarioCampo(
+                      key: Key('dron-corregir-${dron.id}'),
+                      icono: dron.aprobacion == EstadoAprobacion.rechazado
+                          ? Icons.edit_note_rounded
+                          : Icons.edit_outlined,
+                      texto: dron.aprobacion == EstadoAprobacion.rechazado
+                          ? l10n.proveedorDronCorregirReenviar
+                          : l10n.proveedorDronEditar,
+                      anchoCompleto: true,
+                      onPressed: alAbrir,
+                    )
+                  else
+                    BotonSecundarioCampo(
+                      key: Key('dron-fotos-${dron.id}'),
+                      icono: Icons.photo_library_outlined,
+                      texto: l10n.proveedorDronVerFotos,
+                      anchoCompleto: true,
+                      onPressed: alAbrir,
+                    ),
                 ],
               ],
             ),
@@ -407,34 +416,19 @@ class _ResumenFotos extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final estilo = EscalaPaginaCampo.secundario(context);
-    final partes = <String>[];
-    for (final e in EstadoFotoDron.values) {
-      final n = fotos.where((f) => f.estado == e).length;
-      if (n > 0) {
-        partes.add(
-          '$n ${e.etiqueta.toLowerCase()}'
-          '${e == EstadoFotoDron.aprobada && n > 1
-              ? 's'
-              : e == EstadoFotoDron.rechazada && n > 1
-              ? 's'
-              : ''}',
-        );
-      }
-    }
-    final rechazadas = [
-      for (final (i, f) in fotos.indexed)
-        if (f.estado == EstadoFotoDron.rechazada && f.motivo != null)
-          '${l10n.proveedorDronFotoNumero(i + 1)}: ${f.motivo}',
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.proveedorDronFotos(partes.join(' · ')), style: estilo),
-        for (final r in rechazadas)
-          Padding(
-            padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
-            child: Text(r, style: estilo),
-          ),
+        Text(resumenFotosDron(l10n, fotos), style: estilo),
+        for (final (i, f) in fotos.indexed)
+          if (f.estado == EstadoFotoDron.rechazada && f.motivo != null)
+            Padding(
+              padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+              child: Text(
+                '${l10n.proveedorDronFotoNumero(i + 1)}: ${f.motivo}',
+                style: estilo,
+              ),
+            ),
       ],
     );
   }

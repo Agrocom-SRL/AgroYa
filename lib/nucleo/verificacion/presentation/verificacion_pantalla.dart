@@ -381,6 +381,7 @@ class _TarjetaFoto extends StatelessWidget {
     // aprobación admite un reemplazo pendiente de verificación (ADR 0043).
     final requisito = verificacion.requisito(tipo);
     final puedeCapturar =
+        tipo.seEnvia &&
         verificacion.admiteFotos &&
         estado.subiendo == null &&
         etapa != EtapaFoto.subiendo &&

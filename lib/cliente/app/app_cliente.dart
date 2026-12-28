@@ -237,8 +237,8 @@ class _ShellClienteState extends State<ShellCliente> {
         !servidor.puedePublicar) {
       await mostrarHojaCuentaEnRevision(
         context,
-        detalle: AppLocalizations.of(context).cuentaEnRevisionPublicar,
-        alVerEstado: () => unawaited(EstadoCuentaPantalla.abrir(context)),
+        estado: servidor,
+        paraOperador: false,
       );
       return;
     }

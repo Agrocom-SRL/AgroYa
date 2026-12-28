@@ -1,17 +1,12 @@
-import 'dart:typed_data';
-
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/presentation/lienzo_acceso.dart';
-import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agroya/nucleo/permisos/permiso_app.dart';
-import 'package:agroya/nucleo/permisos/presentation/asegurar_permiso.dart';
 import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/capa_enviando_campo.dart';
@@ -22,6 +17,8 @@ import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/alta_dron_cubit.dart';
+import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
+import 'package:agroya/operador/dron/presentation/fotos_dron_pantalla.dart';
 
 /// Los pasos propios del operador tras crear su cuenta en el registro común
 /// (ADR 0060, fase 1c, `ContenidoRegistro.pasosTrasCrearCuenta`): su dron y
@@ -45,8 +42,7 @@ class AltaDronPasos extends StatefulWidget {
 class _AltaDronPasosState extends State<AltaDronPasos> {
   late final AltaDronCubit _cubit = AltaDronCubit(
     l10n: AppLocalizations.of(context),
-    drones: context.read<RegistroDronesRepositorio>(),
-    selector: context.read<SelectorImagen>(),
+    drones: context.read<DronesRepositorio>(),
   );
   final _clave = GlobalKey<FormState>();
   final _lista = ScrollController();
@@ -96,7 +92,7 @@ class _AltaDronPasosState extends State<AltaDronPasos> {
         ),
       );
     } else {
-      _cubit.guardarFotos();
+      _cubit.terminar();
     }
   }
 
@@ -191,7 +187,6 @@ class _AltaDronPasosState extends State<AltaDronPasos> {
         if (_lista.hasClients) _lista.jumpTo(0);
       });
     }
-    final faltanFotos = enFotos && !estado.fotosListas;
     return PantallaEnviandoCampo(
       key: const Key('registro-operador-enviando'),
       enviando: estado.enviando,
@@ -260,34 +255,36 @@ class _AltaDronPasosState extends State<AltaDronPasos> {
                               ),
                             ),
                     ),
-                    if (enFotos) _PasoFotos(estado: estado) else _pasoDron(),
+                    // El dron ya existe: cada foto se sube en su página
+                    // (ADR 0063).
+                    if (enFotos)
+                      ProveedorFotosDron(
+                        dronId: estado.dronId!,
+                        child: const SeccionFotosDron(),
+                      )
+                    else
+                      _pasoDron(),
                   ],
                 ),
               ),
               BarraAccionesCampo(
                 margenHorizontal: margen,
-                secundaria: BotonSecundarioCampo(
-                  key: const Key('registro-operador-despues'),
-                  texto: l10n.registroOperadorAgregarDespues,
-                  onPressed: estado.enviando ? null : _cubit.omitir,
-                ),
-                nota: faltanFotos
-                    ? Text(
-                        l10n.proveedorAccesoFaltaUnaFoto,
-                        style: texto.bodyMedium?.copyWith(
-                          color: paleta.textoSecundario,
-                        ),
-                      )
-                    : null,
+                secundaria: enFotos
+                    ? null
+                    : BotonSecundarioCampo(
+                        key: const Key('registro-operador-despues'),
+                        texto: l10n.registroOperadorAgregarDespues,
+                        onPressed: estado.enviando ? null : _cubit.terminar,
+                      ),
                 principal: BotonPrincipalMarketplace(
                   key: const Key('registro-operador-continuar'),
                   texto: enFotos
-                      ? l10n.registroOperadorGuardarFotos
+                      ? l10n.registroOperadorTerminar
                       : l10n.registroOperadorGuardarDron,
                   alto: ObjetivoTactilCampo.guantes,
                   enviando: estado.enviando,
                   textoEnviando: l10n.envioCreandoCuenta,
-                  onPressed: faltanFotos ? null : () => _siguiente(estado),
+                  onPressed: () => _siguiente(estado),
                 ),
               ),
             ],
@@ -362,186 +359,6 @@ class _EncabezadoAltaDron extends StatelessWidget {
               soloBarras: ampliado,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PasoFotos extends StatelessWidget {
-  const _PasoFotos({required this.estado});
-
-  final AltaDronEstado estado;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    final cubit = context.read<AltaDronCubit>();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.proveedorAccesoAdministradorLasRevisaAntes,
-          style: texto.bodyLarge,
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
-        if (estado.fotoError != null) ...[
-          AvisoMarketplace(mensaje: estado.fotoError!, tono: TonoAviso.error),
-          const SizedBox(height: EspaciadoCampo.m),
-        ],
-        for (final (i, e) in estado.fotos.entries.indexed) ...[
-          _FotoElegida(
-            key: Key('registro-foto-${e.key}'),
-            numero: i + 1,
-            bytes: e.value,
-            alQuitar: () => cubit.quitarFoto(e.key),
-          ),
-          const SizedBox(height: EspaciadoCampo.m),
-        ],
-        _AgregarFoto(
-          hayFotos: estado.fotos.isNotEmpty,
-          cargando: estado.fotoCargando,
-          alCamara: () async {
-            if (await asegurarPermiso(context, PermisoApp.camara)) {
-              cubit.elegirFoto(deGaleria: false);
-            }
-          },
-          alGaleria: () => cubit.elegirFoto(deGaleria: true),
-        ),
-      ],
-    );
-  }
-}
-
-/// Una foto elegida, lista para enviar, con «Quitar».
-class _FotoElegida extends StatelessWidget {
-  const _FotoElegida({
-    required this.numero,
-    required this.bytes,
-    required this.alQuitar,
-    super.key,
-  });
-
-  final int numero;
-  final Uint8List bytes;
-  final VoidCallback alQuitar;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    return SuperficieMarketplace(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.proveedorDronFotoNumero(numero),
-                  style: texto.titleMedium,
-                ),
-              ),
-              ChipEstadoMarketplace(
-                etiqueta: l10n.proveedorAccesoLista,
-                tono: TonoEstado.exito,
-                icono: Icons.check_circle_rounded,
-              ),
-            ],
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(RadioCampo.chip),
-            child: Image.memory(
-              bytes,
-              height: 120,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              semanticLabel: l10n.proveedorDronFotoNumeroDelDron(numero),
-            ),
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          TextButton(
-            style: TextButton.styleFrom(
-              minimumSize: const Size(
-                ObjetivoTactilCampo.guantes,
-                ObjetivoTactilCampo.guantes,
-              ),
-            ),
-            onPressed: alQuitar,
-            child: Text(l10n.proveedorAccesoQuitar),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Agrega una foto más del dron, de la cámara o de la galería.
-class _AgregarFoto extends StatelessWidget {
-  const _AgregarFoto({
-    required this.hayFotos,
-    required this.cargando,
-    required this.alCamara,
-    required this.alGaleria,
-  });
-
-  final bool hayFotos;
-  final bool cargando;
-  final VoidCallback alCamara;
-  final VoidCallback alGaleria;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    return SuperficieMarketplace(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  hayFotos
-                      ? l10n.proveedorDronAgregarOtraFoto
-                      : l10n.proveedorDronAgregarFoto,
-                  style: texto.titleMedium,
-                ),
-              ),
-              if (!hayFotos)
-                ChipEstadoMarketplace(
-                  etiqueta: l10n.proveedorAccesoFalta,
-                  tono: TonoEstado.alerta,
-                  icono: Icons.add_a_photo_outlined,
-                ),
-            ],
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          Wrap(
-            spacing: EspaciadoCampo.s,
-            runSpacing: EspaciadoCampo.s,
-            children: [
-              BotonSecundarioCampo(
-                key: const Key('registro-foto-camara'),
-                icono: Icons.photo_camera_outlined,
-                onPressed: cargando ? null : alCamara,
-                texto: l10n.proveedorAccesoCamara,
-              ),
-              BotonSecundarioCampo(
-                key: const Key('registro-foto-galeria'),
-                icono: Icons.photo_library_outlined,
-                onPressed: cargando ? null : alGaleria,
-                texto: l10n.proveedorAccesoGaleria,
-              ),
-            ],
-          ),
-          if (cargando)
-            const Padding(
-              padding: EdgeInsets.only(top: EspaciadoCampo.s),
-              child: LinearProgressIndicator(),
-            ),
         ],
       ),
     );

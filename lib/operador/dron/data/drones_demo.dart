@@ -16,6 +16,7 @@ class DronesDemo implements DronesRepositorio {
 
   final List<Dron> _drones;
   final _fotos = <String, List<FotoDelDron>>{};
+  final _bytes = <int, Uint8List>{};
   final _cambios = StreamController<List<Dron>>.broadcast();
   var _siguiente = 100;
 
@@ -81,19 +82,26 @@ class DronesDemo implements DronesRepositorio {
 
   @override
   Future<FotoDelDron> subirFoto(String dronId, FotoDronLista foto) async {
+    final id = _siguiente++;
     final nueva = FotoDelDron(
-      id: _siguiente++,
+      id: id,
       estado: EstadoFotoDron.enRevision,
+      urlMiniatura: 'demo/$id',
     );
+    _bytes[id] = foto.bytes;
     (_fotos[dronId] ??= []).add(nueva);
+    _publicar();
     return nueva;
   }
 
   @override
   Future<void> borrarFoto(String dronId, int fotoId) async {
     _fotos[dronId]?.removeWhere((f) => f.id == fotoId);
+    _bytes.remove(fotoId);
+    _publicar();
   }
 
   @override
-  Future<Uint8List> descargarFoto(FotoDelDron foto) async => Uint8List(0);
+  Future<Uint8List> descargarFoto(FotoDelDron foto) async =>
+      _bytes[foto.id] ?? Uint8List(0);
 }

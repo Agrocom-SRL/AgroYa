@@ -9,7 +9,7 @@ import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dar
 import 'package:agroya/nucleo/documentos/presentation/documentos_campo.dart'
     show ladoTactilDocumentos;
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
-    show EstadoAprobacion;
+    show Dron, EstadoAprobacion, EstadoFotoDron, FotoDelDron;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -95,10 +95,12 @@ class _Cargando extends StatelessWidget {
 ///   (registro, documentos, revisión) con el paso en curso.
 /// - El motivo de un rechazo o una suspensión y el de la espera, si los hay.
 /// - «Qué falta»: una fila tocable por cada requisito (cada documento por
-///   subir, el dron o sus fotos) que lleva a donde se completa (lo decide la
+///   subir, con el motivo si se rechazó, o registrar un dron) que lleva a donde se completa (lo decide la
 ///   app con su [ContenidoEstadoCuenta]); los documentos ya enviados figuran
 ///   como «en revisión» y no se tocan. Si no falta nada y la cuenta no está
 ///   aprobada, lo dice claro: la oficina la está revisando.
+/// - «Tus drones» (solo el operador): cada dron con su estado y sus fotos.
+///   Sin fotos es un aviso, no un requisito (ADR 0063).
 /// - Al pie, solo tras un rechazo y si la app lo admite, «Volver a enviar a
 ///   revisión».
 ///
@@ -208,6 +210,11 @@ class _EstadoCuentaPantallaState extends State<EstadoCuentaPantalla> {
       await cubit.cargar();
     }
 
+    final abrirDron = contenido?.abrirDron;
+    final drones = cuenta.drones ?? const <Dron>[];
+    // Sin los drones a la mano, el paso del servidor igual se dice.
+    final pasoDron = cuenta.drones == null ? cuenta.siguientePaso : null;
+
     return PaginaPerfilCampo(
       titulo: l10n.cuentaEstadoTitulo,
       conVolver: widget.conVolver,
@@ -264,24 +271,31 @@ class _EstadoCuentaPantallaState extends State<EstadoCuentaPantalla> {
                     detalle: switch (requisito) {
                       RequisitoCuenta.registrarDron =>
                         l10n.cuentaFaltaDronDetalle,
-                      RequisitoCuenta.subirFotosDron =>
-                        l10n.cuentaFaltanFotosDronDetalle,
+                      _ when cuenta.rechazos[requisito] != null =>
+                        l10n.estadoCuentaRechazadoDetalle(
+                          cuenta.rechazos[requisito]!,
+                        ),
+                      _ when cuenta.rechazos.containsKey(requisito) =>
+                        l10n.estadoCuentaRechazadoSinMotivo,
                       _ => l10n.cuentaFaltaDocumentoDetalle,
                     },
                     alToque: contenido == null ? null : () => abrir(requisito),
                   ),
-                if (!cuenta.aprobada)
-                  for (final documento in cuenta.enviadosEnRevision)
-                    FilaAjusteCampo(
-                      clave: Key('cuenta-enviado-$documento'),
-                      icono: iconoRequisitoCuenta(documento),
-                      titulo: etiquetaRequisitoCuenta(l10n, documento),
-                      detalle: l10n.estadoCuentaEnviadoDetalle,
-                      trailing: Icon(
-                        Icons.hourglass_top_rounded,
-                        color: context.paleta.textoSecundario,
-                      ),
+                for (final documento in [
+                  ...cuenta.enviadosEnRevision,
+                  if (pasoDron == RequisitoCuenta.esperarRevisionDron)
+                    pasoDron!,
+                ])
+                  FilaAjusteCampo(
+                    clave: Key('cuenta-enviado-$documento'),
+                    icono: iconoRequisitoCuenta(documento),
+                    titulo: etiquetaRequisitoCuenta(l10n, documento),
+                    detalle: l10n.estadoCuentaEnviadoDetalle,
+                    trailing: Icon(
+                      Icons.hourglass_top_rounded,
+                      color: context.paleta.textoSecundario,
                     ),
+                  ),
                 if (cuenta.requisitos.isEmpty)
                   FilaAjusteCampo(
                     clave: const Key('cuenta-nada-falta'),
@@ -298,10 +312,63 @@ class _EstadoCuentaPantallaState extends State<EstadoCuentaPantalla> {
                   ),
               ],
             ),
+            if (drones.isNotEmpty ||
+                pasoDron == RequisitoCuenta.subirFotosDron) ...[
+              const SizedBox(height: PaginaPerfilCampo.separacion),
+              GrupoFilasCampo(
+                key: const Key('cuenta-drones'),
+                titulo: l10n.estadoCuentaTusDrones,
+                filas: [
+                  for (final dron in drones)
+                    FilaAjusteCampo(
+                      clave: Key('cuenta-dron-${dron.id}'),
+                      accionRequerida:
+                          dron.aprobacion == EstadoAprobacion.rechazado,
+                      icono: Icons.flight_rounded,
+                      titulo: dron.modelo,
+                      detalle: _detalleDron(
+                        l10n,
+                        dron,
+                        sinFotos: cuenta.dronesSinFotos.contains(dron),
+                      ),
+                      alToque: abrirDron == null
+                          ? null
+                          : () async {
+                              await abrirDron(context, dron);
+                              await cubit.cargar();
+                            },
+                    ),
+                  if (pasoDron == RequisitoCuenta.subirFotosDron)
+                    FilaAjusteCampo(
+                      clave: const Key('cuenta-fotos-dron'),
+                      icono: iconoRequisitoCuenta(pasoDron!),
+                      titulo: etiquetaRequisitoCuenta(l10n, pasoDron),
+                      detalle: l10n.cuentaFaltanFotosDronDetalle,
+                      alToque: contenido == null ? null : () => abrir(pasoDron),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  /// El estado del dron, el motivo si se rechazó y sus fotos por estado.
+  static String _detalleDron(
+    AppLocalizations l10n,
+    Dron dron, {
+    required bool sinFotos,
+  }) {
+    final motivo = dron.motivoEstado;
+    return [
+      dron.aprobacion == EstadoAprobacion.rechazado && motivo != null
+          ? l10n.proveedorDronMotivoRechazo(motivo)
+          : dron.aprobacion.etiqueta,
+      if (dron.fotos.isNotEmpty) resumenFotosDron(l10n, dron.fotos),
+      if (sinFotos) l10n.estadoCuentaDronSinFotos,
+    ].join('. ');
   }
 }
 
@@ -421,10 +488,26 @@ String etiquetaRequisitoCuenta(AppLocalizations l10n, String requisito) =>
       'cedula_anverso' => l10n.documentosTipoCedulaAnverso,
       'cedula_reverso' => l10n.documentosTipoCedulaReverso,
       'documento_identidad' => l10n.estadoCuentaDocumentoIdentidad,
-      RequisitoCuenta.registrarDron => l10n.cuentaFaltaDron,
+      RequisitoCuenta.registrarDron ||
+      RequisitoCuenta.esperarRevisionDron => l10n.cuentaFaltaDron,
       RequisitoCuenta.subirFotosDron => l10n.cuentaFaltanFotosDron,
       _ => _legible(requisito),
     };
+
+/// «Fotos: 1 aprobada · 2 en revisión», según el estado de cada una.
+String resumenFotosDron(AppLocalizations l10n, List<FotoDelDron> fotos) {
+  int cuantas(EstadoFotoDron e) => fotos.where((f) => f.estado == e).length;
+  final enRevision = cuantas(EstadoFotoDron.enRevision);
+  final aprobadas = cuantas(EstadoFotoDron.aprobada);
+  final rechazadas = cuantas(EstadoFotoDron.rechazada);
+  return l10n.proveedorDronFotos(
+    [
+      if (enRevision > 0) l10n.proveedorDronFotosEnRevision(enRevision),
+      if (aprobadas > 0) l10n.proveedorDronFotosAprobadas(aprobadas),
+      if (rechazadas > 0) l10n.proveedorDronFotosRechazadas(rechazadas),
+    ].join(' · '),
+  );
+}
 
 String _legible(String codigo) {
   final texto = codigo.replaceAll('_', ' ').trim();
@@ -438,7 +521,8 @@ IconData iconoRequisitoCuenta(String requisito) => switch (requisito) {
   'selfie' => Icons.face_retouching_natural_outlined,
   'cedula_anverso' || 'documento_identidad' => Icons.badge_outlined,
   'cedula_reverso' => Icons.flip_outlined,
-  RequisitoCuenta.registrarDron => Icons.flight_rounded,
+  RequisitoCuenta.registrarDron ||
+  RequisitoCuenta.esperarRevisionDron => Icons.flight_rounded,
   RequisitoCuenta.subirFotosDron => Icons.add_a_photo_outlined,
   _ => Icons.description_outlined,
 };
