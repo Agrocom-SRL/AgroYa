@@ -313,7 +313,7 @@ void main() {
         find.textContaining('Se cierra este chat para los dos'),
         findsOneWidget,
       );
-      expect(find.textContaining('ya adjudicado sigue'), findsOneWidget);
+      expect(find.textContaining('trabajo en marcha sigue'), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('bloquear-confirmar')));
       await t.pumpAndSettle();
       expect((await t.runAsync(demo.bloqueos))!.single.solicitudId, 31);
