@@ -6633,6 +6633,112 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get avancesTitulo => 'Fotos del avance';
+
+  @override
+  String avancesConteo(int cantidad, int maximo) {
+    return '$cantidad de $maximo';
+  }
+
+  @override
+  String get avancesVacioCliente =>
+      'El operador subirá aquí fotos mientras trabaja.';
+
+  @override
+  String get avancesVacioOperador =>
+      'Sube fotos para que el cliente vea cómo va el trabajo.';
+
+  @override
+  String get avancesRecordatorio => 'Evita que se vean personas o viviendas.';
+
+  @override
+  String get avancesAgregar => 'Agregar foto';
+
+  @override
+  String avancesMaximo(int maximo) {
+    return 'Llegaste al máximo de $maximo fotos. Quita una para subir otra.';
+  }
+
+  @override
+  String get avancesErrorCargar => 'No pudimos cargar las fotos del avance.';
+
+  @override
+  String avancesVerTodas(int cantidad) {
+    return 'Ver las $cantidad fotos';
+  }
+
+  @override
+  String get avancesVerMenos => 'Ver menos';
+
+  @override
+  String avancesFecha(String dia, String hora) {
+    return '$dia, $hora';
+  }
+
+  @override
+  String avancesFotoSemantica(String fecha) {
+    return 'Foto del avance del $fecha';
+  }
+
+  @override
+  String get avancesQuitar => 'Quitar';
+
+  @override
+  String get avancesQuitarTitulo => '¿Quitar esta foto?';
+
+  @override
+  String get avancesQuitarDetalle => 'El cliente dejará de verla.';
+
+  @override
+  String get avancesQuitando => 'Quitando la foto…';
+
+  @override
+  String get avancesErrorQuitar =>
+      'No pudimos quitar la foto. Vuelve a intentarlo.';
+
+  @override
+  String get avancesNuevaTitulo => 'Nueva foto del avance';
+
+  @override
+  String get avancesVistaPrevia => 'Vista previa de la foto';
+
+  @override
+  String get avancesComentario => 'Comentario (opcional)';
+
+  @override
+  String get avancesSubir => 'Subir foto';
+
+  @override
+  String get avancesReintentar => 'Reintentar';
+
+  @override
+  String get avancesSubiendo => 'Subiendo la foto…';
+
+  @override
+  String get avancesCambiar => 'Cambiar foto';
+
+  @override
+  String get avancesErrorSubir =>
+      'No pudimos subir la foto. Sigue aquí: vuelve a intentarlo.';
+
+  @override
+  String get avancesSinConexion =>
+      'Sin conexión. La foto sigue aquí: súbela cuando vuelva la señal.';
+
+  @override
+  String get avancesSalirTitulo => '¿Salir sin subir la foto?';
+
+  @override
+  String get avancesSalirDetalle =>
+      'Si sales, se pierde esta foto y su comentario.';
+
+  @override
+  String get avancesSalirSi => 'Salir sin subir';
+
+  @override
+  String get avancesSalirNo => 'Seguir aquí';
+
+  @override
   String get seguimientoAccionSinConexion =>
       'Sin conexión. No se registró el cambio; vuelve a intentarlo cuando tengas red.';
 

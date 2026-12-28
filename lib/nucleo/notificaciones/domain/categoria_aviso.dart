@@ -164,6 +164,7 @@ enum CategoriaAviso {
     'penalizacion_resuelta' => rescisiones,
     'mensaje_nuevo' => mensajes,
     'trabajo_iniciado' ||
+    'avance_registrado' ||
     'inicio_vencido' ||
     'solicitud_finalizada' ||
     'calificacion_registrada' => trabajo,

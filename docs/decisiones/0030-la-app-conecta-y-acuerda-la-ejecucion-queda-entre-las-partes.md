@@ -1,6 +1,6 @@
 # ADR 0030 — La app conecta y acuerda; la ejecución queda entre las partes
 
-**Estado:** Aceptada, revisable; punto 5 enmendado por el [ADR 0061](0061-trabajo-en-marcha-y-cierre-por-el-operador.md) · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-01 · **Decide:** el dueño · Contrato: ADR 0052 de `agroya-web` (`docs/decisiones/0052-alcance-reducido-rescision-con-penalizacion-y-cierre-por-el-cliente.md`).
+**Estado:** Aceptada, revisable; punto 5 enmendado por el [ADR 0061](0061-trabajo-en-marcha-y-cierre-por-el-operador.md) y punto 1 por el [ADR 0066](0066-fotos-del-avance-del-trabajo.md) (vuelven las fotos del avance) · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-01 · **Decide:** el dueño · Contrato: ADR 0052 de `agroya-web` (`docs/decisiones/0052-alcance-reducido-rescision-con-penalizacion-y-cierre-por-el-cliente.md`).
 
 ## Contexto
 

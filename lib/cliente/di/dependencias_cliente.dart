@@ -24,6 +24,9 @@ import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/trabajo/domain/avances.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_demo.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_red.dart';
 import 'package:agroya/nucleo/trabajo/data/trabajo_demo.dart';
 import 'package:agroya/nucleo/trabajo/data/trabajo_red.dart';
 import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
@@ -156,6 +159,7 @@ class DependenciasCliente {
     this.estadoCuenta,
     this.soporte,
     this.trabajo,
+    this.avances,
     this.reclamos,
     this.moderacion,
     this.notaAcceso,
@@ -257,6 +261,7 @@ class DependenciasCliente {
       trabajo: TrabajoDemo(
         alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
       ),
+      avances: AvancesDemo.conFotos(),
       reclamos: ReclamosDemo(),
       moderacion: ModeracionDemo(
         latencia: latencia ?? const Duration(milliseconds: 300),
@@ -386,6 +391,7 @@ class DependenciasCliente {
       contactos: ContactosRed(http),
       soporte: SoporteRed(marketplace),
       trabajo: TrabajoRed(marketplace),
+      avances: AvancesRed(marketplace),
       reclamos: ReclamosRed(marketplace),
       moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosRed(http),
@@ -468,6 +474,10 @@ class DependenciasCliente {
   /// «Rescindir trabajo» con la vista previa de la consecuencia (ADR 0058);
   /// sin él, la pantalla de seguimiento no ofrece rescindir.
   final TrabajoRepositorio? trabajo;
+
+  /// Las fotos del avance que sube el operador (ADR 0066); sin él, el detalle
+  /// no muestra la sección.
+  final AvancesRepositorio? avances;
 
   /// El reclamo de un trabajo terminado (desde su seguimiento).
   final ReclamosRepositorio? reclamos;
@@ -569,6 +579,8 @@ class DependenciasCliente {
         RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
       if (trabajo != null)
         RepositoryProvider<TrabajoRepositorio>.value(value: trabajo!),
+      if (avances != null)
+        RepositoryProvider<AvancesRepositorio>.value(value: avances!),
       if (reclamos != null)
         RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
       if (moderacion != null)
