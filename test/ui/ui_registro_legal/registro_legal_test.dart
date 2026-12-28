@@ -21,7 +21,8 @@ import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/legal/presentation/bloque_legal_registro.dart'
-    show abridorDeEnlaces;
+    show BloqueLegalRegistro, abridorDeEnlaces;
+import 'package:agroya/nucleo/legal/presentation/legal_cubit.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart'
     as proveedor;
 import 'package:agroya/nucleo/auth/registro/presentation/registro_pantalla.dart';
@@ -30,6 +31,7 @@ import 'package:agroya/operador/acceso/presentation/contenido_acceso_operador.da
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,6 +159,156 @@ void main() {
     await fuente('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
   });
 
+  group('casilla con los documentos enlazados', () {
+    const claveLegal = Key('registro-acepta-legal');
+    const frase = 'Acepto los Términos y la Política de privacidad';
+
+    final parrafo = find.descendant(
+      of: find.byKey(claveLegal),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            w.text.toPlainText(includeSemanticsLabels: false) == frase,
+      ),
+    );
+
+    /// Toca el centro de [parte] dentro de la frase (por geometría: el texto
+    /// suelto no tiene etiqueta propia y los buscadores de texto no lo ven).
+    Future<void> tocarParte(WidgetTester tester, String parte) async {
+      final render = tester.renderObject<RenderParagraph>(parrafo);
+      final desde = frase.indexOf(parte);
+      final caja = render
+          .getBoxesForSelection(
+            TextSelection(
+              baseOffset: desde,
+              extentOffset: desde + parte.length,
+            ),
+          )
+          .first
+          .toRect();
+      await tester.tapAt(render.localToGlobal(caja.center));
+      await tester.pumpAndSettle();
+    }
+
+    /// Los toques al bloque: cuántas veces cambió la casilla legal.
+    Future<List<bool>> montarBloque(
+      WidgetTester tester, {
+      required Flavor flavor,
+      Size tamano = _grande,
+      double escala = 1,
+    }) async {
+      final cambios = <bool>[];
+      final vigentes = await LegalDemo().vigentes();
+      await _montar(
+        tester,
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(escala)),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(40),
+                child: BloqueLegalRegistro(
+                  estado: EstadoLegal(
+                    fase: FaseLegal.lista,
+                    vigentes: vigentes,
+                  ),
+                  mayorDeEdad: false,
+                  aceptaLegal: false,
+                  alCambiarMayorDeEdad: (_) {},
+                  alCambiarAceptaLegal: cambios.add,
+                  alReintentar: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+        flavor: flavor,
+        tamano: tamano,
+        verificar: false,
+      );
+      return cambios;
+    }
+
+    for (final flavor in Flavor.values) {
+      testWidgets('un enlace abre su documento sin marcar la casilla y el '
+          'resto de la fila la marca, ${flavor.name}', (tester) async {
+        final cambios = await montarBloque(tester, flavor: flavor);
+        for (final (enlace, titulo) in [
+          ('Términos', 'Términos y condiciones'),
+          ('Política de privacidad', 'Política de privacidad'),
+        ]) {
+          await tocarParte(tester, enlace);
+          expect(find.byKey(const Key('registro-legal-url')), findsOneWidget);
+          expect(find.text(titulo), findsOneWidget);
+          expect(cambios, isEmpty);
+          tester.state<NavigatorState>(find.byType(Navigator)).pop();
+          await tester.pumpAndSettle();
+        }
+        await tocarParte(tester, 'Acepto los');
+        expect(cambios, [true]);
+      });
+
+      testWidgets('el lector anuncia la casilla con su texto y cada enlace '
+          'aparte, ${flavor.name}', (tester) async {
+        final semantica = tester.ensureSemantics();
+        await montarBloque(tester, flavor: flavor);
+        final casilla = tester.getSemantics(find.byKey(claveLegal));
+        expect(
+          casilla,
+          isSemantics(
+            label: frase,
+            hasCheckedState: true,
+            isChecked: false,
+            hasEnabledState: true,
+            isEnabled: true,
+            hasTapAction: true,
+          ),
+        );
+        final enlaces = <String, String>{};
+        final otros = <String>[];
+        void recorrer(SemanticsNode nodo) {
+          nodo.visitChildren((hijo) {
+            final datos = hijo.getSemanticsData();
+            if (datos.flagsCollection.isLink) {
+              enlaces[datos.identifier] = datos.label;
+              expect(datos.hasAction(SemanticsAction.tap), isTrue);
+            } else if (datos.label.isNotEmpty) {
+              otros.add(datos.label);
+            }
+            recorrer(hijo);
+            return true;
+          });
+        }
+
+        recorrer(casilla);
+        expect(enlaces, {
+          'registro-leer-terminos': 'Términos',
+          'registro-leer-privacidad': 'Política de privacidad',
+        });
+        expect(otros, isEmpty);
+        semantica.dispose();
+      });
+
+      testWidgets('a 360 y con el texto al 200 % no se desborda ni se corta, '
+          '${flavor.name}', (tester) async {
+        await montarBloque(
+          tester,
+          flavor: flavor,
+          tamano: const Size(360, 640),
+          escala: 2,
+        );
+        expect(tester.takeException(), isNull);
+        final fila = tester.getRect(find.byKey(claveLegal));
+        final texto = tester.getRect(parrafo);
+        expect(fila.top, lessThanOrEqualTo(texto.top));
+        expect(fila.bottom, greaterThanOrEqualTo(texto.bottom));
+        expect(texto.right, lessThanOrEqualTo(fila.right));
+      });
+    }
+  });
+
   group('registro del operador', () {
     // El registro común (ADR 0060, fase 1c): las casillas van en el primer
     // paso, junto al nombre, antes de pedir el contacto.
@@ -202,6 +354,11 @@ void main() {
           verificar: false,
         );
         await tester.pump(const Duration(milliseconds: 200));
+        // El paso cabe entero: «Continuar» se ve sin desplazarse.
+        expect(
+          tester.getRect(find.byKey(const Key('paso-nombre-continuar'))).bottom,
+          lessThanOrEqualTo(_grande.height),
+        );
         await escribirNombre(tester);
         expect(find.textContaining('licencia'), findsNothing);
         final continuar = find.byKey(const Key('paso-nombre-continuar'));
@@ -227,7 +384,13 @@ void main() {
         await _golden(tester, 'registro_legal_operador_${nombre}_412x915');
 
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-        await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+        await _tocar(
+          tester,
+          find.descendant(
+            of: find.byKey(const Key('registro-acepta-legal')),
+            matching: find.byType(Checkbox),
+          ),
+        );
         await _tocar(tester, continuar);
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.byKey(const Key('paso-celular-enviar')), findsOneWidget);
