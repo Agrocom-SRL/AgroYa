@@ -1282,29 +1282,23 @@ abstract class AppLocalizations {
   /// **'Para usar AgroYa debes ser mayor de {edad} años.'**
   String registroLegalMayorDeEdadFalta(int edad);
 
-  /// No description provided for @registroLegalAcepto.
+  /// Casilla obligatoria del registro. {terminos} y {privacidad} son enlaces a cada documento: registroLegalAceptoTerminos y registroLegalPrivacidad.
   ///
   /// In es, this message translates to:
-  /// **'Acepto los Términos y la Política de privacidad'**
-  String get registroLegalAcepto;
+  /// **'Acepto los {terminos} y la {privacidad}'**
+  String registroLegalAcepto(String terminos, String privacidad);
+
+  /// No description provided for @registroLegalAceptoTerminos.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos'**
+  String get registroLegalAceptoTerminos;
 
   /// No description provided for @registroLegalAceptoFalta.
   ///
   /// In es, this message translates to:
   /// **'Acepta los Términos y la Política de privacidad para crear tu cuenta.'**
   String get registroLegalAceptoFalta;
-
-  /// No description provided for @registroLegalLeerTerminos.
-  ///
-  /// In es, this message translates to:
-  /// **'Leer los Términos'**
-  String get registroLegalLeerTerminos;
-
-  /// No description provided for @registroLegalLeerPrivacidad.
-  ///
-  /// In es, this message translates to:
-  /// **'Leer la Política de privacidad'**
-  String get registroLegalLeerPrivacidad;
 
   /// No description provided for @registroLegalTerminos.
   ///

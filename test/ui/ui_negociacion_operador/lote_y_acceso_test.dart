@@ -511,7 +511,12 @@ void main() {
           'registro-acepta-legal',
         ]) {
           await tester.ensureVisible(find.byKey(Key(casilla)));
-          await tester.tap(find.byKey(Key(casilla)));
+          await tester.tap(
+            find.descendant(
+              of: find.byKey(Key(casilla)),
+              matching: find.byType(Checkbox),
+            ),
+          );
           await tester.pump();
         }
       }
