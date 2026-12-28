@@ -65,6 +65,7 @@ void main() {
         'penalizacion_resuelta': CategoriaAviso.rescisiones,
         'mensaje_nuevo': CategoriaAviso.mensajes,
         'solicitud_finalizada': CategoriaAviso.trabajo,
+        'avance_registrado': CategoriaAviso.trabajo,
         'reprogramacion_propuesta': CategoriaAviso.trabajo,
         'ticket_respondido': CategoriaAviso.soporte,
         'reclamo_respondido': CategoriaAviso.soporte,

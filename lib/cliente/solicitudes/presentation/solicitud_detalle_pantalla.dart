@@ -33,6 +33,8 @@ import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta
 import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
 import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
 import 'package:agroya/nucleo/soporte/presentation/nuevo_ticket_pantalla.dart';
+import 'package:agroya/nucleo/trabajo/avances/seccion_avances.dart';
+import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
 import 'package:agroya/nucleo/trabajo/presentation/hoja_rescision.dart';
 import 'package:agroya/nucleo/trabajo/presentation/secciones_trabajo.dart';
 import 'package:agroya/cliente/solicitudes/presentation/abrir_solicitud.dart';
@@ -477,6 +479,12 @@ class _Contenido extends StatelessWidget {
           monto: s.montoAcordado,
           periodoDesde: s.ventanaDesde,
           periodoHasta: s.ventanaHasta,
+        ),
+        SeccionAvances(
+          key: const ValueKey('avances'),
+          solicitudId: int.tryParse(s.id) ?? 0,
+          parte: ParteTrabajo.cliente,
+          enMarcha: s.estado.enMarcha,
         ),
       ] else ...[
         GrupoStatsCampo(

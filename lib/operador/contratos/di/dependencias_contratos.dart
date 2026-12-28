@@ -2,6 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/trabajo/avances/avances.dart';
+import 'package:agroya/nucleo/trabajo/avances/avances_demo.dart';
+import 'package:agroya/nucleo/trabajo/avances/avances_red.dart';
 import 'package:agroya/nucleo/trabajo/data/trabajo_demo.dart';
 import 'package:agroya/nucleo/trabajo/data/trabajo_red.dart';
 import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
@@ -21,6 +24,7 @@ class DependenciasContratos {
     required this.contratos,
     required this.trabajo,
     required this.calificarCliente,
+    required this.avances,
   });
 
   /// Datos ficticios en memoria (`MODO_DEMO`, ADR 0010). Rescindir en la
@@ -29,6 +33,7 @@ class DependenciasContratos {
     ContratosRepositorio? contratos,
     TrabajoRepositorio? trabajo,
     CalificarClienteRepositorio? calificarCliente,
+    AvancesRepositorio? avances,
   }) {
     final lista = contratos ?? ContratosDemo();
     return DependenciasContratos(
@@ -42,6 +47,15 @@ class DependenciasContratos {
                 : null,
           ),
       calificarCliente: calificarCliente ?? CalificarClienteDemo(),
+      avances:
+          avances ??
+          AvancesDemo.conFotos(
+            parte: ParteTrabajo.proveedor,
+            // Como el servidor: terminado o rescindido solo se miran.
+            enMarcha: (id) async =>
+                (await lista.trabajoPorSolicitud(id))?.estado ==
+                EstadoContrato.enCurso,
+          ),
     );
   }
 
@@ -53,6 +67,7 @@ class DependenciasContratos {
     contratos: ContratosRed(http, ubicaciones),
     trabajo: TrabajoRed(http),
     calificarCliente: CalificarClienteRed(http),
+    avances: AvancesRed(http),
   );
 
   final ContratosRepositorio contratos;
@@ -63,10 +78,14 @@ class DependenciasContratos {
   /// Calificar al cliente (en línea, sin outbox).
   final CalificarClienteRepositorio calificarCliente;
 
+  /// Las fotos del avance del trabajo (ADR 0066).
+  final AvancesRepositorio avances;
+
   List<RepositoryProvider<Object>> get proveedores => [
     RepositoryProvider<DependenciasContratos>.value(value: this),
     RepositoryProvider<ContratosRepositorio>.value(value: contratos),
     RepositoryProvider<TrabajoRepositorio>.value(value: trabajo),
+    RepositoryProvider<AvancesRepositorio>.value(value: avances),
     RepositoryProvider<CalificarClienteRepositorio>.value(
       value: calificarCliente,
     ),

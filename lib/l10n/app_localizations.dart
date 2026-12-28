@@ -10655,6 +10655,186 @@ abstract class AppLocalizations {
   /// **'No pudimos abrir el teléfono. Marca {telefono}.'**
   String trabajoLlamarFallo(String telefono);
 
+  /// No description provided for @avancesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos del avance'**
+  String get avancesTitulo;
+
+  /// No description provided for @avancesConteo.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} de {maximo}'**
+  String avancesConteo(int cantidad, int maximo);
+
+  /// No description provided for @avancesVacioCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'El operador subirá aquí fotos mientras trabaja.'**
+  String get avancesVacioCliente;
+
+  /// No description provided for @avancesVacioOperador.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube fotos para que el cliente vea cómo va el trabajo.'**
+  String get avancesVacioOperador;
+
+  /// No description provided for @avancesRecordatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Evita que se vean personas o viviendas.'**
+  String get avancesRecordatorio;
+
+  /// No description provided for @avancesAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar foto'**
+  String get avancesAgregar;
+
+  /// No description provided for @avancesMaximo.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegaste al máximo de {maximo} fotos. Quita una para subir otra.'**
+  String avancesMaximo(int maximo);
+
+  /// No description provided for @avancesErrorCargar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las fotos del avance.'**
+  String get avancesErrorCargar;
+
+  /// No description provided for @avancesVerTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver las {cantidad} fotos'**
+  String avancesVerTodas(int cantidad);
+
+  /// No description provided for @avancesVerMenos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver menos'**
+  String get avancesVerMenos;
+
+  /// No description provided for @avancesFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'{dia}, {hora}'**
+  String avancesFecha(String dia, String hora);
+
+  /// No description provided for @avancesFotoSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del avance del {fecha}'**
+  String avancesFotoSemantica(String fecha);
+
+  /// No description provided for @avancesQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get avancesQuitar;
+
+  /// No description provided for @avancesQuitarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar esta foto?'**
+  String get avancesQuitarTitulo;
+
+  /// No description provided for @avancesQuitarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente dejará de verla.'**
+  String get avancesQuitarDetalle;
+
+  /// No description provided for @avancesQuitando.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitando la foto…'**
+  String get avancesQuitando;
+
+  /// No description provided for @avancesErrorQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos quitar la foto. Vuelve a intentarlo.'**
+  String get avancesErrorQuitar;
+
+  /// No description provided for @avancesNuevaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva foto del avance'**
+  String get avancesNuevaTitulo;
+
+  /// No description provided for @avancesVistaPrevia.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa de la foto'**
+  String get avancesVistaPrevia;
+
+  /// No description provided for @avancesComentario.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario (opcional)'**
+  String get avancesComentario;
+
+  /// No description provided for @avancesSubir.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir foto'**
+  String get avancesSubir;
+
+  /// No description provided for @avancesReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get avancesReintentar;
+
+  /// No description provided for @avancesSubiendo.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo la foto…'**
+  String get avancesSubiendo;
+
+  /// No description provided for @avancesCambiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get avancesCambiar;
+
+  /// No description provided for @avancesErrorSubir.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos subir la foto. Sigue aquí: vuelve a intentarlo.'**
+  String get avancesErrorSubir;
+
+  /// No description provided for @avancesSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. La foto sigue aquí: súbela cuando vuelva la señal.'**
+  String get avancesSinConexion;
+
+  /// No description provided for @avancesSalirTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Salir sin subir la foto?'**
+  String get avancesSalirTitulo;
+
+  /// No description provided for @avancesSalirDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Si sales, se pierde esta foto y su comentario.'**
+  String get avancesSalirDetalle;
+
+  /// No description provided for @avancesSalirSi.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir sin subir'**
+  String get avancesSalirSi;
+
+  /// No description provided for @avancesSalirNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir aquí'**
+  String get avancesSalirNo;
+
   /// No description provided for @seguimientoAccionSinConexion.
   ///
   /// In es, this message translates to:

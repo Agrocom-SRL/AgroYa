@@ -28,7 +28,7 @@ Nunca al arrancar. `asegurarPermiso` explica el motivo, luego muestra el aviso d
 
 | Permiso | Android | iOS | Dónde se pide |
 | --- | --- | --- | --- |
-| Cámara | todas las versiones (`CAMERA`) | `NSCameraUsageDescription` | Al tomar foto: perfil, terreno, registro del proveedor, chat |
+| Cámara | todas las versiones (`CAMERA`) | `NSCameraUsageDescription` | Al tomar foto: perfil, terreno, registro del proveedor, chat, avance del trabajo |
 | Galería | no requerido (selector del sistema) | no requerido (PHPicker) | — |
 | Ubicación | `ACCESS_COARSE/FINE_LOCATION` en los dos flavors, desde Android 10 (minSdk 29) en adelante; en Android 12+ la persona elige aproximada o precisa y con la aproximada el mapa se centra igual | `NSLocationWhenInUseUsageDescription` (también la precisión reducida de iOS 14+) | Al tocar el botón flotante «Usar mi ubicación» (`BotonMiUbicacionCampo`) en los mapas de las dos apps. El mapa funciona sin ella |
 | Notificaciones | `POST_NOTIFICATIONS` (Android 13+, los dos flavors) | aviso del sistema (lo pide `flutter_local_notifications`, que también autoriza el push) | Operador: al activar «Solicitudes nuevas» en Notificaciones. Cliente: después de publicar su primera solicitud, una sola vez por teléfono (`ofrecerNotificacionesTrasPublicar`), con su propio motivo; si dice «Ahora no» o lo niega no se insiste, y puede activarlas en los ajustes del teléfono |

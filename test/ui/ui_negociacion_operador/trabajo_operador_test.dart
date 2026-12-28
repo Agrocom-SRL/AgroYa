@@ -329,6 +329,8 @@ void main() {
         tester.getSize(find.byKey(const ValueKey('cabecera-volver'))).height,
         greaterThanOrEqualTo(56),
       );
+      // El mapa va después de las fotos del avance.
+      await irA(tester, find.byType(MapaExpandibleCampo));
       expect(find.byType(MapaExpandibleCampo), findsOneWidget);
     });
 
@@ -344,6 +346,10 @@ void main() {
         findsOneWidget,
       );
       // Las hectáreas y el cultivo bajan al cuerpo, en mono.
+      await irA(
+        tester,
+        find.byKey(const ValueKey('servicio-hectareas-cultivo')),
+      );
       expect(
         find.byKey(const ValueKey('servicio-hectareas-cultivo')),
         findsOneWidget,

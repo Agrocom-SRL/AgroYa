@@ -65,6 +65,13 @@ class ApiClient {
   Future<Response<dynamic>> post(String path, {Object? data}) =>
       _envolver(() => _dio.post(path, data: data));
 
+  /// `POST` de un formulario con archivos que informa cuánto lleva enviado.
+  Future<Response<dynamic>> postConProgreso(
+    String path, {
+    required FormData data,
+    required void Function(int enviados, int total) alEnviar,
+  }) => _envolver(() => _dio.post(path, data: data, onSendProgress: alEnviar));
+
   Future<Response<dynamic>> patch(String path, {Object? data}) =>
       _envolver(() => _dio.patch(path, data: data));
 
