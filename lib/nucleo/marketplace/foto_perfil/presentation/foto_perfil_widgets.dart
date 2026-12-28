@@ -9,6 +9,7 @@ import '../../foto_preparador.dart';
 import '../../ui/avatar_foto.dart';
 import '../../ui/aviso_marketplace.dart';
 import '../foto_perfil_repositorio.dart';
+import 'foto_perfil_ampliada.dart';
 import 'foto_perfil_cubit.dart';
 import '../../../permisos/permiso_app.dart';
 import '../../../permisos/presentation/asegurar_permiso.dart';
@@ -239,17 +240,21 @@ class AccionesFotoPerfil extends StatelessWidget {
   }
 }
 
-/// Hoja con las opciones: tomar una foto, elegir de la galería o quitarla.
+/// Hoja con las opciones: ver la foto y quitarla (solo si hay una), tomar
+/// otra o elegirla de la galería.
 Future<void> mostrarOpcionesFotoPerfil(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
   final cubit = context.read<FotoPerfilCubit>();
   final eleccion = await mostrarHojaOrigenFotoCampo(
     context,
     prefijoClave: 'foto-perfil',
+    textoVer: cubit.state.tieneFoto ? l10n.fotoPerfilVer : null,
     textoQuitar: cubit.state.tieneFoto ? l10n.fotoPerfilQuitarFoto : null,
   );
   if (!context.mounted) return;
   switch (eleccion) {
+    case EleccionHojaFoto.ver:
+      abrirFotoPerfilAmpliada(context, cubit);
     case EleccionHojaFoto.camara:
       if (await asegurarPermiso(context, PermisoApp.camara)) {
         cubit.elegir(OrigenFoto.camara);

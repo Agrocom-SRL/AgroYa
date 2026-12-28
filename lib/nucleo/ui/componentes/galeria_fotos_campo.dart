@@ -18,11 +18,16 @@ class FotoGaleriaCampo {
     required this.imagen,
     required this.descripcion,
     this.miniatura,
+    this.conAcciones = false,
   });
 
   final Widget Function(BoxFit ajuste) imagen;
   final String descripcion;
   final Widget Function(BoxFit ajuste)? miniatura;
+
+  /// [imagen] puede traer controles («Reintentar»): el visor los deja al
+  /// alcance del lector de pantalla.
+  final bool conAcciones;
 
   /// La imagen para una miniatura.
   Widget paraMiniatura(BoxFit ajuste) => (miniatura ?? imagen)(ajuste);

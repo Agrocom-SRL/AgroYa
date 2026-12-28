@@ -9,6 +9,7 @@ import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/foto_perfil_c
 import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/marketplace/ui/avatar_foto.dart';
+import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:agroya/nucleo/permisos/permiso_app.dart';
 import 'package:agroya/nucleo/permisos/permisos_servicio.dart';
 import 'package:flutter/material.dart';
@@ -57,8 +58,8 @@ List<RepositoryProvider<Object>> _repos(
   ),
 ];
 
-Widget _encabezado() => FotoPerfilProveedor(
-  urlInicial: '',
+Widget _encabezado({String url = ''}) => FotoPerfilProveedor(
+  urlInicial: url,
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: const [
@@ -73,6 +74,35 @@ Widget _encabezado() => FotoPerfilProveedor(
     ],
   ),
 );
+
+Future<void> _abrirHoja(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('foto-perfil-avatar')));
+  await asentar(tester);
+}
+
+/// Agrega una foto y abre la hoja de opciones con ella puesta.
+Future<void> _hojaConFoto(WidgetTester tester) async {
+  await _abrirHoja(tester);
+  await tester.tap(find.byKey(const Key('foto-perfil-galeria')));
+  await asentar(tester);
+  await _abrirHoja(tester);
+}
+
+/// Responde a cada lectura de la foto con lo siguiente de [respuestas]: una
+/// dirección, `null` o un error.
+class _Lecturas extends FotoPerfilDemo {
+  _Lecturas(this.respuestas);
+
+  final List<Object?> respuestas;
+  var lecturas = 0;
+
+  @override
+  Future<String?> actual() async {
+    final r = respuestas[lecturas++];
+    if (r is Exception || r is Error || r is FallaMarketplace) throw r!;
+    return r as String?;
+  }
+}
 
 FotoPerfilCubit _cubit(FotoPerfilRepositorio repo, {String? url}) =>
     FotoPerfilCubit(
@@ -285,6 +315,145 @@ void main() {
       expect(find.text('Agregar foto'), findsOneWidget);
       expect(find.text('HA'), findsOneWidget);
     });
+
+    testWidgets('sin foto la hoja no ofrece ver ni quitar', (tester) async {
+      await montar(
+        tester,
+        _encabezado(),
+        repositorios: _repos(FotoPerfilDemo()),
+      );
+      await _abrirHoja(tester);
+      expect(find.byKey(const Key('foto-perfil-camara')), findsOneWidget);
+      expect(find.byKey(const Key('foto-perfil-galeria')), findsOneWidget);
+      expect(find.text('Ver foto'), findsNothing);
+      expect(find.text('Quitar la foto'), findsNothing);
+    });
+
+    testWidgets('con foto, «Ver foto» va primero y la abre a pantalla '
+        'completa', (tester) async {
+      await montar(
+        tester,
+        _encabezado(),
+        repositorios: _repos(FotoPerfilDemo()),
+      );
+      await _hojaConFoto(tester);
+      expect(find.text('Quitar la foto'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('foto-perfil-ver'))).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const Key('foto-perfil-camara'))).dy,
+        ),
+      );
+      await tester.tap(find.byKey(const Key('foto-perfil-ver')));
+      await asentar(tester);
+      expect(find.byType(VisorFotosCampo), findsOneWidget);
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('visor-fotos-cerrar')));
+      await asentar(tester);
+      expect(find.byType(VisorFotosCampo), findsNothing);
+    });
+
+    testWidgets('si la dirección venció, pide otra y muestra la foto', (
+      tester,
+    ) async {
+      final repo = _Lecturas(['assets/imagenes/cultivo_generico.jpg']);
+      await montar(
+        tester,
+        _encabezado(url: 'assets/vencida.jpg'),
+        repositorios: _repos(repo),
+      );
+      await _abrirHoja(tester);
+      await tester.tap(find.byKey(const Key('foto-perfil-ver')));
+      await asentar(tester);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await asentar(tester);
+      expect(repo.lecturas, 1);
+      expect(find.byKey(const Key('foto-perfil-ampliada-fallo')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(VisorFotosCampo),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sin red lo dice y «Reintentar» vuelve a pedirla', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      final repo = _Lecturas([const SinConexion(), 'assets/otra-rota.jpg']);
+      await montar(
+        tester,
+        _encabezado(url: 'assets/vencida.jpg'),
+        repositorios: _repos(repo),
+      );
+      await _abrirHoja(tester);
+      await tester.tap(find.byKey(const Key('foto-perfil-ver')));
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await asentar(tester);
+      }
+      expect(
+        find.text('Sin conexión. Conéctate para ver tu foto.'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp('Reintentar')), findsOneWidget);
+      await tester.tap(
+        find.byKey(const Key('foto-perfil-ampliada-reintentar')),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await asentar(tester);
+      }
+      expect(repo.lecturas, 2);
+      expect(
+        find.text('No pudimos cargar tu foto. Vuelve a intentarlo.'),
+        findsOneWidget,
+      );
+      semantica.dispose();
+    });
+
+    for (final v in [
+      matrizCliente.first,
+      matrizCliente.last,
+      matrizCampo.first,
+    ]) {
+      testWidgets('golden hoja con foto ${v.nombre}', (tester) async {
+        await montar(
+          tester,
+          _encabezado(),
+          variante: v,
+          repositorios: _repos(FotoPerfilDemo()),
+        );
+        await _hojaConFoto(tester);
+        await golden(tester, 'foto_perfil_hoja_${v.nombre}');
+      }, skip: saltarGolden != null);
+
+      testWidgets('golden ver foto sin red ${v.nombre}', (tester) async {
+        await montar(
+          tester,
+          _encabezado(url: 'assets/vencida.jpg'),
+          variante: v,
+          repositorios: _repos(_Lecturas([const SinConexion()])),
+        );
+        await _abrirHoja(tester);
+        await tester.tap(find.byKey(const Key('foto-perfil-ver')));
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await asentar(tester);
+        }
+        await golden(tester, 'foto_perfil_ver_sin_red_${v.nombre}');
+      }, skip: saltarGolden != null);
+    }
 
     testWidgets('los controles miden 56 dp o más y tienen etiqueta', (
       tester,

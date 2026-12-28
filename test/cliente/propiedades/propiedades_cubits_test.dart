@@ -145,10 +145,10 @@ void main() {
     test('sin guardar, arma la propiedad con el punto del mapa', () async {
       final c = _formulario();
       addTearDown(c.close);
+      // Como en la pantalla: primero el punto (paso 1) y después los datos.
+      c.marcarPunto(const GeoPunto(-17.3, -62.7));
       _completar(c);
-      c
-        ..marcarPunto(const GeoPunto(-17.3, -62.7))
-        ..cambiarAccesos('  Tranca norte ');
+      c.cambiarAccesos('  Tranca norte ');
       await c.enviar();
       final r = c.state.resultado!;
       expect(r.lote.nombre, 'El Palmar');

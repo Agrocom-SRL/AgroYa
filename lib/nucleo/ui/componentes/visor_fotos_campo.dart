@@ -262,8 +262,9 @@ class _PaginaFotoState extends State<_PaginaFoto> {
     if (tag != null) visor = Hero(tag: tag, child: visor);
     return Semantics(
       image: true,
+      container: widget.foto.conAcciones,
       label: widget.foto.descripcion,
-      excludeSemantics: true,
+      excludeSemantics: !widget.foto.conAcciones,
       child: visor,
     );
   }

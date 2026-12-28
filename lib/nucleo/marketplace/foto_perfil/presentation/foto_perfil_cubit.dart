@@ -99,6 +99,14 @@ class FotoPerfilCubit extends Cubit<FotoPerfilEstado> {
     }
   }
 
+  /// Pide otra vez la dirección de la foto: es firmada y vence a los 15
+  /// minutos. Lanza si no hay red; `null` si la cuenta ya no tiene foto.
+  Future<String?> renovarUrl() async {
+    final url = await _repositorio.actual();
+    if (!isClosed && url != null) emit(state.copiarCon(url: url));
+    return url;
+  }
+
   /// Elige una foto, la comprime y la sube.
   Future<void> elegir(OrigenFoto origen) async {
     if (state.trabajando) return;

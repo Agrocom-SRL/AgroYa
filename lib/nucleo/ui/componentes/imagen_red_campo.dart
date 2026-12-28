@@ -19,6 +19,8 @@ class ImagenRedCampo extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.respaldo,
     this.rutaRespaldo,
+    this.cargando,
+    this.error,
     super.key,
   });
 
@@ -34,6 +36,11 @@ class ImagenRedCampo extends StatelessWidget {
   /// (por ejemplo, porque venció su URL firmada).
   final String? rutaRespaldo;
 
+  /// Lo que se ve mientras carga y si falla, cuando la pantalla necesita algo
+  /// más que el fondo tenue y el ícono (la foto a pantalla completa).
+  final Widget? cargando;
+  final Widget? error;
+
   @override
   Widget build(BuildContext context) {
     if (referencia.startsWith('assets/')) {
@@ -42,7 +49,7 @@ class ImagenRedCampo extends StatelessWidget {
         width: ancho,
         height: alto,
         fit: fit,
-        errorBuilder: (_, _, _) => _vacio(context),
+        errorBuilder: (_, _, _) => error ?? _vacio(context),
       );
     }
     final ruta = rutaRespaldo;
@@ -59,8 +66,8 @@ class ImagenRedCampo extends StatelessWidget {
       height: alto,
       fit: fit,
       fadeInDuration: const Duration(milliseconds: 150),
-      placeholder: (context, _) => respaldo ?? _cargando(context),
-      errorWidget: (context, _, _) => respaldo ?? _vacio(context),
+      placeholder: (context, _) => cargando ?? respaldo ?? _cargando(context),
+      errorWidget: (context, _, _) => error ?? respaldo ?? _vacio(context),
     );
   }
 
