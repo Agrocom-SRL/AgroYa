@@ -19,6 +19,12 @@ abstract interface class DronesRepositorio {
   /// Devuelve a revisión un dron rechazado (`POST .../{id}/reenviar`).
   Future<void> reenviar(String dronId);
 
+  /// Elige con qué dron oferta la cuenta desde ahora
+  /// (`PUT .../{id}/principal`, ADR 0064). Devuelve el dron como quedó; las
+  /// ofertas y los trabajos en marcha conservan el suyo. Lanza
+  /// [OperacionRechazada] con su `motivo` en un `409`.
+  Future<Dron> elegirPrincipal(String dronId);
+
   /// Las fotos del dron con su estado de revisión.
   Future<List<FotoDelDron>> fotos(String dronId);
 

@@ -66,7 +66,7 @@ class _CuentaConDrones implements EstadoCuentaRepositorio {
   Future<EstadoCuenta> cargar() async => EstadoCuenta(
     aprobacion: EstadoAprobacion.aprobado,
     drones: [
-      dronDePrueba('1'),
+      dronDePrueba('1', principal: true),
       dronDePrueba(
         '2',
         modelo: 'Agras T50',
@@ -75,6 +75,26 @@ class _CuentaConDrones implements EstadoCuentaRepositorio {
         fotos: const [FotoDelDron(id: 1, estado: EstadoFotoDron.enRevision)],
       ),
     ],
+  );
+}
+
+/// Aprobada, pero hoy sin equipo apto: su único dron está en revisión y no
+/// tiene fotos (ADR 0064).
+class _CuentaNoApta implements EstadoCuentaRepositorio {
+  const _CuentaNoApta();
+
+  @override
+  Future<EstadoCuenta> cargar() async => const EstadoCuenta(
+    aprobacion: EstadoAprobacion.aprobado,
+    resumenDrones: [
+      DronDeCuenta(
+        id: '1',
+        nombre: 'DJI Agras T40',
+        aprobacion: EstadoAprobacion.pendiente,
+        faltanFotos: true,
+      ),
+    ],
+    aptitud: AptitudCuenta(apto: false, motivos: [MotivoNoApto.dronNoAprobado]),
   );
 }
 
@@ -154,6 +174,27 @@ Future<void> _montar(
 void main() {
   setUpAll(cargarFuentes);
 
+  testWidgets('con un dron rechazado o sin fotos no dice que no falta nada', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      BlocProvider(
+        create: (_) => EstadoCuentaCubit(const _CuentaConDrones())..cargar(),
+        child: const EstadoCuentaPantalla(),
+      ),
+      modo: ModoVisualCampo.claro,
+      tamano: telefonoGrande,
+      escala: 1,
+    );
+    expect(find.text('No te falta nada'), findsNothing);
+    expect(
+      find.textContaining('Rechazado: La capacidad no coincide'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('No te impide trabajar'), findsOneWidget);
+  });
+
   final pantallas = <String, Widget Function()>{
     'perfil_operador': () => Scaffold(
       body: PerfilPantalla(reloj: _ahora, onVerDrones: () {}, alSalir: () {}),
@@ -169,6 +210,12 @@ void main() {
     'estado_cuenta_drones_operador': () => Scaffold(
       body: BlocProvider(
         create: (_) => EstadoCuentaCubit(const _CuentaConDrones())..cargar(),
+        child: const EstadoCuentaPantalla(),
+      ),
+    ),
+    'estado_cuenta_no_apta_operador': () => Scaffold(
+      body: BlocProvider(
+        create: (_) => EstadoCuentaCubit(const _CuentaNoApta())..cargar(),
         child: const EstadoCuentaPantalla(),
       ),
     ),

@@ -89,6 +89,145 @@ void main() {
     expect((await repo.cargar()).enEspera, isFalse);
   });
 
+  group('requisitos, drones y aptitud de mis-datos (ADR 0064)', () {
+    Map<String, Object?> datos({
+      String estado = 'aprobado',
+      String dron = 'aprobado',
+      bool faltanFotos = false,
+      Object? aptitud = const {'apto': true, 'motivos': <String>[]},
+    }) => {
+      'estado': estado,
+      'siguiente_paso': 'listo',
+      'documentos_por_subir': <String>[],
+      'requisitos': [
+        {'codigo': 'selfie', 'estado': 'aprobado', 'motivo_rechazo': null},
+      ],
+      'drones': [
+        {
+          'id': 7,
+          'nombre': 'DJI Agras T40',
+          'estado': dron,
+          'fotos': faltanFotos ? 0 : 2,
+          'faltan_fotos': faltanFotos,
+          'principal': dron == 'aprobado',
+        },
+      ],
+      'aptitud': aptitud,
+    };
+
+    test('todo en orden: nada que avisar', () {
+      final e = mapearEstadoCuenta(datos());
+      expect(e.conAviso, isFalse);
+      expect(e.sinEquipoApto, isFalse);
+      expect(e.dronesDeLaCuenta!.single.principal, isTrue);
+    });
+
+    test('un dron rechazado es algo por hacer, sin esperar el detalle', () {
+      final e = mapearEstadoCuenta(datos(dron: 'rechazado'));
+      expect(e.dronesRechazados.single.nombre, 'DJI Agras T40');
+      expect(e.hayAlgoPorHacer, isTrue);
+      expect(e.faltaAlgoParaOperar, isFalse);
+      final completo = e.conDetalle(
+        drones: [
+          dronDePrueba(
+            '7',
+            aprobacion: EstadoAprobacion.rechazado,
+            motivo: 'Datos errados',
+          ),
+        ],
+      );
+      expect(completo.dronesRechazados.single.motivo, 'Datos errados');
+    });
+
+    test('las fotos que faltan son un aviso, nunca un bloqueo', () {
+      final e = mapearEstadoCuenta(datos(faltanFotos: true));
+      expect(e.faltanFotosDelDron, isTrue);
+      expect(e.hayAlgoPorHacer, isFalse);
+      expect(e.sinEquipoApto, isFalse);
+      // A quien no las gestiona no se le piden.
+      final ajeno = e.conDetalle(
+        drones: [dronDePrueba('7', fotosLeidas: false)],
+      );
+      expect(ajeno.faltanFotosDelDron, isFalse);
+    });
+
+    test('sin equipo apto: avisa el porqué solo con la cuenta aprobada', () {
+      const aptitud = {
+        'apto': false,
+        'motivos': ['dron_no_aprobado'],
+      };
+      final e = mapearEstadoCuenta(datos(aptitud: aptitud));
+      expect(e.conAviso, isTrue);
+      expect(e.motivosNoApto, ['dron_no_aprobado']);
+      final pendiente = mapearEstadoCuenta(
+        datos(estado: 'pendiente', aptitud: aptitud),
+      );
+      expect(pendiente.motivosNoApto, isEmpty);
+    });
+
+    test('el motivo ya pedido en «Qué falta» no se repite', () {
+      final e = mapearEstadoCuenta({
+        ...datos(
+          aptitud: const {
+            'apto': false,
+            'motivos': ['documentos_operador_incompletos', 'sin_dron'],
+          },
+        ),
+        'siguiente_paso': 'registrar_dron',
+        'documentos_por_subir': ['selfie'],
+      });
+      expect(e.sinEquipoApto, isTrue);
+      expect(e.motivosNoApto, isEmpty);
+    });
+
+    test('el motivo del rechazo viene en requisitos: no lee la verificación '
+        'ni lo pisa una lectura anterior', () async {
+      var leidas = 0;
+      final repo = EstadoCuentaRed(
+        () async => {
+          'datos': {
+            ...datos(),
+            'documentos_por_subir': ['cedula_anverso'],
+            'requisitos': [
+              {
+                'codigo': 'cedula_anverso',
+                'estado': 'rechazado',
+                'motivo_rechazo': 'Borrosa.',
+              },
+            ],
+          },
+        },
+        leerVerificacion: () async {
+          leidas++;
+          return null;
+        },
+      );
+      final e = await repo.completar(
+        (await repo.cargar()).conDetalle(rechazos: {'selfie': 'Vieja'}),
+      );
+      expect(leidas, 0);
+      expect(e.rechazos, {'cedula_anverso': 'Borrosa.'});
+    });
+
+    test('un servidor anterior no envía nada de esto', () {
+      final e = mapearEstadoCuenta({'estado': 'aprobado'});
+      expect(e.aptitud, isNull);
+      expect(e.dronesDeLaCuenta, isNull);
+      expect(e.rechazosLeidos, isFalse);
+      expect(e.conAviso, isFalse);
+    });
+
+    test('la cuenta de cliente: sin drones ni aptitud', () {
+      final e = mapearEstadoCuenta({
+        'estado': 'aprobado',
+        'drones': <Object?>[],
+        'aptitud': null,
+      });
+      expect(e.conAviso, isFalse);
+      expect(e.faltanFotosDelDron, isFalse);
+    });
+  });
+
   group('estado y requisitos (ADR 0060, fase 2)', () {
     test('mapea estado, motivo y verificada por la oficina', () {
       final e = mapearEstadoCuenta({

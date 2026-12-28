@@ -772,7 +772,7 @@ class _PasoCuandoState extends State<PasoCuando> {
           maxLines: 5,
           textCapitalization: TextCapitalization.sentences,
           inputFormatters: [LengthLimitingTextInputFormatter(500)],
-          ayuda: l10n.solicitarCultivosVecinosLineasElectricas,
+          ayuda: l10n.solicitarObservacionesAyuda,
         ),
       ],
     );

@@ -2783,11 +2783,11 @@ abstract class AppLocalizations {
   /// **'Observaciones (opcional)'**
   String get solicitarObservacionesOpcional;
 
-  /// No description provided for @solicitarCultivosVecinosLineasElectricas.
+  /// No description provided for @solicitarObservacionesAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Cultivos vecinos, líneas eléctricas, estado del lote'**
-  String get solicitarCultivosVecinosLineasElectricas;
+  /// **'Cuenta si cerca hay apiarios, cultivos orgánicos, viviendas o fuentes de agua. El operador lo ve antes de ofertar.'**
+  String get solicitarObservacionesAyuda;
 
   /// No description provided for @solicitarPrecioPorHectarea.
   ///
@@ -14385,6 +14385,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta subir sus fotos'**
   String get estadoCuentaDronSinFotos;
+
+  /// No description provided for @estadoCuentaDronSinFotosNoImpide.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta subir sus fotos. No te impide trabajar'**
+  String get estadoCuentaDronSinFotosNoImpide;
+
+  /// No description provided for @estadoCuentaDronRechazado.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado. Tócalo para corregirlo'**
+  String get estadoCuentaDronRechazado;
+
+  /// No description provided for @estadoCuentaDronRechazadoMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado: {motivo}. Tócalo para corregirlo'**
+  String estadoCuentaDronRechazadoMotivo(String motivo);
+
+  /// No description provided for @estadoCuentaDronEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión. Tu cuenta sigue aprobada: solo se revisa este dron'**
+  String get estadoCuentaDronEnRevision;
+
+  /// No description provided for @estadoCuentaNoAptoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Por qué todavía no puedes ofertar'**
+  String get estadoCuentaNoAptoTitulo;
+
+  /// No description provided for @estadoCuentaNoAptoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no puedes ofertar. Abajo te decimos por qué.'**
+  String get estadoCuentaNoAptoDetalle;
+
+  /// No description provided for @cuentaAvisoNoAptoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no puedes ofertar'**
+  String get cuentaAvisoNoAptoTitulo;
+
+  /// No description provided for @cuentaNoAptoCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta de operador todavía no está aprobada.'**
+  String get cuentaNoAptoCuenta;
+
+  /// No description provided for @cuentaNoAptoDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes un dron aprobado para ofertar.'**
+  String get cuentaNoAptoDron;
+
+  /// No description provided for @cuentaNoAptoDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'La oficina todavía no aprobó todos tus documentos.'**
+  String get cuentaNoAptoDocumentos;
+
+  /// No description provided for @cuentaNoAptoSinDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta registrar tu dron.'**
+  String get cuentaNoAptoSinDron;
+
+  /// No description provided for @cuentaNoAptoSinEquipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu dron todavía no está asignado a un operador. Escribe a soporte.'**
+  String get cuentaNoAptoSinEquipo;
+
+  /// No description provided for @cuentaNoAptoVigencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu equipo de operador y dron no está vigente. Escribe a soporte.'**
+  String get cuentaNoAptoVigencia;
+
+  /// No description provided for @cuentaNoAptoOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta algo en tu cuenta. Escribe a soporte.'**
+  String get cuentaNoAptoOtro;
+
+  /// No description provided for @proveedorDronPrincipal.
+  ///
+  /// In es, this message translates to:
+  /// **'Principal'**
+  String get proveedorDronPrincipal;
+
+  /// No description provided for @proveedorDronPrincipalSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron principal'**
+  String get proveedorDronPrincipalSemantica;
+
+  /// No description provided for @proveedorDronPrincipalExplicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tu dron principal ofertas y es el que ve el cliente. Cambiarlo no afecta tus ofertas enviadas ni tus trabajos en marcha.'**
+  String get proveedorDronPrincipalExplicacion;
+
+  /// No description provided for @proveedorDronUsarPrincipal.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar como principal'**
+  String get proveedorDronUsarPrincipal;
+
+  /// No description provided for @proveedorDronCambiandoPrincipal.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiando…'**
+  String get proveedorDronCambiandoPrincipal;
+
+  /// No description provided for @proveedorDronPrincipalCambiado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora ofertas con {dron}.'**
+  String proveedorDronPrincipalCambiado(String dron);
+
+  /// No description provided for @proveedorDronSoloEsteEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo este dron está en revisión. Mientras tanto sigues ofertando con tu dron principal.'**
+  String get proveedorDronSoloEsteEnRevision;
+
+  /// No description provided for @proveedorDronPrincipalNoAprobado.
+  ///
+  /// In es, this message translates to:
+  /// **'Este dron ya no está aprobado. Solo un dron aprobado puede ser el principal.'**
+  String get proveedorDronPrincipalNoAprobado;
+
+  /// No description provided for @proveedorDronPrincipalEnOtroEquipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Este dron lo usa otro operador de tu empresa. Elige otro.'**
+  String get proveedorDronPrincipalEnOtroEquipo;
+
+  /// No description provided for @proveedorDronPrincipalCuentaNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta no puede cambiar de dron principal en este momento. Revisa el estado de tu cuenta.'**
+  String get proveedorDronPrincipalCuentaNoDisponible;
+
+  /// No description provided for @proveedorDronPrincipalNoEncontrado.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos este dron entre los tuyos.'**
+  String get proveedorDronPrincipalNoEncontrado;
+
+  /// No description provided for @proveedorDronPrincipalSoloTitular.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo el titular de la cuenta puede elegir el dron principal.'**
+  String get proveedorDronPrincipalSoloTitular;
+
+  /// No description provided for @proveedorDronPrincipalSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. No pudimos confirmar el cambio. Vuelve a intentarlo cuando tengas señal.'**
+  String get proveedorDronPrincipalSinRed;
+
+  /// No description provided for @proveedorDronPrincipalError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cambiar tu dron principal. Vuelve a intentarlo.'**
+  String get proveedorDronPrincipalError;
 
   /// No description provided for @estadoCuentaVer.
   ///

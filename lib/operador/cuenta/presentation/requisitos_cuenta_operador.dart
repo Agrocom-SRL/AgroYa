@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/contenido_estado_cuenta.dart';
+import 'package:agroya/nucleo/soporte/presentation/ayuda_soporte_pantalla.dart';
 import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/dron/presentation/abrir_dron.dart';
@@ -26,7 +27,9 @@ Future<void> _abrir(BuildContext context, String requisito) async {
   if (tipo != null) return abrirVerificacion(context);
   final Widget? pantalla = switch (requisito) {
     RequisitoCuenta.registrarDron => const DronFormularioPantalla(),
-    RequisitoCuenta.subirFotosDron => const DronesPantalla(),
+    RequisitoCuenta.subirFotosDron ||
+    RequisitoCuenta.misDrones => const DronesPantalla(),
+    RequisitoCuenta.soporte => const AyudaSoportePantalla(),
     _ => null,
   };
   if (pantalla == null) return;

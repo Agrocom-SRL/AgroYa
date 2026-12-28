@@ -146,6 +146,7 @@ class _ShellOperadorState extends State<ShellOperador> {
     irAPestana: (i) {
       if (mounted) setState(() => _indice = i);
     },
+    abrirDrones: _verDrones,
   );
 
   /// Solo la app real con cuenta revisa solicitudes y avisos al frente.

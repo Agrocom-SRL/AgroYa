@@ -12,7 +12,11 @@ import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 /// decide la demo: un dron nuevo queda «En revisión».
 class DronesDemo implements DronesRepositorio {
   DronesDemo(AlmacenDemoProveedor almacen)
-    : _drones = [...almacen.operador.drones];
+    : _drones = [
+        // El primero aprobado es el principal, como en el servidor.
+        for (final (i, d) in almacen.operador.drones.indexed)
+          d.copiarCon(principal: i == 0),
+      ];
 
   final List<Dron> _drones;
   final _fotos = <String, List<FotoDelDron>>{};
@@ -74,6 +78,19 @@ class DronesDemo implements DronesRepositorio {
       motivoEstado: () => null,
     );
     _publicar();
+  }
+
+  @override
+  Future<Dron> elegirPrincipal(String dronId) async {
+    final i = _drones.indexWhere((d) => d.id == dronId);
+    if (i < 0) {
+      throw const OperacionRechazada('No encontramos ese dron.', codigo: 404);
+    }
+    for (var j = 0; j < _drones.length; j++) {
+      _drones[j] = _drones[j].copiarCon(principal: j == i);
+    }
+    _publicar();
+    return _drones[i];
   }
 
   @override

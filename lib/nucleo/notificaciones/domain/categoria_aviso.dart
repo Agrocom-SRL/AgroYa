@@ -183,6 +183,7 @@ enum CategoriaAviso {
       tipo.startsWith('sujeto_') ||
       tipo.startsWith('documento_') ||
       tipo.startsWith('restriccion_') ||
+      tipo == 'dron_principal_cambiado' ||
       tipo == 'reincidencia_aviso';
 
   /// La categoría de un push, con compatibilidad hacia atrás: manda

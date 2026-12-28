@@ -273,6 +273,99 @@ void main() {
     });
   });
 
+  group('dron principal (ADR 0064)', () {
+    final usar2 = find.byKey(const Key('dron-usar-principal-2'));
+
+    setUp(() {
+      repo = DronesFalso([
+        dronDePrueba('1', principal: true),
+        dronDePrueba('2', modelo: 'Agras T50'),
+        dronDePrueba('3', aprobacion: EstadoAprobacion.pendiente),
+      ]);
+    });
+
+    testWidgets('marca el principal y ofrece cambiarlo solo en los demás '
+        'aprobados', (tester) async {
+      await montar(tester, const DronesPantalla());
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-2')), findsNothing);
+      expect(find.text('Usar como principal'), findsOneWidget);
+      expect(usar2, findsOneWidget);
+      expect(
+        find.byKey(const Key('drones-principal-explicacion')),
+        findsOneWidget,
+      );
+      // El que está en revisión no bloquea al resto.
+      expect(
+        find.byKey(const Key('dron-solo-este-en-revision')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('al elegir otro, la marca se mueve y se confirma', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      await ver(tester, usar2);
+      await tester.tap(usar2);
+      await tester.pumpAndSettle();
+      expect(repo.llamadas, ['principal:2']);
+      expect(find.text('Ahora ofertas con DJI Agras T50.'), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-2')), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-1')), findsNothing);
+    });
+
+    testWidgets('sin señal lo dice en ese dron y la marca no se mueve', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      repo.falla = const SinConexion();
+      await ver(tester, usar2);
+      await tester.tap(usar2);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dron-principal-falla')), findsOneWidget);
+      expect(find.textContaining('Sin conexión.'), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(usar2, findsOneWidget);
+    });
+
+    testWidgets('con un solo dron aprobado no hay nada que elegir', (
+      tester,
+    ) async {
+      repo.drones.removeAt(1);
+      await montar(tester, const DronesPantalla());
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.text('Usar como principal'), findsNothing);
+      expect(
+        find.byKey(const Key('drones-principal-explicacion')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('en solo lectura se ve la marca, sin acción', (tester) async {
+      await montar(tester, const DronesPantalla(soloLectura: true));
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.text('Usar como principal'), findsNothing);
+    });
+
+    for (final (tamano, escala) in [(_chico, 1.0), (_chico, 2.0)]) {
+      final id = '360x640_x${escala.toInt()}';
+      testWidgets('golden: elegir el principal, $id', (tester) async {
+        await montar(
+          tester,
+          const DronesPantalla(),
+          tamano: tamano,
+          escala: escala,
+        );
+        await golden(tester, 'drones_principal_$id');
+        await ver(tester, find.byKey(const Key('dron-principal-1')));
+        await golden(tester, 'drones_marca_principal_$id');
+        await ver(tester, usar2);
+        await golden(tester, 'drones_usar_principal_$id');
+      });
+    }
+  });
+
   group('alta', () {
     testWidgets('el formulario pide marca, modelo y capacidad, y fotos '
         'libres', (tester) async {

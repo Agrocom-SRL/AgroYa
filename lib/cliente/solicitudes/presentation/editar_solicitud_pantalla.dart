@@ -533,6 +533,7 @@ class _FormularioState extends State<_Formulario> {
                         minLines: 2,
                         maxLines: 4,
                         opcional: true,
+                        ayuda: l10n.solicitarObservacionesAyuda,
                       ),
                     ),
                     _campo(

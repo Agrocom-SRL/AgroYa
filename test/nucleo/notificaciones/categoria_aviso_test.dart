@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/fuente_de_push.dart';
 import 'package:agroya/nucleo/notificaciones/domain/textos_canal.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,11 +72,28 @@ void main() {
         'reclamo_respondido': CategoriaAviso.soporte,
         'reporte_revisado': CategoriaAviso.soporte,
         'documento_aprobado': CategoriaAviso.cuenta,
+        'dron_principal_cambiado': CategoriaAviso.cuenta,
         'tipo_que_no_existe': CategoriaAviso.cuenta,
       };
       casos.forEach((tipo, categoria) {
         expect(CategoriaAviso.deTipo(tipo), categoria, reason: tipo);
       });
+    });
+
+    test('el cambio de dron principal es un tipo conocido, con su ícono', () {
+      expect(CategoriaAviso.conoceElTipo('dron_principal_cambiado'), isTrue);
+      Aviso aviso(String tipo) => Aviso(
+        id: 1,
+        tipo: tipo,
+        titulo: 'x',
+        recursoTipo: 'dron',
+        recursoId: 7,
+        leida: false,
+        creadaEn: DateTime(2026, 12, 28),
+      );
+      expect(aviso('dron_principal_cambiado').icono, Icons.flight_rounded);
+      // Un tipo que la app no conoce se muestra con el ícono de la cuenta.
+      expect(aviso('tipo_futuro').icono, CanalAviso.cuenta.icono);
     });
 
     test('cada categoría tiene nombre y descripción para su canal', () {

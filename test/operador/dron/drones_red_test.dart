@@ -260,6 +260,58 @@ void main() {
     });
   });
 
+  group('dron principal (ADR 0064)', () {
+    const ruta = '/api/proveedores/drones/9/principal';
+
+    test('lee `principal` y, si el servidor no lo manda, es falso', () async {
+      e.servidor.responder(
+        'GET',
+        '/api/proveedores/drones',
+        cuerpo: {
+          'data': [
+            {..._dron(estado: 'aprobado'), 'principal': true},
+            _dron(id: 10, estado: 'aprobado'),
+          ],
+        },
+      );
+      expect((await repo.leer()).map((d) => d.principal), [true, false]);
+    });
+
+    test('elegir hace PUT sin cuerpo y devuelve el dron', () async {
+      e.servidor.responder(
+        'PUT',
+        ruta,
+        cuerpo: {
+          'dron': {..._dron(estado: 'aprobado'), 'principal': true},
+        },
+      );
+      final d = await repo.elegirPrincipal('9');
+      expect(d.principal, isTrue);
+      expect(e.servidor.de('PUT', ruta).single.cuerpo, isNull);
+    });
+
+    test('cada 409 llega con su código', () async {
+      for (final codigo in [
+        'dron_no_aprobado',
+        'dron_en_otro_equipo',
+        'operador_no_disponible',
+      ]) {
+        e.servidor.responder(
+          'PUT',
+          ruta,
+          codigo: 409,
+          cuerpo: {'message': 'No se puede.', 'codigo': codigo},
+        );
+        await expectLater(
+          repo.elegirPrincipal('9'),
+          throwsA(
+            isA<OperacionRechazada>().having((x) => x.motivo, 'motivo', codigo),
+          ),
+        );
+      }
+    });
+  });
+
   group('fotos', () {
     test('subir manda solo el archivo, sin tipo, y devuelve la foto en '
         'revisión', () async {

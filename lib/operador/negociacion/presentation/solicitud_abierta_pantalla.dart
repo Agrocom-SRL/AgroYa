@@ -669,7 +669,8 @@ class _Pie extends StatelessWidget {
   final double margen;
 
   /// La cuenta en revisión ve el detalle pero no oferta (ADR 0058): lo dice
-  /// el servidor (`puede_ofertar` de `mis-datos`). Si no puede, la hoja lo
+  /// el servidor (`puede_ofertar` de `mis-datos`), igual que si no tiene un
+  /// equipo apto (`aptitud`, ADR 0064). Si no puede, la hoja lo
   /// explica y lleva al Estado de cuenta. Sin dato (sin red), deja seguir: el
   /// servidor responde `403 cuenta_no_aprobada` si corresponde.
   Future<bool> _puedeOfertar(BuildContext context) async {
@@ -681,7 +682,7 @@ class _Pie extends StatelessWidget {
     } on Object {
       return true;
     }
-    if (cuenta.puedeOfertar) return true;
+    if (cuenta.puedeOfertar && !cuenta.sinEquipoApto) return true;
     // Qué falta y qué se rechazó, para decirlo en la hoja.
     if (repo is EstadoCuentaConDetalle) cuenta = await repo.completar(cuenta);
     if (!context.mounted) return false;
