@@ -58,7 +58,6 @@ enum CanalAviso {
     'solicitud_rescindida' ||
     'solicitud_republicada' ||
     'solicitud_finalizada' ||
-    'avance_registrado' ||
     'solicitud_sin_proveedor' => ofertas,
     'mensaje_nuevo' => mensajes,
     _ => cuenta,

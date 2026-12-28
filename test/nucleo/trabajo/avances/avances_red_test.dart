@@ -1,8 +1,9 @@
 // Las fotos del avance contra la API (ADR 0104 de `agroya-web`): rutas,
 // campos, mapeo y rechazos.
 
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
-import 'package:agroya/nucleo/trabajo/avances/avances_red.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_red.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,7 +32,7 @@ void main() {
 
   setUp(() {
     red = EntornoRed();
-    avances = AvancesRed(red.http);
+    avances = AvancesRed(MarketplaceHttp(red.api));
   });
 
   test('lista las fotos y lo que el servidor deja hacer', () async {

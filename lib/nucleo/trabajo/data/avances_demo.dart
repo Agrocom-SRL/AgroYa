@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import '../../marketplace/dominio/falla.dart';
 import '../domain/trabajo.dart';
-import 'avances.dart';
+import '../domain/avances.dart';
 
 /// Las fotos del avance del modo demo (ADR 0010) y de las pruebas: en memoria
 /// y con las reglas del servidor.

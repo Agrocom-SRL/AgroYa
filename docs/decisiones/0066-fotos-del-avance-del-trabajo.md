@@ -8,7 +8,7 @@ Con el trabajo en marcha el cliente no tenía cómo ver qué pasaba en su lote. 
 
 ## Decisión
 
-1. **Una sección compartida, «Fotos del avance»** (`lib/nucleo/trabajo/avances`), debajo de «Lo acordado» en el trabajo de las dos apps. El operador sube y quita; el cliente solo mira, con fecha y comentario, y las abre a pantalla completa.
+1. **Una sección compartida, «Fotos del avance»** (`lib/nucleo/trabajo`), debajo de «Lo acordado» en el trabajo de las dos apps. El operador sube y quita; el cliente solo mira, con fecha y comentario, y las abre a pantalla completa.
 2. **El servidor decide.** Agregar depende de `puede_subir` y quitar de `puede_quitar`. Al llegar a `maximo` se dice, en lugar de ofrecer el botón.
 3. **Vista previa antes de subir**, con comentario opcional. La foto se comprime en el teléfono (`PreparadorFoto`).
 4. **Sin señal, la foto no se pierde ni se duplica.** Se queda en la vista previa con su comentario y «Reintentar» usa el mismo `uuid_cliente`. No se guarda en el teléfono ni se envía después sola (ADR 0010): salir sin subirla pide confirmación.

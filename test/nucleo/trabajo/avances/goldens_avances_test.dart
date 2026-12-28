@@ -5,7 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
-import 'package:agroya/nucleo/trabajo/avances/avances_demo.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_demo.dart';
 import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:flutter/material.dart';

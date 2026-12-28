@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
-import 'package:agroya/nucleo/trabajo/avances/seccion_avances.dart';
+import 'package:agroya/nucleo/trabajo/presentation/seccion_avances.dart';
 import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
 import 'package:agroya/nucleo/trabajo/presentation/hoja_rescision.dart';
 import 'package:agroya/nucleo/trabajo/presentation/secciones_trabajo.dart';

@@ -12,7 +12,7 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../domain/trabajo.dart';
-import 'avances.dart';
+import '../domain/avances.dart';
 import 'avances_cubit.dart';
 import 'nueva_foto_avance_pantalla.dart';
 

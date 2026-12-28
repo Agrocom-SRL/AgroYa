@@ -2,9 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/nucleo/api/marketplace_http.dart';
-import 'package:agroya/nucleo/trabajo/avances/avances.dart';
-import 'package:agroya/nucleo/trabajo/avances/avances_demo.dart';
-import 'package:agroya/nucleo/trabajo/avances/avances_red.dart';
+import 'package:agroya/nucleo/trabajo/domain/avances.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_demo.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_red.dart';
 import 'package:agroya/nucleo/trabajo/data/trabajo_demo.dart';
 import 'package:agroya/nucleo/trabajo/data/trabajo_red.dart';
 import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';

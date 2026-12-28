@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../marketplace/dominio/falla.dart';
-import 'avances.dart';
+import '../domain/avances.dart';
 
 class AvancesEstado {
   const AvancesEstado({this.avances, this.cargando = true, this.fallo});

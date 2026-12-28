@@ -5,8 +5,8 @@ import 'dart:typed_data';
 
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
-import 'package:agroya/nucleo/trabajo/avances/avances.dart';
-import 'package:agroya/nucleo/trabajo/avances/avances_demo.dart';
+import 'package:agroya/nucleo/trabajo/domain/avances.dart';
+import 'package:agroya/nucleo/trabajo/data/avances_demo.dart';
 import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';

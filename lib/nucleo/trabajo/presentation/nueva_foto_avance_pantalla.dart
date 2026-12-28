@@ -14,7 +14,7 @@ import '../../permisos/presentation/asegurar_permiso.dart';
 import '../../ui/componentes/componentes_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
-import 'avances.dart';
+import '../domain/avances.dart';
 
 /// Cámara o galería, con su permiso, y la foto comprimida lista para subir.
 /// `null` si la persona cancela o no da el permiso; lanza si la foto no sirve.

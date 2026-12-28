@@ -33,7 +33,7 @@ import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta
 import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
 import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
 import 'package:agroya/nucleo/soporte/presentation/nuevo_ticket_pantalla.dart';
-import 'package:agroya/nucleo/trabajo/avances/seccion_avances.dart';
+import 'package:agroya/nucleo/trabajo/presentation/seccion_avances.dart';
 import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
 import 'package:agroya/nucleo/trabajo/presentation/hoja_rescision.dart';
 import 'package:agroya/nucleo/trabajo/presentation/secciones_trabajo.dart';

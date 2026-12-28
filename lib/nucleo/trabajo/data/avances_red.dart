@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import '../../api/marketplace_http.dart';
-import 'avances.dart';
+import '../domain/avances.dart';
 
 /// Las fotos del avance contra la API.
 class AvancesRed implements AvancesRepositorio {
