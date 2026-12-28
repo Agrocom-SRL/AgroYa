@@ -24,7 +24,6 @@ Dron dronDePrueba(
   marca: marca,
   nombreModelo: modelo,
   capacidadLitros: Decimal.parse('40'),
-  estado: EstadoDron.disponible,
   propiedad: PropiedadDron.tercero,
   ciclosBateria: 100,
   cicloMaximoBateria: 400,

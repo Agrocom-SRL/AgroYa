@@ -140,7 +140,6 @@ class DronesRed implements DronesRepositorio {
       // Un servidor anterior no lo manda: ninguno es el principal.
       principal: j['principal'] == true,
       capacidadLitros: MapeoNegociacion.decimal(j['capacidad_tanque_l']),
-      estado: EstadoDron.disponible,
       propiedad: j['origen'] == 'externo'
           ? PropiedadDron.tercero
           : PropiedadDron.agrocom,

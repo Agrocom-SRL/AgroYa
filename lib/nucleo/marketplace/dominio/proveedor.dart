@@ -18,15 +18,6 @@ enum PropiedadDron {
   final String etiqueta;
 }
 
-enum EstadoDron {
-  disponible('Disponible'),
-  enServicio('En servicio'),
-  mantenimiento('En mantenimiento');
-
-  const EstadoDron(this.etiqueta);
-  final String etiqueta;
-}
-
 /// Estado de aprobación de un proveedor, un operador o un dron.
 /// Solo un administrador lo cambia desde el panel web.
 enum EstadoAprobacion {
@@ -79,7 +70,6 @@ class Dron {
     required this.id,
     required this.modelo,
     required this.capacidadLitros,
-    required this.estado,
     required this.propiedad,
     required this.ciclosBateria,
     required this.cicloMaximoBateria,
@@ -99,7 +89,6 @@ class Dron {
 
   /// Capacidad del tanque, decimal exacto.
   final Decimal capacidadLitros;
-  final EstadoDron estado;
   final PropiedadDron propiedad;
   final int ciclosBateria;
   final int cicloMaximoBateria;
@@ -137,7 +126,6 @@ class Dron {
     id: id,
     modelo: modelo,
     capacidadLitros: capacidadLitros,
-    estado: estado,
     propiedad: propiedad,
     ciclosBateria: ciclosBateria,
     cicloMaximoBateria: cicloMaximoBateria,

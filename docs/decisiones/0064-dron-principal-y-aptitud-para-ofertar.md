@@ -9,6 +9,7 @@ Un operador con dos drones aprobados no podía decir con cuál trabaja. Además,
 ## Decisión
 
 1. **El principal lo dice el servidor** (`principal` en cada dron; si no llega, es falso). «Mis drones» lo marca y, con más de un dron aprobado, ofrece «Usar como principal» en los otros aprobados (`PUT /api/proveedores/drones/{id}/principal`). Con uno solo no hay nada que elegir. El operador de una empresa ve la marca, sin la acción.
+   La tarjeta lleva **una sola etiqueta**: «Principal» o, si el dron no está aprobado, su revisión con el motivo. El aprobado que no es el principal no lleva ninguna. No hay etiqueta de disponibilidad: el servidor no la informa y la app mostraba un «Disponible» fijo. El principal va primero en la lista.
 2. **La app muestra lo que confirma el servidor y relee la lista**, también tras un rechazo. Cada `409` tiene su mensaje en la tarjeta del dron; sin señal no se afirma que el cambio no se hizo, porque repetirlo es seguro.
 3. **Un dron nuevo en revisión no bloquea la cuenta** y la app lo dice: solo se revisa ese dron.
 4. **El aviso `dron_principal_cambiado` abre «Mis drones»**, en la categoría `cuenta`. Un tipo que la app no conoce se sigue mostrando en la bandeja y no abre nada.

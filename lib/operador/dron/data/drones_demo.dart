@@ -43,7 +43,6 @@ class DronesDemo implements DronesRepositorio {
     marca: d.marca.trim(),
     nombreModelo: d.modelo.trim(),
     capacidadLitros: d.capacidadTanqueL,
-    estado: EstadoDron.disponible,
     propiedad: PropiedadDron.tercero,
     ciclosBateria: 0,
     cicloMaximoBateria: 1000,

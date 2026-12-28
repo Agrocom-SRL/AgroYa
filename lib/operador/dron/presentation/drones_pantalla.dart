@@ -17,8 +17,8 @@ import 'package:agroya/operador/dron/presentation/abrir_dron.dart';
 import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_cubit.dart';
 
-/// Los drones del proveedor: el «vehículo» del marketplace, con su estado,
-/// su aprobación y los ciclos de batería. Página del perfil
+/// Los drones del proveedor: el «vehículo» del marketplace, con su
+/// revisión y los ciclos de batería. Página del perfil
 /// ([PaginaPerfilCampo]) que se abre desde «Mis drones»: una tarjeta con
 /// foto por dron ([TarjetaDron]).
 ///
@@ -215,10 +215,9 @@ class DronesVista extends StatelessWidget {
 }
 
 /// Un dron como tarjeta con foto: arriba la foto de referencia del modelo
-/// ([ImagenesCampo.deDron], decorativa) con la pastilla de su
-/// disponibilidad si está aprobado; abajo
-/// el modelo, matrícula, propiedad y tanque, la aprobación si falta, el
-/// resumen de sus fotos en revisión y cuánta batería le queda de vida útil.
+/// ([ImagenesCampo.deDron], decorativa); abajo el modelo, el
+/// tanque, una sola pastilla («Principal» o, sin aprobar, su revisión con el
+/// motivo), el resumen de sus fotos y cuánta batería le queda de vida útil.
 class TarjetaDron extends StatelessWidget {
   const TarjetaDron({
     required this.dron,
@@ -259,11 +258,6 @@ class TarjetaDron extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final (tono, icono) = switch (dron.estado) {
-      EstadoDron.disponible => (TonoEstado.exito, Icons.check_circle_rounded),
-      EstadoDron.enServicio => (TonoEstado.info, Icons.flight_takeoff_rounded),
-      EstadoDron.mantenimiento => (TonoEstado.alerta, Icons.build_rounded),
-    };
     final (tonoAprobacion, iconoAprobacion) = switch (dron.aprobacion) {
       EstadoAprobacion.aprobado => (TonoEstado.exito, Icons.verified_rounded),
       EstadoAprobacion.pendiente => (
@@ -294,29 +288,10 @@ class TarjetaDron extends StatelessWidget {
         children: [
           SizedBox(
             height: altoFoto,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ExcludeSemantics(
-                  child: ImagenRedCampo(
-                    referencia: ImagenesCampo.deDron(dron.modelo),
-                  ),
-                ),
-                // Sin aprobar no está disponible para nada: solo se dice su
-                // revisión, abajo.
-                if (dron.aprobacion.habilitado)
-                  Padding(
-                    padding: const EdgeInsets.all(EspaciadoCampo.m),
-                    child: Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: ChipEstadoMarketplace(
-                        etiqueta: dron.estado.etiqueta,
-                        tono: tono,
-                        icono: icono,
-                      ),
-                    ),
-                  ),
-              ],
+            child: ExcludeSemantics(
+              child: ImagenRedCampo(
+                referencia: ImagenesCampo.deDron(dron.modelo),
+              ),
             ),
           ),
           Padding(
@@ -336,29 +311,27 @@ class TarjetaDron extends StatelessWidget {
                   FormatoMarketplace.litros(dron.capacidadLitros),
                   style: secundario,
                 ),
-                // El estado de revisión siempre se dice: pendiente, aprobado o
-                // rechazado (con su motivo).
-                const SizedBox(height: EspaciadoCampo.m),
-                Wrap(
-                  spacing: EspaciadoCampo.s,
-                  runSpacing: EspaciadoCampo.s,
-                  children: [
-                    if (dron.principal)
-                      ChipEstadoMarketplace(
-                        key: Key('dron-principal-${dron.id}'),
-                        etiqueta: l10n.proveedorDronPrincipal,
-                        etiquetaSemantica: l10n.proveedorDronPrincipalSemantica,
-                        tono: TonoEstado.marca,
-                        icono: Icons.star_rounded,
-                      ),
-                    ChipEstadoMarketplace(
-                      key: const Key('dron-estado-aprobacion'),
-                      etiqueta: dron.aprobacion.etiqueta,
-                      tono: tonoAprobacion,
-                      icono: iconoAprobacion,
-                    ),
-                  ],
-                ),
+                // Una sola pastilla (decisión del dueño, ADR 0064): el dron
+                // con el que oferta o, sin aprobar, su revisión. El aprobado
+                // que no es el principal no lleva ninguna.
+                if (dron.aprobacion.habilitado && dron.principal) ...[
+                  const SizedBox(height: EspaciadoCampo.m),
+                  ChipEstadoMarketplace(
+                    key: Key('dron-principal-${dron.id}'),
+                    etiqueta: l10n.proveedorDronPrincipal,
+                    etiquetaSemantica: l10n.proveedorDronPrincipalSemantica,
+                    tono: TonoEstado.marca,
+                    icono: Icons.star_rounded,
+                  ),
+                ] else if (!dron.aprobacion.habilitado) ...[
+                  const SizedBox(height: EspaciadoCampo.m),
+                  ChipEstadoMarketplace(
+                    key: const Key('dron-estado-aprobacion'),
+                    etiqueta: dron.aprobacion.etiqueta,
+                    tono: tonoAprobacion,
+                    icono: iconoAprobacion,
+                  ),
+                ],
                 if (soloEsteEnRevision) ...[
                   const SizedBox(height: EspaciadoCampo.s),
                   Text(

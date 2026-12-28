@@ -187,7 +187,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 **Perfil de proveedor.** Encabezado con nombre, tipo, calificación promedio y cantidad de servicios; estado de aprobación con chip semántico y lo que significa para operar; aviso si un documento pide atención. Debajo, cuatro métricas operativas (servicios, hectáreas, aceptación y cancelación), hectáreas por mes, documentos con su estado, su disponibilidad y calificaciones recibidas con su distribución. Sin métricas decorativas.
 
-**Mis drones (proveedor).** Una tarjeta por dron: modelo, matrícula, propiedad y tanque; estado con chip; ciclos de batería con barra y los ciclos que quedan. Desde tres cuartos de vida útil la barra pasa a ámbar y el texto pide planificar el recambio. Primero va el dron principal, después los que piden atención y luego el resto. La disponibilidad solo se muestra en un dron aprobado.
+**Mis drones (proveedor).** Una tarjeta por dron: modelo y tanque; un solo chip, «Principal» en el dron con el que oferta o, si no está aprobado, su revisión; ciclos de batería con barra y los ciclos que quedan. Desde tres cuartos de vida útil la barra pasa a ámbar y el texto pide planificar el recambio. Primero va el dron principal, después los que piden atención y luego el resto.
 
 **Contrato (operador).** El contrato vigente arriba y grande: estado, lote, hectáreas, precio y monto acordados y el contacto del cliente, con «Escribir al cliente» anclado abajo. Debajo, los próximos y los terminados como filas tocables de al menos 56 px. Todo se lee en línea; lo que se hace en el lote no se registra en la app (ADR 0018 y 0030).
 

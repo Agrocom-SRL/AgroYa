@@ -11,6 +11,7 @@ import 'dart:io' show Platform;
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart'
     show DatosDron;
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
@@ -195,38 +196,43 @@ void main() {
       },
     );
 
-    testWidgets('cada dron dice su estado y el rechazado su motivo', (
-      tester,
-    ) async {
-      await montar(tester, const DronesPantalla());
-      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(3));
-      expect(find.text('Rechazado'), findsWidgets);
-      expect(find.text('En revisión'), findsWidgets);
-      expect(find.text('Aprobado'), findsWidgets);
-      expect(
-        find.text('Motivo del rechazo: Las fotos no se ven bien.'),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'el dron sin aprobar dice su revisión y el rechazado su motivo',
+      (tester) async {
+        await montar(tester, const DronesPantalla());
+        expect(
+          find.byKey(const Key('dron-estado-aprobacion')),
+          findsNWidgets(2),
+        );
+        expect(find.text('Rechazado'), findsWidgets);
+        expect(find.text('En revisión'), findsWidgets);
+        expect(
+          find.text('Motivo del rechazo: Las fotos no se ven bien.'),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('la disponibilidad solo se dice de un dron aprobado', (
-      tester,
-    ) async {
-      await montar(tester, const DronesPantalla());
-      expect(find.text('Disponible'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('dron-3')),
-          matching: find.text('Disponible'),
-        ),
-        findsOneWidget,
-      );
+    testWidgets('una sola pastilla: «Principal», o la revisión si no está '
+        'aprobado', (tester) async {
       repo = DronesFalso([
-        dronDePrueba('4', aprobacion: EstadoAprobacion.suspendido),
+        dronDePrueba('1', principal: true),
+        dronDePrueba('2'),
+        dronDePrueba('3', aprobacion: EstadoAprobacion.suspendido),
       ]);
-      await montar(tester, const DronesPantalla(key: Key('suspendido')));
-      expect(find.text('Suspendido'), findsOneWidget);
-      expect(find.text('Disponible'), findsNothing);
+      await montar(tester, const DronesPantalla());
+      List<String> pastillas(String id) => [
+        for (final chip in tester.widgetList<ChipEstadoMarketplace>(
+          find.descendant(
+            of: find.byKey(ValueKey('dron-$id')),
+            matching: find.byType(ChipEstadoMarketplace),
+          ),
+        ))
+          chip.etiqueta,
+      ];
+      expect(pastillas('1'), ['Principal']);
+      expect(pastillas('2'), isEmpty);
+      expect(pastillas('3'), ['Suspendido']);
     });
 
     testWidgets(
@@ -248,8 +254,8 @@ void main() {
       expect(find.byKey(const Key('dron-corregir-1')), findsNothing);
       expect(find.byKey(const Key('dron-corregir-2')), findsNothing);
       expect(find.byKey(const Key('dron-fotos-3')), findsNothing);
-      // Igual ve el estado de cada dron.
-      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(3));
+      // Igual ve la revisión de los que no están aprobados.
+      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(2));
     });
 
     testWidgets('sin drones invita a agregar el primero', (tester) async {
@@ -382,6 +388,8 @@ void main() {
         await golden(tester, 'drones_marca_principal_$id');
         await ver(tester, usar2);
         await golden(tester, 'drones_usar_principal_$id');
+        await ver(tester, find.byKey(const Key('dron-estado-aprobacion')));
+        await golden(tester, 'drones_en_revision_$id');
       });
     }
   });

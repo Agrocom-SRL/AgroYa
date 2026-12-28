@@ -40,13 +40,11 @@ class _DronesFijos implements DronesRepositorio {
 Dron _dron(
   String id, {
   int ciclos = 100,
-  EstadoDron estado = EstadoDron.disponible,
   EstadoAprobacion aprobacion = EstadoAprobacion.aprobado,
 }) => Dron(
   id: id,
   modelo: 'Dron $id',
   capacidadLitros: Decimal.fromInt(40),
-  estado: estado,
   propiedad: PropiedadDron.tercero,
   ciclosBateria: ciclos,
   cicloMaximoBateria: 400,
@@ -93,7 +91,6 @@ void main() {
         _DronesFijos(
           () => Stream.value([
             _dron('ok'),
-            _dron('taller', estado: EstadoDron.mantenimiento),
             _dron('bateria', ciclos: 350),
             _dron('sin-aprobar', aprobacion: EstadoAprobacion.pendiente),
             _dron('ok-2'),
@@ -108,7 +105,6 @@ void main() {
           'principal',
           'sin-aprobar',
           'bateria',
-          'taller',
           'ok',
           'ok-2',
         ]);
