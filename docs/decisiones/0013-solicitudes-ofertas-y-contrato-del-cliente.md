@@ -1,10 +1,10 @@
 # ADR 0013 — Solicitudes, ofertas, contrato, calificación y reclamo en el flavor cliente
 
-**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `AgroYa` · Contrato: `docs/especificacion/negociacion-contrato.md` de `agroya-web` y ADR 0016 y 0030 de este repo.
+**Estado:** Aceptada (decisión revisable); enmendada por el [ADR 0061](0061-trabajo-en-marcha-y-cierre-por-el-operador.md): el detalle es también la pantalla del trabajo y «Trabajo terminado» lo marca el operador · **Serie:** ADR propios de `AgroYa` · Contrato: `docs/especificacion/negociacion-contrato.md` de `agroya-web` y ADR 0016 y 0030 de este repo.
 
 ## Contexto
 
-El cliente publica su solicitud con un precio por hectárea, recibe ofertas de varios operadores, las compara, elige una (o contraoferta) y, una vez adjudicada, ve el contrato en ejecución, conversa con el operador, rescinde o marca el trabajo terminado, califica y, si hay desacuerdo, reclama. El flavor `cliente` es online-first (ADR 0009 de arquitectura): negociar es una decisión entre dos partes que el servidor resuelve de forma atómica.
+El cliente publica su solicitud con un precio por hectárea, recibe ofertas de varios operadores, las compara, elige una (o contraoferta) y, una vez adjudicada, ve el contrato en ejecución, conversa con el operador, rescinde, califica cuando el operador marca el trabajo terminado y, si hay desacuerdo, reclama. El flavor `cliente` es online-first (ADR 0009 de arquitectura): negociar es una decisión entre dos partes que el servidor resuelve de forma atómica.
 
 ## Decisión
 
@@ -13,7 +13,7 @@ El cliente publica su solicitud con un precio por hectárea, recibe ofertas de v
 El dominio de la negociación vive en el flavor, junto a las pantallas que lo usan; lo que comparte con otros flavors (`Lote`, `GeoPunto`, `FallaMarketplace`, calificación y motivos de reclamo) sigue en `lib/nucleo/marketplace/dominio/`.
 
 - `Solicitud` y `EstadoSolicitud` (`solicitudes/domain/`): abierta, con ofertas, adjudicada, en ejecución, finalizada, calificada, disputada, expirada y cancelada. Hectáreas, precios y montos son `Decimal`. El monto acordado es el que calcula el servidor (hectáreas solicitadas por precio acordado); la app no lo recalcula.
-- `lineaDeTiempo(solicitud)`: función pura que arma los cinco puntos que ve el cliente (publicada, ofertas, operador elegido, trabajo terminado, calificación). Una solicitud cancelada o expirada se detiene donde quedó y no deja nada «en curso».
+- `lineaDeTiempo(solicitud)`: función pura que arma los cinco puntos que ve el cliente (publicada, ofertas, trabajo en marcha, trabajo terminado, calificación). Una solicitud cancelada o expirada se detiene donde quedó y no deja nada «en curso».
 - `OfertaRecibida`, `ProveedorOfertante` y `EstadoOferta` (`ofertas/domain/`): cada oferta lleva su ronda, su autor (el operador abre y el cliente responde), si es definitiva, su vencimiento, la distancia, la calificación del operador, su tasa de cancelación y el dron con sus fotos aprobadas. Qué se puede hacer sale de `autor`, `estado`, `es_definitiva` y `vence_en`; la app no replica el máximo de rondas ni las vigencias.
 - `ContratoServicio` (operador, contacto, dron, precio y monto acordados, periodo) y `MensajeChat` (`contrato/domain/`).
 - `EtiquetaCalificacion` y `CalificacionEmitida`: el catálogo cerrado de etiquetas que el cliente aplica al operador.
@@ -26,7 +26,7 @@ El dominio de la negociación vive en el flavor, junto a las pantallas que lo us
 | `SolicitudesRepositorio` | Lista (con caché de lectura) y detalle | Cambiar el precio, cancelar con motivo, renovar |
 | `SolicitudRepositorio` | Terrenos, sugerencias de cultivo y producto | Publicar (terreno nuevo, borrador y publicación) |
 | `OfertasRepositorio` | Ofertas de la solicitud | Aceptar, contraofertar, rechazar |
-| `ContratoRepositorio` | El contrato, mensajes (por cursor) | Mensajes, lectura, rescindir (con motivo), «Trabajo terminado» |
+| `ContratoRepositorio` | El contrato, mensajes (por cursor) | Mensajes, lectura, rescindir (con motivo) |
 | `CalificacionRepositorio` | Calificación emitida y recibidas | La calificación al operador, con etiquetas y comentario |
 | `ProblemaRepositorio` | El reclamo de la solicitud | El reclamo |
 
@@ -43,9 +43,9 @@ Cada pantalla tiene su `Cubit` (`HistorialCubit`, `SolicitudDetalleCubit`, `Ofer
 ### Interfaz
 
 - **Lista de solicitudes.** Resumen de hectáreas fumigadas con un gráfico de barras de los últimos seis meses (`BarrasMesCampo`), filtro simple y una tarjeta por solicitud con su estado, el precio por hectárea y, según el estado, el número de ofertas o el operador.
-- **Detalle.** Una sola acción principal según el estado: comparar las ofertas, ver el contrato y el chat, marcar «Trabajo terminado», calificar o volver a abrir una solicitud expirada. Cambiar el precio y cancelar (con motivo obligatorio) son acciones secundarias mientras se negocia. Rescindir (con motivo obligatorio y el aviso de la penalización) es una acción secundaria con la solicitud adjudicada. Reportar un problema está disponible con la solicitud finalizada o calificada.
+- **Detalle.** Una sola acción principal según el estado: comparar las ofertas, calificar o volver a abrir una solicitud expirada. Cambiar el precio y cancelar (con motivo obligatorio) son acciones secundarias mientras se negocia. Rescindir (con motivo obligatorio y el aviso de la penalización) es una acción secundaria con la solicitud adjudicada. Reportar un problema abre un reclamo con la solicitud finalizada o calificada y un ticket de soporte con el trabajo en marcha (ADR 0061).
 - **Ofertas.** Tarjetas en el orden recomendado del servidor (propios de Agrocom primero, luego calificación), que el cliente cambia a menor precio, mejor calificación o más reciente; la de menor precio va marcada. Cada una muestra el precio por hectárea y el total, cuánto se aparta del precio del cliente, el operador con su calificación, el dron, el requisito que no cumple si lo hay, la tasa de cancelación y cuánto falta para que venza. Elegir pide una confirmación que dice qué pasa (se cierran las demás ofertas y el operador recibe el contacto). Contraofertar abre una hoja con el total calculado mientras se escribe. En la última ronda solo se puede elegir o rechazar. Las ofertas que ya no se pueden responder quedan en una lista aparte.
-- **Contrato en ejecución.** Operador, contacto, dron, precio por hectárea, monto acordado (hectáreas solicitadas por precio), periodo y chat. «Trabajo terminado» pide una confirmación que dice que el monto final es el acordado; «Rescindir trabajo» pide el motivo (10 a 500 caracteres) y avisa que se registra una penalización que cuenta como 1 estrella. Después de adjudicar no hay «Cancelar».
+- **Trabajo en marcha (en el mismo detalle).** Operador, contacto, dron, precio por hectárea, monto acordado (hectáreas solicitadas por precio), periodo y chat. «Trabajo terminado» lo marca el operador en su app; «Rescindir trabajo» pide el motivo (10 a 500 caracteres) y avisa que se registra una penalización que cuenta como 1 estrella. Después de adjudicar no hay «Cancelar».
 - **Chat.** Burbujas de texto con la hora, campo que conserva lo escrito si el envío falla, y solo lectura cuando el plazo cierra.
 - **Monto a pagar.** Cuando el trabajo termina se muestra el monto acordado, con el texto de que el pago es directo al operador y fuera de la app.
 - **Calificación.** Hoja inferior de dos toques (estrella y enviar); las etiquetas y el comentario aparecen después de elegir la estrella y son opcionales.
