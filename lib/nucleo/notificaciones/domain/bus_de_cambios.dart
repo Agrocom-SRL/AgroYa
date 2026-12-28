@@ -70,6 +70,7 @@ class BusDeCambios {
   final _bandeja = StreamController<void>.broadcast();
   final _avisosRetirados = StreamController<int>.broadcast();
   final _cuentaActualizada = StreamController<void>.broadcast();
+  final _consultaPeriodica = StreamController<void>.broadcast();
 
   /// Todos los cambios, de cualquier solicitud.
   Stream<CambioDeSolicitud> get cambios => _cambios.stream;
@@ -113,12 +114,22 @@ class BusDeCambios {
   /// solicitud, y la campana y la bandeja vuelven a leer por la API.
   Stream<int> get avisosRetirados => _avisosRetirados.stream;
 
-  /// `cuenta.actualizada`: el estado de la cuenta cambió (aprobación, espera,
-  /// documentos). No trae datos: quien lo recibe relee `mis-datos`.
+  /// La cuenta pudo cambiar (aprobación, espera, documentos, drones): lo dicen
+  /// el `cuenta.actualizada` del socket, un push o un aviso nuevo de la
+  /// bandeja, el que llegue primero. No trae datos: quien lo recibe relee por
+  /// la API y junta los avisos cercanos.
   Stream<void> get cuentaActualizada => _cuentaActualizada.stream;
 
   void publicarCuentaActualizada() {
     if (!_cuentaActualizada.isClosed) _cuentaActualizada.add(null);
+  }
+
+  /// Cada vuelta de la consulta periódica con la app al frente. La usa quien
+  /// necesita una red de seguridad sin un temporizador propio.
+  Stream<void> get consultaPeriodica => _consultaPeriodica.stream;
+
+  void publicarConsultaPeriodica() {
+    if (!_consultaPeriodica.isClosed) _consultaPeriodica.add(null);
   }
 
   void publicarAvisosRetirados(int solicitudId) {
@@ -146,5 +157,6 @@ class BusDeCambios {
     unawaited(_bandeja.close());
     unawaited(_avisosRetirados.close());
     unawaited(_cuentaActualizada.close());
+    unawaited(_consultaPeriodica.close());
   }
 }

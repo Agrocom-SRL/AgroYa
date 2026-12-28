@@ -79,6 +79,21 @@ class DronesCubit extends Cubit<DronesEstado> {
     );
   }
 
+  /// Relee en silencio porque la oficina pudo revisar un dron: conserva lo que
+  /// se ve y, si falla, no cambia nada. Con un cambio de principal en curso no
+  /// hace falta: él mismo relee al terminar.
+  Future<void> refrescar() async {
+    if (state is DronesCargando) return;
+    try {
+      final leidos = await _repositorio.observar().first;
+      final ahora = state;
+      if (ahora is DronesListos && ahora.cambiandoA != null) return;
+      _poner(leidos);
+    } on Object {
+      // Se conserva lo que ya se ve.
+    }
+  }
+
   /// Muestra [drones] sin perder el cambio de principal en curso.
   void _poner(List<Dron> drones) {
     if (isClosed) return;

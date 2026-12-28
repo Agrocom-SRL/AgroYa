@@ -11,6 +11,10 @@ import 'fuente_de_push.dart';
 /// la app, emite el [DestinoAviso] por [toques], el mismo que el toque de un
 /// aviso local (el destino concreto lo resuelve cada app por estado).
 ///
+/// Un push de la cuenta (aprobada, en espera, un documento o un dron
+/// revisado...) además hace releer la cuenta, al llegar y al tocarlo: con el
+/// socket caído es lo primero que avisa.
+///
 /// Si el mismo cambio ya llegó por el socket o por la consulta dentro de la
 /// [ventana], el push no se vuelve a publicar.
 class ManejadorDePush {
@@ -89,6 +93,7 @@ class ManejadorDePush {
   void _enPrimerPlano(MensajePush m) {
     final id = m.avisoId;
     if (id != null && !_avisosVistos.add(id)) return;
+    if (m.cambiaLaCuenta) _bus.publicarCuentaActualizada();
     if (m.recursoTipo != 'solicitud') {
       // La oferta o el ticket no son una solicitud: solo la campana.
       _bus.avisarBandeja();
@@ -110,6 +115,7 @@ class ManejadorDePush {
 
   void _tocado(MensajePush m) {
     if (_toques.isClosed) return;
+    if (m.cambiaLaCuenta) _bus.publicarCuentaActualizada();
     _toques.add(m.destino);
   }
 }

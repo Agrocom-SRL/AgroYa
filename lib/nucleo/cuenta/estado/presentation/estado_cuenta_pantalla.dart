@@ -12,6 +12,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion, EstadoFotoDron, FotoDelDron;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -21,7 +22,7 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 /// cuando ya no falta nada (aprobada, o en revisión con todo enviado), el
 /// inicio de su app ([child]). Ofertar o publicar lo frena el servidor, no
 /// esta puerta. Lee el único [EstadoCuentaCubit] de la app, que se relee
-/// solo con `cuenta.actualizada` y al volver a primer plano. Sin cubit (la
+/// solo cuando la cuenta cambia y al volver a primer plano. Sin cubit (la
 /// demo sin cuenta) o si la primera lectura falla, deja pasar.
 class PuertaAprobacion extends StatelessWidget {
   const PuertaAprobacion({
@@ -119,10 +120,15 @@ class EstadoCuentaPantalla extends StatefulWidget {
   /// estado con el `EstadoCuentaRepositorio` de la app.
   static Future<void> abrir(BuildContext context) {
     final repo = context.read<EstadoCuentaRepositorio>();
+    final bus = context.read<BusDeCambios?>();
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => EstadoCuentaCubit(repo)..cargar(),
+          create: (_) => EstadoCuentaCubit(
+            repo,
+            alActualizar: bus?.cuentaActualizada,
+            alVolverAPrimerPlano: bus?.alVolverAPrimerPlano,
+          )..cargar(),
           child: const EstadoCuentaPantalla(conVolver: true),
         ),
       ),

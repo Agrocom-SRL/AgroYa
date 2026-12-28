@@ -214,7 +214,12 @@ class _Pie extends StatelessWidget {
             documentosPorSubir: servidor.documentosPorSubir,
             lectura: servidor.lectura,
           );
-    final bloqueada = !cuenta.aprobada || !servidor.puedePublicar;
+    // El resumen del inicio y `mis-datos` se leen por separado: si ya se sabe
+    // lo que dice `mis-datos`, un resumen anterior no deja el botón apagado.
+    final aprobada = servidor.aprobacion == null
+        ? cuenta.aprobada
+        : servidor.aprobada;
+    final bloqueada = !aprobada || !servidor.puedePublicar;
     return LayoutBuilder(
       builder: (context, c) {
         final margen = _margen(c.maxWidth);

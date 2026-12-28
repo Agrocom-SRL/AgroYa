@@ -10,6 +10,7 @@ import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terr
 
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import '../../../nucleo/notificaciones/presentation/refresco_por_cuenta.dart';
 import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -115,81 +116,86 @@ class _VistaState extends State<_Vista> {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final puedeVolver = ModalRoute.of(context)?.canPop ?? false;
-    return BlocConsumer<OfertasCubit, OfertasEstado>(
-      listenWhen: (a, b) => !a.adjudicada && b.adjudicada,
-      listener: (context, estado) {
-        HapticaCampo.confirmacion();
-        // El operador quedó elegido: de aquí en adelante se sigue el trabajo.
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                SolicitudDetallePantalla(solicitudId: estado.solicitud!.id),
-          ),
-        );
-      },
-      builder: (context, estado) {
-        final cubit = context.read<OfertasCubit>();
-        final s = estado.solicitud;
-        if (estado.fase == FaseOfertas.lista) _alias.registrar(estado.ofertas);
-        return Scaffold(
-          backgroundColor: paleta.fondo,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // La banda de pasto con solo el título; lo que se compara
-              // (la solicitud y tu precio) va debajo en pastillas blancas,
-              // no apretado en la esquina.
-              CabeceraPaginaCliente(
-                titulo: l10n.ofertasTitulo,
-                alVolver: puedeVolver
-                    ? () => Navigator.of(context).maybePop()
-                    : null,
-                pastillas: [
-                  if (s != null) ...[
-                    PastillaCabecera(
-                      l10n.ofertasResumenSolicitud(
-                        s.cultivo,
-                        s.lote.nombre,
-                        FormatoMarketplace.hectareas(s.hectareas),
+    return RefrescoPorCuenta(
+      alRefrescar: _leerCuenta,
+      child: BlocConsumer<OfertasCubit, OfertasEstado>(
+        listenWhen: (a, b) => !a.adjudicada && b.adjudicada,
+        listener: (context, estado) {
+          HapticaCampo.confirmacion();
+          // El operador quedó elegido: de aquí en adelante se sigue el trabajo.
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  SolicitudDetallePantalla(solicitudId: estado.solicitud!.id),
+            ),
+          );
+        },
+        builder: (context, estado) {
+          final cubit = context.read<OfertasCubit>();
+          final s = estado.solicitud;
+          if (estado.fase == FaseOfertas.lista) {
+            _alias.registrar(estado.ofertas);
+          }
+          return Scaffold(
+            backgroundColor: paleta.fondo,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // La banda de pasto con solo el título; lo que se compara
+                // (la solicitud y tu precio) va debajo en pastillas blancas,
+                // no apretado en la esquina.
+                CabeceraPaginaCliente(
+                  titulo: l10n.ofertasTitulo,
+                  alVolver: puedeVolver
+                      ? () => Navigator.of(context).maybePop()
+                      : null,
+                  pastillas: [
+                    if (s != null) ...[
+                      PastillaCabecera(
+                        l10n.ofertasResumenSolicitud(
+                          s.cultivo,
+                          s.lote.nombre,
+                          FormatoMarketplace.hectareas(s.hectareas),
+                        ),
+                        icono: Icons.landscape_outlined,
                       ),
-                      icono: Icons.landscape_outlined,
-                    ),
-                    PastillaCabecera(
-                      '${l10n.ofertasTuPrecio}: ${l10n.ofertasBsHa(FormatoMarketplace.bsNumero(s.precioHaPropuesto))}',
-                      icono: Icons.sell_outlined,
-                      clave: const ValueKey('ofertas-tu-precio'),
-                    ),
+                      PastillaCabecera(
+                        '${l10n.ofertasTuPrecio}: ${l10n.ofertasBsHa(FormatoMarketplace.bsNumero(s.precioHaPropuesto))}',
+                        icono: Icons.sell_outlined,
+                        clave: const ValueKey('ofertas-tu-precio'),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              Expanded(
-                child: VeloSuperiorDesplazableCampo(
-                  child: switch (estado.fase) {
-                    FaseOfertas.cargando => const _Cargando(),
-                    FaseOfertas.error => EstadoFalla(
-                      sinConexion: estado.sinConexion,
-                      queNoCargo: l10n.ofertasLasOfertas,
-                      alReintentar: cubit.cargar,
-                    ),
-                    FaseOfertas.noEncontrada => EstadoVacioMarketplace(
-                      icono: Icons.search_off_rounded,
-                      ilustracion: IlustracionCampo.noEncontrado,
-                      titulo: l10n.ofertasEncontramosEstaSolicitud,
-                      detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
-                    ),
-                    FaseOfertas.lista => _Lista(
-                      estado: estado,
-                      reloj: widget.reloj,
-                      alias: _alias,
-                      cuenta: _cuenta,
-                    ),
-                  },
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+                Expanded(
+                  child: VeloSuperiorDesplazableCampo(
+                    child: switch (estado.fase) {
+                      FaseOfertas.cargando => const _Cargando(),
+                      FaseOfertas.error => EstadoFalla(
+                        sinConexion: estado.sinConexion,
+                        queNoCargo: l10n.ofertasLasOfertas,
+                        alReintentar: cubit.cargar,
+                      ),
+                      FaseOfertas.noEncontrada => EstadoVacioMarketplace(
+                        icono: Icons.search_off_rounded,
+                        ilustracion: IlustracionCampo.noEncontrado,
+                        titulo: l10n.ofertasEncontramosEstaSolicitud,
+                        detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
+                      ),
+                      FaseOfertas.lista => _Lista(
+                        estado: estado,
+                        reloj: widget.reloj,
+                        alias: _alias,
+                        cuenta: _cuenta,
+                      ),
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

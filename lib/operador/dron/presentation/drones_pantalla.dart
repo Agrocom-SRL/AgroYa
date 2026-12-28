@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/nucleo/notificaciones/presentation/refresco_por_cuenta.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
@@ -53,7 +54,10 @@ class DronesPantalla extends StatelessWidget {
                   onPressed: () => _abrir(context),
                 ),
             ],
-            cuerpo: DronesVista(soloLectura: soloLectura),
+            cuerpo: RefrescoPorCuenta(
+              alRefrescar: context.read<DronesCubit>().refrescar,
+              child: DronesVista(soloLectura: soloLectura),
+            ),
           );
         },
       ),

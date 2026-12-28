@@ -15,6 +15,7 @@ import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_pantalla.dart';
 import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/preferencias/preferencias_avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/refresco_por_cuenta.dart';
 import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
 import 'package:agroya/operador/perfil/presentation/actividad_pantalla.dart';
 import 'package:agroya/operador/perfil/presentation/perfil_cubit.dart';
@@ -69,12 +70,17 @@ class PerfilPantalla extends StatelessWidget {
     return BlocProvider(
       create: (context) =>
           PerfilCubit(context.read<PerfilRepositorio>())..cargar(),
-      child: PerfilVista(
-        reloj: reloj,
-        onVerDrones: onVerDrones,
-        conAvisos: conAvisos,
-        alSalir: alSalir,
-        conCuenta: conCuenta,
+      child: Builder(
+        builder: (context) => RefrescoPorCuenta(
+          alRefrescar: context.read<PerfilCubit>().refrescar,
+          child: PerfilVista(
+            reloj: reloj,
+            onVerDrones: onVerDrones,
+            conAvisos: conAvisos,
+            alSalir: alSalir,
+            conCuenta: conCuenta,
+          ),
+        ),
       ),
     );
   }

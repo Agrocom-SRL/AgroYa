@@ -418,6 +418,8 @@ void main() {
     final antes = repo.lecturas;
     repo.valor = const EstadoCuenta(aprobacion: EstadoAprobacion.aprobado);
     aviso.add(null);
+    // Los avisos cercanos se juntan antes de leer.
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
     expect(repo.lecturas, antes + 1);
     expect(find.text(_hijo), findsOneWidget);

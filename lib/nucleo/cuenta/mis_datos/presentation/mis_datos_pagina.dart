@@ -6,6 +6,7 @@ import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../marketplace/dominio/falla.dart';
+import '../../../notificaciones/presentation/refresco_por_cuenta.dart';
 import '../../../ui/componentes/componentes_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
@@ -52,10 +53,15 @@ class MisDatosPagina extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => MisDatosCubit(leer)..cargar(),
-    child: _Vista(
-      alCerrarSesion: alCerrarSesion,
-      rol: rol,
-      guardarEmpresa: guardarEmpresa,
+    child: Builder(
+      builder: (context) => RefrescoPorCuenta(
+        alRefrescar: context.read<MisDatosCubit>().refrescar,
+        child: _Vista(
+          alCerrarSesion: alCerrarSesion,
+          rol: rol,
+          guardarEmpresa: guardarEmpresa,
+        ),
+      ),
     ),
   );
 }

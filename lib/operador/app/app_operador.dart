@@ -154,8 +154,8 @@ class _ShellOperadorState extends State<ShellOperador> {
   ControlNotificaciones? _control;
   PuenteSocket? _socket;
 
-  /// El estado de la cuenta que dicta el servidor; se relee con
-  /// `cuenta.actualizada` y al volver a primer plano (ADR 0041).
+  /// El estado de la cuenta que dicta el servidor; se relee solo
+  /// cuando la cuenta cambia y al volver a primer plano (ADR 0041).
   EstadoCuentaCubit? _estadoCuenta;
 
   @override
@@ -172,11 +172,8 @@ class _ShellOperadorState extends State<ShellOperador> {
     unawaited(_socket?.iniciar());
     final repoCuenta = context.read<EstadoCuentaRepositorio?>();
     if (repoCuenta != null) {
-      _estadoCuenta = EstadoCuentaCubit(
-        repoCuenta,
-        alActualizar: _puente.cuentaActualizada,
-        alVolverAPrimerPlano: _puente.alVolverAPrimerPlano,
-      )..cargar();
+      _estadoCuenta = EstadoCuentaCubit.deLaSesion(repoCuenta, _puente)
+        ..cargar();
     }
     if (!widget.conCuenta) return;
     // Con sesión se registra el token de push. No bloquea ni falla la
