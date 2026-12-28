@@ -333,7 +333,7 @@ void main() {
         Size(412, 915),
       );
       expect(find.text('DENTRO'), findsNothing);
-      expect(find.text('Actualizamos los términos'), findsWidgets);
+      expect(find.text('Antes de empezar'), findsWidgets);
       expect(find.byKey(const Key('reaceptacion-terminos')), findsOneWidget);
       expect(find.byKey(const Key('reaceptacion-privacidad')), findsOneWidget);
 
