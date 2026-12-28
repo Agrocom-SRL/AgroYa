@@ -54,6 +54,15 @@ class FotoMuyPesada implements Exception {
   if (error is FotoMuyPesada) {
     return (mensaje: l10n.fotoMuyPesada, sinRed: false);
   }
+  if (error is PermisoCamaraDenegado) {
+    return (mensaje: l10n.permisosDenegadoCamara, sinRed: false);
+  }
+  if (error is CamaraNoDisponible) {
+    return (mensaje: l10n.documentosCamaraNoDisponible, sinRed: false);
+  }
+  if (error is PermisoGaleriaDenegado) {
+    return (mensaje: l10n.permisosDenegadoGaleria, sinRed: false);
+  }
   if (error is FotoNoProcesable) {
     return (mensaje: l10n.fotoNoProcesable, sinRed: false);
   }

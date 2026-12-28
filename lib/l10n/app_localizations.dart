@@ -10205,6 +10205,12 @@ abstract class AppLocalizations {
   /// **'Sin la cámara no podemos tomar la foto. Puedes elegir una de tu galería o intentarlo de nuevo cuando quieras.'**
   String get permisosDenegadoCamara;
 
+  /// No description provided for @permisosDenegadoGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin acceso a tus fotos no podemos abrir la galería. Actívalo en los ajustes del teléfono o toma una foto con la cámara.'**
+  String get permisosDenegadoGaleria;
+
   /// No description provided for @permisosDenegadoUbicacion.
   ///
   /// In es, this message translates to:
