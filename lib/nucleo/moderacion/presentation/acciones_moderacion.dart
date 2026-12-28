@@ -52,9 +52,11 @@ Future<bool> reportarMensajeDelChat(
   return true;
 }
 
-/// Reporta la conversación entera. Devuelve `true` si se envió.
+/// Reporta la conversación entera: soporte la lee como prueba. [titulo] cambia
+/// el de la hoja («Reclamar a soporte» en un trabajo terminado). Devuelve `true` si se envió.
 Future<bool> reportarConversacionDelChat(
   BuildContext context, {
+  String? titulo,
   required VoidCallback alRefrescar,
 }) async {
   final t = AppLocalizations.of(context);
@@ -62,7 +64,7 @@ Future<bool> reportarConversacionDelChat(
   final mensajes = ScaffoldMessenger.of(context);
   final ok = await mostrarHojaReporte(
     context,
-    titulo: t.moderacionTituloReportarConversacion,
+    titulo: titulo ?? t.moderacionTituloReportarConversacion,
     enviar: (motivo, detalle) async {
       final r = await cubit.reportarConversacion(
         motivo: motivo,

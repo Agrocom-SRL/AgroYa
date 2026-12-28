@@ -375,23 +375,27 @@ void main() {
   });
 
   group('estado cerrado del chat', () {
-    Widget redactor({bool bloqueo = false, VoidCallback? alDesbloquear}) =>
-        _app(
-          Column(
-            children: [
-              const Expanded(child: SizedBox()),
-              RedactorChatCampo(
-                campo: TextEditingController(),
-                enviando: false,
-                soloLectura: true,
-                cerradoPorBloqueo: bloqueo,
-                alDesbloquear: alDesbloquear,
-                alEnviar: () {},
-                alAdjuntar: () {},
-              ),
-            ],
+    Widget redactor({
+      bool bloqueo = false,
+      VoidCallback? alDesbloquear,
+      VoidCallback? alReclamar,
+    }) => _app(
+      Column(
+        children: [
+          const Expanded(child: SizedBox()),
+          RedactorChatCampo(
+            campo: TextEditingController(),
+            enviando: false,
+            soloLectura: true,
+            cerradoPorBloqueo: bloqueo,
+            alDesbloquear: alDesbloquear,
+            alReclamar: alReclamar,
+            alEnviar: () {},
+            alAdjuntar: () {},
           ),
-        );
+        ],
+      ),
+    );
 
     testWidgets('por bloqueo dice «Este chat está cerrado»', (t) async {
       await t.pumpWidget(redactor(bloqueo: true));
@@ -406,9 +410,17 @@ void main() {
       expect(n, 1);
     });
 
+    testWidgets('el historial ofrece «Reclamar a soporte»', (t) async {
+      var n = 0;
+      await t.pumpWidget(redactor(alReclamar: () => n++));
+      expect(find.text('Reclamar a soporte'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('chat-reclamar')));
+      expect(n, 1);
+    });
+
     testWidgets('cerrado por plazo conserva su texto', (t) async {
       await t.pumpWidget(redactor());
-      expect(find.textContaining('El chat se cerró'), findsOneWidget);
+      expect(find.textContaining('quedó como historial'), findsOneWidget);
     });
   });
 

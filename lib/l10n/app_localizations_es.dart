@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -879,7 +878,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatCerradoAviso =>
-      'El chat se cerró. Puedes leer lo conversado, pero ya no escribir.';
+      'Este chat quedó como historial: puedes leerlo, pero ya no escribir. Si algo salió mal, reclama a soporte; revisará esta conversación como prueba.';
+
+  @override
+  String get chatReclamarSoporte => 'Reclamar a soporte';
 
   @override
   String get chatEscribe => 'Escribe un mensaje';
@@ -1575,22 +1577,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get seguimientoEncontramosEsteServicio =>
-      'No encontramos este servicio';
-
-  @override
-  String get seguimientoVuelveSolicitudesAbreloNuevo =>
-      'Vuelve a «Solicitudes» y ábrelo de nuevo.';
-
-  @override
   String get seguimientoCalificarOperador => 'Calificar al operador';
 
   @override
   String get seguimientoSinConexionVesUltimo =>
       'Sin conexión. Ves lo último que cargamos; puede estar desactualizado.';
-
-  @override
-  String get seguimientoOperadorConfirmado => 'Operador confirmado';
 
   @override
   String seguimientoFoto(String nombre) {
@@ -1739,9 +1730,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get seguimientoElOperador => 'El operador';
-
-  @override
   String get solicitarHectareasFumigar => 'Hectáreas a fumigar';
 
   @override
@@ -1843,6 +1831,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detalleSolicitudLotes => 'Lotes';
 
   @override
+  String get detalleSolicitudObstaculos => 'Obstáculos';
+
+  @override
+  String get detalleObstaculosNinguno => 'Ninguno';
+
+  @override
+  String get detalleObstaculosAlgunos => 'Algunos';
+
+  @override
+  String get detalleObstaculosMuchos => 'Muchos';
+
+  @override
+  String get detalleObservacionesCliente => 'Observaciones del cliente';
+
+  @override
   String get solicitarTipoProducto => 'Tipo de producto';
 
   @override
@@ -1913,9 +1916,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitudesVerLasOfertas => 'Ver las ofertas';
-
-  @override
-  String get solicitudesVerSeguimientoChat => 'Ver trabajo y chat';
 
   @override
   String get solicitudesCalificarOperador => 'Calificar al operador';
@@ -2301,9 +2301,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitudesEstado => 'Estado';
-
-  @override
-  String get solicitudesQuienFumiga => 'Quién fumiga';
 
   @override
   String get solicitudesQuePediste => 'Lo que solicitaste';
@@ -3479,22 +3476,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionPideAtencionPronta => 'Lo necesita pronto';
 
   @override
-  String get proveedorNegociacionEstadoDelTerreno => 'Estado del terreno';
-
-  @override
-  String get proveedorNegociacionAccesoDificil => 'Acceso difícil';
-
-  @override
-  String get proveedorNegociacionAccesoNormal => 'Acceso normal';
-
-  @override
   String get proveedorNegociacionComoLlegar => 'Cómo llegar';
 
   @override
   String get proveedorNegociacionCuidar => 'Colindantes sensibles';
-
-  @override
-  String get proveedorNegociacionObservaciones => 'Observaciones';
 
   @override
   String get proveedorNegociacionAbiertaHasta => 'Abierta hasta';
@@ -3848,22 +3833,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorEjecucionTu => 'Tú';
 
   @override
-  String get proveedorEjecucionEstadoDelTerreno => 'Estado del terreno';
-
-  @override
-  String get proveedorEjecucionAccesoDificil => 'Acceso difícil';
-
-  @override
-  String get proveedorEjecucionAccesoNormal => 'Acceso normal';
-
-  @override
   String get proveedorEjecucionComoLlegar => 'Cómo llegar';
 
   @override
   String get proveedorEjecucionCuidar => 'Colindantes sensibles';
-
-  @override
-  String get proveedorEjecucionObservaciones => 'Observaciones';
 
   @override
   String get contratoRescindidoEstado => 'Trabajo rescindido';
@@ -4916,8 +4889,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos completar esto. Vuelve a intentarlo en un momento.';
 
   @override
-  String get cuentaPendienteServicioTitulo =>
-      'Tienes un servicio adjudicado o en ejecución';
+  String get cuentaPendienteServicioTitulo => 'Tienes un trabajo en marcha';
 
   @override
   String get cuentaPendienteReclamoPropioTitulo => 'Tienes un reclamo abierto';
@@ -4936,7 +4908,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaPendienteFinalizar =>
-      'Termínalo o rescíndelo desde Servicios y vuelve a esta pantalla.';
+      'Rescíndelo desde el detalle de la solicitud y vuelve a esta pantalla. Si el trabajo ya se hizo, el operador lo marca como terminado.';
 
   @override
   String get cuentaPendienteRetirarReclamo =>
@@ -5771,9 +5743,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get alarmaTituloAdjudicada => 'Trabajo adjudicado';
-
-  @override
   String get alarmaSubtituloVarias => 'Revisa la lista y ofrece tu precio';
 
   @override
@@ -6606,26 +6575,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoContratoEnEjecucion => 'Trabajo en marcha';
 
   @override
-  String get seguimientoContratoAdjudicado => 'Trabajo adjudicado';
-
-  @override
-  String get seguimientoTrabajoTerminado => 'Trabajo terminado';
-
-  @override
   String get seguimientoContratoRescindido => 'Trabajo rescindido';
 
   @override
   String seguimientoPeriodoAcordado(String desde, String hasta) {
     return 'Del $desde al $hasta';
   }
-
-  @override
-  String get seguimientoLoMarcasTu =>
-      'Lo marcas tú cuando el operador termina.';
-
-  @override
-  String get seguimientoCuentaComoTeFue =>
-      'Cuenta cómo te fue con el operador.';
 
   @override
   String get seguimientoPrecioAcordadoEtiqueta => 'Precio acordado';
@@ -6656,20 +6611,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoContacto => 'Contacto';
 
   @override
-  String get seguimientoAccionTerminado => 'Trabajo terminado';
-
-  @override
   String get seguimientoAccionRescindir => 'Rescindir trabajo';
-
-  @override
-  String get seguimientoConfirmarTerminadoTitulo => '¿El trabajo ya terminó?';
-
-  @override
-  String get seguimientoConfirmarTerminadoCuerpo =>
-      'Confirma que el operador terminó el trabajo. Después podrás calificarlo.';
-
-  @override
-  String get seguimientoConfirmarTerminadoSi => 'Sí, terminó';
 
   @override
   String get seguimientoRescindirTitulo => 'Rescindir trabajo';
@@ -6689,13 +6631,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoRescindirConfirmar => 'Rescindir';
 
   @override
-  String get seguimientoVolver => 'Volver';
-
-  @override
-  String get seguimientoTerminadoApoyo =>
-      'El trabajo quedó terminado. Pagas lo acordado al operador fuera de la app.';
-
-  @override
   String seguimientoRescindidoPorTi(String motivo) {
     return 'Rescindiste este trabajo: $motivo';
   }
@@ -6709,6 +6644,37 @@ class AppLocalizationsEs extends AppLocalizations {
       'El cliente rescindió este trabajo.';
 
   @override
+  String get trabajoTerminarAccion => 'Trabajo terminado';
+
+  @override
+  String get trabajoTerminarTitulo => '¿Terminaste el trabajo?';
+
+  @override
+  String get trabajoTerminarCuerpo =>
+      'Se cierra el chat con el cliente (los dos podrán leerlo, pero no escribir) y se abre la calificación. No se puede deshacer.';
+
+  @override
+  String get trabajoTerminarSi => 'Sí, terminé';
+
+  @override
+  String get trabajoLoMarcaElOperador =>
+      'El operador marcará «Trabajo terminado» cuando acabe. Si ya terminó y no lo marca, usa «Reportar un problema» y el equipo de AgroYa lo cerrará.';
+
+  @override
+  String get trabajoMensajes => 'Mensajes';
+
+  @override
+  String get trabajoVerMensajes => 'Ver mensajes';
+
+  @override
+  String get trabajoLlamar => 'Llamar';
+
+  @override
+  String trabajoLlamarFallo(String telefono) {
+    return 'No pudimos abrir el teléfono. Marca $telefono.';
+  }
+
+  @override
   String get seguimientoAccionSinConexion =>
       'Sin conexión. No se registró el cambio; vuelve a intentarlo cuando tengas red.';
 
@@ -6719,15 +6685,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get seguimientoAccionFallo =>
       'No pudimos completar la acción. Vuelve a intentarlo en un momento.';
-
-  @override
-  String get seguimientoContrato => 'Trabajo';
-
-  @override
-  String get seguimientoContrato2 => 'el trabajo';
-
-  @override
-  String get seguimientoCalificacionHito => 'Calificación';
 
   @override
   String galeriaContador(int actual, int total) {
@@ -7440,7 +7397,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trabajoFalloUsarRescindir =>
-      'Este trabajo ya está adjudicado: ya no se cancela ni se retira. La única salida es rescindirlo.';
+      'Este trabajo ya está en marcha: ya no se cancela ni se retira. La única salida es rescindirlo.';
 
   @override
   String get trabajoListo => 'Listo';

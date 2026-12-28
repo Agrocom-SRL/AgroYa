@@ -835,31 +835,6 @@ class EsqueletoDetalleSolicitud extends StatelessWidget {
   }
 }
 
-/// El seguimiento de un servicio: quien lo atiende, el título con su cifra,
-/// la barra de avance y la tarjeta de la línea de tiempo.
-class EsqueletoSeguimiento extends StatelessWidget {
-  const EsqueletoSeguimiento({super.key});
-
-  @override
-  Widget build(BuildContext context) => EsqueletoPantallaCampo(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const EsqueletoTarjetaPersona(),
-        const SizedBox(height: EspaciadoCampo.l),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: EsqueletoLineaCampo(TipografiaCampo.cifraGrande, ancho: 220),
-        ),
-        const SizedBox(height: EspaciadoCampo.m),
-        const EsqueletoCampo(alto: EspaciadoCampo.s, radio: RadioCampo.capsula),
-        const SizedBox(height: EspaciadoCampo.xl),
-        const EsqueletoGrupoFilasCampo(filas: 3, conTitulo: false),
-      ],
-    ),
-  );
-}
-
 /// Una calificación recibida: avatar redondo, nombre y estrellas, y el
 /// comentario en dos líneas.
 class EsqueletoTarjetaCalificacion extends StatelessWidget {

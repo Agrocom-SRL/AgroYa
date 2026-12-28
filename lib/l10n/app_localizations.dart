@@ -1561,8 +1561,14 @@ abstract class AppLocalizations {
   /// No description provided for @chatCerradoAviso.
   ///
   /// In es, this message translates to:
-  /// **'El chat se cerró. Puedes leer lo conversado, pero ya no escribir.'**
+  /// **'Este chat quedó como historial: puedes leerlo, pero ya no escribir. Si algo salió mal, reclama a soporte; revisará esta conversación como prueba.'**
   String get chatCerradoAviso;
+
+  /// No description provided for @chatReclamarSoporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Reclamar a soporte'**
+  String get chatReclamarSoporte;
 
   /// No description provided for @chatEscribe.
   ///
@@ -2687,18 +2693,6 @@ abstract class AppLocalizations {
   /// **'Bs {precioHa}/ha'**
   String ofertasBsHa(String precioHa);
 
-  /// No description provided for @seguimientoEncontramosEsteServicio.
-  ///
-  /// In es, this message translates to:
-  /// **'No encontramos este servicio'**
-  String get seguimientoEncontramosEsteServicio;
-
-  /// No description provided for @seguimientoVuelveSolicitudesAbreloNuevo.
-  ///
-  /// In es, this message translates to:
-  /// **'Vuelve a «Solicitudes» y ábrelo de nuevo.'**
-  String get seguimientoVuelveSolicitudesAbreloNuevo;
-
   /// No description provided for @seguimientoCalificarOperador.
   ///
   /// In es, this message translates to:
@@ -2710,12 +2704,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión. Ves lo último que cargamos; puede estar desactualizado.'**
   String get seguimientoSinConexionVesUltimo;
-
-  /// No description provided for @seguimientoOperadorConfirmado.
-  ///
-  /// In es, this message translates to:
-  /// **'Operador confirmado'**
-  String get seguimientoOperadorConfirmado;
 
   /// No description provided for @seguimientoFoto.
   ///
@@ -2933,12 +2921,6 @@ abstract class AppLocalizations {
   /// **'{motivo} Actualizamos la lista.'**
   String ofertasActualizamosLista(String motivo);
 
-  /// No description provided for @seguimientoElOperador.
-  ///
-  /// In es, this message translates to:
-  /// **'El operador'**
-  String get seguimientoElOperador;
-
   /// No description provided for @solicitarHectareasFumigar.
   ///
   /// In es, this message translates to:
@@ -3131,6 +3113,36 @@ abstract class AppLocalizations {
   /// **'Lotes'**
   String get detalleSolicitudLotes;
 
+  /// No description provided for @detalleSolicitudObstaculos.
+  ///
+  /// In es, this message translates to:
+  /// **'Obstáculos'**
+  String get detalleSolicitudObstaculos;
+
+  /// No description provided for @detalleObstaculosNinguno.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno'**
+  String get detalleObstaculosNinguno;
+
+  /// No description provided for @detalleObstaculosAlgunos.
+  ///
+  /// In es, this message translates to:
+  /// **'Algunos'**
+  String get detalleObstaculosAlgunos;
+
+  /// No description provided for @detalleObstaculosMuchos.
+  ///
+  /// In es, this message translates to:
+  /// **'Muchos'**
+  String get detalleObstaculosMuchos;
+
+  /// No description provided for @detalleObservacionesCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Observaciones del cliente'**
+  String get detalleObservacionesCliente;
+
   /// No description provided for @solicitarTipoProducto.
   ///
   /// In es, this message translates to:
@@ -3256,12 +3268,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver las ofertas'**
   String get solicitudesVerLasOfertas;
-
-  /// No description provided for @solicitudesVerSeguimientoChat.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver trabajo y chat'**
-  String get solicitudesVerSeguimientoChat;
 
   /// No description provided for @solicitudesCalificarOperador.
   ///
@@ -3884,12 +3890,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Estado'**
   String get solicitudesEstado;
-
-  /// No description provided for @solicitudesQuienFumiga.
-  ///
-  /// In es, this message translates to:
-  /// **'Quién fumiga'**
-  String get solicitudesQuienFumiga;
 
   /// No description provided for @solicitudesQuePediste.
   ///
@@ -5714,24 +5714,6 @@ abstract class AppLocalizations {
   /// **'Lo necesita pronto'**
   String get proveedorNegociacionPideAtencionPronta;
 
-  /// No description provided for @proveedorNegociacionEstadoDelTerreno.
-  ///
-  /// In es, this message translates to:
-  /// **'Estado del terreno'**
-  String get proveedorNegociacionEstadoDelTerreno;
-
-  /// No description provided for @proveedorNegociacionAccesoDificil.
-  ///
-  /// In es, this message translates to:
-  /// **'Acceso difícil'**
-  String get proveedorNegociacionAccesoDificil;
-
-  /// No description provided for @proveedorNegociacionAccesoNormal.
-  ///
-  /// In es, this message translates to:
-  /// **'Acceso normal'**
-  String get proveedorNegociacionAccesoNormal;
-
   /// No description provided for @proveedorNegociacionComoLlegar.
   ///
   /// In es, this message translates to:
@@ -5743,12 +5725,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Colindantes sensibles'**
   String get proveedorNegociacionCuidar;
-
-  /// No description provided for @proveedorNegociacionObservaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Observaciones'**
-  String get proveedorNegociacionObservaciones;
 
   /// No description provided for @proveedorNegociacionAbiertaHasta.
   ///
@@ -6290,24 +6266,6 @@ abstract class AppLocalizations {
   /// **'Tú'**
   String get proveedorEjecucionTu;
 
-  /// No description provided for @proveedorEjecucionEstadoDelTerreno.
-  ///
-  /// In es, this message translates to:
-  /// **'Estado del terreno'**
-  String get proveedorEjecucionEstadoDelTerreno;
-
-  /// No description provided for @proveedorEjecucionAccesoDificil.
-  ///
-  /// In es, this message translates to:
-  /// **'Acceso difícil'**
-  String get proveedorEjecucionAccesoDificil;
-
-  /// No description provided for @proveedorEjecucionAccesoNormal.
-  ///
-  /// In es, this message translates to:
-  /// **'Acceso normal'**
-  String get proveedorEjecucionAccesoNormal;
-
   /// No description provided for @proveedorEjecucionComoLlegar.
   ///
   /// In es, this message translates to:
@@ -6319,12 +6277,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Colindantes sensibles'**
   String get proveedorEjecucionCuidar;
-
-  /// No description provided for @proveedorEjecucionObservaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Observaciones'**
-  String get proveedorEjecucionObservaciones;
 
   /// No description provided for @contratoRescindidoEstado.
   ///
@@ -7978,7 +7930,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaPendienteServicioTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Tienes un servicio adjudicado o en ejecución'**
+  /// **'Tienes un trabajo en marcha'**
   String get cuentaPendienteServicioTitulo;
 
   /// No description provided for @cuentaPendienteReclamoPropioTitulo.
@@ -8008,7 +7960,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaPendienteFinalizar.
   ///
   /// In es, this message translates to:
-  /// **'Termínalo o rescíndelo desde Servicios y vuelve a esta pantalla.'**
+  /// **'Rescíndelo desde el detalle de la solicitud y vuelve a esta pantalla. Si el trabajo ya se hizo, el operador lo marca como terminado.'**
   String get cuentaPendienteFinalizar;
 
   /// No description provided for @cuentaPendienteRetirarReclamo.
@@ -9335,12 +9287,6 @@ abstract class AppLocalizations {
   /// **'{cantidad} solicitudes nuevas'**
   String alarmaTituloVarias(int cantidad);
 
-  /// No description provided for @alarmaTituloAdjudicada.
-  ///
-  /// In es, this message translates to:
-  /// **'Trabajo adjudicado'**
-  String get alarmaTituloAdjudicada;
-
   /// No description provided for @alarmaSubtituloVarias.
   ///
   /// In es, this message translates to:
@@ -10661,18 +10607,6 @@ abstract class AppLocalizations {
   /// **'Trabajo en marcha'**
   String get seguimientoContratoEnEjecucion;
 
-  /// No description provided for @seguimientoContratoAdjudicado.
-  ///
-  /// In es, this message translates to:
-  /// **'Trabajo adjudicado'**
-  String get seguimientoContratoAdjudicado;
-
-  /// No description provided for @seguimientoTrabajoTerminado.
-  ///
-  /// In es, this message translates to:
-  /// **'Trabajo terminado'**
-  String get seguimientoTrabajoTerminado;
-
   /// No description provided for @seguimientoContratoRescindido.
   ///
   /// In es, this message translates to:
@@ -10684,18 +10618,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Del {desde} al {hasta}'**
   String seguimientoPeriodoAcordado(String desde, String hasta);
-
-  /// No description provided for @seguimientoLoMarcasTu.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo marcas tú cuando el operador termina.'**
-  String get seguimientoLoMarcasTu;
-
-  /// No description provided for @seguimientoCuentaComoTeFue.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuenta cómo te fue con el operador.'**
-  String get seguimientoCuentaComoTeFue;
 
   /// No description provided for @seguimientoPrecioAcordadoEtiqueta.
   ///
@@ -10745,35 +10667,11 @@ abstract class AppLocalizations {
   /// **'Contacto'**
   String get seguimientoContacto;
 
-  /// No description provided for @seguimientoAccionTerminado.
-  ///
-  /// In es, this message translates to:
-  /// **'Trabajo terminado'**
-  String get seguimientoAccionTerminado;
-
   /// No description provided for @seguimientoAccionRescindir.
   ///
   /// In es, this message translates to:
   /// **'Rescindir trabajo'**
   String get seguimientoAccionRescindir;
-
-  /// No description provided for @seguimientoConfirmarTerminadoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'¿El trabajo ya terminó?'**
-  String get seguimientoConfirmarTerminadoTitulo;
-
-  /// No description provided for @seguimientoConfirmarTerminadoCuerpo.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma que el operador terminó el trabajo. Después podrás calificarlo.'**
-  String get seguimientoConfirmarTerminadoCuerpo;
-
-  /// No description provided for @seguimientoConfirmarTerminadoSi.
-  ///
-  /// In es, this message translates to:
-  /// **'Sí, terminó'**
-  String get seguimientoConfirmarTerminadoSi;
 
   /// No description provided for @seguimientoRescindirTitulo.
   ///
@@ -10805,18 +10703,6 @@ abstract class AppLocalizations {
   /// **'Rescindir'**
   String get seguimientoRescindirConfirmar;
 
-  /// No description provided for @seguimientoVolver.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver'**
-  String get seguimientoVolver;
-
-  /// No description provided for @seguimientoTerminadoApoyo.
-  ///
-  /// In es, this message translates to:
-  /// **'El trabajo quedó terminado. Pagas lo acordado al operador fuera de la app.'**
-  String get seguimientoTerminadoApoyo;
-
   /// No description provided for @seguimientoRescindidoPorTi.
   ///
   /// In es, this message translates to:
@@ -10835,6 +10721,60 @@ abstract class AppLocalizations {
   /// **'El cliente rescindió este trabajo.'**
   String get trabajoRescindidoPorCliente;
 
+  /// No description provided for @trabajoTerminarAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo terminado'**
+  String get trabajoTerminarAccion;
+
+  /// No description provided for @trabajoTerminarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Terminaste el trabajo?'**
+  String get trabajoTerminarTitulo;
+
+  /// No description provided for @trabajoTerminarCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cierra el chat con el cliente (los dos podrán leerlo, pero no escribir) y se abre la calificación. No se puede deshacer.'**
+  String get trabajoTerminarCuerpo;
+
+  /// No description provided for @trabajoTerminarSi.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, terminé'**
+  String get trabajoTerminarSi;
+
+  /// No description provided for @trabajoLoMarcaElOperador.
+  ///
+  /// In es, this message translates to:
+  /// **'El operador marcará «Trabajo terminado» cuando acabe. Si ya terminó y no lo marca, usa «Reportar un problema» y el equipo de AgroYa lo cerrará.'**
+  String get trabajoLoMarcaElOperador;
+
+  /// No description provided for @trabajoMensajes.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensajes'**
+  String get trabajoMensajes;
+
+  /// No description provided for @trabajoVerMensajes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mensajes'**
+  String get trabajoVerMensajes;
+
+  /// No description provided for @trabajoLlamar.
+  ///
+  /// In es, this message translates to:
+  /// **'Llamar'**
+  String get trabajoLlamar;
+
+  /// No description provided for @trabajoLlamarFallo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir el teléfono. Marca {telefono}.'**
+  String trabajoLlamarFallo(String telefono);
+
   /// No description provided for @seguimientoAccionSinConexion.
   ///
   /// In es, this message translates to:
@@ -10852,24 +10792,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos completar la acción. Vuelve a intentarlo en un momento.'**
   String get seguimientoAccionFallo;
-
-  /// No description provided for @seguimientoContrato.
-  ///
-  /// In es, this message translates to:
-  /// **'Trabajo'**
-  String get seguimientoContrato;
-
-  /// No description provided for @seguimientoContrato2.
-  ///
-  /// In es, this message translates to:
-  /// **'el trabajo'**
-  String get seguimientoContrato2;
-
-  /// No description provided for @seguimientoCalificacionHito.
-  ///
-  /// In es, this message translates to:
-  /// **'Calificación'**
-  String get seguimientoCalificacionHito;
 
   /// No description provided for @galeriaContador.
   ///
@@ -12031,7 +11953,7 @@ abstract class AppLocalizations {
   /// No description provided for @trabajoFalloUsarRescindir.
   ///
   /// In es, this message translates to:
-  /// **'Este trabajo ya está adjudicado: ya no se cancela ni se retira. La única salida es rescindirlo.'**
+  /// **'Este trabajo ya está en marcha: ya no se cancela ni se retira. La única salida es rescindirlo.'**
   String get trabajoFalloUsarRescindir;
 
   /// No description provided for @trabajoListo.

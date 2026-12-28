@@ -396,6 +396,13 @@ class _CuerpoState extends State<_Cuerpo> {
                           alRefrescar: cubit.actualizar,
                         )
                       : null,
+                  alReclamar: estado.moderacion.puedeReportar
+                      ? () => reportarConversacionDelChat(
+                          context,
+                          titulo: l10n.chatReclamarSoporte,
+                          alRefrescar: cubit.actualizar,
+                        )
+                      : null,
                   enviando: estado.enviando,
                   aviso: _aviso(l10n, estado),
                   campo: _campo,

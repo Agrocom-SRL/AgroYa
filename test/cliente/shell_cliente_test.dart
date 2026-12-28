@@ -10,7 +10,7 @@ import 'package:agroya/nucleo/ui/paleta_campo.dart';
 
 import '../nucleo/marketplace/ayudas_prueba.dart';
 
-// Con el reloj real: las pantallas de ofertas y seguimiento calculan lo que
+// Con el reloj real: las pantallas de ofertas calculan lo que
 // falta con la hora del dispositivo, y la demo parte de esa misma hora.
 DependenciasCliente _demo() => DependenciasCliente.demo(
   almacen: AlmacenDemoCliente(),
@@ -109,7 +109,7 @@ void main() {
   });
 
   testWidgets(
-    'comparar las ofertas y elegir un operador lleva al seguimiento',
+    'comparar las ofertas y elegir un operador lleva al detalle del trabajo',
     (tester) async {
       prepararTelefono(tester);
       await tester.pumpWidget(
@@ -148,7 +148,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
       expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
       expect(find.byKey(const ValueKey('trabajo-chat')), findsOneWidget);
     },

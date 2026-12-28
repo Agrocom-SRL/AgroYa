@@ -26,6 +26,10 @@ class ContratosDemo implements ContratosRepositorio {
               ventanaDesde: hoy.subtract(const Duration(days: 1)),
               ventanaHasta: hoy.add(const Duration(days: 2)),
               terreno: _terreno,
+              observaciones:
+                  'Hay colmenas en el borde sur: avísame un día antes.',
+              limpieza: 'algunos_obstaculos',
+              disposicionLotes: 'continuos',
               referenciasAcceso: 'Camino vecinal a 3 km de la ruta principal.',
               precioHaAcordado: Decimal.parse('115'),
               contactoNombre: 'Rosario Antelo Vaca',
@@ -113,4 +117,28 @@ class ContratosDemo implements ContratosRepositorio {
   @override
   Future<Contrato?> trabajoPorSolicitud(int solicitudId) async =>
       (await listar()).where((c) => c.id == solicitudId).firstOrNull;
+
+  @override
+  Future<void> finalizar(int solicitudId) async {
+    if (latencia > Duration.zero) await Future<void>.delayed(latencia);
+    if (sinRed) throw const SinConexion();
+    final actual = _contratos.where((c) => c.id == solicitudId).firstOrNull;
+    if (actual?.estado != EstadoContrato.enCurso) {
+      throw const OperacionRechazada(
+        'Este trabajo ya no se puede marcar como terminado.',
+        codigo: 409,
+        motivo: 'estado_no_permite_finalizar',
+      );
+    }
+    _contratos = [
+      for (final c in _contratos)
+        if (c.id == solicitudId)
+          c.copiarCon(
+            estado: EstadoContrato.finalizado,
+            puedeCalificarCliente: true,
+          )
+        else
+          c,
+    ];
+  }
 }

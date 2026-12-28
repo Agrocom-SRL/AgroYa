@@ -15,7 +15,6 @@ import 'package:agroya/cliente/propiedades/presentation/propiedad_detalle_pantal
 import 'package:agroya/cliente/propiedades/presentation/propiedades_pantalla.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_cubit.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
-import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/historial_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
@@ -600,7 +599,7 @@ void main() {
       await tester.tap(find.text('Ver trabajo'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(SeguimientoPantalla), findsOneWidget);
+      expect(find.byType(SolicitudDetallePantalla), findsOneWidget);
     });
 
     testWidgets(

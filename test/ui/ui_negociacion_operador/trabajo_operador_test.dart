@@ -255,13 +255,13 @@ void main() {
       await esperar(tester);
       final enCurso = find.byType(TarjetaFotoEstadoCampo).evaluate().length;
       expect(enCurso, lessThanOrEqualTo(todas));
-      expect(find.text('Trabajo finalizado'), findsNothing);
+      expect(find.text('Trabajo terminado'), findsNothing);
       await tester.tap(
         find.byKey(const ValueKey('servicios-filtro-terminados')),
       );
       await esperar(tester);
       expect(find.text('Trabajo en marcha'), findsNothing);
-      expect(find.text('Trabajo finalizado'), findsOneWidget);
+      expect(find.text('Trabajo terminado'), findsOneWidget);
     });
 
     testWidgets('los filtros miden 56 de alto para usarse con guantes', (

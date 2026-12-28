@@ -14,7 +14,9 @@ import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/ui/transiciones_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/disposicion_lotes.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/operador/negociacion/presentation/observaciones_cliente.dart';
 import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
 import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
 import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
@@ -28,9 +30,9 @@ import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 
 /// Un contrato adjudicado. Agrocom no acompaña el trabajo en el lote (lo
 /// acuerdan en persona las partes): la pantalla muestra lo acordado, el
-/// contacto del cliente y el chat, y deja pasar a «En trabajo», rescindir el
-/// contrato y, al final, calificar al cliente. Rescindir y calificar son
-/// llamadas en línea con confirmación del servidor.
+/// contacto del cliente y el chat, y deja marcar «Trabajo terminado» (solo el
+/// operador lo hace, ADR 0061), pasar a «En trabajo», rescindir y, al final,
+/// calificar al cliente. Terminar, rescindir y calificar son llamadas en línea con confirmación del servidor.
 class ContratoPantalla extends StatefulWidget {
   const ContratoPantalla({
     required this.contrato,
@@ -102,7 +104,16 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
     );
   }
 
-  /// El cliente pudo marcar «Trabajo terminado» o rescindir: se vuelve a leer
+  /// «Trabajo terminado» quedó registrado: se muestra ya y se vuelve a leer
+  /// para saber si se puede calificar.
+  void _alTerminar() {
+    setState(
+      () => _contrato = _contrato.copiarCon(estado: EstadoContrato.finalizado),
+    );
+    unawaited(_recargar());
+  }
+
+  /// El trabajo pudo terminar o rescindirse en otro lado: se vuelve a leer
   /// el trabajo para habilitar «Calificar al cliente». Si falla, se queda
   /// lo que se ve.
   Future<void> _recargar() async {
@@ -139,7 +150,18 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
               )..cargar(),
             ),
           ],
-          child: ContratoVista(contrato: _contrato),
+          child: BlocListener<AccionesContratoCubit, AccionesContratoEstado>(
+            listenWhen: (a, b) =>
+                a.terminado != b.terminado || a.fallo != b.fallo,
+            listener: (context, estado) {
+              if (estado.terminado) return _alTerminar();
+              // Ya no está en marcha: se lee cómo quedó.
+              if (estado.fallo == FalloTerminar.noPermitido) {
+                unawaited(_recargar());
+              }
+            },
+            child: ContratoVista(contrato: _contrato),
+          ),
         ),
       ),
     );
@@ -148,8 +170,8 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
 
 /// Cabecera verde con pasto y el lote; el estado del contrato, el mapa
 /// compacto que se abre a pantalla completa, lo acordado, el cliente con su
-/// chat y las acciones: una principal anclada al pie («Pasar a En trabajo» o,
-/// al terminar, «Calificar al cliente») y «Rescindir contrato» como acción
+/// chat y las acciones: una principal anclada al pie («Trabajo terminado» y,
+/// después, «Calificar al cliente»), «Pasar a En trabajo» como secundaria y «Rescindir contrato» como acción
 /// secundaria y destructiva.
 class ContratoVista extends StatelessWidget {
   const ContratoVista({required this.contrato, super.key});
@@ -201,7 +223,7 @@ class _Contenido extends StatelessWidget {
       context,
       cerrado: cerrado,
       puedeCalificar: puedeCalificar,
-      disponibilidad: disponibilidad,
+      enMarcha: s.estado == EstadoContrato.enCurso,
       contrato: contrato,
     );
     final lista = ListView(
@@ -232,7 +254,12 @@ class _Contenido extends StatelessWidget {
           ),
         ],
         const SizedBox(height: EspaciadoCampo.l),
-        _Contacto(servicio: s, conChat: !cerrado),
+        // Terminado, el chat queda como historial de solo lectura.
+        _Contacto(
+          servicio: s,
+          conChat: s.estado != EstadoContrato.rescindido && !rescindido,
+          historial: cerrado,
+        ),
         const SizedBox(height: EspaciadoCampo.l),
         TarjetaAcordadoTrabajo(
           hectareas: s.hectareas,
@@ -255,6 +282,10 @@ class _Contenido extends StatelessWidget {
             altoMiniatura: _altoMapa,
             radio: RadioCampo.cuadro,
           ),
+        ],
+        if (s.observaciones case final texto?) ...[
+          const SizedBox(height: EspaciadoCampo.l),
+          ObservacionesCliente(texto),
         ],
         const SizedBox(height: EspaciadoCampo.l),
         _Datos(servicio: s),
@@ -299,12 +330,39 @@ class _Contenido extends StatelessWidget {
               mensaje: l10n.contratoYaEnTrabajo,
               icono: Icons.work_outline_rounded,
             ),
+          ] else if (disponibilidad.propia != null) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            BotonSecundarioCampo(
+              key: const ValueKey('pasar-en-trabajo'),
+              texto: l10n.contratoPasarEnTrabajo,
+              icono: Icons.work_rounded,
+              enAcento: true,
+              enviando: disponibilidad.cambiando,
+              anchoCompleto: true,
+              onPressed: () => context.read<DisponibilidadCubit>().cambiar(
+                Disponibilidad.enTrabajo,
+              ),
+            ),
+          ],
+          if (_mensajeFallo(l10n, contrato.fallo) case final fallo?) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            Semantics(
+              liveRegion: true,
+              child: AvisoMarketplace(
+                key: const ValueKey('aviso-terminar'),
+                mensaje: fallo,
+                tono: TonoAviso.error,
+                icono: contrato.fallo == FalloTerminar.sinConexion
+                    ? Icons.wifi_off_rounded
+                    : null,
+              ),
+            ),
           ],
           const SizedBox(height: EspaciadoCampo.m),
           // Acción destructiva y secundaria: en texto, nunca en el pie.
           AccionRescindirTrabajo(
             alto: ObjetivoTactilCampo.guantes,
-            onPressed: () => _rescindir(context),
+            onPressed: contrato.terminando ? null : () => _rescindir(context),
           ),
         ],
       ],
@@ -345,14 +403,22 @@ String _mensajeRescision(AppLocalizations l10n, Contrato s, bool desdeAqui) {
   return l10n.contratoRescindidoAviso;
 }
 
-/// La única acción principal, anclada al pie: «Calificar al cliente» cuando
-/// el contrato terminó o se rescindió y el servidor lo permite; «Pasar a En trabajo» mientras está en
-/// ejecución y la disponibilidad no sea ya esa.
+String? _mensajeFallo(AppLocalizations l10n, FalloTerminar? fallo) =>
+    switch (fallo) {
+      FalloTerminar.sinConexion => l10n.seguimientoAccionSinConexion,
+      FalloTerminar.noPermitido => l10n.seguimientoAccionNoPermitida,
+      FalloTerminar.rechazado => l10n.seguimientoAccionFallo,
+      null => null,
+    };
+
+/// La única acción principal, anclada al pie: «Trabajo terminado» mientras
+/// está en marcha; «Calificar al cliente» cuando terminó o se rescindió y el
+/// servidor lo permite.
 Widget? _accionPrincipal(
   BuildContext context, {
   required bool cerrado,
   required bool puedeCalificar,
-  required DisponibilidadEstado disponibilidad,
+  required bool enMarcha,
   required AccionesContratoEstado contrato,
 }) {
   final l10n = AppLocalizations.of(context);
@@ -366,17 +432,43 @@ Widget? _accionPrincipal(
       onPressed: () => _calificar(context),
     );
   }
-  final propia = disponibilidad.propia;
-  if (propia == null || propia.valor == Disponibilidad.enTrabajo) return null;
+  if (!enMarcha) return null;
   return BotonPrimarioCampo(
-    key: const ValueKey('pasar-en-trabajo'),
-    texto: l10n.contratoPasarEnTrabajo,
-    icono: Icons.work_rounded,
-    enviando: disponibilidad.cambiando,
+    key: const ValueKey('trabajo-terminado'),
+    texto: l10n.trabajoTerminarAccion,
+    icono: Icons.task_alt_rounded,
+    enviando: contrato.terminando,
+    textoEnviando: l10n.envioConfirmando,
     anchoCompleto: true,
-    onPressed: () =>
-        context.read<DisponibilidadCubit>().cambiar(Disponibilidad.enTrabajo),
+    onPressed: () => _terminar(context),
   );
+}
+
+/// Confirma y marca «Trabajo terminado»: se cierra el chat y se abre la
+/// calificación, y no se deshace.
+Future<void> _terminar(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final cubit = context.read<AccionesContratoCubit>();
+  final repositorio = context.read<ContratosRepositorio>();
+  final si = await showDialog<bool>(
+    context: context,
+    builder: (dialogo) => AlertDialog(
+      title: Text(l10n.trabajoTerminarTitulo),
+      content: Text(l10n.trabajoTerminarCuerpo),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogo).pop(false),
+          child: Text(l10n.trabajoVolver),
+        ),
+        FilledButton(
+          key: const ValueKey('confirmar-terminado'),
+          onPressed: () => Navigator.of(dialogo).pop(true),
+          child: Text(l10n.trabajoTerminarSi),
+        ),
+      ],
+    ),
+  );
+  if (si ?? false) await cubit.terminar(repositorio);
 }
 
 /// «Rescindir trabajo»: la hoja pide al servidor la consecuencia y la muestra
@@ -439,12 +531,17 @@ class _EntradaReclamo extends StatelessWidget {
 }
 
 /// El cliente (solo tras la adjudicación: el servidor no entrega sus datos
-/// antes) y el chat, mientras el trabajo siga vivo.
+/// antes) y el chat; con [historial] (el trabajo terminó) solo se lee.
 class _Contacto extends StatelessWidget {
-  const _Contacto({required this.servicio, required this.conChat});
+  const _Contacto({
+    required this.servicio,
+    required this.conChat,
+    required this.historial,
+  });
 
   final Contrato servicio;
   final bool conChat;
+  final bool historial;
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +553,9 @@ class _Contacto extends StatelessWidget {
       nombre: s.contactoNombre,
       detalle: [?s.contactoCargo, ?s.contactoEmpresa].join(' · '),
       telefono: s.contactoTelefono,
-      textoChat: l10n.trabajoEscribirAlCliente,
+      textoChat: historial
+          ? l10n.trabajoVerMensajes
+          : l10n.trabajoEscribirAlCliente,
       alChat: conChat
           ? () => Navigator.of(context).push(
               TransicionesCampo.detalle<void>(
@@ -494,20 +593,16 @@ class _Datos extends StatelessWidget {
               : l10n.proveedorEjecucionTu,
           false,
         ),
-      (
-        l10n.proveedorEjecucionEstadoDelTerreno,
-        s.accesoDificil
-            ? l10n.proveedorEjecucionAccesoDificil
-            : l10n.proveedorEjecucionAccesoNormal,
-        false,
-      ),
+      if (etiquetaObstaculos(l10n, s.limpieza) case final obstaculos?)
+        (l10n.detalleSolicitudObstaculos, obstaculos, false),
+      if (etiquetaDisposicionLotes(l10n, s.disposicionLotes) case final lotes?)
+        (l10n.detalleSolicitudLotes, lotes, false),
       if (s.referenciasAcceso != null)
         (l10n.proveedorEjecucionComoLlegar, s.referenciasAcceso!, false),
       if (s.colindantesSensibles != null)
         (l10n.proveedorEjecucionCuidar, s.colindantesSensibles!, false),
-      if (s.observaciones != null)
-        (l10n.proveedorEjecucionObservaciones, s.observaciones!, false),
     ];
+    if (filas.isEmpty) return const SizedBox.shrink();
     return TarjetaPaginaCampo(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

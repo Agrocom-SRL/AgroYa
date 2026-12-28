@@ -20,7 +20,6 @@ import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../cultivos/presentation/cultivos_pantalla.dart';
-import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
@@ -481,7 +480,7 @@ class _TarjetaDestacada extends StatelessWidget {
       );
     }
     final titulo = '${s.cultivo} · ${s.lote.nombre}';
-    final contrato = s.estado == EstadoSolicitud.enEjecucion;
+    final contrato = s.estado.enMarcha;
     final pastilla = ChipEstadoMarketplace(
       etiqueta: s.estado.etiqueta,
       tono: TonoEstado.sobreFoto,
@@ -499,19 +498,17 @@ class _TarjetaDestacada extends StatelessWidget {
       accion: contrato ? l10n.inicioVerContrato : l10n.inicioVerSolicitud,
       onAccion: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => contrato
-              ? SeguimientoPantalla(solicitudId: s.id)
-              : SolicitudDetallePantalla(solicitudId: s.id),
+          builder: (_) => SolicitudDetallePantalla(solicitudId: s.id),
         ),
       ),
     );
   }
 
   static IconData _iconoDe(EstadoSolicitud e) => switch (e) {
+    EstadoSolicitud.adjudicada ||
     EstadoSolicitud.enEjecucion => Icons.flight_rounded,
     EstadoSolicitud.conOfertas => Icons.local_offer_rounded,
     EstadoSolicitud.abierta => Icons.travel_explore_rounded,
-    EstadoSolicitud.adjudicada => Icons.how_to_reg_rounded,
     EstadoSolicitud.finalizada => Icons.task_alt_rounded,
     EstadoSolicitud.enReclamo => Icons.gavel_rounded,
     _ => Icons.info_outline_rounded,
@@ -821,12 +818,7 @@ class _FilaReciente extends StatelessWidget {
         // Tocar la fila abre el trabajo terminado sin saltar a calificar.
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => s.calificacion.puedeCalificar
-                ? SeguimientoPantalla(
-                    solicitudId: s.id,
-                    calificacionOfrecida: true,
-                  )
-                : SolicitudDetallePantalla(solicitudId: s.id),
+            builder: (_) => SolicitudDetallePantalla(solicitudId: s.id),
           ),
         ),
         borde: context.bordeTarjetaCompacta,
