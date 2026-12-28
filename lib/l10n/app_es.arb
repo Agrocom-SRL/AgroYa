@@ -1958,6 +1958,7 @@
   "permisosAhoraNo": "Ahora no",
   "permisosDenegadoTitulo": "Permiso desactivado",
   "permisosDenegadoCamara": "Sin la cámara no podemos tomar la foto. Puedes elegir una de tu galería o intentarlo de nuevo cuando quieras.",
+  "permisosDenegadoGaleria": "Sin acceso a tus fotos no podemos abrir la galería. Actívalo en los ajustes del teléfono o toma una foto con la cámara.",
   "permisosDenegadoUbicacion": "Sin tu ubicación el mapa sigue funcionando, pero no se centra donde estás. Puedes intentarlo de nuevo cuando quieras.",
   "permisosDenegadoNotificaciones": "Sin este permiso no te avisamos de solicitudes nuevas. Puedes activarlo cuando quieras.",
   "permisosBloqueadoDetalle": "Lo desactivaste en los ajustes del teléfono. Actívalo ahí para continuar.",

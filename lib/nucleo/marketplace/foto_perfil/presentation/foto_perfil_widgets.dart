@@ -253,6 +253,8 @@ Future<void> mostrarOpcionesFotoPerfil(BuildContext context) async {
     case EleccionHojaFoto.camara:
       if (await asegurarPermiso(context, PermisoApp.camara)) {
         cubit.elegir(OrigenFoto.camara);
+      } else {
+        cubit.avisarCamaraNegada();
       }
     case EleccionHojaFoto.galeria:
       cubit.elegir(OrigenFoto.galeria);

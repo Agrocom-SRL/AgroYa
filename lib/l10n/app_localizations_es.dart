@@ -6214,6 +6214,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin la cámara no podemos tomar la foto. Puedes elegir una de tu galería o intentarlo de nuevo cuando quieras.';
 
   @override
+  String get permisosDenegadoGaleria =>
+      'Sin acceso a tus fotos no podemos abrir la galería. Actívalo en los ajustes del teléfono o toma una foto con la cámara.';
+
+  @override
   String get permisosDenegadoUbicacion =>
       'Sin tu ubicación el mapa sigue funcionando, pero no se centra donde estás. Puedes intentarlo de nuevo cuando quieras.';
 
