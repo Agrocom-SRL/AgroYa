@@ -11,8 +11,8 @@ import '../domain/legal.dart';
 import 'bloque_legal_registro.dart';
 import 'reaceptacion_legal_cubit.dart';
 
-/// «Actualizamos los términos»: la pantalla que bloquea la app mientras la
-/// cuenta tenga documentos legales pendientes (ADR 0042). Muestra solo lo
+/// «Antes de empezar»: la aceptación única de los términos y la privacidad en
+/// el primer ingreso de una cuenta que creó otra persona (ADR 0065). Muestra solo lo
 /// que el servidor dice que falta, con el enlace a cada documento, la acción
 /// «Aceptar y continuar» y la salida «Cerrar sesión». Sin cerrar con atrás.
 class ReaceptacionLegalPantalla extends StatelessWidget {

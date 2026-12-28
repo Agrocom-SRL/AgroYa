@@ -1,6 +1,6 @@
 # ADR 0042 — Re-aceptación de los documentos legales en la app
 
-**Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-10 · **Decide:** el dueño · **Contraparte:** ADR 0077 de `agroya-web` (PR https://github.com/Agrocom-SRL/AgroYa-web/pull/514; contrato en `docs/api/openapi.yaml`: `legal_pendiente` en la sesión y `POST /api/cuenta/aceptaciones`) · **Se apoya en:** el invariante «el servidor decide»
+**Estado:** Aceptada, enmendada por el [ADR 0065](0065-aceptacion-unica-en-el-primer-ingreso.md) (se acepta una sola vez; la pantalla dice «Antes de empezar») · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-10 · **Decide:** el dueño · **Contraparte:** ADR 0077 de `agroya-web` (PR https://github.com/Agrocom-SRL/AgroYa-web/pull/514; contrato en `docs/api/openapi.yaml`: `legal_pendiente` en la sesión y `POST /api/cuenta/aceptaciones`) · **Se apoya en:** el invariante «el servidor decide»
 
 ## Contexto
 
