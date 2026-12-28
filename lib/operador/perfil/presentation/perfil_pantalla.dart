@@ -43,6 +43,7 @@ class PerfilPantalla extends StatelessWidget {
   const PerfilPantalla({
     this.reloj = DateTime.now,
     this.onVerDrones,
+    this.alVerSolicitudes,
     this.conAvisos = true,
     this.alSalir,
     this.conCuenta = false,
@@ -54,6 +55,9 @@ class PerfilPantalla extends StatelessWidget {
   /// Abre «Mis drones». Sin él la fila no se muestra (el flavor ya los
   /// tiene como destino de la navegación).
   final VoidCallback? onVerDrones;
+
+  /// Lleva a la pestaña Solicitudes desde «Hectáreas» sin trabajos.
+  final VoidCallback? alVerSolicitudes;
 
   /// Muestra la fila «Notificaciones de solicitudes» (solo con negociación).
   final bool conAvisos;
@@ -76,6 +80,7 @@ class PerfilPantalla extends StatelessWidget {
           child: PerfilVista(
             reloj: reloj,
             onVerDrones: onVerDrones,
+            alVerSolicitudes: alVerSolicitudes,
             conAvisos: conAvisos,
             alSalir: alSalir,
             conCuenta: conCuenta,
@@ -91,6 +96,7 @@ class PerfilVista extends StatelessWidget {
   const PerfilVista({
     this.reloj = DateTime.now,
     this.onVerDrones,
+    this.alVerSolicitudes,
     this.conAvisos = true,
     this.alSalir,
     this.conCuenta = false,
@@ -99,6 +105,7 @@ class PerfilVista extends StatelessWidget {
 
   final DateTime Function() reloj;
   final VoidCallback? onVerDrones;
+  final VoidCallback? alVerSolicitudes;
   final bool conAvisos;
   final VoidCallback? alSalir;
   final bool conCuenta;
@@ -124,6 +131,7 @@ class PerfilVista extends StatelessWidget {
               datos: estado,
               ahora: reloj(),
               onVerDrones: onVerDrones,
+              alVerSolicitudes: alVerSolicitudes,
               conAvisos: conAvisos,
               alSalir: alSalir,
               conCuenta: conCuenta,
@@ -153,6 +161,7 @@ class _Contenido extends StatelessWidget {
     required this.datos,
     required this.ahora,
     required this.onVerDrones,
+    required this.alVerSolicitudes,
     required this.conAvisos,
     required this.alSalir,
     required this.conCuenta,
@@ -162,6 +171,7 @@ class _Contenido extends StatelessWidget {
   final PerfilListo datos;
   final DateTime ahora;
   final VoidCallback? onVerDrones;
+  final VoidCallback? alVerSolicitudes;
   final bool conAvisos;
   final VoidCallback? alSalir;
   final bool conCuenta;
@@ -170,6 +180,12 @@ class _Contenido extends StatelessWidget {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
+  }
+
+  /// Cierra «Hectáreas» y muestra la pestaña Solicitudes.
+  void _verSolicitudes(BuildContext context) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    alVerSolicitudes?.call();
   }
 
   /// Sale de la app: antes cierra lo apilado sobre la navegación.
@@ -281,7 +297,12 @@ class _Contenido extends StatelessWidget {
                         detalle: t.perfilActividadDetalle,
                         alToque: () => _abrir(
                           context,
-                          ActividadPantalla(meses: datos.hectareasPorMes),
+                          ActividadPantalla(
+                            meses: datos.hectareasPorMes,
+                            alVerSolicitudes: alVerSolicitudes == null
+                                ? null
+                                : () => _verSolicitudes(context),
+                          ),
                         ),
                       ),
                       if (conAvisos)

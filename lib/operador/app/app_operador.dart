@@ -324,6 +324,7 @@ class _ShellOperadorState extends State<ShellOperador> {
           2 => ContratosPantalla(alIrAlMapa: () => setState(() => _indice = 0)),
           _ => PerfilPantalla(
             onVerDrones: _verDrones,
+            alVerSolicitudes: () => setState(() => _indice = 0),
             alSalir: widget.alSalir,
             conCuenta: widget.conCuenta,
           ),

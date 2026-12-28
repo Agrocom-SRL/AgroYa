@@ -904,11 +904,29 @@ abstract class AppLocalizations {
   /// **'Hectáreas por mes'**
   String get perfilProveedorHectareasMes;
 
-  /// No description provided for @perfilProveedorHectareasMesVacio.
+  /// No description provided for @perfilProveedorHectareasVacioTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Las hectáreas de cada mes aparecen aquí después de tu primer servicio.'**
-  String get perfilProveedorHectareasMesVacio;
+  /// **'Todavía no tienes hectáreas'**
+  String get perfilProveedorHectareasVacioTitulo;
+
+  /// No description provided for @perfilProveedorHectareasVacioDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando termines un trabajo, verás aquí cuántas hectáreas hiciste cada mes.'**
+  String get perfilProveedorHectareasVacioDetalle;
+
+  /// No description provided for @perfilProveedorHectareasVerSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver solicitudes'**
+  String get perfilProveedorHectareasVerSolicitudes;
+
+  /// No description provided for @perfilProveedorHectareasTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} en los últimos {meses} meses'**
+  String perfilProveedorHectareasTotal(String hectareas, int meses);
 
   /// No description provided for @perfilProveedorCalificaciones.
   ///

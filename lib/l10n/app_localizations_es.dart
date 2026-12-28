@@ -482,8 +482,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilProveedorHectareasMes => 'Hectáreas por mes';
 
   @override
-  String get perfilProveedorHectareasMesVacio =>
-      'Las hectáreas de cada mes aparecen aquí después de tu primer servicio.';
+  String get perfilProveedorHectareasVacioTitulo =>
+      'Todavía no tienes hectáreas';
+
+  @override
+  String get perfilProveedorHectareasVacioDetalle =>
+      'Cuando termines un trabajo, verás aquí cuántas hectáreas hiciste cada mes.';
+
+  @override
+  String get perfilProveedorHectareasVerSolicitudes => 'Ver solicitudes';
+
+  @override
+  String perfilProveedorHectareasTotal(String hectareas, int meses) {
+    return '$hectareas en los últimos $meses meses';
+  }
 
   @override
   String get perfilProveedorCalificaciones => 'Calificaciones recibidas';

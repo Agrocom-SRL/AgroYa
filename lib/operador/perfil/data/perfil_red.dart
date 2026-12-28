@@ -3,12 +3,14 @@ import 'package:decimal/decimal.dart';
 import 'package:agroya/nucleo/api/mapeo_calificacion.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
 import 'package:agroya/operador/dron/data/drones_red.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
 
 /// Perfil del proveedor contra la API: `GET /api/auth/sesion`,
-/// `/api/proveedores/mi`, `/api/proveedores/drones`, `/api/reputacion` y
+/// `/api/proveedores/mi`, `/api/proveedores/drones`,
+/// `/api/proveedores/mi/servicios`, `/api/reputacion` y
 /// `/api/calificaciones/recibidas`.
 ///
 /// Una cuenta con rol `operador` (un operador de Agrocom, por ejemplo) consulta
@@ -17,9 +19,14 @@ import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
 /// (`403` o `404`), el perfil muestra a la persona con su reputación y sin
 /// drones propios.
 class PerfilRed implements PerfilRepositorio {
-  PerfilRed(this._http);
+  PerfilRed(this._http, {DateTime Function()? reloj})
+    : _reloj = reloj ?? DateTime.now;
 
   final MarketplaceHttp _http;
+  final DateTime Function() _reloj;
+
+  /// Meses del gráfico de hectáreas, el actual incluido.
+  static const _mesesDelGrafico = 6;
 
   Future<Map<String, dynamic>?> _opcional(
     String ruta, {
@@ -91,7 +98,51 @@ class PerfilRed implements PerfilRepositorio {
   }
 
   @override
-  Future<List<HectareasMensuales>> hectareasPorMes() async => const [];
+  Future<List<HectareasMensuales>> hectareasPorMes() async {
+    final r = await _opcional('/api/proveedores/mi/servicios');
+    final hoy = _reloj();
+    final meses = [
+      for (var i = _mesesDelGrafico - 1; i >= 0; i--)
+        DateTime(hoy.year, hoy.month - i),
+    ];
+    final suma = {for (final m in meses) m: Decimal.zero};
+    final servicios = r?['servicios'];
+    if (servicios is List) {
+      for (final s in servicios) {
+        if (s is! Map || !_terminados.contains(s['estado'])) continue;
+        final hectareas = Decimal.tryParse('${s['hectareas_ejecutadas']}');
+        final fecha = _fechaDelTrabajo(s);
+        if (hectareas == null || fecha == null) continue;
+        final mes = DateTime(fecha.year, fecha.month);
+        final acumulado = suma[mes];
+        if (acumulado != null) suma[mes] = acumulado + hectareas;
+      }
+    }
+    return [
+      for (final m in meses)
+        HectareasMensuales(
+          etiqueta: FormatoMarketplace.mesCorto(m),
+          hectareas: suma[m]!,
+        ),
+    ];
+  }
+
+  static const _terminados = {'finalizada', 'calificada'};
+
+  /// Cuándo se hizo: el día en que se marcó iniciado o, si nadie lo marcó, el
+  /// acordado, el pedido por el cliente o el último cambio.
+  static DateTime? _fechaDelTrabajo(Map<dynamic, dynamic> s) {
+    for (final campo in const [
+      'iniciada_en',
+      'inicio_desde',
+      'ventana_desde',
+      'updated_at',
+    ]) {
+      final fecha = DateTime.tryParse('${s[campo]}');
+      if (fecha != null) return fecha.toLocal();
+    }
+    return null;
+  }
 
   @override
   Future<List<Servicio>> historial() async => const [];
