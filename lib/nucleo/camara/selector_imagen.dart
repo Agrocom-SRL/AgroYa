@@ -31,6 +31,12 @@ class FotoNoProcesable implements Exception {
   String toString() => 'FotoNoProcesable(${causa.runtimeType})';
 }
 
+/// El sistema negó el acceso a las fotos (iOS: `photo_access_denied`). Es un
+/// [FotoNoProcesable] para que quien no lo distingue lo trate como tal.
+class PermisoGaleriaDenegado extends FotoNoProcesable {
+  const PermisoGaleriaDenegado(super.causa);
+}
+
 abstract class SelectorImagen {
   /// `null` si la persona canceló.
   Future<Uint8List?> tomarFoto();
@@ -72,6 +78,7 @@ class SelectorImagenImagePicker implements SelectorImagen {
     } on PlatformException catch (e) {
       if (e.code == 'camera_access_denied') throw const PermisoCamaraDenegado();
       if (e.code == 'no_available_camera') throw const CamaraNoDisponible();
+      if (e.code == 'photo_access_denied') throw PermisoGaleriaDenegado(e);
       throw FotoNoProcesable(e);
     } on FileSystemException catch (e) {
       throw FotoNoProcesable(e);
