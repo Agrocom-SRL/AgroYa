@@ -17,13 +17,13 @@ Dron dronDePrueba(
   String modelo = 'Agras T40',
   List<FotoDelDron> fotos = const [],
   bool fotosLeidas = true,
+  bool principal = false,
 }) => Dron(
   id: id,
   modelo: '$marca $modelo',
   marca: marca,
   nombreModelo: modelo,
   capacidadLitros: Decimal.parse('40'),
-  estado: EstadoDron.disponible,
   propiedad: PropiedadDron.tercero,
   ciclosBateria: 100,
   cicloMaximoBateria: 400,
@@ -31,6 +31,7 @@ Dron dronDePrueba(
   motivoEstado: motivo,
   fotos: fotos,
   fotosLeidas: fotosLeidas,
+  principal: principal,
 );
 
 class DronesFalso implements DronesRepositorio {
@@ -93,6 +94,16 @@ class DronesFalso implements DronesRepositorio {
   Future<void> reenviar(String dronId) async {
     llamadas.add('reenviar:$dronId');
     _fallarSiToca();
+  }
+
+  @override
+  Future<Dron> elegirPrincipal(String dronId) async {
+    llamadas.add('principal:$dronId');
+    _fallarSiToca();
+    for (var i = 0; i < drones.length; i++) {
+      drones[i] = drones[i].copiarCon(principal: drones[i].id == dronId);
+    }
+    return drones.firstWhere((d) => d.id == dronId);
   }
 
   @override

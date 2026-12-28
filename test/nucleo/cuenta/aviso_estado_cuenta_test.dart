@@ -157,6 +157,32 @@ void main() {
     expect(find.text('Ver estado de cuenta'), findsOneWidget);
   });
 
+  testWidgets('aprobada sin equipo apto: dice por qué no puede ofertar', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      const EstadoCuenta(
+        aprobacion: EstadoAprobacion.aprobado,
+        aptitud: AptitudCuenta(
+          apto: false,
+          motivos: [MotivoNoApto.dronNoAprobado, 'motivo_futuro'],
+        ),
+      ),
+      operador: true,
+    );
+    expect(find.text('Todavía no puedes ofertar'), findsOneWidget);
+    expect(
+      find.text('Todavía no tienes un dron aprobado para ofertar.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Falta algo en tu cuenta. Escribe a soporte.'),
+      findsOneWidget,
+    );
+    expect(find.text('Ver estado de cuenta'), findsOneWidget);
+  });
+
   testWidgets('la hoja al publicar u ofertar es el mismo aviso y siempre '
       'lleva al estado de cuenta', (tester) async {
     await _montar(

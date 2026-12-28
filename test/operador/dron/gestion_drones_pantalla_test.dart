@@ -11,6 +11,7 @@ import 'dart:io' show Platform;
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart'
     show DatosDron;
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
@@ -195,18 +196,43 @@ void main() {
       },
     );
 
-    testWidgets('cada dron dice su estado y el rechazado su motivo', (
-      tester,
-    ) async {
+    testWidgets(
+      'el dron sin aprobar dice su revisión y el rechazado su motivo',
+      (tester) async {
+        await montar(tester, const DronesPantalla());
+        expect(
+          find.byKey(const Key('dron-estado-aprobacion')),
+          findsNWidgets(2),
+        );
+        expect(find.text('Rechazado'), findsWidgets);
+        expect(find.text('En revisión'), findsWidgets);
+        expect(
+          find.text('Motivo del rechazo: Las fotos no se ven bien.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('una sola pastilla: «Principal», o la revisión si no está '
+        'aprobado', (tester) async {
+      repo = DronesFalso([
+        dronDePrueba('1', principal: true),
+        dronDePrueba('2'),
+        dronDePrueba('3', aprobacion: EstadoAprobacion.suspendido),
+      ]);
       await montar(tester, const DronesPantalla());
-      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(3));
-      expect(find.text('Rechazado'), findsWidgets);
-      expect(find.text('En revisión'), findsWidgets);
-      expect(find.text('Aprobado'), findsWidgets);
-      expect(
-        find.text('Motivo del rechazo: Las fotos no se ven bien.'),
-        findsOneWidget,
-      );
+      List<String> pastillas(String id) => [
+        for (final chip in tester.widgetList<ChipEstadoMarketplace>(
+          find.descendant(
+            of: find.byKey(ValueKey('dron-$id')),
+            matching: find.byType(ChipEstadoMarketplace),
+          ),
+        ))
+          chip.etiqueta,
+      ];
+      expect(pastillas('1'), ['Principal']);
+      expect(pastillas('2'), isEmpty);
+      expect(pastillas('3'), ['Suspendido']);
     });
 
     testWidgets(
@@ -228,8 +254,8 @@ void main() {
       expect(find.byKey(const Key('dron-corregir-1')), findsNothing);
       expect(find.byKey(const Key('dron-corregir-2')), findsNothing);
       expect(find.byKey(const Key('dron-fotos-3')), findsNothing);
-      // Igual ve el estado de cada dron.
-      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(3));
+      // Igual ve la revisión de los que no están aprobados.
+      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(2));
     });
 
     testWidgets('sin drones invita a agregar el primero', (tester) async {
@@ -271,6 +297,101 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(EsqueletoTarjetaDron), findsNothing);
     });
+  });
+
+  group('dron principal (ADR 0064)', () {
+    final usar2 = find.byKey(const Key('dron-usar-principal-2'));
+
+    setUp(() {
+      repo = DronesFalso([
+        dronDePrueba('1', principal: true),
+        dronDePrueba('2', modelo: 'Agras T50'),
+        dronDePrueba('3', aprobacion: EstadoAprobacion.pendiente),
+      ]);
+    });
+
+    testWidgets('marca el principal y ofrece cambiarlo solo en los demás '
+        'aprobados', (tester) async {
+      await montar(tester, const DronesPantalla());
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-2')), findsNothing);
+      expect(find.text('Usar como principal'), findsOneWidget);
+      expect(usar2, findsOneWidget);
+      expect(
+        find.byKey(const Key('drones-principal-explicacion')),
+        findsOneWidget,
+      );
+      // El que está en revisión no bloquea al resto.
+      expect(
+        find.byKey(const Key('dron-solo-este-en-revision')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('al elegir otro, la marca se mueve y se confirma', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      await ver(tester, usar2);
+      await tester.tap(usar2);
+      await tester.pumpAndSettle();
+      expect(repo.llamadas, ['principal:2']);
+      expect(find.text('Ahora ofertas con DJI Agras T50.'), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-2')), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-1')), findsNothing);
+    });
+
+    testWidgets('sin señal lo dice en ese dron y la marca no se mueve', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      repo.falla = const SinConexion();
+      await ver(tester, usar2);
+      await tester.tap(usar2);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dron-principal-falla')), findsOneWidget);
+      expect(find.textContaining('Sin conexión.'), findsOneWidget);
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(usar2, findsOneWidget);
+    });
+
+    testWidgets('con un solo dron aprobado no hay nada que elegir', (
+      tester,
+    ) async {
+      repo.drones.removeAt(1);
+      await montar(tester, const DronesPantalla());
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.text('Usar como principal'), findsNothing);
+      expect(
+        find.byKey(const Key('drones-principal-explicacion')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('en solo lectura se ve la marca, sin acción', (tester) async {
+      await montar(tester, const DronesPantalla(soloLectura: true));
+      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
+      expect(find.text('Usar como principal'), findsNothing);
+    });
+
+    for (final (tamano, escala) in [(_chico, 1.0), (_chico, 2.0)]) {
+      final id = '360x640_x${escala.toInt()}';
+      testWidgets('golden: elegir el principal, $id', (tester) async {
+        await montar(
+          tester,
+          const DronesPantalla(),
+          tamano: tamano,
+          escala: escala,
+        );
+        await golden(tester, 'drones_principal_$id');
+        await ver(tester, find.byKey(const Key('dron-principal-1')));
+        await golden(tester, 'drones_marca_principal_$id');
+        await ver(tester, usar2);
+        await golden(tester, 'drones_usar_principal_$id');
+        await ver(tester, find.byKey(const Key('dron-estado-aprobacion')));
+        await golden(tester, 'drones_en_revision_$id');
+      });
+    }
   });
 
   group('alta', () {

@@ -280,7 +280,7 @@ class _CampoFormularioMarketplaceState
                   fontWeight: FontWeight.w600,
                 ),
                 helperText: widget.ayuda,
-                helperMaxLines: 3,
+                helperMaxLines: 6,
                 helperStyle: texto.bodyMedium?.copyWith(
                   color: paleta.textoSecundario,
                 ),
@@ -417,7 +417,7 @@ class _CampoFormularioMarketplaceState
                 fontWeight: FontWeight.w600,
               ),
               helperText: widget.ayuda,
-              helperMaxLines: 3,
+              helperMaxLines: 6,
               helperStyle: texto.bodyMedium?.copyWith(
                 color: paleta.textoSecundario,
               ),

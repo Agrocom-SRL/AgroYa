@@ -20,10 +20,11 @@ class AvisoFotosDron extends StatelessWidget {
 
   Future<void> _abrir(BuildContext context) async {
     final sinFotos = estado.dronesSinFotos;
+    final unico = sinFotos.length == 1 ? sinFotos.single.detalle : null;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => sinFotos.length == 1
-            ? FotosDronPantalla(dron: sinFotos.single)
+        builder: (_) => unico != null
+            ? FotosDronPantalla(dron: unico)
             : const DronesPantalla(),
       ),
     );

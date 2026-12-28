@@ -256,6 +256,47 @@ void main() {
     );
   });
 
+  group('cambio del dron principal (ADR 0064)', () {
+    test('el push y el aviso de la bandeja llevan a «Mis drones»', () {
+      expect(
+        EnrutadorOperador.paraCarga(
+          DestinoAviso.deCarga('dron:7?t=dron_principal_cambiado')!,
+        ),
+        PantallaDestino.misDrones,
+      );
+      expect(
+        EnrutadorOperador.paraAviso(
+          _aviso('dron_principal_cambiado', recurso: 'dron', id: 7),
+        ),
+        PantallaDestino.misDrones,
+      );
+    });
+
+    testWidgets('usa la misma entrada que el Perfil; un tipo desconocido no '
+        'abre nada ni falla', (tester) async {
+      var abiertos = 0;
+      late EnrutadorOperador enrutador;
+      await tester.pumpWidget(
+        Builder(
+          builder: (context) {
+            enrutador = EnrutadorOperador(
+              contexto: () => context,
+              irAPestana: (_) {},
+              abrirDrones: () => abiertos++,
+            );
+            return const SizedBox();
+          },
+        ),
+      );
+      await enrutador.abrirAviso(
+        _aviso('dron_principal_cambiado', recurso: 'dron', id: 7),
+      );
+      expect(abiertos, 1);
+      await enrutador.abrirAviso(_aviso('tipo_futuro', recurso: 'otro'));
+      expect(abiertos, 1);
+    });
+  });
+
   group('solicitud de cambio de datos resuelta', () {
     test('la carga y el aviso de la bandeja llevan a «Mis datos»', () {
       expect(

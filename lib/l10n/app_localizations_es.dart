@@ -1652,8 +1652,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarObservacionesOpcional => 'Observaciones (opcional)';
 
   @override
-  String get solicitarCultivosVecinosLineasElectricas =>
-      'Cultivos vecinos, líneas eléctricas, estado del lote';
+  String get solicitarObservacionesAyuda =>
+      'Cuenta si cerca hay apiarios, cultivos orgánicos, viviendas o fuentes de agua. El operador lo ve antes de ofertar.';
 
   @override
   String get solicitarPrecioPorHectarea => 'Precio por hectárea';
@@ -8822,6 +8822,111 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get estadoCuentaDronSinFotos => 'Falta subir sus fotos';
+
+  @override
+  String get estadoCuentaDronSinFotosNoImpide =>
+      'Falta subir sus fotos. No te impide trabajar';
+
+  @override
+  String get estadoCuentaDronRechazado => 'Rechazado. Tócalo para corregirlo';
+
+  @override
+  String estadoCuentaDronRechazadoMotivo(String motivo) {
+    return 'Rechazado: $motivo. Tócalo para corregirlo';
+  }
+
+  @override
+  String get estadoCuentaDronEnRevision =>
+      'En revisión. Tu cuenta sigue aprobada: solo se revisa este dron';
+
+  @override
+  String get estadoCuentaNoAptoTitulo => 'Por qué todavía no puedes ofertar';
+
+  @override
+  String get estadoCuentaNoAptoDetalle =>
+      'Todavía no puedes ofertar. Abajo te decimos por qué.';
+
+  @override
+  String get cuentaAvisoNoAptoTitulo => 'Todavía no puedes ofertar';
+
+  @override
+  String get cuentaNoAptoCuenta =>
+      'Tu cuenta de operador todavía no está aprobada.';
+
+  @override
+  String get cuentaNoAptoDron =>
+      'Todavía no tienes un dron aprobado para ofertar.';
+
+  @override
+  String get cuentaNoAptoDocumentos =>
+      'La oficina todavía no aprobó todos tus documentos.';
+
+  @override
+  String get cuentaNoAptoSinDron => 'Falta registrar tu dron.';
+
+  @override
+  String get cuentaNoAptoSinEquipo =>
+      'Tu dron todavía no está asignado a un operador. Escribe a soporte.';
+
+  @override
+  String get cuentaNoAptoVigencia =>
+      'Tu equipo de operador y dron no está vigente. Escribe a soporte.';
+
+  @override
+  String get cuentaNoAptoOtro => 'Falta algo en tu cuenta. Escribe a soporte.';
+
+  @override
+  String get proveedorDronPrincipal => 'Principal';
+
+  @override
+  String get proveedorDronPrincipalSemantica => 'Dron principal';
+
+  @override
+  String get proveedorDronPrincipalExplicacion =>
+      'Con tu dron principal ofertas y es el que ve el cliente. Cambiarlo no afecta tus ofertas enviadas ni tus trabajos en marcha.';
+
+  @override
+  String get proveedorDronUsarPrincipal => 'Usar como principal';
+
+  @override
+  String get proveedorDronCambiandoPrincipal => 'Cambiando…';
+
+  @override
+  String proveedorDronPrincipalCambiado(String dron) {
+    return 'Ahora ofertas con $dron.';
+  }
+
+  @override
+  String get proveedorDronSoloEsteEnRevision =>
+      'Solo este dron está en revisión. Mientras tanto sigues ofertando con tu dron principal.';
+
+  @override
+  String get proveedorDronPrincipalNoAprobado =>
+      'Este dron ya no está aprobado. Solo un dron aprobado puede ser el principal.';
+
+  @override
+  String get proveedorDronPrincipalEnOtroEquipo =>
+      'Este dron lo usa otro operador de tu empresa. Elige otro.';
+
+  @override
+  String get proveedorDronPrincipalCuentaNoDisponible =>
+      'Tu cuenta no puede cambiar de dron principal en este momento. Revisa el estado de tu cuenta.';
+
+  @override
+  String get proveedorDronPrincipalNoEncontrado =>
+      'No encontramos este dron entre los tuyos.';
+
+  @override
+  String get proveedorDronPrincipalSoloTitular =>
+      'Solo el titular de la cuenta puede elegir el dron principal.';
+
+  @override
+  String get proveedorDronPrincipalSinRed =>
+      'Sin conexión. No pudimos confirmar el cambio. Vuelve a intentarlo cuando tengas señal.';
+
+  @override
+  String get proveedorDronPrincipalError =>
+      'No pudimos cambiar tu dron principal. Vuelve a intentarlo.';
 
   @override
   String get estadoCuentaVer => 'Estado de tu cuenta';

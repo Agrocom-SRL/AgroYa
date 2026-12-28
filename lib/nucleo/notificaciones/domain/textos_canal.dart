@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import 'aviso.dart';
 import 'canal_aviso.dart';
 import 'categoria_aviso.dart';
 
@@ -26,6 +27,15 @@ extension TextosCanalAviso on CanalAviso {
     CanalAviso.ofertas => Icons.request_quote_outlined,
     CanalAviso.mensajes => Icons.chat_bubble_outline_rounded,
     CanalAviso.cuenta => Icons.verified_user_outlined,
+  };
+}
+
+/// El ícono de un aviso en la bandeja: el de su canal, salvo los tipos que
+/// hablan de otra cosa.
+extension IconoDeAviso on Aviso {
+  IconData get icono => switch (tipo) {
+    'dron_principal_cambiado' => Icons.flight_rounded,
+    _ => canal.icono,
   };
 }
 

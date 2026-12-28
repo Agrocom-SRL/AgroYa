@@ -18,15 +18,6 @@ enum PropiedadDron {
   final String etiqueta;
 }
 
-enum EstadoDron {
-  disponible('Disponible'),
-  enServicio('En servicio'),
-  mantenimiento('En mantenimiento');
-
-  const EstadoDron(this.etiqueta);
-  final String etiqueta;
-}
-
 /// Estado de aprobación de un proveedor, un operador o un dron.
 /// Solo un administrador lo cambia desde el panel web.
 enum EstadoAprobacion {
@@ -79,7 +70,6 @@ class Dron {
     required this.id,
     required this.modelo,
     required this.capacidadLitros,
-    required this.estado,
     required this.propiedad,
     required this.ciclosBateria,
     required this.cicloMaximoBateria,
@@ -89,6 +79,7 @@ class Dron {
     this.marca = '',
     this.nombreModelo = '',
     this.motivoEstado,
+    this.principal = false,
   });
 
   final String id;
@@ -98,7 +89,6 @@ class Dron {
 
   /// Capacidad del tanque, decimal exacto.
   final Decimal capacidadLitros;
-  final EstadoDron estado;
   final PropiedadDron propiedad;
   final int ciclosBateria;
   final int cicloMaximoBateria;
@@ -121,16 +111,21 @@ class Dron {
   /// Motivo con el que un administrador rechazó o suspendió el dron.
   final String? motivoEstado;
 
-  /// Una copia con otra aprobación, otras fotos o el motivo del rechazo.
+  /// El dron con el que oferta la cuenta y el que ve el cliente (ADR 0064).
+  /// Lo dice el servidor: a lo sumo uno.
+  final bool principal;
+
+  /// Una copia con otra aprobación, otras fotos, el motivo del rechazo o si
+  /// es el principal.
   Dron copiarCon({
     EstadoAprobacion? aprobacion,
     List<FotoDelDron>? fotos,
     String? Function()? motivoEstado,
+    bool? principal,
   }) => Dron(
     id: id,
     modelo: modelo,
     capacidadLitros: capacidadLitros,
-    estado: estado,
     propiedad: propiedad,
     ciclosBateria: ciclosBateria,
     cicloMaximoBateria: cicloMaximoBateria,
@@ -140,6 +135,7 @@ class Dron {
     marca: marca,
     nombreModelo: nombreModelo,
     motivoEstado: motivoEstado != null ? motivoEstado() : this.motivoEstado,
+    principal: principal ?? this.principal,
   );
 
   /// Fracción de vida útil de la batería ya consumida, de 0 a 1.

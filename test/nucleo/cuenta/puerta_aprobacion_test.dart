@@ -274,9 +274,15 @@ void main() {
       contenido: app.contenido(),
       pantalla: _pagina,
     );
-    expect(find.text('Aprobado. Falta subir sus fotos'), findsOneWidget);
     expect(
-      find.text('En revisión. Fotos: 1 en revisión · 1 aprobada'),
+      find.text('Aprobado. Falta subir sus fotos. No te impide trabajar'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'En revisión. Tu cuenta sigue aprobada: solo se revisa este dron. '
+        'Fotos: 1 en revisión · 1 aprobada',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('cuenta-dron-2')));

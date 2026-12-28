@@ -17,8 +17,8 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 /// apps (ADR 0063): el inicio del cliente, el mapa y las ofertas del operador
 /// y la hoja al intentar publicar u ofertar.
 ///
-/// Dice qué falta enviar, qué se rechazó (con su motivo) y qué está en
-/// revisión; con algo por hacer, un botón lleva al Estado de cuenta
+/// Dice qué falta enviar, qué se rechazó (con su motivo), qué está en
+/// revisión y por qué la cuenta aprobada no puede ofertar (ADR 0064); con algo por hacer, un botón lleva al Estado de cuenta
 /// ([EstadoCuentaPantalla.abrir]) y debajo se explica qué sigue. Si ya se
 /// envió todo, dice que está en revisión y no pide nada. La regla es del
 /// servidor; acá solo se muestra. [paraOperador] cambia lo que podrá hacer.
@@ -62,6 +62,7 @@ class AvisoEstadoCuenta extends StatelessWidget {
         (porIdentidad ||
             estado.requisitos.isNotEmpty ||
             estado.dronesRechazados.isNotEmpty ||
+            estado.sinEquipoApto ||
             estado.sinDetalle ||
             siempreConBoton) &&
         (alAbrir != null || context.read<EstadoCuentaRepositorio?>() != null);
@@ -81,7 +82,7 @@ class AvisoEstadoCuenta extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                estado.requisitos.isEmpty
+                !estado.hayAlgoPorHacer && !estado.sinEquipoApto
                     ? Icons.hourglass_top_rounded
                     : Icons.verified_user_outlined,
                 color: colorTexto,
@@ -145,6 +146,7 @@ class AvisoEstadoCuenta extends StatelessWidget {
     return switch (estado.aprobacion) {
       EstadoAprobacion.rechazado => l10n.cuentaRechazadaTitulo,
       EstadoAprobacion.suspendido => l10n.cuentaSuspendidaTitulo,
+      _ when estado.sinEquipoApto => l10n.cuentaAvisoNoAptoTitulo,
       _ when estado.requisitos.isNotEmpty => l10n.cuentaAvisoFaltaTitulo,
       _ when estado.dronesRechazados.isNotEmpty =>
         l10n.cuentaAvisoDronRechazadoTitulo,
@@ -168,6 +170,7 @@ class AvisoEstadoCuenta extends StatelessWidget {
         l10n.cuentaMotivo(motivo),
       if (estado.aprobacion == EstadoAprobacion.suspendido)
         l10n.estadoCuentaSuspendidaDetalle,
+      for (final m in estado.motivosNoApto) textoNoApto(l10n, m),
       if (estado.sinEnviar.isNotEmpty)
         l10n.cuentaAvisoFaltaEnviar(documentos(estado.sinEnviar)),
       for (final d in estado.rechazados)
@@ -181,9 +184,9 @@ class AvisoEstadoCuenta extends StatelessWidget {
       if (estado.siguientePaso == RequisitoCuenta.registrarDron)
         l10n.cuentaAvisoFaltaDron,
       for (final d in estado.dronesRechazados)
-        switch (d.motivoEstado) {
-          final motivo? => l10n.cuentaAvisoRechazadoMotivo(d.modelo, motivo),
-          null => l10n.cuentaAvisoRechazado(d.modelo),
+        switch (d.motivo) {
+          final motivo? => l10n.cuentaAvisoRechazadoMotivo(d.nombre, motivo),
+          null => l10n.cuentaAvisoRechazado(d.nombre),
         },
       if (estado.enviadosEnRevision.isNotEmpty)
         l10n.cuentaAvisoEnRevision(documentos(estado.enviadosEnRevision)),
@@ -193,7 +196,7 @@ class AvisoEstadoCuenta extends StatelessWidget {
   /// Qué sigue: enviar todo, esperar la revisión y recién ahí operar.
   String? _explicacion(AppLocalizations l10n) {
     if (estado.aprobacion == EstadoAprobacion.suspendido) return null;
-    final faltaAlgo = estado.requisitos.isNotEmpty;
+    final faltaAlgo = estado.hayAlgoPorHacer;
     if (estado.enEspera) {
       if (!faltaAlgo && !estado.sinDetalle) {
         return l10n.estadoCuentaNadaPorAhoraDetalle;

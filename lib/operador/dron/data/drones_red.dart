@@ -74,6 +74,14 @@ class DronesRed implements DronesRepositorio {
   }
 
   @override
+  Future<Dron> elegirPrincipal(String dronId) async {
+    final cuerpo = await _http.guardar(
+      '/api/proveedores/drones/$dronId/principal',
+    );
+    return _aDominio(Map<String, dynamic>.from(cuerpo['dron'] as Map), null);
+  }
+
+  @override
   Future<List<FotoDelDron>> fotos(String dronId) async {
     final f = await _http.obtener('/api/proveedores/drones/$dronId/fotos');
     return [
@@ -129,8 +137,9 @@ class DronesRed implements DronesRepositorio {
       marca: '${j['marca']}',
       nombreModelo: '${j['modelo']}',
       motivoEstado: j['motivo_estado'] as String?,
+      // Un servidor anterior no lo manda: ninguno es el principal.
+      principal: j['principal'] == true,
       capacidadLitros: MapeoNegociacion.decimal(j['capacidad_tanque_l']),
-      estado: EstadoDron.disponible,
       propiedad: j['origen'] == 'externo'
           ? PropiedadDron.tercero
           : PropiedadDron.agrocom,

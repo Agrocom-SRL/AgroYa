@@ -50,7 +50,6 @@ void main() {
       id: 'd',
       modelo: 'X',
       capacidadLitros: Decimal.fromInt(40),
-      estado: EstadoDron.disponible,
       propiedad: PropiedadDron.tercero,
       ciclosBateria: ciclos,
       cicloMaximoBateria: maximo,

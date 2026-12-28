@@ -23,6 +23,7 @@ import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 import 'package:agroya/operador/perfil/data/perfil_demo.dart';
 import 'package:agroya/operador/perfil/presentation/perfil_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -350,27 +351,29 @@ void main() {
   });
 
   group('Mis drones', () {
-    testWidgets('muestra estado y ciclos de batería de cada dron', (
-      tester,
-    ) async {
-      await montar(tester, const DronesPantalla());
-      expect(find.text('2 drones registrados'), findsOneWidget);
-      expect(find.text('DJI Agras T50'), findsOneWidget);
-      expect(find.bySemanticsLabel('Estado: Disponible'), findsOneWidget);
-      expect(find.bySemanticsLabel('Estado: En servicio'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(RegExp('Batería: 318 de 400 ciclos, 80 por')),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Quedan 82 ciclos. Planifica el recambio.'),
-        findsOneWidget,
-      );
-      // El de batería por agotarse va primero.
-      final t40 = tester.getTopLeft(find.text('DJI Agras T40')).dy;
-      final t50 = tester.getTopLeft(find.text('DJI Agras T50')).dy;
-      expect(t40, lessThan(t50));
-    });
+    testWidgets(
+      'marca el principal y muestra los ciclos de batería de cada dron',
+      (tester) async {
+        await montar(tester, const DronesPantalla());
+        expect(find.text('2 drones registrados'), findsOneWidget);
+        expect(find.text('DJI Agras T50'), findsOneWidget);
+        // Los dos están aprobados: solo el principal lleva etiqueta.
+        expect(find.bySemanticsLabel('Dron principal'), findsOneWidget);
+        expect(find.byType(ChipEstadoMarketplace), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp('Batería: 318 de 400 ciclos, 80 por')),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Quedan 82 ciclos. Planifica el recambio.'),
+          findsOneWidget,
+        );
+        // El principal va primero, aunque el otro pida atención (ADR 0064).
+        final t40 = tester.getTopLeft(find.text('DJI Agras T40')).dy;
+        final t50 = tester.getTopLeft(find.text('DJI Agras T50')).dy;
+        expect(t50, lessThan(t40));
+      },
+    );
 
     testWidgets('cada dron es una tarjeta con la foto de su modelo', (
       tester,

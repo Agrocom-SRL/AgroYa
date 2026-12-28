@@ -17,14 +17,15 @@ import 'package:agroya/operador/dron/presentation/abrir_dron.dart';
 import 'package:agroya/operador/dron/presentation/dron_formulario_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_cubit.dart';
 
-/// Los drones del proveedor: el «vehículo» del marketplace, con su estado,
-/// su aprobación y los ciclos de batería. Página del perfil
+/// Los drones del proveedor: el «vehículo» del marketplace, con su
+/// revisión y los ciclos de batería. Página del perfil
 /// ([PaginaPerfilCampo]) que se abre desde «Mis drones»: una tarjeta con
 /// foto por dron ([TarjetaDron]).
 ///
 /// El titular los gestiona: el «+» ámbar de la cabecera registra uno y cada
 /// dron `pendiente` o `rechazado` se abre para corregirlo; de los demás se
-/// abren sus fotos. Con
+/// abren sus fotos. Con más de un dron aprobado elige con cuál oferta («Usar
+/// como principal», ADR 0064). Con
 /// [soloLectura] (el operador de un proveedor, que ve los drones de su equipo)
 /// no hay «+» ni edición.
 class DronesPantalla extends StatelessWidget {
@@ -83,7 +84,19 @@ class DronesVista extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<DronesCubit, DronesEstado>(
+    return BlocConsumer<DronesCubit, DronesEstado>(
+      listenWhen: (antes, ahora) =>
+          ahora is DronesListos &&
+          ahora.elegido != null &&
+          (antes is! DronesListos || antes.elegido != ahora.elegido),
+      listener: (context, estado) {
+        final elegido = (estado as DronesListos).elegido!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.proveedorDronPrincipalCambiado(elegido.modelo)),
+          ),
+        );
+      },
       builder: (context, estado) {
         final subtitulo = switch (estado) {
           DronesListos(:final drones) when drones.isNotEmpty =>
@@ -142,21 +155,56 @@ class DronesVista extends StatelessWidget {
                         : l10n.proveedorDronAgregarPrimero,
                     alAccion: soloLectura ? null : () => _abrir(context),
                   ),
-                DronesListos(:final drones) => Column(
-                  key: const ValueKey('lista'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final d in drones) ...[
-                      TarjetaDron(
-                        dron: d,
-                        alAbrir: soloLectura
-                            ? null
-                            : () => _abrir(context, dron: d),
-                      ),
-                      const SizedBox(height: PaginaPerfilCampo.separacion),
+                DronesListos(
+                  :final drones,
+                  :final puedeElegir,
+                  :final cambiandoA,
+                  :final falla,
+                ) =>
+                  Column(
+                    key: const ValueKey('lista'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (puedeElegir && !soloLectura) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: EspaciadoCampo.xs,
+                          ),
+                          child: Text(
+                            l10n.proveedorDronPrincipalExplicacion,
+                            key: const Key('drones-principal-explicacion'),
+                            style: EscalaPaginaCampo.secundario(context),
+                          ),
+                        ),
+                        const SizedBox(height: PaginaPerfilCampo.separacion),
+                      ],
+                      for (final d in drones) ...[
+                        TarjetaDron(
+                          dron: d,
+                          // Los demás siguen ofertando con el principal.
+                          soloEsteEnRevision:
+                              d.aprobacion == EstadoAprobacion.pendiente &&
+                              drones.any((otro) => otro.principal),
+                          cambiando: cambiandoA == d.id,
+                          falla: falla?.$1 == d.id ? falla!.$2 : null,
+                          ofrecerPrincipal:
+                              puedeElegir &&
+                              !soloLectura &&
+                              d.aprobacion.habilitado &&
+                              !d.principal,
+                          alElegirPrincipal: cambiandoA == null
+                              ? () => context
+                                    .read<DronesCubit>()
+                                    .elegirPrincipal(d.id)
+                              : null,
+                          alAbrir: soloLectura
+                              ? null
+                              : () => _abrir(context, dron: d),
+                        ),
+                        const SizedBox(height: PaginaPerfilCampo.separacion),
+                      ],
                     ],
-                  ],
-                ),
+                  ),
               },
             ),
           ],
@@ -167,13 +215,37 @@ class DronesVista extends StatelessWidget {
 }
 
 /// Un dron como tarjeta con foto: arriba la foto de referencia del modelo
-/// ([ImagenesCampo.deDron], decorativa) con la pastilla de su estado; abajo
-/// el modelo, matrícula, propiedad y tanque, la aprobación si falta, el
-/// resumen de sus fotos en revisión y cuánta batería le queda de vida útil.
+/// ([ImagenesCampo.deDron], decorativa); abajo el modelo, el
+/// tanque, una sola pastilla («Principal» o, sin aprobar, su revisión con el
+/// motivo), el resumen de sus fotos y cuánta batería le queda de vida útil.
 class TarjetaDron extends StatelessWidget {
-  const TarjetaDron({required this.dron, this.alAbrir, super.key});
+  const TarjetaDron({
+    required this.dron,
+    this.alAbrir,
+    this.soloEsteEnRevision = false,
+    this.ofrecerPrincipal = false,
+    this.alElegirPrincipal,
+    this.cambiando = false,
+    this.falla,
+    super.key,
+  });
 
   final Dron dron;
+
+  /// En revisión mientras la cuenta oferta con otro: se aclara que no bloquea.
+  final bool soloEsteEnRevision;
+
+  /// Muestra «Usar como principal» (ADR 0064).
+  final bool ofrecerPrincipal;
+
+  /// `null` mientras se cambia a otro dron.
+  final VoidCallback? alElegirPrincipal;
+
+  /// El servidor todavía no responde al cambio a este dron.
+  final bool cambiando;
+
+  /// Por qué no se pudo elegir este dron.
+  final FallaPrincipal? falla;
 
   /// Abre la ficha del dron: el formulario si se corrige o, si no, sus fotos
   /// (también con el dron aprobado, ADR 0063). Sin él, solo lectura.
@@ -186,11 +258,6 @@ class TarjetaDron extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final (tono, icono) = switch (dron.estado) {
-      EstadoDron.disponible => (TonoEstado.exito, Icons.check_circle_rounded),
-      EstadoDron.enServicio => (TonoEstado.info, Icons.flight_takeoff_rounded),
-      EstadoDron.mantenimiento => (TonoEstado.alerta, Icons.build_rounded),
-    };
     final (tonoAprobacion, iconoAprobacion) = switch (dron.aprobacion) {
       EstadoAprobacion.aprobado => (TonoEstado.exito, Icons.verified_rounded),
       EstadoAprobacion.pendiente => (
@@ -221,26 +288,10 @@ class TarjetaDron extends StatelessWidget {
         children: [
           SizedBox(
             height: altoFoto,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ExcludeSemantics(
-                  child: ImagenRedCampo(
-                    referencia: ImagenesCampo.deDron(dron.modelo),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(EspaciadoCampo.m),
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    child: ChipEstadoMarketplace(
-                      etiqueta: dron.estado.etiqueta,
-                      tono: tono,
-                      icono: icono,
-                    ),
-                  ),
-                ),
-              ],
+            child: ExcludeSemantics(
+              child: ImagenRedCampo(
+                referencia: ImagenesCampo.deDron(dron.modelo),
+              ),
             ),
           ),
           Padding(
@@ -260,15 +311,35 @@ class TarjetaDron extends StatelessWidget {
                   FormatoMarketplace.litros(dron.capacidadLitros),
                   style: secundario,
                 ),
-                // El estado de revisión siempre se dice: pendiente, aprobado o
-                // rechazado (con su motivo).
-                const SizedBox(height: EspaciadoCampo.m),
-                ChipEstadoMarketplace(
-                  key: const Key('dron-estado-aprobacion'),
-                  etiqueta: dron.aprobacion.etiqueta,
-                  tono: tonoAprobacion,
-                  icono: iconoAprobacion,
-                ),
+                // Una sola pastilla (decisión del dueño, ADR 0064): el dron
+                // con el que oferta o, sin aprobar, su revisión. El aprobado
+                // que no es el principal no lleva ninguna.
+                if (dron.aprobacion.habilitado && dron.principal) ...[
+                  const SizedBox(height: EspaciadoCampo.m),
+                  ChipEstadoMarketplace(
+                    key: Key('dron-principal-${dron.id}'),
+                    etiqueta: l10n.proveedorDronPrincipal,
+                    etiquetaSemantica: l10n.proveedorDronPrincipalSemantica,
+                    tono: TonoEstado.marca,
+                    icono: Icons.star_rounded,
+                  ),
+                ] else if (!dron.aprobacion.habilitado) ...[
+                  const SizedBox(height: EspaciadoCampo.m),
+                  ChipEstadoMarketplace(
+                    key: const Key('dron-estado-aprobacion'),
+                    etiqueta: dron.aprobacion.etiqueta,
+                    tono: tonoAprobacion,
+                    icono: iconoAprobacion,
+                  ),
+                ],
+                if (soloEsteEnRevision) ...[
+                  const SizedBox(height: EspaciadoCampo.s),
+                  Text(
+                    l10n.proveedorDronSoloEsteEnRevision,
+                    key: const Key('dron-solo-este-en-revision'),
+                    style: secundario,
+                  ),
+                ],
                 if (dron.motivoEstado != null &&
                     !dron.aprobacion.habilitado &&
                     dron.aprobacion != EstadoAprobacion.pendiente) ...[
@@ -373,6 +444,30 @@ class TarjetaDron extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (falla != null) ...[
+                  const SizedBox(height: EspaciadoCampo.l),
+                  Semantics(
+                    liveRegion: true,
+                    child: AvisoMarketplace(
+                      key: const Key('dron-principal-falla'),
+                      mensaje: _textoFalla(l10n, falla!),
+                      tono: TonoAviso.error,
+                    ),
+                  ),
+                ],
+                if (ofrecerPrincipal) ...[
+                  const SizedBox(height: EspaciadoCampo.l),
+                  BotonSecundarioCampo(
+                    key: Key('dron-usar-principal-${dron.id}'),
+                    enAcento: true,
+                    icono: Icons.star_outline_rounded,
+                    texto: l10n.proveedorDronUsarPrincipal,
+                    anchoCompleto: true,
+                    enviando: cambiando,
+                    textoEnviando: l10n.proveedorDronCambiandoPrincipal,
+                    onPressed: alElegirPrincipal,
+                  ),
+                ],
                 if (alAbrir != null) ...[
                   const SizedBox(height: EspaciadoCampo.l),
                   if (dronSeCorrige(dron))
@@ -404,6 +499,18 @@ class TarjetaDron extends StatelessWidget {
     );
   }
 }
+
+String _textoFalla(AppLocalizations l10n, FallaPrincipal falla) =>
+    switch (falla) {
+      FallaPrincipal.noAprobado => l10n.proveedorDronPrincipalNoAprobado,
+      FallaPrincipal.enOtroEquipo => l10n.proveedorDronPrincipalEnOtroEquipo,
+      FallaPrincipal.cuentaNoDisponible =>
+        l10n.proveedorDronPrincipalCuentaNoDisponible,
+      FallaPrincipal.noEncontrado => l10n.proveedorDronPrincipalNoEncontrado,
+      FallaPrincipal.soloTitular => l10n.proveedorDronPrincipalSoloTitular,
+      FallaPrincipal.sinRed => l10n.proveedorDronPrincipalSinRed,
+      FallaPrincipal.otra => l10n.proveedorDronPrincipalError,
+    };
 
 /// Cuántas fotos del dron hay en cada estado de revisión, y el motivo de las
 /// que un administrador rechazó (para volver a subirlas).
