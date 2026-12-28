@@ -68,12 +68,12 @@ Esos campos están en la rama `feature/cliente-publicar-propiedades` de `agroya-
 
 | Falta en la API | Qué hace la app hoy |
 |---|---|
-| Que la app lea `GET /api/catalogos/urgencia` (tope de la fecha límite, `dias_sugerencia` y motivos) | El contrato ya lo publica; la app usa los mismos valores fijos en `ReglasSolicitud` (14 días, sugerencia a 2 días) y `MotivoUrgencia` (códigos iguales a los del catálogo). Leerlo de la red queda pendiente en la capa de presentación |
+| Que la app lea `GET /api/catalogos/urgencia` (tope de la fecha límite, `dias_sugerencia` y motivos) | El contrato ya lo publica; la app usa los mismos valores fijos en `ReglasSolicitud` (14 días; `dias_sugerencia` ya no se usa, ADR 0062) y `MotivoUrgencia` (códigos iguales a los del catálogo). Leerlo de la red queda pendiente en la capa de presentación |
 | Un objeto `urgencia` en la solicitud (insignia «Urgente · faltan N días» calculada por el servidor) | La solicitud trae `urgente`, `fecha_limite` y `motivo_urgencia`; el flavor cliente no muestra la insignia en sus listas |
 | `PUT /api/solicitudes/{id}/ajustes` para relanzar o ajustar una solicitud publicada (horario, urgencia, otros departamentos) | No hay pantalla de ajustes de una solicitud publicada |
 | El filtro `urgentes` en la lista de solicitudes abiertas del operador | Sin filtro «solo urgentes» |
 | Una foto por propiedad para la tarjeta | Foto decorativa por cultivo (`ImagenesCampo.deCultivo`), que no identifica el terreno |
-| La anticipación máxima de la fecha deseada como dato del catálogo (hoy solo la describe `ventana_desde`: 365 días) | La app ofrece de mañana a 365 días (`ReglasSolicitud.anticipacionMaximaDias`); si el servidor cambia el tope, su rechazo llega como mensaje |
+| La anticipación máxima de la fecha deseada como dato del catálogo (hoy solo la describe `ventana_desde`: 365 días) | La app ofrece de hoy a 365 días (`ReglasSolicitud.anticipacionMaximaDias`); si el servidor cambia el tope, su rechazo llega como mensaje |
 | Errores por campo de `geometria` y `distancia_hacienda_km` en el formulario de la propiedad | Un `422` de esos campos se muestra como mensaje general del servidor |
 
 ## Inicio del cliente (1b)
@@ -83,6 +83,6 @@ El inicio lee `GET /api/clientes/mi` (nombre y `estado` de aprobación), `GET /a
 | Falta en la API | Qué hace la app hoy |
 |---|---|
 | La URL de la foto de perfil propia en `GET /api/auth/sesion` o en `GET /api/clientes/mi` (hoy solo llega al subirla con `PUT /api/perfil/foto`) | El avatar del inicio muestra las iniciales; en la demo, un avatar ilustrado de relleno (`avatarDemo`) |
-| Un resumen de propiedades (cantidad y hectáreas totales, y por cultivo) | La app suma con `Decimal` las hectáreas de `GET /api/terrenos` y agrupa por cultivo; si `terrenos` no responde, «Mis campos» no aparece |
+| Un resumen de propiedades (cantidad y hectáreas totales, y por cultivo) | La app suma con `Decimal` las hectáreas de `GET /api/terrenos`; los cultivos salen de las solicitudes (ADR 0062); si `terrenos` no responde, «Mis campos» no aparece |
 | Una foto por propiedad o por cultivo para las tarjetas | Fotos decorativas por cultivo empaquetadas en la app (`ImagenesCampo.deCultivo`), que no identifican el terreno |
 | Los endpoints de verificación de identidad del cliente (selfie y documento), destino del aviso de cuenta sin aprobar | El aviso explica el estado y bloquea «Publicar solicitud», sin enlace; el servidor responde `403 cuenta_no_aprobada` si se intenta |

@@ -140,11 +140,10 @@ void main() {
       expect(r.notificacionesSinLeer, 2);
       expect(r.propiedades, almacenFijo().datos.lotes.length);
       expect(r.hectareasTotales, isNotNull);
-      expect(r.campos.first.hectareas >= r.campos.last.hectareas, isTrue);
       expect(r.franja, FranjaDelDia.manana);
       // Descartar un aviso conserva lo demás.
       final sin = r.sinAviso('clima-favorable');
-      expect(sin.campos, r.campos);
+      expect(sin.misCampos, r.misCampos);
       expect(sin.notificacionesSinLeer, 2);
     });
 

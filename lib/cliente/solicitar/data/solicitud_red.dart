@@ -188,7 +188,7 @@ class SolicitudRed implements SolicitudRepositorio {
   }
 
   /// El terreno de la solicitud: el guardado, o uno nuevo que se crea con el
-  /// punto marcado, su limpieza (`POST /api/terrenos`). Su
+  /// punto marcado (`POST /api/terrenos`). Su
   /// `uuid_cliente` se deriva de la clave de idempotencia y del id local del
   /// lote: un reintento devuelve el mismo terreno y no crea otro.
   Future<int> _terrenoDe(NuevaSolicitud s) async {
@@ -205,7 +205,6 @@ class SolicitudRed implements SolicitudRepositorio {
           'terreno|${s.claveIdempotencia}|${lote.id}',
         ),
         lote: lote,
-        limpieza: s.tipoTerreno,
         accesos: s.accesos,
       ),
     );

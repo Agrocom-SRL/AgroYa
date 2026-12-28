@@ -122,6 +122,7 @@ Widget _chat(String id) => ChatConOperadorPantalla(solicitudId: id);
 Future<Solicitud> _abierta(AlmacenDemoCliente almacen) =>
     SolicitudDemo(almacen, latencia: Duration.zero).publicar(
       NuevaSolicitud(
+        tipoTerreno: TipoTerreno.limpio,
         lote: almacen.datos.lotes[3],
         hectareas: Decimal.parse('150'),
         cultivo: 'Trigo',

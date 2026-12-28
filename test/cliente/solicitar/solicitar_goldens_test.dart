@@ -73,6 +73,7 @@ Future<void> _hastaAplicacion(SolicitarCubit c, RepositorioEspia _) async {
   await c.cargar();
   c
     ..elegirLote(c.state.lotes[1])
+    ..elegirTipoTerreno(TipoTerreno.limpio)
     ..alternarProducto('Insecticida');
   await c.avanzar();
 }
@@ -130,19 +131,12 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
       await c.avanzar();
       c
         ..elegirCultivo('Soya')
+        ..elegirTipoTerreno(TipoTerreno.limpio)
         ..alternarProducto('Fertilizante');
       await c.avanzar();
       c
         ..elegirFecha(c.state.fechas[3])
         ..cambiarObservaciones('Línea eléctrica al sur del lote.');
-    },
-    _soloChico,
-  ),
-  'cuando_sugerencia_urgente': (
-    (c, r) async {
-      await _hastaAplicacion(c, r);
-      await c.avanzar();
-      c.elegirFecha(c.state.fechas.first);
     },
     _soloChico,
   ),

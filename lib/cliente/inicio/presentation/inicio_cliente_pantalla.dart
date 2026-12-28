@@ -21,6 +21,7 @@ import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../cultivos/presentation/cultivos_pantalla.dart';
+import '../../propiedades/presentation/foto_propiedad.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
@@ -553,7 +554,8 @@ class _MisCampos extends StatelessWidget {
                       width: ancho,
                       child: TarjetaMiniaturaFotoCampo(
                         key: ValueKey('inicio-campo-${lote.id}'),
-                        foto: ImagenesCampo.deCultivo(lote.cultivo),
+                        foto: fotoDePropiedad(lote),
+                        fotoRespaldo: ImagenesCampo.cultivoGenerico,
                         titulo: lote.nombre,
                         dato: FormatoMarketplace.hectareas(lote.hectareas),
                         onTap: alVerCampo == null

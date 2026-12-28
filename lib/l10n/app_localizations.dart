@@ -562,30 +562,6 @@ abstract class AppLocalizations {
   /// **'Agregar propiedad'**
   String get propiedadesAgregar;
 
-  /// No description provided for @propiedadesDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'{hectareas} · {cultivo}'**
-  String propiedadesDetalle(String hectareas, String cultivo);
-
-  /// No description provided for @propiedadesTerrenoLimpio.
-  ///
-  /// In es, this message translates to:
-  /// **'Terreno limpio'**
-  String get propiedadesTerrenoLimpio;
-
-  /// No description provided for @propiedadesTerrenoAlgunos.
-  ///
-  /// In es, this message translates to:
-  /// **'Algunos obstáculos'**
-  String get propiedadesTerrenoAlgunos;
-
-  /// No description provided for @propiedadesTerrenoMuchos.
-  ///
-  /// In es, this message translates to:
-  /// **'Muchos obstáculos'**
-  String get propiedadesTerrenoMuchos;
-
   /// No description provided for @propiedadesMapaAccesible.
   ///
   /// In es, this message translates to:
@@ -676,12 +652,6 @@ abstract class AppLocalizations {
   /// **'Escribe las hectáreas.'**
   String get nuevaPropiedadFaltaHectareas;
 
-  /// No description provided for @nuevaPropiedadFaltaCultivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige el cultivo, pasto o potrero.'**
-  String get nuevaPropiedadFaltaCultivo;
-
   /// No description provided for @nuevaPropiedadSalirPregunta.
   ///
   /// In es, this message translates to:
@@ -760,24 +730,6 @@ abstract class AppLocalizations {
   /// **'Escribe un número mayor que 0, por ejemplo 120 o 85,5.'**
   String get nuevaPropiedadHectareasInvalidas;
 
-  /// No description provided for @nuevaPropiedadCultivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cultivo, pasto o potrero'**
-  String get nuevaPropiedadCultivo;
-
-  /// No description provided for @nuevaPropiedadCultivoElegir.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige'**
-  String get nuevaPropiedadCultivoElegir;
-
-  /// No description provided for @nuevaPropiedadCultivoPregunta.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Qué tiene: cultivo, pasto o potrero?'**
-  String get nuevaPropiedadCultivoPregunta;
-
   /// No description provided for @nuevaPropiedadDepartamento.
   ///
   /// In es, this message translates to:
@@ -838,11 +790,35 @@ abstract class AppLocalizations {
   /// **'Municipio'**
   String get nuevaPropiedadMunicipio;
 
-  /// No description provided for @nuevaPropiedadMunicipioEjemplo.
+  /// No description provided for @nuevaPropiedadMunicipioElegir.
   ///
   /// In es, this message translates to:
-  /// **'Cuatro Cañadas'**
-  String get nuevaPropiedadMunicipioEjemplo;
+  /// **'Elige'**
+  String get nuevaPropiedadMunicipioElegir;
+
+  /// No description provided for @nuevaPropiedadMunicipioPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué municipio queda?'**
+  String get nuevaPropiedadMunicipioPregunta;
+
+  /// No description provided for @nuevaPropiedadUbicacionAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Los sugerimos según el punto del mapa. Cámbialos si no son los correctos.'**
+  String get nuevaPropiedadUbicacionAyuda;
+
+  /// No description provided for @nuevaPropiedadSugerencia.
+  ///
+  /// In es, this message translates to:
+  /// **'El punto del mapa parece estar en {lugar}. Dejamos lo que elegiste.'**
+  String nuevaPropiedadSugerencia(String lugar);
+
+  /// No description provided for @nuevaPropiedadUsarSugerencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar la ubicación del mapa'**
+  String get nuevaPropiedadUsarSugerencia;
 
   /// No description provided for @nuevaPropiedadUbicacionCargando.
   ///
@@ -861,36 +837,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reintentar'**
   String get nuevaPropiedadUbicacionReintentar;
-
-  /// No description provided for @nuevaPropiedadTipoTerreno.
-  ///
-  /// In es, this message translates to:
-  /// **'Obstáculos en el terreno'**
-  String get nuevaPropiedadTipoTerreno;
-
-  /// No description provided for @nuevaPropiedadLimpio.
-  ///
-  /// In es, this message translates to:
-  /// **'Ninguno'**
-  String get nuevaPropiedadLimpio;
-
-  /// No description provided for @nuevaPropiedadAlgunos.
-  ///
-  /// In es, this message translates to:
-  /// **'Algunos'**
-  String get nuevaPropiedadAlgunos;
-
-  /// No description provided for @nuevaPropiedadMuchos.
-  ///
-  /// In es, this message translates to:
-  /// **'Muchos'**
-  String get nuevaPropiedadMuchos;
-
-  /// No description provided for @nuevaPropiedadTerrenoAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Árboles, postes o cables que el operador debe esquivar.'**
-  String get nuevaPropiedadTerrenoAyuda;
 
   /// No description provided for @nuevaPropiedadComoLlegar.
   ///
@@ -2339,86 +2285,20 @@ abstract class AppLocalizations {
   /// No description provided for @cultivosVacioDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Toca el botón + para asignarle un cultivo, pasto o potrero a una de tus propiedades.'**
+  /// **'Cuando publiques una solicitud, el cultivo que elijas aparecerá aquí.'**
   String get cultivosVacioDetalle;
 
-  /// No description provided for @cultivosPropiedades.
+  /// No description provided for @cultivosSolicitudes.
   ///
   /// In es, this message translates to:
-  /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}'**
-  String cultivosPropiedades(int cantidad);
+  /// **'{cantidad, plural, =1{1 solicitud} other{{cantidad} solicitudes}}'**
+  String cultivosSolicitudes(int cantidad);
 
-  /// No description provided for @cultivosAgregar.
+  /// No description provided for @cultivosDetalleSolicitudes.
   ///
   /// In es, this message translates to:
-  /// **'Agregar cultivo'**
-  String get cultivosAgregar;
-
-  /// No description provided for @cultivosAgregarTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Agregar cultivo'**
-  String get cultivosAgregarTitulo;
-
-  /// No description provided for @cultivosEditarTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar cultivo'**
-  String get cultivosEditarTitulo;
-
-  /// No description provided for @cultivosElegirPropiedad.
-  ///
-  /// In es, this message translates to:
-  /// **'¿En qué propiedad?'**
-  String get cultivosElegirPropiedad;
-
-  /// No description provided for @cultivosSinPropiedadesTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Aún no tienes propiedades'**
-  String get cultivosSinPropiedadesTitulo;
-
-  /// No description provided for @cultivosSinPropiedadesDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo, pasto o potrero.'**
-  String get cultivosSinPropiedadesDetalle;
-
-  /// No description provided for @cultivosPropiedadSinCultivo.
-  ///
-  /// In es, this message translates to:
-  /// **'{hectareas} · Sin cultivo'**
-  String cultivosPropiedadSinCultivo(String hectareas);
-
-  /// No description provided for @cultivosPropiedadSeReemplaza.
-  ///
-  /// In es, this message translates to:
-  /// **'Tiene {cultivo} · se reemplazará'**
-  String cultivosPropiedadSeReemplaza(String cultivo);
-
-  /// No description provided for @cultivosEtiquetaCultivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cultivo, pasto o potrero'**
-  String get cultivosEtiquetaCultivo;
-
-  /// No description provided for @cultivosMarcadorCultivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Ej. Soya'**
-  String get cultivosMarcadorCultivo;
-
-  /// No description provided for @cultivosAyudaCultivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige uno de la lista o escribe el tuyo.'**
-  String get cultivosAyudaCultivo;
-
-  /// No description provided for @cultivosSugerencias.
-  ///
-  /// In es, this message translates to:
-  /// **'Sugerencias'**
-  String get cultivosSugerencias;
+  /// **'Solicitudes con este cultivo'**
+  String get cultivosDetalleSolicitudes;
 
   /// No description provided for @cultivosSeccionCultivos.
   ///
@@ -2432,77 +2312,11 @@ abstract class AppLocalizations {
   /// **'Pastos y potreros'**
   String get cultivosSeccionPasturas;
 
-  /// No description provided for @cultivosGuardar.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar cultivo'**
-  String get cultivosGuardar;
-
-  /// No description provided for @cultivosGuardando.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardando…'**
-  String get cultivosGuardando;
-
-  /// No description provided for @cultivosQuitar.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar cultivo'**
-  String get cultivosQuitar;
-
-  /// No description provided for @cultivosQuitarTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Quitar el cultivo?'**
-  String get cultivosQuitarTitulo;
-
-  /// No description provided for @cultivosQuitarCuerpo.
-  ///
-  /// In es, this message translates to:
-  /// **'{propiedad} quedará sin cultivo. Puedes asignarle otro cuando quieras.'**
-  String cultivosQuitarCuerpo(String propiedad);
-
-  /// No description provided for @cultivosQuitarConfirmar.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar'**
-  String get cultivosQuitarConfirmar;
-
-  /// No description provided for @cultivosCancelar.
-  ///
-  /// In es, this message translates to:
-  /// **'Cancelar'**
-  String get cultivosCancelar;
-
-  /// No description provided for @cultivosErrorGuardar.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos guardar el cambio. Vuelve a intentarlo.'**
-  String get cultivosErrorGuardar;
-
-  /// No description provided for @cultivosSinConexionGuardar.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin conexión. Revisa tu señal y vuelve a intentarlo.'**
-  String get cultivosSinConexionGuardar;
-
-  /// No description provided for @cultivosDetallePropiedades.
-  ///
-  /// In es, this message translates to:
-  /// **'Propiedades con este cultivo'**
-  String get cultivosDetallePropiedades;
-
-  /// No description provided for @cultivosCambiarDe.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar el cultivo de {propiedad}'**
-  String cultivosCambiarDe(String propiedad);
-
   /// No description provided for @cultivosDetalleResumen.
   ///
   /// In es, this message translates to:
-  /// **'{propiedades} · {hectareas}'**
-  String cultivosDetalleResumen(String propiedades, String hectareas);
+  /// **'{solicitudes} · {hectareas}'**
+  String cultivosDetalleResumen(String solicitudes, String hectareas);
 
   /// No description provided for @inicioHola.
   ///
@@ -3101,6 +2915,12 @@ abstract class AppLocalizations {
   /// **'Muchos'**
   String get solicitarTerrenoMuchos;
 
+  /// No description provided for @solicitarFaltaTerreno.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige si hay obstáculos: árboles, postes o cables que el operador debe esquivar.'**
+  String get solicitarFaltaTerreno;
+
   /// Elección opcional `disposicion_lotes` de la solicitud (web #706).
   ///
   /// In es, this message translates to:
@@ -3404,6 +3224,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cultivo, pasto o potrero'**
   String get solicitarCultivo;
+
+  /// No description provided for @solicitarFaltaCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué hay sembrado en el lote a fumigar.'**
+  String get solicitarFaltaCultivo;
 
   /// No description provided for @solicitarProducto.
   ///
@@ -4148,18 +3974,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Toca una propiedad para elegirla.'**
   String get publicarMapaHojaAyuda;
-
-  /// No description provided for @publicarSugerenciaUrgente.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Es urgente? Márcalo para avisar más seguido a los operadores.'**
-  String get publicarSugerenciaUrgente;
-
-  /// No description provided for @publicarMarcarUrgente.
-  ///
-  /// In es, this message translates to:
-  /// **'Marcar como urgente'**
-  String get publicarMarcarUrgente;
 
   /// No description provided for @publicarEsUrgente.
   ///

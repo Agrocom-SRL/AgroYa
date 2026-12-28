@@ -34,10 +34,13 @@ Solicitud _solicitud({
     'precio_ha_propuesto',
   ],
   DateTime? fecha,
+  DateTime? limite,
   String? disposicion,
 }) => MapeoSolicitud.solicitud({
   ...solicitudJson(id: 7, estado: estado),
   'disposicion_lotes': ?disposicion,
+  if (limite != null) 'urgente': true,
+  if (limite != null) 'fecha_limite': _dia(limite),
   if (fecha != null) 'ventana_desde': _dia(fecha),
   if (fecha != null) 'ventana_hasta': _dia(fecha),
   'acciones': {
@@ -339,6 +342,25 @@ void main() {
       await _abrir(tester, _solicitud(puede: false, campos: const []));
       expect(find.byKey(const ValueKey('editar-sin-permiso')), findsOneWidget);
       expect(habilitado(tester, 'editar-hectareas'), isFalse);
+    });
+
+    testWidgets('una fecha límite ya pasada abre el calendario en hoy', (
+      tester,
+    ) async {
+      final s = _solicitud(
+        campos: const ['urgente', 'fecha_limite'],
+        limite: DateTime(2025, 3, 4),
+      );
+      expect(s.fechaLimite, DateTime(2025, 3, 4));
+      final repo = await _abrir(tester, s);
+      await tester.tap(find.byKey(const ValueKey('editar-fecha-limite')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('ACEPTAR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido!.fechaLimite!.isAfter(DateTime(2026)), isTrue);
     });
 
     testWidgets('cada campo nuevo viaja en los cambios', (tester) async {

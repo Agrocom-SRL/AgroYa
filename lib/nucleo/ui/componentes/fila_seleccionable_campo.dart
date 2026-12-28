@@ -26,6 +26,7 @@ class FilaSeleccionableCampo extends StatelessWidget {
     this.detalle,
     this.icono,
     this.foto,
+    this.fotoRespaldo,
     this.miniatura,
     this.seleccionada = false,
     this.onTap,
@@ -39,6 +40,9 @@ class FilaSeleccionableCampo extends StatelessWidget {
 
   /// Miniatura a la izquierda (reemplaza al [icono]).
   final String? foto;
+
+  /// `assets/…` que reemplaza a [foto] si es de red y no llega.
+  final String? fotoRespaldo;
 
   /// Widget de [ladoFoto] a la izquierda (reemplaza a [foto] y al [icono]).
   final Widget? miniatura;
@@ -121,6 +125,7 @@ class FilaSeleccionableCampo extends StatelessWidget {
                         dimension: ladoFoto,
                         child: ImagenRedCampo(
                           referencia: foto!,
+                          rutaRespaldo: fotoRespaldo,
                           ancho: ladoFoto,
                           alto: ladoFoto,
                         ),

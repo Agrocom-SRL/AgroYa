@@ -1,11 +1,10 @@
-// Ayudas de las pruebas de «Mis cultivos»: un repositorio en memoria que la
-// prueba controla y la app mínima del flavor cliente.
+// Ayudas de las pruebas de «Mis cultivos»: unas solicitudes que la prueba
+// controla y la app mínima del flavor cliente.
 
 import 'dart:async';
 
-import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
-import 'package:agroya/cliente/cultivos/domain/cultivos_repositorio.dart';
-import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
@@ -18,68 +17,57 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Propiedad propiedadDe(String id, String cultivo, String ha, {String? nombre}) =>
-    Propiedad(
-      lote: Lote(
-        id: id,
-        nombre: nombre ?? 'Lote $id',
-        ubicacion: 'Cuatro Cañadas',
-        cultivo: cultivo,
-        hectareas: Decimal.parse(ha),
-        poligono: const [GeoPunto(-17.0, -62.0)],
-      ),
-    );
+Solicitud solicitudDe(
+  String id,
+  String cultivo,
+  String ha, {
+  String? propiedad,
+  EstadoSolicitud estado = EstadoSolicitud.abierta,
+}) => Solicitud(
+  id: id,
+  estado: estado,
+  lote: Lote(
+    id: 'lote-${propiedad ?? id}',
+    nombre: propiedad ?? 'Lote $id',
+    ubicacion: 'Cuatro Cañadas',
+    cultivo: '',
+    hectareas: Decimal.fromInt(500),
+    poligono: const [GeoPunto(-17.0, -62.0)],
+  ),
+  cultivo: cultivo,
+  hectareas: Decimal.parse(ha),
+  producto: 'Herbicida',
+  ventanaDesde: DateTime(2026, 11, 26),
+  ventanaHasta: DateTime(2026, 11, 29),
+  precioHaPropuesto: Decimal.fromInt(100),
+);
 
-/// Repositorio en memoria: guarda de verdad lo que se asigna y deja fijar
-/// fallos y esperas.
-class CultivosControlado implements CultivosRepositorio {
-  CultivosControlado(
-    this.lista, {
-    this.catalogo = const [CultivoSugerido('Soya'), CultivoSugerido('Maíz')],
-  });
+/// Las solicitudes que la prueba controla: emite lo que tiene, o su fallo.
+class SolicitudesControladas implements SolicitudesRepositorio {
+  SolicitudesControladas(this.lista);
 
-  List<Propiedad> lista;
-  List<CultivoSugerido> catalogo;
+  List<Solicitud> lista;
 
-  /// Con valor, leer las propiedades falla con este error.
+  /// Con valor, observar emite este error.
   Object? falloCarga;
 
-  /// Con valor, leer las propiedades queda esperando.
+  /// Con valor, la primera emisión espera.
   Completer<void>? cargaPendiente;
 
-  /// Con valor, asignar falla con este error.
-  Object? falloAsignar;
-
-  /// Con valor, asignar queda esperando.
-  Completer<void>? asignarPendiente;
-
-  /// Lo asignado: id de la propiedad y cultivo enviado.
-  final asignados = <(String, String?)>[];
+  /// Emite otra lista a quien ya observa.
+  final cambios = StreamController<List<Solicitud>>.broadcast();
 
   @override
-  Future<List<Propiedad>> propiedades() async {
+  Stream<List<Solicitud>> observar() async* {
     await cargaPendiente?.future;
     final f = falloCarga;
     if (f != null) throw f;
-    return List.of(lista);
+    yield lista;
+    yield* cambios.stream;
   }
 
   @override
-  Future<List<CultivoSugerido>> sugerencias() async => catalogo;
-
-  @override
-  Future<Propiedad> asignar(Propiedad propiedad, String? cultivo) async {
-    asignados.add((propiedad.id, cultivo));
-    await asignarPendiente?.future;
-    final f = falloAsignar;
-    if (f != null) throw f;
-    final guardada = propiedad.conCultivo(cultivoLimpio(cultivo));
-    lista = [
-      for (final p in lista)
-        if (p.id == guardada.id) guardada else p,
-    ];
-    return guardada;
-  }
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 Future<void> cargarFuentesCultivos() async {
@@ -111,18 +99,8 @@ void prepararPantallaCultivos(
   });
 }
 
-/// Catálogo de prueba: los [cultivos] y, tras ellos, las [pasturas].
-List<CultivoSugerido> catalogoDe(
-  List<String> cultivos, {
-  List<String> pasturas = const [],
-}) => [
-  for (final c in cultivos) CultivoSugerido(c),
-  for (final c in pasturas)
-    CultivoSugerido(c, categoria: CategoriaDeCultivo.pastura),
-];
-
-Widget envolverCultivos(CultivosRepositorio repo, Widget home) =>
-    RepositoryProvider<CultivosRepositorio>.value(
+Widget envolverCultivos(SolicitudesRepositorio repo, Widget home) =>
+    RepositoryProvider<SolicitudesRepositorio>.value(
       value: repo,
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,

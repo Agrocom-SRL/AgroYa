@@ -69,6 +69,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2 de 4'), findsOneWidget);
 
+    // Los obstáculos se eligen siempre, también con una propiedad guardada.
+    await tocar(find.byKey(const ValueKey('opcion-TipoTerreno.limpio')));
     await tocar(find.byKey(const ValueKey('opcion-Insecticida')));
     await tester.tap(find.byKey(continuar));
     await tester.pumpAndSettle();

@@ -33,6 +33,11 @@ class BuscadorLugaresMapaCampo extends StatelessWidget {
   /// Además de centrar el mapa.
   final ValueChanged<Lugar>? alElegir;
 
+  /// El índice de lugares empaquetado, el mismo que usa el buscador: para
+  /// saber qué municipio queda cerca de un punto.
+  static Future<IndiceLugares> indice() =>
+      BuscadorLugaresAsset.compartido.indice();
+
   /// Zoom al que abre cada tipo: la provincia entera, el pueblo con sus
   /// alrededores, el municipio (un área más grande).
   static double zoomDe(TipoLugar tipo) => switch (tipo) {

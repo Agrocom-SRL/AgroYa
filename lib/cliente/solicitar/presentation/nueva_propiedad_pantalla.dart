@@ -14,13 +14,12 @@ import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo
 import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
 
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/ubicacion/domain/lugar.dart';
 import '../../../nucleo/ubicacion/presentation/buscador_lugares_mapa_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../cultivos/domain/cultivo_sugerido.dart';
-import '../../cultivos/presentation/texto_de_categoria.dart';
 import '../../propiedades/domain/propiedad.dart';
 import '../../propiedades/presentation/nueva_propiedad_cubit.dart';
 import '../domain/solicitud_repositorio.dart';
@@ -36,9 +35,10 @@ import '../domain/solicitud_repositorio.dart';
 ///
 /// Paso 2, «Datos de la propiedad»: una miniatura no interactiva del punto
 /// con «Cambiar ubicación» (vuelve al paso 1 sin perder lo escrito) y el
-/// nombre, las hectáreas, el cultivo (con su foto o su ícono), los
-/// obstáculos y cómo se llega. «Guardar
-/// propiedad» marca en su campo lo que falta.
+/// nombre, las hectáreas, dónde queda (departamento, provincia y municipio,
+/// ya sugeridos por el punto) y cómo se llega. El cultivo y los obstáculos no
+/// van aquí: son de cada solicitud (ADR 0062). «Guardar propiedad» marca en
+/// su campo lo que falta.
 ///
 /// Volver en el paso 2 regresa al paso 1; en el paso 1 sale, preguntando si
 /// ya hay algo escrito. Con [alGuardar] la registra en el servidor antes de
@@ -64,12 +64,6 @@ class NuevaPropiedadPantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    SolicitudRepositorio? solicitudes;
-    try {
-      solicitudes = context.read<SolicitudRepositorio>();
-    } on ProviderNotFoundException {
-      solicitudes = null;
-    }
     PropiedadesRepositorio? propiedades;
     try {
       propiedades = context.read<PropiedadesRepositorio>();
@@ -79,16 +73,14 @@ class NuevaPropiedadPantalla extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           NuevaPropiedadCubit(
-              cultivos:
-                  solicitudes?.cultivosSugeridos ??
-                  () async => const <CultivoSugerido>[],
               ubicaciones: propiedades?.catalogoUbicaciones,
+              lugares: BuscadorLugaresMapaCampo.indice,
               inicial: MapaPuntosCampo.centroPorDefecto,
               ubicacionMarcada: l10n.nuevaPropiedadUbicacionMarcada,
               guardar: alGuardar,
               editar: editar,
             )
-            ..cargarCultivos()
+            ..cargarLugares()
             ..cargarUbicaciones(),
       child: _Vista(editando: editar != null),
     );
@@ -111,7 +103,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   final _nombre = TextEditingController();
   final _hectareas = TextEditingController();
   final _accesos = TextEditingController();
-  final _municipio = TextEditingController();
   final _lista = ScrollController();
 
   /// 0 = paso 1 (mapa), 1 = paso 2 (datos): conduce el cambio de página.
@@ -134,7 +125,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       _nombre.text = e.nombre;
       _hectareas.text = e.hectareas;
       _accesos.text = e.accesos;
-      _municipio.text = e.municipio;
     }
   }
 
@@ -148,7 +138,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     _nombre.dispose();
     _hectareas.dispose();
     _accesos.dispose();
-    _municipio.dispose();
     super.dispose();
   }
 
@@ -169,8 +158,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   bool _cambiado(NuevaPropiedadEstado e) =>
       e.nombre != _base.nombre ||
       e.hectareas != _base.hectareas ||
-      e.cultivo != _base.cultivo ||
-      e.terreno != _base.terreno ||
       e.accesos != _base.accesos ||
       e.departamentoCodigo != _base.departamentoCodigo ||
       e.provinciaCodigo != _base.provinciaCodigo ||
@@ -180,10 +167,8 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   bool _hayDatos(NuevaPropiedadEstado e) =>
       e.nombre.trim().isNotEmpty ||
       e.hectareas.trim().isNotEmpty ||
-      e.cultivo != null ||
       e.accesos.trim().isNotEmpty ||
-      e.departamentoCodigo != null ||
-      e.municipio.trim().isNotEmpty;
+      e.ubicacionAMano;
 
   /// Volver: del paso 2 al 1; del paso 1, salir (confirmando si ya hay algo
   /// escrito).
@@ -230,12 +215,10 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
         context,
         MovimientoCampo.rapida,
       );
-      // Si ya están nombre, hectáreas y cultivo, lo que falta es la
+      // Si ya están el nombre y las hectáreas, lo que falta es la
       // ubicación, más abajo: se lleva a ella en vez de volver arriba.
       final faltaSoloUbicacion =
-          estado.nombre.trim().isNotEmpty &&
-          estado.hectareasValidas != null &&
-          !estado.faltaCultivo;
+          estado.nombre.trim().isNotEmpty && estado.hectareasValidas != null;
       final ubicacion = _claveUbicacion.currentContext;
       if (faltaSoloUbicacion && ubicacion != null) {
         Scrollable.ensureVisible(
@@ -259,33 +242,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       return;
     }
     context.read<NuevaPropiedadCubit>().enviar();
-  }
-
-  Future<void> _elegirCultivo(NuevaPropiedadEstado estado) async {
-    final cubit = context.read<NuevaPropiedadCubit>();
-    final l10n = AppLocalizations.of(context);
-    final grupos = agruparPorCategoria(estado.cultivos);
-    final elegido = await mostrarSelectorOpcionesCampo<String>(
-      context: context,
-      titulo: l10n.nuevaPropiedadCultivoPregunta,
-      seleccionado: estado.cultivo,
-      opciones: [
-        for (final (categoria, cultivos) in grupos)
-          for (final c in cultivos)
-            OpcionHojaCampo(
-              valor: c.nombre,
-              texto: c.nombre,
-              seccion: grupos.length > 1
-                  ? textoDeCategoria(l10n, categoria)
-                  : null,
-              miniatura: MiniaturaCultivoCampo(
-                cultivo: c.nombre,
-                lado: FilaSeleccionableCampo.ladoFoto,
-              ),
-            ),
-      ],
-    );
-    if (elegido != null) cubit.elegirCultivo(elegido);
   }
 
   Future<void> _elegirDepartamento(NuevaPropiedadEstado estado) async {
@@ -319,8 +275,26 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     if (elegido != null) cubit.elegirProvincia(elegido);
   }
 
-  /// Departamento y provincia (obligatorios) con municipio
-  /// (texto libre): dónde queda la propiedad. Mientras el catálogo carga o
+  Future<void> _elegirMunicipio(NuevaPropiedadEstado estado) async {
+    final cubit = context.read<NuevaPropiedadCubit>();
+    final l10n = AppLocalizations.of(context);
+    final opciones = estado.municipiosParaElegir;
+    final elegido = await mostrarSelectorOpcionesCampo<Lugar>(
+      context: context,
+      titulo: l10n.nuevaPropiedadMunicipioPregunta,
+      seleccionado: opciones
+          .where((m) => m.nombre == estado.municipio)
+          .firstOrNull,
+      opciones: [
+        for (final m in opciones) OpcionHojaCampo(valor: m, texto: m.nombre),
+      ],
+    );
+    if (elegido != null) cubit.elegirMunicipio(elegido);
+  }
+
+  /// Departamento y provincia (obligatorios) con municipio (opcional): dónde
+  /// queda la propiedad, ya sugerido por el punto y siempre editable. Mientras
+  /// el catálogo carga o
   /// si falla, en su lugar va el estado con su salida.
   List<Widget> _ubicacion(
     BuildContext context,
@@ -369,6 +343,37 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
               ? null
               : () => _elegirProvincia(estado),
         ),
+        const SizedBox(height: EspaciadoCampo.l),
+        CampoSelectorCampo(
+          key: const ValueKey('propiedad-municipio'),
+          etiqueta: l10n.nuevaPropiedadMunicipio,
+          opcional: true,
+          valor: estado.municipio.isEmpty ? null : estado.municipio,
+          marcador: l10n.nuevaPropiedadMunicipioElegir,
+          error: estado.errores[CampoPropiedad.municipio],
+          onTap: estado.municipiosParaElegir.isEmpty
+              ? null
+              : () => _elegirMunicipio(estado),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        if (estado.sugerencia case final s?)
+          _SugerenciaDelPunto(
+            lugar:
+                estado.catalogo.etiqueta(
+                  departamentoCodigo: s.departamentoCodigo,
+                  provinciaCodigo: s.provinciaCodigo,
+                  municipio: s.municipio,
+                ) ??
+                s.municipio,
+            alUsar: cubit.usarSugerencia,
+          )
+        else
+          Text(
+            l10n.nuevaPropiedadUbicacionAyuda,
+            style: TipografiaCampo.ayuda.copyWith(
+              color: context.paleta.textoSecundario,
+            ),
+          ),
       ],
     };
     return [
@@ -379,38 +384,18 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
           children: selectores,
         ),
       ),
-      const SizedBox(height: EspaciadoCampo.l),
-      CampoFormularioMarketplace(
-        key: const ValueKey('propiedad-municipio'),
-        etiqueta: l10n.nuevaPropiedadMunicipio,
-        opcional: true,
-        controller: _municipio,
-        marcador: l10n.nuevaPropiedadMunicipioEjemplo,
-        textCapitalization: TextCapitalization.words,
-        textInputAction: TextInputAction.next,
-        inputFormatters: [LengthLimitingTextInputFormatter(100)],
-        onChanged: cubit.cambiarMunicipio,
-        errorServidor: estado.errores[CampoPropiedad.municipio],
-      ),
     ];
   }
 
   /// Los campos del formulario del paso 2; lo que falta se marca tras el
   /// primer intento de guardar.
-  List<Widget> _campos(
-    BuildContext context,
-    NuevaPropiedadEstado estado,
-    double ancho,
-  ) {
+  List<Widget> _campos(BuildContext context, NuevaPropiedadEstado estado) {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<NuevaPropiedadCubit>();
     final numero = [
       FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
       LengthLimitingTextInputFormatter(10),
     ];
-    // Con el texto muy ampliado las dos columnas no caben: se apilan.
-    final columnas =
-        ancho >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 24;
     final hectareas = CampoFormularioMarketplace(
       key: const ValueKey('propiedad-hectareas'),
       etiqueta: l10n.nuevaPropiedadHectareas,
@@ -429,24 +414,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
               ? l10n.nuevaPropiedadFaltaHectareas
               : null),
     );
-    final cultivo = CampoSelectorCampo(
-      key: const ValueKey('propiedad-cultivo'),
-      etiqueta: l10n.nuevaPropiedadCultivo,
-      valor: estado.cultivo,
-      marcador: l10n.nuevaPropiedadCultivoElegir,
-      miniatura: estado.cultivo == null
-          ? null
-          : MiniaturaCultivoCampo(
-              cultivo: estado.cultivo!,
-              lado: _ladoMiniaturaCultivo,
-            ),
-      error:
-          estado.errores[CampoPropiedad.cultivo] ??
-          (_intento && estado.faltaCultivo
-              ? l10n.nuevaPropiedadFaltaCultivo
-              : null),
-      onTap: estado.cultivos.isEmpty ? null : () => _elegirCultivo(estado),
-    );
     return [
       CampoFormularioMarketplace(
         key: const ValueKey('propiedad-nombre'),
@@ -464,24 +431,9 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
                 : null),
       ),
       const SizedBox(height: EspaciadoCampo.l),
-      if (columnas)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: hectareas),
-            const SizedBox(width: EspaciadoCampo.m),
-            Expanded(child: cultivo),
-          ],
-        )
-      else ...[
-        hectareas,
-        const SizedBox(height: EspaciadoCampo.l),
-        cultivo,
-      ],
+      hectareas,
       const SizedBox(height: EspaciadoCampo.l),
       ..._ubicacion(context, estado, cubit),
-      const SizedBox(height: EspaciadoCampo.l),
-      _Terreno(elegido: estado.terreno, alElegir: cubit.elegirTerreno),
       const SizedBox(height: EspaciadoCampo.l),
       CampoFormularioMarketplace(
         key: const ValueKey('propiedad-accesos'),
@@ -565,7 +517,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
                             alCambiarUbicacion: () => _ir(aDatos: false),
                             alGuardar: () => _guardar(estado),
                             lista: _lista,
-                            campos: (ancho) => _campos(context, estado, ancho),
+                            campos: _campos(context, estado),
                           ),
                         ),
                       ),
@@ -579,9 +531,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     );
   }
 }
-
-/// Lado de la miniatura del cultivo elegido dentro del campo.
-const double _ladoMiniaturaCultivo = 32;
 
 /// Coordenadas del punto con cuatro decimales («-17.2000, -62.6500»).
 String _coordenadas(GeoPunto p) =>
@@ -861,7 +810,7 @@ class _PasoDatos extends StatelessWidget {
   final VoidCallback alCambiarUbicacion;
   final VoidCallback alGuardar;
   final ScrollController lista;
-  final List<Widget> Function(double ancho) campos;
+  final List<Widget> campos;
 
   @override
   Widget build(BuildContext context) {
@@ -947,7 +896,7 @@ class _PasoDatos extends StatelessWidget {
                             alCambiar: alCambiarUbicacion,
                           ),
                           const SizedBox(height: EspaciadoCampo.l),
-                          ...campos(c.maxWidth),
+                          ...campos,
                         ],
                       ),
                     ),
@@ -1149,55 +1098,34 @@ class _UbicacionError extends StatelessWidget {
   }
 }
 
-/// «Obstáculos en el terreno»: Ninguno | Algunos | Muchos, cada uno con su
-/// ícono.
-class _Terreno extends StatelessWidget {
-  const _Terreno({required this.elegido, required this.alElegir});
+/// El punto se movió y sugiere otro lugar que el elegido a mano: lo ofrece
+/// sin cambiar nada hasta que la persona lo acepte.
+class _SugerenciaDelPunto extends StatelessWidget {
+  const _SugerenciaDelPunto({required this.lugar, required this.alUsar});
 
-  final TipoTerreno elegido;
-  final ValueChanged<TipoTerreno> alElegir;
+  final String lugar;
+  final VoidCallback alUsar;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     return Column(
+      key: const ValueKey('propiedad-sugerencia'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.nuevaPropiedadTipoTerreno,
-            style: TipografiaCampo.etiquetaCampo.copyWith(color: paleta.texto),
-          ),
+        AvisoMarketplace(
+          mensaje: l10n.nuevaPropiedadSugerencia(lugar),
+          icono: Icons.place_outlined,
         ),
         const SizedBox(height: EspaciadoCampo.s),
-        GrupoOpcionesCampo<TipoTerreno>.segmentado(
-          key: const ValueKey('propiedad-terreno'),
-          opciones: [
-            OpcionCampo(
-              TipoTerreno.limpio,
-              l10n.nuevaPropiedadLimpio,
-              icono: Icons.check_circle_outline_rounded,
-            ),
-            OpcionCampo(
-              TipoTerreno.algunosObstaculos,
-              l10n.nuevaPropiedadAlgunos,
-              icono: Icons.warning_amber_rounded,
-            ),
-            OpcionCampo(
-              TipoTerreno.muchosObstaculos,
-              l10n.nuevaPropiedadMuchos,
-              icono: Icons.warning_rounded,
-            ),
-          ],
-          seleccionado: elegido,
-          onSeleccionar: alElegir,
-        ),
-        const SizedBox(height: EspaciadoCampo.xs),
-        Text(
-          l10n.nuevaPropiedadTerrenoAyuda,
-          style: TipografiaCampo.ayuda.copyWith(color: paleta.textoSecundario),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: BotonSecundarioCampo(
+            key: const ValueKey('propiedad-usar-sugerencia'),
+            texto: l10n.nuevaPropiedadUsarSugerencia,
+            icono: Icons.check_rounded,
+            onPressed: alUsar,
+          ),
         ),
       ],
     );
