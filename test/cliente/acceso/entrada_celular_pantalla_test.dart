@@ -246,7 +246,13 @@ void main() {
     await tester.pump();
     // Las casillas legales van en el mismo paso, antes de crear la cuenta.
     await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-    await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+    await tocar(
+      tester,
+      find.descendant(
+        of: find.byKey(const Key('registro-acepta-legal')),
+        matching: find.byType(Checkbox),
+      ),
+    );
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     // No vuelve a pedir el correo.
     expect(find.byKey(const Key('paso-celular-correo')), findsNothing);
@@ -294,7 +300,13 @@ void main() {
     );
     await tester.pump();
     await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-    await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+    await tocar(
+      tester,
+      find.descendant(
+        of: find.byKey(const Key('registro-acepta-legal')),
+        matching: find.byType(Checkbox),
+      ),
+    );
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     expect(acceso.registros.single.nombre, 'Ana');
     expect(acceso.registros.single.token.valor, acceso.tokensDeEntrada.single);

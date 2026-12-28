@@ -32,7 +32,13 @@ Future<void> escribirNombreRegistro(
   );
   await tester.pump();
   await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-  await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+  await _tocar(
+    tester,
+    find.descendant(
+      of: find.byKey(const Key('registro-acepta-legal')),
+      matching: find.byType(Checkbox),
+    ),
+  );
   await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
 }
 

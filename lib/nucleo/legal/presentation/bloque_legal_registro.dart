@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,8 +28,8 @@ FormFieldValidator<String> validarCorreoRespaldo(AppLocalizations l10n) =>
     };
 
 /// El paso legal del registro, compartido por el cliente y el operador: la
-/// casilla «Soy mayor de 18 años», la casilla explícita «Acepto los Términos
-/// y la Política de privacidad» y el acceso a cada documento.
+/// casilla «Soy mayor de 18 años» y la casilla explícita «Acepto los Términos
+/// y la Política de privacidad», con cada documento enlazado dentro del texto.
 ///
 /// Las versiones llegan de `GET /api/legal/vigentes` ([LegalCubit]); sin
 /// ellas no se puede registrar, así que la carga, el error y la falta de red
@@ -142,10 +143,35 @@ class BloqueLegalRegistro extends StatelessWidget {
                     : null),
             alCambiar: alCambiarMayorDeEdad,
           ),
-          const SizedBox(height: EspaciadoCampo.s),
           _Casilla(
             clave: const Key('registro-acepta-legal'),
-            texto: l10n.registroLegalAcepto,
+            texto: l10n.registroLegalAcepto(
+              l10n.registroLegalAceptoTerminos,
+              l10n.registroLegalPrivacidad,
+            ),
+            plantilla: l10n.registroLegalAcepto,
+            enlaces: [
+              (
+                id: 'registro-leer-terminos',
+                texto: l10n.registroLegalAceptoTerminos,
+                alTocar: () => mostrarDocumentoLegal(
+                  context,
+                  titulo: l10n.registroLegalTerminos,
+                  documento: vigentes.terminos,
+                  clave: ClavesLegales.terminos,
+                ),
+              ),
+              (
+                id: 'registro-leer-privacidad',
+                texto: l10n.registroLegalPrivacidad,
+                alTocar: () => mostrarDocumentoLegal(
+                  context,
+                  titulo: l10n.registroLegalPrivacidad,
+                  documento: vigentes.privacidad,
+                  clave: ClavesLegales.privacidad,
+                ),
+              ),
+            ],
             valor: aceptaLegal,
             alto: alto,
             habilitado: habilitado,
@@ -153,37 +179,6 @@ class BloqueLegalRegistro extends StatelessWidget {
                 errorLegal ??
                 (faltaLegal ? l10n.registroLegalAceptoFalta : null),
             alCambiar: alCambiarAceptaLegal,
-          ),
-          Padding(
-            // Los enlaces se alinean con el texto de la casilla.
-            padding: EdgeInsets.only(left: alto - EspaciadoCampo.s),
-            child: Wrap(
-              spacing: EspaciadoCampo.s,
-              children: [
-                _Enlace(
-                  key: const Key('registro-leer-terminos'),
-                  texto: l10n.registroLegalLeerTerminos,
-                  alto: alto,
-                  alTocar: () => mostrarDocumentoLegal(
-                    context,
-                    titulo: l10n.registroLegalTerminos,
-                    documento: vigentes.terminos,
-                    clave: ClavesLegales.terminos,
-                  ),
-                ),
-                _Enlace(
-                  key: const Key('registro-leer-privacidad'),
-                  texto: l10n.registroLegalLeerPrivacidad,
-                  alto: alto,
-                  alTocar: () => mostrarDocumentoLegal(
-                    context,
-                    titulo: l10n.registroLegalPrivacidad,
-                    documento: vigentes.privacidad,
-                    clave: ClavesLegales.privacidad,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       );
@@ -252,10 +247,19 @@ class _FalloCarga extends StatelessWidget {
   }
 }
 
-/// Casilla compacta con el área táctil de toda la fila. El error va debajo
-/// con ícono y texto (no solo el color del borde). [clave] marca la fila
-/// tocable, no el error.
-class _Casilla extends StatelessWidget {
+/// Un documento enlazado dentro del texto de una casilla. [id] lo identifica
+/// en la semántica (pruebas de UI).
+typedef _Enlace = ({String id, String texto, VoidCallback alTocar});
+
+/// Casilla compacta con el área táctil de toda la fila, alineada con los
+/// íconos y el texto de los campos del formulario. Tocar un enlace del texto
+/// abre su documento y no marca la casilla. El error va debajo con ícono y
+/// texto (no solo el color del borde). [clave] marca la fila tocable, no el
+/// error.
+///
+/// El lector de pantalla anuncia la casilla con el [texto] completo y, aparte,
+/// cada enlace como enlace.
+class _Casilla extends StatefulWidget {
   const _Casilla({
     required this.clave,
     required this.texto,
@@ -263,11 +267,20 @@ class _Casilla extends StatelessWidget {
     required this.alto,
     required this.habilitado,
     required this.alCambiar,
+    this.plantilla,
+    this.enlaces = const [],
     this.error,
   });
 
   final Key clave;
+
+  /// La frase completa, tal como se lee.
   final String texto;
+
+  /// La frase traducida con un hueco por cada uno de los dos [enlaces]: el
+  /// orden y las palabras de alrededor los decide la traducción.
+  final String Function(String, String)? plantilla;
+  final List<_Enlace> enlaces;
   final bool valor;
   final double alto;
   final bool habilitado;
@@ -275,49 +288,127 @@ class _Casilla extends StatelessWidget {
   final ValueChanged<bool> alCambiar;
 
   @override
+  State<_Casilla> createState() => _CasillaState();
+}
+
+class _CasillaState extends State<_Casilla> {
+  /// Marcas que ocupan el lugar de cada enlace al partir la frase.
+  static const _marcas = ['\u{E000}', '\u{E001}'];
+
+  late final List<TapGestureRecognizer> _toques = [
+    for (var i = 0; i < widget.enlaces.length; i++)
+      // Lee el enlace vigente: las versiones pueden cambiar.
+      TapGestureRecognizer()..onTap = () => widget.enlaces[i].alTocar(),
+  ];
+
+  @override
+  void dispose() {
+    for (final toque in _toques) {
+      toque.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget _frase(PaletaCampo paleta) {
+    final estilo = TipografiaCampo.etiquetaCampo.copyWith(color: paleta.texto);
+    final plantilla = widget.plantilla;
+    if (plantilla == null) {
+      return ExcludeSemantics(child: Text(widget.texto, style: estilo));
+    }
+    final frase = plantilla(_marcas[0], _marcas[1]);
+    final tramos = <InlineSpan>[];
+    var desde = 0;
+    void suelto(int hasta) {
+      if (hasta <= desde) return;
+      // Ya lo dice la casilla: no se repite en el lector de pantalla.
+      tramos.add(
+        TextSpan(text: frase.substring(desde, hasta), semanticsLabel: ''),
+      );
+    }
+
+    for (var i = 0; i < frase.length; i++) {
+      final cual = _marcas.indexOf(frase[i]);
+      if (cual < 0) continue;
+      suelto(i);
+      desde = i + 1;
+      final enlace = widget.enlaces[cual];
+      tramos.add(
+        TextSpan(
+          text: enlace.texto,
+          semanticsIdentifier: enlace.id,
+          recognizer: _toques[cual],
+          style: TextStyle(
+            color: paleta.acentoTexto,
+            decoration: TextDecoration.underline,
+            decorationColor: paleta.acentoTexto,
+          ),
+        ),
+      );
+    }
+    suelto(frase.length);
+    return Text.rich(
+      TextSpan(children: tramos),
+      // Dos renglones llenan el alto de la fila: cada enlace tiene la mayor
+      // área de toque posible sin agrandarla.
+      style: estilo.copyWith(height: widget.alto / 2 / estilo.fontSize!),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
+    final error = widget.error;
     final conError = error != null;
-    final tocar = habilitado ? () => alCambiar(!valor) : null;
+    final valor = widget.valor;
+    final tocar = widget.habilitado ? () => widget.alCambiar(!valor) : null;
+    // La misma sangría que el texto de un campo con ícono.
+    final sangria = widget.alto - EspaciadoCampo.s;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MergeSemantics(
-          key: clave,
+        Semantics(
+          key: widget.clave,
+          container: true,
+          explicitChildNodes: true,
+          checked: valor,
+          enabled: widget.habilitado,
+          label: widget.texto,
+          onTap: tocar,
           child: InkWell(
             onTap: tocar,
+            excludeFromSemantics: true,
             borderRadius: BorderRadius.circular(RadioCampo.chip),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: alto),
+              constraints: BoxConstraints(minHeight: widget.alto),
               child: Row(
                 children: [
                   SizedBox(
-                    width: alto - EspaciadoCampo.s,
-                    child: Checkbox(
-                      value: valor,
-                      onChanged: tocar == null ? null : (_) => tocar(),
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      activeColor: paleta.acento,
-                      checkColor: paleta.sobreAcento,
-                      side: BorderSide(
-                        color: conError ? paleta.error : paleta.bordeFuerte,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: EspaciadoCampo.s,
-                      ),
-                      child: Text(
-                        texto,
-                        style: TipografiaCampo.etiquetaCampo.copyWith(
-                          color: paleta.texto,
+                    width: sangria,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      // El ancho de un ícono de campo.
+                      child: SizedBox.square(
+                        dimension: EspaciadoCampo.xl,
+                        child: ExcludeSemantics(
+                          child: Checkbox(
+                            value: valor,
+                            onChanged: tocar == null ? null : (_) => tocar(),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            activeColor: paleta.acento,
+                            checkColor: paleta.sobreAcento,
+                            side: BorderSide(
+                              color: conError
+                                  ? paleta.error
+                                  : paleta.bordeFuerte,
+                              width: 2,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  Expanded(child: _frase(paleta)),
                 ],
               ),
             ),
@@ -325,7 +416,8 @@ class _Casilla extends StatelessWidget {
         ),
         if (conError)
           Padding(
-            padding: EdgeInsets.only(left: alto - EspaciadoCampo.s),
+            // Separa el error de la casilla que sigue.
+            padding: EdgeInsets.only(left: sangria, bottom: EspaciadoCampo.s),
             child: Semantics(
               liveRegion: true,
               child: Row(
@@ -339,7 +431,7 @@ class _Casilla extends StatelessWidget {
                   const SizedBox(width: EspaciadoCampo.xs),
                   Expanded(
                     child: Text(
-                      error!,
+                      error,
                       style: TipografiaCampo.ayuda.copyWith(
                         color: paleta.error,
                       ),
@@ -350,38 +442,6 @@ class _Casilla extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _Enlace extends StatelessWidget {
-  const _Enlace({
-    required this.texto,
-    required this.alto,
-    required this.alTocar,
-    super.key,
-  });
-
-  final String texto;
-  final double alto;
-  final VoidCallback alTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    return TextButton(
-      onPressed: alTocar,
-      style: TextButton.styleFrom(
-        minimumSize: Size(alto, alto),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        alignment: Alignment.centerLeft,
-        foregroundColor: paleta.acentoTexto,
-        padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.s),
-        textStyle: TipografiaCampo.etiquetaCampo.copyWith(
-          decoration: TextDecoration.underline,
-        ),
-      ),
-      child: Text(texto),
     );
   }
 }

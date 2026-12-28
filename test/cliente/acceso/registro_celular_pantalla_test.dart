@@ -194,7 +194,13 @@ void main() {
 
   Future<void> marcar(WidgetTester tester) async {
     await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-    await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+    await tocar(
+      tester,
+      find.descendant(
+        of: find.byKey(const Key('registro-acepta-legal')),
+        matching: find.byType(Checkbox),
+      ),
+    );
   }
 
   /// Nombre, apellido y, si [empresa], la razón social; con [aceptar], las
@@ -441,6 +447,15 @@ void main() {
 
       testWidgets('golden nombre $sufijo', skip: saltar, (tester) async {
         await montar(tester, tamano: tamano, oscuro: oscuro);
+        if (tamano.height > 900) {
+          // El paso cabe entero: «Continuar» se ve sin desplazarse.
+          expect(
+            tester
+                .getRect(find.byKey(const Key('paso-nombre-continuar')))
+                .bottom,
+            lessThanOrEqualTo(tamano.height),
+          );
+        }
         await comparar(tester, 'nombre');
         await cerrar(tester);
       });
