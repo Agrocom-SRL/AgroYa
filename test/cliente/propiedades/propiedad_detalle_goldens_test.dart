@@ -10,7 +10,6 @@ import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedad_detalle_pantalla.dart';
-import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:decimal/decimal.dart';
@@ -59,7 +58,6 @@ Propiedad _propiedad({bool conFotos = true}) => Propiedad(
           ]
         : const [],
   ),
-  terreno: TipoTerreno.algunosObstaculos,
   accesos: 'Tranca azul, segundo camino a la derecha',
 );
 

@@ -52,6 +52,10 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
   final ContactosRepositorio? _contactos;
   final DateTime Function() _reloj;
 
+  /// El día de hoy en Bolivia, no el de la zona del teléfono: es el que usa
+  /// el servidor para aceptar una fecha.
+  DateTime _hoy() => DiaBolivia.de(_reloj());
+
   Future<void> cargar() async {
     emit(state.copiarCon(carga: CargaSolicitud.cargando));
     try {
@@ -67,6 +71,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
         contactos = const [];
       }
       if (isClosed) return;
+      final hoy = _hoy();
       emit(
         state.copiarCon(
           contactos: contactos,
@@ -75,8 +80,10 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           lotes: lotes,
           catalogoProductos: productos,
           cultivos: cultivos,
-          fechas: ReglasSolicitud.fechasDisponibles(_reloj()),
-          fechasLimite: ReglasSolicitud.fechasLimiteDisponibles(_reloj()),
+          fechas: ReglasSolicitud.fechasDisponibles(hoy),
+          fechasLimite: ReglasSolicitud.fechasLimiteDisponibles(hoy),
+          // La fecha deseada abre en hoy; el cliente la cambia si quiere.
+          fecha: state.fecha ?? hoy,
         ),
       );
     } on Object {
@@ -112,25 +119,35 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
 
   // ── Paso 1: lote ─────────────────────────────────────────────────────
 
+  /// Elige una propiedad guardada. El cultivo y los obstáculos se piden en la
+  /// solicitud; los que declaró una propiedad antigua solo se sugieren.
+  /// Volver a tocar la misma no pisa lo que ya eligió el cliente.
   void elegirLote(Lote lote) {
+    final misma =
+        state.modoLote == ModoLote.guardado &&
+        state.loteGuardado?.id == lote.id;
+    final sugerido = lote.cultivo.trim();
     _emitirGeometria(
       state.copiarCon(
         modoLote: ModoLote.guardado,
         loteGuardado: lote,
-        cultivo: lote.cultivo,
+        cultivo: misma ? state.cultivo : (sugerido.isEmpty ? null : sugerido),
+        tipoTerreno: misma
+            ? state.tipoTerreno
+            : TipoTerreno.deCodigo(lote.limpieza),
       ),
     );
   }
 
   /// Usa la propiedad que el cliente acaba de agregar en su página: queda
-  /// elegida y trae sus hectáreas, su estado de terreno y sus accesos.
+  /// elegida y trae sus hectáreas y sus accesos.
   void usarPropiedadNueva(PropiedadNueva p) {
     _emitirGeometria(
       state.copiarCon(
         modoLote: ModoLote.nueva,
         loteNuevo: p.lote,
-        cultivo: p.lote.cultivo.isEmpty ? null : p.lote.cultivo,
-        tipoTerreno: p.tipoTerreno,
+        cultivo: null,
+        tipoTerreno: null,
         accesos: p.accesos ?? '',
       ),
     );
@@ -193,7 +210,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
   // ── Paso 3: cuándo y accesos ─────────────────────────────────────────
 
   void elegirFecha(DateTime fecha) {
-    final error = ReglasSolicitud.errorDeFecha(fecha, _reloj());
+    final error = ReglasSolicitud.errorDeFecha(fecha, _hoy());
     if (error != null) {
       emit(state.copiarCon(errorFecha: error));
       return;
@@ -240,7 +257,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
   bool get sugerirUrgente =>
       !state.urgente &&
       state.fecha != null &&
-      ReglasSolicitud.sugerirUrgente(state.fecha!, _reloj());
+      ReglasSolicitud.sugerirUrgente(state.fecha!, _hoy());
 
   /// El interruptor «Es urgente». Apagarlo conserva la fecha límite y el
   /// motivo por si se vuelve a encender, pero no se envían.
@@ -253,7 +270,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
         fechaLimite: dia,
         errorFechaLimite: ReglasSolicitud.errorDeFechaLimite(
           dia,
-          _reloj(),
+          _hoy(),
           fechaDeseada: state.fecha,
         ),
       ),
@@ -299,10 +316,17 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       case PasoSolicitud.lote:
         emit(state.copiarCon(paso: PasoSolicitud.aplicacion, avanza: true));
       case PasoSolicitud.aplicacion:
+        // Si cambió el día con la pantalla abierta, la fecha que quedó atrás
+        // vuelve a hoy: el cliente la ve en este paso antes de seguir.
+        final hoy = _hoy();
+        final fecha = state.fecha;
         emit(
-          _conFechasDeHoy(
-            state,
-          ).copiarCon(paso: PasoSolicitud.cuando, avanza: true),
+          _conFechasDeHoy(state).copiarCon(
+            paso: PasoSolicitud.cuando,
+            avanza: true,
+            fecha: fecha == null || fecha.isBefore(hoy) ? hoy : fecha,
+            errorFecha: null,
+          ),
         );
       case PasoSolicitud.cuando:
         if (_fechaVencida()) return;
@@ -321,10 +345,10 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
   /// [estado] con los días elegibles calculados con el reloj de ahora: si
   /// la pantalla quedó abierta de un día para otro, ayer deja de ofrecerse.
   SolicitarEstado _conFechasDeHoy(SolicitarEstado estado) {
-    final ahora = _reloj();
+    final hoy = _hoy();
     return estado.copiarCon(
-      fechas: ReglasSolicitud.fechasDisponibles(ahora),
-      fechasLimite: ReglasSolicitud.fechasLimiteDisponibles(ahora),
+      fechas: ReglasSolicitud.fechasDisponibles(hoy),
+      fechasLimite: ReglasSolicitud.fechasLimiteDisponibles(hoy),
     );
   }
 
@@ -334,7 +358,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
   bool _fechaVencida() {
     final fecha = state.fecha;
     if (fecha == null) return false;
-    final error = ReglasSolicitud.errorDeFecha(fecha, _reloj());
+    final error = ReglasSolicitud.errorDeFecha(fecha, _hoy());
     if (error == null) return false;
     emit(
       _conFechasDeHoy(state).copiarCon(
@@ -370,6 +394,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     final lote = state.lote;
     final hectareas = state.hectareas;
     final precio = state.precio;
+    final tipoTerreno = state.tipoTerreno;
     // Un segundo toque mientras viaja el primero no hace nada; y si llegara
     // a salir, la clave de idempotencia lo deja en una sola solicitud.
     if (state.enviando || state.solicitud != null) return;
@@ -379,7 +404,8 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     if (lote == null ||
         hectareas == null ||
         precio == null ||
-        state.cultivo == null ||
+        !state.tieneCultivo ||
+        tipoTerreno == null ||
         state.producto == null ||
         state.fecha == null) {
       return;
@@ -394,14 +420,14 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
         NuevaSolicitud(
           lote: lote,
           hectareas: hectareas,
-          cultivo: state.cultivo!,
+          cultivo: state.cultivo!.trim(),
           producto: state.producto!,
           fechaDeseada: state.fecha!,
           precioHa: precio,
           claveIdempotencia: state.claveIdempotencia,
           accesos: accesos.isEmpty ? null : accesos,
           observaciones: observaciones.isEmpty ? null : observaciones,
-          tipoTerreno: state.tipoTerreno,
+          tipoTerreno: tipoTerreno,
           tipoProducto: state.tipoProducto,
           aplicaciones: state.aplicaciones,
           contactoId: state.contactos.isEmpty ? null : state.contactoId,

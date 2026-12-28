@@ -9,7 +9,6 @@ import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../../red/fallas_http_cliente.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import '../../red/fuente_solicitudes.dart';
-import '../../red/mapeo_catalogo.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
@@ -17,8 +16,7 @@ import '../domain/propiedad.dart';
 /// Propiedades del cliente contra la API: `GET` y `POST /api/terrenos`,
 /// `GET` y `PUT /api/terrenos/{id}`.
 ///
-/// La propiedad se registra con su punto (`geometria` `Point`), su limpieza
-/// (`limpieza`) y cómo se llega (`referencias_acceso`), con un
+/// La propiedad se registra con su punto (`geometria` `Point`) y cómo se llega (`referencias_acceso`), con un
 /// `uuid_cliente` que hace idempotente el alta. Al leer, un terreno creado
 /// antes de la geometría `Point` todavía trae su ubicación como primera línea
 /// de `referencias_acceso` («Ubicación: lat, lng»): se recupera de ahí.
@@ -90,7 +88,6 @@ class PropiedadesRed implements PropiedadesRepositorio {
       MapeoSolicitud.terrenoNuevo(
         uuidCliente: uuidCliente,
         lote: p.lote,
-        limpieza: p.tipoTerreno,
         accesos: p.accesos,
       );
 
@@ -162,12 +159,9 @@ class PropiedadesRed implements PropiedadesRepositorio {
             poligono: [punto],
             fotos: base.fotos,
             lugar: base.lugar,
+            limpieza: base.limpieza,
           );
-    return Propiedad(
-      lote: lote,
-      terreno: MapeoCatalogo.limpiezaDe(terreno['limpieza']),
-      accesos: refs.accesos,
-    );
+    return Propiedad(lote: lote, accesos: refs.accesos);
   }
 
   static Map<CampoPropiedad, String> _campos(Map<String, String> errores) {
@@ -182,7 +176,6 @@ class PropiedadesRed implements PropiedadesRepositorio {
   static CampoPropiedad? _campo(String campoApi) => switch (campoApi) {
     'nombre' => CampoPropiedad.nombre,
     'hectareas' => CampoPropiedad.hectareas,
-    'cultivo' => CampoPropiedad.cultivo,
     'referencias_acceso' => CampoPropiedad.accesos,
     'departamento_codigo' => CampoPropiedad.departamento,
     'provincia_codigo' => CampoPropiedad.provincia,

@@ -18,7 +18,6 @@ PropiedadNueva _nueva({String? accesos, String? clave}) => PropiedadNueva(
     hectareas: Decimal.parse('420.5'),
     poligono: const [GeoPunto(-17.231412, -62.887101)],
   ),
-  tipoTerreno: TipoTerreno.muchosObstaculos,
   accesos: accesos,
   claveIdempotencia: clave,
 );
@@ -37,7 +36,6 @@ void main() {
     test('lo guardado aparece en las propiedades y en los lotes', () async {
       final repo = PropiedadesControladas();
       final guardada = await repo.demo.guardar(_nueva(accesos: 'Tranca'));
-      expect(guardada.terreno, TipoTerreno.muchosObstaculos);
       expect(guardada.ubicacion, const GeoPunto(-17.231412, -62.887101));
       final todas = (await repo.demo.propiedades()).items;
       expect(todas.map((p) => p.id), contains(guardada.id));
@@ -83,7 +81,7 @@ void main() {
       final p = (await repo.propiedades()).items.single;
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
       expect(p.accesos, 'Tranca norte');
-      expect(p.terreno, TipoTerreno.algunosObstaculos);
+      expect(p.lote.limpieza, 'algunos_obstaculos');
     });
 
     test('un terreno viejo trae el punto en las referencias y se lee de '
@@ -105,11 +103,11 @@ void main() {
       final p = lista.single;
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
       expect(p.accesos, 'Tranca norte');
-      expect(p.terreno, isNull, reason: 'el terreno no lo tiene');
+      expect(p.lote.limpieza, isNull, reason: 'el terreno no lo tiene');
       expect(p.hectareas, Decimal.parse('80'));
     });
 
-    test('guarda con el punto, la limpieza y su uuid', () async {
+    test('guarda con el punto y su uuid, sin cultivo ni obstáculos', () async {
       red.servidor.responder(
         'POST',
         '/api/terrenos',
@@ -138,17 +136,16 @@ void main() {
           red.servidor.de('POST', '/api/terrenos').single.cuerpo! as Map;
       expect(cuerpo['nombre'], 'El Palmar');
       expect(cuerpo['hectareas'], '420.5');
-      expect(cuerpo['cultivo'], 'Soya');
+      expect(cuerpo.containsKey('cultivo'), isFalse);
       expect(cuerpo['uuid_cliente'], '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e01');
       expect(cuerpo['geometria'], {
         'type': 'Point',
         'coordinates': [-62.887101, -17.231412],
       });
       expect(cuerpo['referencias_acceso'], 'Tranca norte');
-      expect(cuerpo['limpieza'], 'muchos_obstaculos');
+      expect(cuerpo.containsKey('limpieza'), isFalse);
       expect(p.id, '44');
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
-      expect(p.terreno, TipoTerreno.muchosObstaculos);
     });
 
     test(

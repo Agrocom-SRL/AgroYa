@@ -175,7 +175,6 @@ class _Cuerpo extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final p = propiedad;
-    final terreno = p.terreno;
     final filas = <_DatoPropiedad>[
       _DatoPropiedad(
         clave: 'hectareas',
@@ -184,28 +183,6 @@ class _Cuerpo extends StatelessWidget {
         valor: FormatoMarketplace.hectareas(p.hectareas),
         cifra: true,
       ),
-      if (p.cultivo.isNotEmpty)
-        _DatoPropiedad(
-          clave: 'cultivo',
-          icono: Icons.grass_rounded,
-          etiqueta: l10n.nuevaPropiedadCultivo,
-          valor: p.cultivo,
-        ),
-      if (terreno != null)
-        _DatoPropiedad(
-          clave: 'terreno',
-          icono: switch (terreno) {
-            TipoTerreno.limpio => Icons.check_circle_outline_rounded,
-            TipoTerreno.algunosObstaculos => Icons.warning_amber_rounded,
-            TipoTerreno.muchosObstaculos => Icons.warning_rounded,
-          },
-          etiqueta: l10n.nuevaPropiedadTipoTerreno,
-          valor: switch (terreno) {
-            TipoTerreno.limpio => l10n.propiedadesTerrenoLimpio,
-            TipoTerreno.algunosObstaculos => l10n.propiedadesTerrenoAlgunos,
-            TipoTerreno.muchosObstaculos => l10n.propiedadesTerrenoMuchos,
-          },
-        ),
       if (p.accesos != null)
         _DatoPropiedad(
           clave: 'accesos',

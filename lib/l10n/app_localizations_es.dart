@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -282,20 +281,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get propiedadesAgregar => 'Agregar propiedad';
 
   @override
-  String propiedadesDetalle(String hectareas, String cultivo) {
-    return '$hectareas · $cultivo';
-  }
-
-  @override
-  String get propiedadesTerrenoLimpio => 'Terreno limpio';
-
-  @override
-  String get propiedadesTerrenoAlgunos => 'Algunos obstáculos';
-
-  @override
-  String get propiedadesTerrenoMuchos => 'Muchos obstáculos';
-
-  @override
   String propiedadesMapaAccesible(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
@@ -354,9 +339,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadFaltaHectareas => 'Escribe las hectáreas.';
 
   @override
-  String get nuevaPropiedadFaltaCultivo => 'Elige el cultivo, pasto o potrero.';
-
-  @override
   String get nuevaPropiedadSalirPregunta => '¿Salir sin guardar?';
 
   @override
@@ -402,16 +384,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe un número mayor que 0, por ejemplo 120 o 85,5.';
 
   @override
-  String get nuevaPropiedadCultivo => 'Cultivo, pasto o potrero';
-
-  @override
-  String get nuevaPropiedadCultivoElegir => 'Elige';
-
-  @override
-  String get nuevaPropiedadCultivoPregunta =>
-      '¿Qué tiene: cultivo, pasto o potrero?';
-
-  @override
   String get nuevaPropiedadDepartamento => 'Departamento';
 
   @override
@@ -443,7 +415,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadMunicipio => 'Municipio';
 
   @override
-  String get nuevaPropiedadMunicipioEjemplo => 'Cuatro Cañadas';
+  String get nuevaPropiedadMunicipioElegir => 'Elige';
+
+  @override
+  String get nuevaPropiedadMunicipioPregunta => '¿En qué municipio queda?';
+
+  @override
+  String get nuevaPropiedadUbicacionAyuda =>
+      'Los sugerimos según el punto del mapa. Cámbialos si no son los correctos.';
+
+  @override
+  String nuevaPropiedadSugerencia(String lugar) {
+    return 'El punto del mapa parece estar en $lugar. Dejamos lo que elegiste.';
+  }
+
+  @override
+  String get nuevaPropiedadUsarSugerencia => 'Usar la ubicación del mapa';
 
   @override
   String get nuevaPropiedadUbicacionCargando =>
@@ -455,22 +442,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadUbicacionReintentar => 'Reintentar';
-
-  @override
-  String get nuevaPropiedadTipoTerreno => 'Obstáculos en el terreno';
-
-  @override
-  String get nuevaPropiedadLimpio => 'Ninguno';
-
-  @override
-  String get nuevaPropiedadAlgunos => 'Algunos';
-
-  @override
-  String get nuevaPropiedadMuchos => 'Muchos';
-
-  @override
-  String get nuevaPropiedadTerrenoAyuda =>
-      'Árboles, postes o cables que el operador debe esquivar.';
 
   @override
   String get nuevaPropiedadComoLlegar => 'Cómo se llega';
@@ -1348,59 +1319,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cultivosVacioDetalle =>
-      'Toca el botón + para asignarle un cultivo, pasto o potrero a una de tus propiedades.';
+      'Cuando publiques una solicitud, el cultivo que elijas aparecerá aquí.';
 
   @override
-  String cultivosPropiedades(int cantidad) {
+  String cultivosSolicitudes(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
       locale: localeName,
-      other: '$cantidad propiedades',
-      one: '1 propiedad',
+      other: '$cantidad solicitudes',
+      one: '1 solicitud',
     );
     return '$_temp0';
   }
 
   @override
-  String get cultivosAgregar => 'Agregar cultivo';
-
-  @override
-  String get cultivosAgregarTitulo => 'Agregar cultivo';
-
-  @override
-  String get cultivosEditarTitulo => 'Cambiar cultivo';
-
-  @override
-  String get cultivosElegirPropiedad => '¿En qué propiedad?';
-
-  @override
-  String get cultivosSinPropiedadesTitulo => 'Aún no tienes propiedades';
-
-  @override
-  String get cultivosSinPropiedadesDetalle =>
-      'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo, pasto o potrero.';
-
-  @override
-  String cultivosPropiedadSinCultivo(String hectareas) {
-    return '$hectareas · Sin cultivo';
-  }
-
-  @override
-  String cultivosPropiedadSeReemplaza(String cultivo) {
-    return 'Tiene $cultivo · se reemplazará';
-  }
-
-  @override
-  String get cultivosEtiquetaCultivo => 'Cultivo, pasto o potrero';
-
-  @override
-  String get cultivosMarcadorCultivo => 'Ej. Soya';
-
-  @override
-  String get cultivosAyudaCultivo => 'Elige uno de la lista o escribe el tuyo.';
-
-  @override
-  String get cultivosSugerencias => 'Sugerencias';
+  String get cultivosDetalleSolicitudes => 'Solicitudes con este cultivo';
 
   @override
   String get cultivosSeccionCultivos => 'Cultivos';
@@ -1409,47 +1342,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cultivosSeccionPasturas => 'Pastos y potreros';
 
   @override
-  String get cultivosGuardar => 'Guardar cultivo';
-
-  @override
-  String get cultivosGuardando => 'Guardando…';
-
-  @override
-  String get cultivosQuitar => 'Quitar cultivo';
-
-  @override
-  String get cultivosQuitarTitulo => '¿Quitar el cultivo?';
-
-  @override
-  String cultivosQuitarCuerpo(String propiedad) {
-    return '$propiedad quedará sin cultivo. Puedes asignarle otro cuando quieras.';
-  }
-
-  @override
-  String get cultivosQuitarConfirmar => 'Quitar';
-
-  @override
-  String get cultivosCancelar => 'Cancelar';
-
-  @override
-  String get cultivosErrorGuardar =>
-      'No pudimos guardar el cambio. Vuelve a intentarlo.';
-
-  @override
-  String get cultivosSinConexionGuardar =>
-      'Sin conexión. Revisa tu señal y vuelve a intentarlo.';
-
-  @override
-  String get cultivosDetallePropiedades => 'Propiedades con este cultivo';
-
-  @override
-  String cultivosCambiarDe(String propiedad) {
-    return 'Cambiar el cultivo de $propiedad';
-  }
-
-  @override
-  String cultivosDetalleResumen(String propiedades, String hectareas) {
-    return '$propiedades · $hectareas';
+  String cultivosDetalleResumen(String solicitudes, String hectareas) {
+    return '$solicitudes · $hectareas';
   }
 
   @override
@@ -1828,6 +1722,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarTerrenoMuchos => 'Muchos';
 
   @override
+  String get solicitarFaltaTerreno =>
+      'Elige si hay obstáculos: árboles, postes o cables que el operador debe esquivar.';
+
+  @override
   String get solicitarDisposicionLotes => 'Disposición de los lotes';
 
   @override
@@ -1995,6 +1893,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitarCultivo => 'Cultivo, pasto o potrero';
+
+  @override
+  String get solicitarFaltaCultivo =>
+      'Elige qué hay sembrado en el lote a fumigar.';
 
   @override
   String get solicitarProducto => 'Productos';

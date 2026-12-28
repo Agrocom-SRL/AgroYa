@@ -1,7 +1,7 @@
 // Goldens de Agregar propiedad (1e) en sus dos pasos, en el tema claro y el
 // oscuro del flavor cliente, con la fuente real, a 360 y 412 de ancho y con
 // el texto al 200 %, más el paso 2 con lo que falta marcado, completo y con
-// el selector de cultivo, y el paso 1 buscando un lugar. Datos demo con
+// la ubicación sugerida, y el paso 1 buscando un lugar. Datos demo con
 // movimiento reducido. Regenerar:
 //   bin/probar flutter test --update-goldens test/cliente/propiedades/nueva_propiedad_goldens_test.dart
 //
@@ -12,6 +12,7 @@ import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/nucleo/ubicacion/data/buscador_lugares_asset.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
@@ -86,16 +87,10 @@ Future<void> _comparar(String nombre) => expectLater(
   matchesGoldenFile('goldens/$nombre.png'),
 );
 
-// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
-// ocupa dos líneas y el centro del campo cae sobre ella.
-final _selectorCultivo = find.descendant(
-  of: find.byKey(const ValueKey('propiedad-cultivo')),
-  matching: find.byType(InkWell),
-);
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(cargarFuentesPropiedades);
+  setUpAll(BuscadorLugaresAsset.compartido.indice);
 
   final saltar = !Platform.isMacOS;
 
@@ -157,22 +152,10 @@ void main() {
     await _abrir(tester, datos: true);
     await tester.enterText(_campo('propiedad-nombre'), 'El Palmar');
     await tester.enterText(_campo('propiedad-hectareas'), '420');
-    await tester.tap(_selectorCultivo);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Soya').last);
-    await tester.pumpAndSettle();
     await precargarFotos(tester);
     FocusManager.instance.primaryFocus?.unfocus();
     await asentarPropiedades(tester);
     await _comparar('nueva_propiedad_paso2_completo_claro_360');
-  });
-
-  testWidgets('paso 2 eligiendo el cultivo', skip: saltar, (tester) async {
-    await _abrir(tester, datos: true);
-    await precargarFotos(tester);
-    await tester.tap(_selectorCultivo);
-    await asentarPropiedades(tester);
-    await _comparar('nueva_propiedad_paso2_cultivos_claro_360');
   });
 
   // La ubicación (departamento y provincia obligatorios; municipio
@@ -188,13 +171,6 @@ void main() {
         modo: modo,
         datos: true,
       );
-      await elegirUbicacionPropiedad(tester);
-      await llevarAPropiedades(
-        tester,
-        find.byKey(const ValueKey('propiedad-municipio')),
-      );
-      await tester.enterText(_campo('propiedad-municipio'), 'Cuatro Cañadas');
-      FocusManager.instance.primaryFocus?.unfocus();
       await _aUbicacion(tester);
       await _comparar('nueva_propiedad_ubicacion_$nombre');
     });
@@ -206,10 +182,11 @@ void main() {
     await _abrir(tester, datos: true);
     await tester.enterText(_campo('propiedad-nombre'), 'El Palmar');
     await tester.enterText(_campo('propiedad-hectareas'), '420');
-    await tester.tap(_selectorCultivo);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Soya').last);
-    await tester.pumpAndSettle();
+    await elegirUbicacionPropiedad(
+      tester,
+      departamento: 'La Paz',
+      provincia: null,
+    );
     await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
     await asentarPropiedades(tester);
     await _aUbicacion(tester);

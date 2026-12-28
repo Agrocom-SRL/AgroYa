@@ -69,7 +69,6 @@ void main() {
       hectareas: Decimal.fromInt(120),
       poligono: [contornoDePrueba.first],
     ),
-    tipoTerreno: TipoTerreno.muchosObstaculos,
     accesos: 'Portón azul',
   );
 
@@ -81,7 +80,9 @@ void main() {
     expect(cubit.state.lote!.nombre, 'Lote Norte');
     expect(cubit.state.lote!.poligono, [contornoDePrueba.first]);
     expect(cubit.state.hectareas, Decimal.fromInt(120));
-    expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
+    // El cultivo y los obstáculos se piden en la solicitud.
+    expect(cubit.state.cultivo, isNull);
+    expect(cubit.state.tipoTerreno, isNull);
     expect(cubit.state.accesos, 'Portón azul');
     expect(cubit.state.puedeAvanzar, isTrue);
   });
@@ -123,7 +124,7 @@ void main() {
 
   test('tipo de terreno, tipo de producto y aplicaciones', () async {
     await cubit.cargar();
-    expect(cubit.state.tipoTerreno, TipoTerreno.limpio);
+    expect(cubit.state.tipoTerreno, isNull, reason: 'lo elige el cliente');
     expect(cubit.state.tipoProducto, TipoProducto.liquido);
     expect(cubit.state.aplicaciones, 1);
 
@@ -144,6 +145,7 @@ void main() {
       await cubit.cargar();
       cubit
         ..elegirLote(cubit.state.lotes[1])
+        ..elegirTipoTerreno(TipoTerreno.limpio)
         ..alternarProducto('Insecticida');
       await cubit.avanzar();
       expect(cubit.state.paso, PasoSolicitud.aplicacion);
@@ -166,6 +168,7 @@ void main() {
       await cubit.cargar();
       cubit
         ..elegirLote(cubit.state.lotes[1])
+        ..elegirTipoTerreno(TipoTerreno.limpio)
         ..cambiarHectareas('90');
       expect(cubit.state.errorHectareas, ErrorHectareas.sobreLote);
       expect(cubit.state.hectareas, isNull);
@@ -178,6 +181,7 @@ void main() {
     await cubit.cargar();
     cubit
       ..elegirLote(cubit.state.lotes[1])
+      ..elegirTipoTerreno(TipoTerreno.limpio)
       ..cambiarHectareas('40')
       ..elegirLote(cubit.state.lotes[0]);
     expect(cubit.state.hectareasTexto, '120');
@@ -186,11 +190,15 @@ void main() {
   test('fecha inválida: no se acepta y explica por qué', () async {
     await cubit.cargar();
     cubit.elegirFecha(DateTime(2026, 11, 22));
-    expect(cubit.state.fecha, isNull);
+    expect(cubit.state.fecha, DateTime(2026, 11, 23), reason: 'sigue en hoy');
     expect(cubit.state.errorFecha, isNotNull);
 
     cubit.elegirFecha(DateTime(2027, 11, 24));
-    expect(cubit.state.fecha, isNull, reason: 'pasa la anticipación máxima');
+    expect(
+      cubit.state.fecha,
+      DateTime(2026, 11, 23),
+      reason: 'pasa la anticipación máxima',
+    );
 
     cubit.elegirFecha(DateTime(2027, 2, 8));
     expect(
@@ -267,12 +275,75 @@ void main() {
     await c.cargar();
     c
       ..elegirLote(c.state.lotes[1])
+      ..elegirTipoTerreno(TipoTerreno.limpio)
       ..alternarProducto('Insecticida');
     await c.avanzar();
     ahora = ahoraDePrueba.add(const Duration(days: 1));
     await c.avanzar();
     expect(c.state.paso, PasoSolicitud.cuando);
     expect(c.state.fechas.first, DateTime(2026, 11, 24));
+    expect(
+      c.state.fecha,
+      DateTime(2026, 11, 24),
+      reason: 'la preseleccionada pasó a ser ayer: vuelve a hoy',
+    );
+  });
+
+  Lote loteCon({String id = '1', String cultivo = '', String? limpieza}) =>
+      Lote(
+        id: id,
+        nombre: 'Lote $id',
+        ubicacion: '',
+        cultivo: cultivo,
+        limpieza: limpieza,
+        hectareas: Decimal.fromInt(50),
+        poligono: [contornoDePrueba.first],
+      );
+
+  test('sin cultivo o sin obstáculos elegidos no pasa de «Aplicación», '
+      'aunque la propiedad guardada traiga el cultivo vacío', () async {
+    await cubit.cargar();
+    cubit
+      ..elegirLote(loteCon())
+      ..alternarProducto('Insecticida');
+    await cubit.avanzar();
+    expect(cubit.state.cultivo, isNull);
+    expect(cubit.state.puedeAvanzar, isFalse);
+    cubit.elegirCultivo('  ');
+    cubit.elegirTipoTerreno(TipoTerreno.limpio);
+    expect(cubit.state.puedeAvanzar, isFalse, reason: 'el cultivo es vacío');
+    cubit.elegirCultivo('Soya');
+    expect(cubit.state.puedeAvanzar, isTrue);
+  });
+
+  test('una propiedad antigua sugiere su cultivo y sus obstáculos; otra '
+      'sin ellos los deja por elegir', () async {
+    await cubit.cargar();
+    final antigua = loteCon(cultivo: 'Trigo', limpieza: 'algunos_obstaculos');
+    cubit.elegirLote(antigua);
+    expect(cubit.state.cultivo, 'Trigo');
+    expect(cubit.state.tipoTerreno, TipoTerreno.algunosObstaculos);
+    cubit
+      ..elegirCultivo('Maíz')
+      ..elegirTipoTerreno(TipoTerreno.limpio)
+      ..elegirLote(antigua);
+    expect(cubit.state.cultivo, 'Maíz', reason: 'es la misma propiedad');
+    expect(cubit.state.tipoTerreno, TipoTerreno.limpio);
+    cubit.elegirLote(loteCon(id: '2'));
+    expect(cubit.state.cultivo, isNull);
+    expect(cubit.state.tipoTerreno, isNull);
+  });
+
+  test('la fecha deseada abre en el día de Bolivia, no en el de la zona del '
+      'teléfono', () async {
+    // 02:00 UTC del 24 son las 22:00 del 23 en Bolivia.
+    final c = SolicitarCubit(repo, reloj: () => DateTime.utc(2026, 11, 24, 2));
+    addTearDown(c.close);
+    await c.cargar();
+    expect(c.state.fecha, DateTime(2026, 11, 23));
+    expect(c.state.fechas.first, DateTime(2026, 11, 23));
+    c.elegirFecha(DateTime(2026, 11, 22));
+    expect(c.state.errorFecha, isNotNull);
   });
 
   test('volver atrás conserva lo elegido', () async {
@@ -346,6 +417,7 @@ void main() {
       await cubit.cargar();
       cubit
         ..elegirLote(cubit.state.lotes[1])
+        ..elegirTipoTerreno(TipoTerreno.limpio)
         ..alternarProducto('Insecticida');
       await cubit.avanzar();
       await cubit.avanzar();
@@ -602,6 +674,7 @@ void main() {
     await cubit.avanzar();
     cubit
       ..elegirCultivo('Soya')
+      ..elegirTipoTerreno(TipoTerreno.muchosObstaculos)
       ..alternarProducto('Fertilizante')
       ..elegirTipoProducto(TipoProducto.solido)
       ..cambiarAplicaciones(2);

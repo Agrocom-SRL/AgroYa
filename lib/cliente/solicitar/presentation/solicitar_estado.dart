@@ -51,7 +51,7 @@ class SolicitarEstado {
     this.modoLote = ModoLote.guardado,
     this.loteGuardado,
     this.loteNuevo,
-    this.tipoTerreno = TipoTerreno.limpio,
+    this.tipoTerreno,
     this.hectareasTexto = '',
     this.cultivo,
     this.productosElegidos = const [],
@@ -103,7 +103,9 @@ class SolicitarEstado {
   /// mapa); se crea en el servidor al publicar.
   final Lote? loteNuevo;
 
-  final TipoTerreno tipoTerreno;
+  /// Obstáculos que eligió el cliente, o la sugerencia de una propiedad
+  /// antigua; `null` mientras no elija.
+  final TipoTerreno? tipoTerreno;
 
   /// Lo que hay escrito en el campo de hectáreas, tal cual.
   final String hectareasTexto;
@@ -257,10 +259,16 @@ class SolicitarEstado {
     return ha == null || p == null ? null : ha * p;
   }
 
+  /// El cultivo es obligatorio: un texto vacío no cuenta como elegido.
+  bool get tieneCultivo => cultivo?.trim().isNotEmpty ?? false;
+
   bool get puedeAvanzar => switch (paso) {
     PasoSolicitud.lote => lote != null,
     PasoSolicitud.aplicacion =>
-      hectareas != null && cultivo != null && producto != null,
+      hectareas != null &&
+          tieneCultivo &&
+          tipoTerreno != null &&
+          producto != null,
     PasoSolicitud.cuando => fecha != null && (!urgente || _fechaLimiteValida),
     PasoSolicitud.precio => precio != null && !enviando && !bloqueadaPorCuenta,
   };
@@ -277,7 +285,7 @@ class SolicitarEstado {
     ModoLote? modoLote,
     Object? loteGuardado = _sinCambio,
     Object? loteNuevo = _sinCambio,
-    TipoTerreno? tipoTerreno,
+    Object? tipoTerreno = _sinCambio,
     String? hectareasTexto,
     Object? cultivo = _sinCambio,
     List<String>? productosElegidos,
@@ -321,7 +329,9 @@ class SolicitarEstado {
     loteNuevo: identical(loteNuevo, _sinCambio)
         ? this.loteNuevo
         : loteNuevo as Lote?,
-    tipoTerreno: tipoTerreno ?? this.tipoTerreno,
+    tipoTerreno: identical(tipoTerreno, _sinCambio)
+        ? this.tipoTerreno
+        : tipoTerreno as TipoTerreno?,
     hectareasTexto: hectareasTexto ?? this.hectareasTexto,
     cultivo: identical(cultivo, _sinCambio) ? this.cultivo : cultivo as String?,
     productosElegidos: productosElegidos ?? this.productosElegidos,

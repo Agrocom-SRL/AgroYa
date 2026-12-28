@@ -6,15 +6,14 @@
 import 'dart:async';
 
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
-import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedad_detalle_pantalla.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedades_pantalla.dart';
-import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:decimal/decimal.dart';
+import 'package:agroya/nucleo/ubicacion/data/buscador_lugares_asset.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,7 +39,6 @@ Propiedad _propiedad({List<FotoTerreno> fotos = _fotos}) => Propiedad(
     poligono: const [GeoPunto(-17.2, -62.65)],
     fotos: fotos,
   ),
-  terreno: TipoTerreno.algunosObstaculos,
   accesos: 'Tranca azul, segundo camino a la derecha',
 );
 
@@ -95,6 +93,9 @@ Finder _campo(String clave) => find.descendant(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BuscadorLugaresAsset.compartido.indice);
+
   group('datos', () {
     testWidgets('la cabecera lleva el nombre y las filas los datos', (
       tester,
@@ -103,8 +104,6 @@ void main() {
       expect(find.text('El Palmar'), findsOneWidget);
       for (final (clave, texto) in [
         ('hectareas', '120 ha'),
-        ('cultivo', 'Soya'),
-        ('terreno', 'Algunos obstáculos'),
         ('accesos', 'Tranca azul, segundo camino a la derecha'),
         ('ubicacion', 'Cuatro Cañadas'),
       ]) {
@@ -121,6 +120,19 @@ void main() {
           reason: 'ícono de $clave',
         );
       }
+    });
+
+    testWidgets('ni el cultivo ni los obstáculos salen, aunque una propiedad '
+        'antigua los tenga', (tester) async {
+      await _abrir(tester, _repo());
+      expect(
+        find.byKey(const ValueKey('propiedad-dato-cultivo')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('propiedad-dato-terreno')),
+        findsNothing,
+      );
     });
 
     testWidgets('el mapa del punto no se puede mover', (tester) async {
@@ -171,12 +183,6 @@ void main() {
       final semantica = tester.ensureSemantics();
       await _abrir(tester, _repo());
       expect(find.bySemanticsLabel('Hectáreas: 120 ha'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(
-          '${lookupAppLocalizations(const Locale('es')).nuevaPropiedadCultivo}: Soya',
-        ),
-        findsOneWidget,
-      );
       semantica.dispose();
     });
   });
@@ -340,7 +346,6 @@ void main() {
             .text,
         '120',
       );
-      expect(find.text('Soya'), findsWidgets);
       expect(find.text('Guardar cambios'), findsOneWidget);
     });
 

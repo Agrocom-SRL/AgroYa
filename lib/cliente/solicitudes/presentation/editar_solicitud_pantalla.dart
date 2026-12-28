@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
+import '../../../nucleo/marketplace/dominio/dominio.dart' show DiaBolivia, Lote;
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -108,15 +108,22 @@ class _FormularioState extends State<_Formulario> {
   late final TextEditingController _justificacion;
   late DateTime _desde;
   bool _fechaCambiada = false;
+
+  /// La fecha elegida quedó atrás con la pantalla abierta.
+  bool _fechaVencida = false;
   late FechaEnCuadros _cuadros;
   late DateTime _ahora;
   late BorradorAplicacion _borrador;
   List<Lote> _terrenos = const [];
   String? _errorHectareas;
   String? _errorPrecio;
+  String? _errorCultivo;
   String? _errorFechaLimite;
 
   Solicitud get _s => widget.solicitud;
+
+  /// El día de hoy en Bolivia, el que usa el servidor.
+  DateTime _hoy() => DiaBolivia.de(widget.reloj());
 
   @override
   void initState() {
@@ -128,7 +135,7 @@ class _FormularioState extends State<_Formulario> {
     _precio = TextEditingController(text: '${_s.precioHaPropuesto}');
     _justificacion = TextEditingController();
     _desde = _s.ventanaDesde;
-    _ahora = widget.reloj();
+    _ahora = _hoy();
     // Una fecha que ya pasó no se preselecciona: se pide elegir una nueva.
     _cuadros = ReglasSolicitud.errorDeFecha(_desde, _ahora) == null
         ? FechaEnCuadros.de(_desde)
@@ -147,14 +154,21 @@ class _FormularioState extends State<_Formulario> {
   }
 
   Future<void> _elegirFechaLimite() async {
-    final hoy = widget.reloj();
+    final dias = ReglasSolicitud.fechasLimiteDisponibles(_hoy());
+    final previa = _borrador.fechaLimite ?? dias.first;
+    // Una fecha límite que ya pasó (o que excede el tope) no puede ser la
+    // inicial del calendario: se acerca al día elegible más próximo.
+    final inicial = previa.isBefore(dias.first)
+        ? dias.first
+        : previa.isAfter(dias.last)
+        ? dias.last
+        : previa;
     final fecha = await showDatePicker(
       context: context,
-      initialDate: _borrador.fechaLimite ?? hoy,
-      firstDate: hoy,
-      lastDate: hoy.add(
-        const Duration(days: ReglasSolicitud.topeFechaLimiteDias),
-      ),
+      initialDate: inicial,
+      firstDate: dias.first,
+      lastDate: dias.last,
+      currentDate: dias.first,
     );
     if (fecha != null) {
       setState(() {
@@ -190,6 +204,7 @@ class _FormularioState extends State<_Formulario> {
     setState(() {
       _errorHectareas = null;
       _errorPrecio = null;
+      _errorCultivo = null;
     });
     if (_edita('hectareas_solicitadas')) {
       final d = Decimal.tryParse(_hectareas.text.trim().replaceAll(',', '.'));
@@ -207,6 +222,12 @@ class _FormularioState extends State<_Formulario> {
       }
       if (d != _s.precioHaPropuesto) precio = d;
     }
+    if (_edita('cultivo') &&
+        _cultivo.text.trim().isEmpty &&
+        _s.cultivo.trim().isNotEmpty) {
+      setState(() => _errorCultivo = l10n.solicitarFaltaCultivo);
+      return null;
+    }
     String? cambiado(String campo, TextEditingController c, String? antes) =>
         _edita(campo) && c.text.trim() != (antes ?? '').trim()
         ? c.text.trim()
@@ -222,6 +243,17 @@ class _FormularioState extends State<_Formulario> {
         !(b.productos.length == _s.productos.toSet().length &&
             b.productos.containsAll(_s.productos));
     final fechasCambian = _fechaCambiada && _editaFecha;
+    // La pantalla pudo quedar abierta de un día para otro: la fecha elegida
+    // se vuelve a revisar con el día de hoy.
+    final hoy = _hoy();
+    if (fechasCambian && ReglasSolicitud.errorDeFecha(_desde, hoy) != null) {
+      setState(() {
+        _ahora = hoy;
+        _cuadros = FechaEnCuadros.vacia;
+        _fechaVencida = true;
+      });
+      return null;
+    }
     final ventana = ReglasSolicitud.ventanaPara(
       _desde,
       fechaLimite: b.urgente ? b.fechaLimite : null,
@@ -268,7 +300,11 @@ class _FormularioState extends State<_Formulario> {
               b.motivo != _s.motivoUrgencia
           ? b.motivo
           : null,
-      limpieza: _edita('limpieza') && b.limpieza != _s.limpieza
+      // Con otra propiedad viaja siempre: sin ella el servidor pondría lo que
+      // declaró ese terreno en vez de lo que se ve en el formulario.
+      limpieza:
+          _edita('limpieza') &&
+              (b.limpieza != _s.limpieza || b.terrenoId != _s.lote.id)
           ? b.limpieza
           : null,
       disposicionLotes:
@@ -339,6 +375,7 @@ class _FormularioState extends State<_Formulario> {
       final fecha = cuadros.fecha;
       if (fecha != null) {
         _desde = fecha;
+        _fechaVencida = false;
         _fechaCambiada = fecha != _s.ventanaDesde;
       }
     });
@@ -349,7 +386,10 @@ class _FormularioState extends State<_Formulario> {
 
   Widget _campoFecha(AppLocalizations l10n) {
     final fechas = ReglasSolicitud.fechasDisponibles(_ahora);
-    final pasada = ReglasSolicitud.errorDeFecha(_s.ventanaDesde, _ahora);
+    final pasada = ReglasSolicitud.errorDeFecha(
+      _fechaVencida ? _desde : _s.ventanaDesde,
+      _ahora,
+    );
     final sinElegir = _cuadros.fecha == null && pasada != null;
     return BloqueEditable(
       habilitado: _editaFecha,
@@ -451,6 +491,7 @@ class _FormularioState extends State<_Formulario> {
                         controller: _cultivo,
                         etiqueta: l10n.editarCultivo,
                         enabled: _edita('cultivo'),
+                        errorServidor: _errorCultivo,
                       ),
                     ),
                     _campo(

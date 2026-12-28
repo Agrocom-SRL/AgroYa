@@ -17,6 +17,7 @@ class ImagenRedCampo extends StatelessWidget {
     this.alto,
     this.fit = BoxFit.cover,
     this.respaldo,
+    this.rutaRespaldo,
     super.key,
   });
 
@@ -26,6 +27,10 @@ class ImagenRedCampo extends StatelessWidget {
   final double? alto;
   final BoxFit fit;
   final Widget? respaldo;
+
+  /// `assets/…` que se muestra mientras carga y si la foto de red no llega
+  /// (por ejemplo, porque venció su URL firmada).
+  final String? rutaRespaldo;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +43,12 @@ class ImagenRedCampo extends StatelessWidget {
         errorBuilder: (_, _, _) => _vacio(context),
       );
     }
+    final ruta = rutaRespaldo;
+    final respaldo =
+        this.respaldo ??
+        (ruta == null
+            ? null
+            : Image.asset(ruta, width: ancho, height: alto, fit: fit));
     return CachedNetworkImage(
       imageUrl: referencia,
       width: ancho,

@@ -80,6 +80,7 @@ void main() {
 
     NuevaSolicitud nueva({String clave = 'clave-1', String precio = '121.5'}) =>
         NuevaSolicitud(
+          tipoTerreno: TipoTerreno.limpio,
           lote: lote,
           hectareas: Decimal.parse('60'),
           cultivo: 'Soya',
@@ -157,6 +158,7 @@ void main() {
       ) async {
         await repo.publicar(
           NuevaSolicitud(
+            tipoTerreno: TipoTerreno.limpio,
             lote: lote,
             hectareas: Decimal.parse('60'),
             cultivo: 'Soya',
@@ -213,6 +215,7 @@ void main() {
     test('una urgente viaja con su fecha límite y su motivo', () async {
       await repo.publicar(
         NuevaSolicitud(
+          tipoTerreno: TipoTerreno.limpio,
           lote: lote,
           hectareas: Decimal.parse('60'),
           cultivo: 'Soya',
@@ -402,7 +405,9 @@ void main() {
           'type': 'Point',
           'coordinates': [-62.0, -17.0],
         });
-        expect(terreno['limpieza'], 'algunos_obstaculos');
+        // Los obstáculos y el cultivo van en la solicitud (ADR 0062).
+        expect(terreno.containsKey('limpieza'), isFalse);
+        expect(terreno.containsKey('cultivo'), isFalse);
         expect(terreno.containsKey('distancia_hacienda_km'), isFalse);
         expect(terreno['uuid_cliente'], isA<String>());
         final solicitud =
@@ -414,6 +419,7 @@ void main() {
         // Otra publicación con el mismo contorno no crea otro terreno.
         await repo.publicar(
           NuevaSolicitud(
+            tipoTerreno: TipoTerreno.limpio,
             lote: dibujado,
             hectareas: Decimal.parse('45.5'),
             cultivo: 'Soya',

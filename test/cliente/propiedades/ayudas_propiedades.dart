@@ -242,6 +242,9 @@ Future<void> marcarPuntoPropiedad(
     find.byKey(const ValueKey('nueva-propiedad-mapa')),
   );
   mapa.alMover!(punto);
+  // El índice de municipios se leyó fuera del reloj falso (`setUpAll`): un
+  // turno del reloj real lo entrega y sale la ubicación sugerida.
+  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   await tester.pump(const Duration(milliseconds: 400));
 }
 
@@ -259,11 +262,11 @@ Future<void> tocarPinPropiedad(WidgetTester tester, String id) async {
 Future<void> elegirUbicacionPropiedad(
   WidgetTester tester, {
   String departamento = 'Santa Cruz',
-  String provincia = 'Ñuflo de Chávez',
+  String? provincia = 'Ñuflo de Chávez',
 }) async {
   for (final (clave, nombre) in [
     ('propiedad-departamento', departamento),
-    ('propiedad-provincia', provincia),
+    if (provincia != null) ('propiedad-provincia', provincia),
   ]) {
     final campo = find.byKey(ValueKey(clave));
     await llevarAPropiedades(tester, campo);

@@ -54,7 +54,6 @@ PropiedadNueva _laCanada({String? clave}) => PropiedadNueva(
       provinciaCodigo: '0702',
     ),
   ),
-  tipoTerreno: TipoTerreno.algunosObstaculos,
   claveIdempotencia: clave,
 );
 
@@ -141,19 +140,20 @@ void main() {
       final cuerpo = MapeoSolicitud.terrenoNuevo(
         uuidCliente: esperado['uuid_cliente'] as String,
         lote: _laCanada().lote,
-        limpieza: TipoTerreno.algunosObstaculos,
       );
       for (final campo in [
         'uuid_cliente',
         'nombre',
-        'cultivo',
         'geometria',
-        'limpieza',
         'departamento_codigo',
         'provincia_codigo',
       ]) {
         expect(cuerpo[campo], esperado[campo], reason: campo);
       }
+      // El cultivo y los obstáculos son de la solicitud: no viajan, así una
+      // propiedad antigua conserva los suyos al corregirla (ADR 0062).
+      expect(cuerpo.containsKey('cultivo'), isFalse);
+      expect(cuerpo.containsKey('limpieza'), isFalse);
       // El municipio viaja siempre (vacío, como `null`); no hay comunidad.
       expect(cuerpo.containsKey('municipio'), isTrue);
       expect(cuerpo['municipio'], isNull);
@@ -193,7 +193,7 @@ void main() {
       final repetida = await repo.guardar(nueva);
       expect(repetida.id, creada.id);
       expect(creada.id, '10');
-      expect(creada.terreno, TipoTerreno.algunosObstaculos);
+      expect(creada.lote.limpieza, 'algunos_obstaculos');
       expect(creada.ubicacion, const GeoPunto(-17.3312, -63.1821));
       final enviados = red.servidor.de('POST', '/api/terrenos').toList();
       expect(enviados, hasLength(2));
@@ -517,6 +517,7 @@ void main() {
       // El nombre que mandó el servidor se traduce a su código al publicar.
       await repo.publicar(
         NuevaSolicitud(
+          tipoTerreno: TipoTerreno.limpio,
           lote: guardado,
           hectareas: Decimal.parse('10'),
           cultivo: 'Soya',

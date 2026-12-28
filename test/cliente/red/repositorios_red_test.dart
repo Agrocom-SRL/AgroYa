@@ -439,8 +439,7 @@ void main() {
       expect(resumen.notificacionesSinLeer, 7);
       expect(resumen.estadoCuenta, EstadoCuentaCliente.pendiente);
       expect(resumen.propiedades, 1);
-      expect(resumen.campos, hasLength(1));
-      expect(resumen.hectareasTotales, resumen.campos.single.hectareas);
+      expect(resumen.hectareasTotales, resumen.misCampos.single.hectareas);
     });
 
     test('sin propiedades legibles el inicio sigue sin «Mis campos»', () async {
@@ -457,7 +456,7 @@ void main() {
         solicitud: SolicitudRed(red.http, red.fuente),
       );
       final resumen = await repo.observar().first;
-      expect(resumen.campos, isEmpty);
+      expect(resumen.misCampos, isEmpty);
       expect(resumen.hectareasTotales, isNull);
       expect(resumen.estadoCuenta, EstadoCuentaCliente.aprobado);
     });

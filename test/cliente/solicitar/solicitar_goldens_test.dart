@@ -73,6 +73,7 @@ Future<void> _hastaAplicacion(SolicitarCubit c, RepositorioEspia _) async {
   await c.cargar();
   c
     ..elegirLote(c.state.lotes[1])
+    ..elegirTipoTerreno(TipoTerreno.limpio)
     ..alternarProducto('Insecticida');
   await c.avanzar();
 }
