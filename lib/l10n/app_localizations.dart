@@ -13333,14 +13333,8 @@ abstract class AppLocalizations {
   /// No description provided for @permisosAlarmaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Activa las alarmas para no perder solicitudes'**
+  /// **'Activa las alarmas'**
   String get permisosAlarmaTitulo;
-
-  /// No description provided for @permisosAlarmaMotivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin esto, una solicitud nueva puede no sonar con la app cerrada o la pantalla apagada, y otro operador la tomaría antes que tú.'**
-  String get permisosAlarmaMotivo;
 
   /// No description provided for @permisosAlarmaActivar.
   ///
@@ -13348,70 +13342,34 @@ abstract class AppLocalizations {
   /// **'Activar'**
   String get permisosAlarmaActivar;
 
-  /// No description provided for @permisosAlarmaPasos.
-  ///
-  /// In es, this message translates to:
-  /// **'{cantidad, plural, =1{Falta 1 paso más} other{Faltan {cantidad} pasos más}}'**
-  String permisosAlarmaPasos(int cantidad);
-
-  /// No description provided for @permisosAlarmaNotificaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Notificaciones'**
-  String get permisosAlarmaNotificaciones;
-
   /// No description provided for @permisosAlarmaNotificacionesDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Permite que AgroYa te avise.'**
+  /// **'Permite las notificaciones para no perder solicitudes.'**
   String get permisosAlarmaNotificacionesDetalle;
-
-  /// No description provided for @permisosAlarmaPantallaCompleta.
-  ///
-  /// In es, this message translates to:
-  /// **'Pantalla completa'**
-  String get permisosAlarmaPantallaCompleta;
 
   /// No description provided for @permisosAlarmaPantallaCompletaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Abre la solicitud sobre la pantalla bloqueada.'**
+  /// **'Permite verlas con el teléfono bloqueado.'**
   String get permisosAlarmaPantallaCompletaDetalle;
-
-  /// No description provided for @permisosAlarmaSobreOtrasApps.
-  ///
-  /// In es, this message translates to:
-  /// **'Mostrar sobre otras apps'**
-  String get permisosAlarmaSobreOtrasApps;
 
   /// No description provided for @permisosAlarmaSobreOtrasAppsDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Muestra la alarma aunque estés en otra app.'**
+  /// **'Permite verlas aunque uses otra app.'**
   String get permisosAlarmaSobreOtrasAppsDetalle;
-
-  /// No description provided for @permisosAlarmaBateria.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin ahorro de batería'**
-  String get permisosAlarmaBateria;
 
   /// No description provided for @permisosAlarmaBateriaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Evita que el teléfono duerma la app y pierdas notificaciones.'**
+  /// **'Quita el ahorro de batería para que suenen.'**
   String get permisosAlarmaBateriaDetalle;
-
-  /// No description provided for @permisosAlarmaCanalSilenciado.
-  ///
-  /// In es, this message translates to:
-  /// **'Sonido de solicitudes nuevas'**
-  String get permisosAlarmaCanalSilenciado;
 
   /// No description provided for @permisosAlarmaCanalSilenciadoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'El canal está silenciado en los ajustes del teléfono.'**
+  /// **'Activa el sonido de las solicitudes nuevas.'**
   String get permisosAlarmaCanalSilenciadoDetalle;
 
   /// No description provided for @republicarBoton.

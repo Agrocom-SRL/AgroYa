@@ -169,9 +169,11 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: ConAvisoDePermisosAlarma(
-              evaluador: evaluador,
-              child: const Center(child: Text('El mapa')),
+            body: Column(
+              children: [
+                AvisoPermisosAlarma(evaluador: evaluador),
+                const Text('Los filtros'),
+              ],
             ),
           ),
         ),
@@ -181,26 +183,23 @@ void main() {
 
     testWidgets('con todo en orden no se ve nada', (tester) async {
       await montar(tester);
-      expect(find.text('El mapa'), findsOneWidget);
+      expect(find.text('Los filtros'), findsOneWidget);
       expect(find.byKey(const Key('permisos-alarma-titulo')), findsNothing);
     });
 
-    testWidgets('si falta algo explica por qué es crucial y ofrece activarlo', (
-      tester,
-    ) async {
+    testWidgets('si falta algo lo pide en una frase corta', (tester) async {
       p.completa = false;
       await montar(tester);
-      expect(find.text('El mapa'), findsOneWidget);
+      expect(find.text('Los filtros'), findsOneWidget);
+      expect(find.text('Activa las alarmas'), findsOneWidget);
       expect(
-        find.text('Activa las alarmas para no perder solicitudes'),
+        find.text('Permite verlas con el teléfono bloqueado.'),
         findsOneWidget,
       );
       expect(
-        find.textContaining('app cerrada o la pantalla apagada'),
-        findsOneWidget,
+        tester.getSize(find.byType(AvisoPermisosAlarma)).height,
+        lessThan(170),
       );
-      expect(find.text('Pantalla completa'), findsOneWidget);
-      expect(find.textContaining('más'), findsNothing);
     });
 
     testWidgets('activar lleva a ajustes y, al quedar todo bien, desaparece', (
@@ -210,19 +209,18 @@ void main() {
         ..completa = false
         ..bateria = false;
       await montar(tester);
-      // Dos pendientes: un paso a la vez y cuántos faltan.
-      expect(find.text('Falta 1 paso más'), findsOneWidget);
+      // Dos pendientes: un paso a la vez.
+      expect(find.textContaining('ahorro de batería'), findsNothing);
       await tester.tap(find.byKey(const Key('permisos-alarma-activar')));
       await tester.pumpAndSettle();
       expect(p.pedidos, ['pantallaCompleta']);
-      expect(find.text('Sin ahorro de batería'), findsOneWidget);
-      expect(find.textContaining('más'), findsNothing);
+      expect(find.textContaining('ahorro de batería'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('permisos-alarma-activar')));
       await tester.pumpAndSettle();
       expect(p.pedidos, ['pantallaCompleta', 'bateria']);
       expect(find.byKey(const Key('permisos-alarma-titulo')), findsNothing);
-      expect(find.text('El mapa'), findsOneWidget);
+      expect(find.text('Los filtros'), findsOneWidget);
     });
 
     testWidgets('al volver a primer plano se vuelve a evaluar', (tester) async {
@@ -236,7 +234,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('permisos-alarma-titulo')), findsOneWidget);
-      expect(find.text('Mostrar sobre otras apps'), findsOneWidget);
+      expect(find.text('Permite verlas aunque uses otra app.'), findsOneWidget);
     });
 
     testWidgets('con el canal silenciado lo dice y lleva a sus ajustes', (
@@ -244,7 +242,10 @@ void main() {
     ) async {
       p.silenciado = true;
       await montar(tester);
-      expect(find.text('Sonido de solicitudes nuevas'), findsOneWidget);
+      expect(
+        find.text('Activa el sonido de las solicitudes nuevas.'),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key('permisos-alarma-activar')));
       await tester.pumpAndSettle();
       expect(p.pedidos, ['canal']);

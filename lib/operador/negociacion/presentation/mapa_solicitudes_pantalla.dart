@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/nucleo/marketplace/foto_perfil/presentation/avatar_cuenta_propia.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -14,7 +15,6 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
-import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
@@ -59,8 +59,14 @@ class MapaSolicitudesPantalla extends StatelessWidget {
     this.reloj,
     this.alVerPerfil,
     this.estadoCuenta,
+    this.avisoAlarma,
     super.key,
   });
+
+  /// Los permisos que le faltan a la alarma (`AvisoPermisosAlarma`), en la
+  /// hoja bajo el mapa; nulo con la cuenta sin aprobar, que no recibe
+  /// solicitudes.
+  final Widget? avisoAlarma;
 
   /// Lo que el servidor dice de la cuenta (en espera, documentos); nulo en
   /// pruebas mínimas.
@@ -99,6 +105,7 @@ class MapaSolicitudesPantalla extends StatelessWidget {
             reloj: reloj,
             alVerPerfil: alVerPerfil,
             estadoCuenta: estadoCuenta,
+            avisoAlarma: avisoAlarma,
           ),
         ),
       ),
@@ -111,9 +118,11 @@ class MapaSolicitudesVista extends StatefulWidget {
     this.reloj,
     this.alVerPerfil,
     this.estadoCuenta,
+    this.avisoAlarma,
     super.key,
   });
 
+  final Widget? avisoAlarma;
   final EstadoCuentaCubit? estadoCuenta;
   final DateTime Function()? reloj;
   final VoidCallback? alVerPerfil;
@@ -306,6 +315,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                             visibles: _visibles(estado.solicitudes),
                             ahora: _ahora,
                             aviso: _avisoDeCuenta(servidor),
+                            avisoAlarma: widget.avisoAlarma,
                             filtros: _filtros(estado),
                             filtrosActivos: _filtrosActivos(
                               estado.filtros,
@@ -348,6 +358,7 @@ class _MapaConLista extends StatefulWidget {
     required this.alUbicar,
     required this.alAbrir,
     this.aviso,
+    this.avisoAlarma,
     this.filtros,
     this.filtrosActivos = const [],
     this.filtrado = false,
@@ -365,6 +376,9 @@ class _MapaConLista extends StatefulWidget {
 
   /// El aviso de la cuenta, antes de los filtros.
   final Widget? aviso;
+
+  /// Los permisos de la alarma, tras el aviso de la cuenta; trae su espacio.
+  final Widget? avisoAlarma;
 
   /// Búsqueda y filtros arriba de las tarjetas.
   final Widget? filtros;
@@ -504,6 +518,7 @@ class _MapaConListaState extends State<_MapaConLista> {
           widget.aviso!,
           const SizedBox(height: EspaciadoCampo.l),
         ],
+        ?widget.avisoAlarma,
         if (widget.filtros != null) ...[
           widget.filtros!,
           const SizedBox(height: EspaciadoCampo.l),
@@ -626,7 +641,7 @@ class _SaludoState extends State<_Saludo> {
         key: const ValueKey('mercado-saludo'),
         franja: FranjaDelDia.de(widget.ahora),
         nombre: _nombre,
-        avatar: AvatarCuenta(
+        avatar: AvatarCuentaPropia(
           key: const ValueKey('mercado-avatar'),
           cuentaId: _cuentaId,
           iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
