@@ -17,8 +17,22 @@ class PerfilCubit extends Cubit<PerfilEstado> {
   Future<ResumenCalificaciones> calificacionesDePagina(int pagina) =>
       _repositorio.calificaciones(pagina: pagina);
 
+  var _pedida = 0;
+
   Future<void> cargar() async {
     if (state is! PerfilCargando) emit(const PerfilCargando());
+    await _leer(alFallar: () => emit(const PerfilError()));
+  }
+
+  /// Relee en silencio porque la cuenta pudo cambiar: conserva lo que se ve
+  /// y, si falla, no cambia nada.
+  Future<void> refrescar() async {
+    if (state is PerfilCargando) return;
+    await _leer();
+  }
+
+  Future<void> _leer({void Function()? alFallar}) async {
+    final turno = ++_pedida;
     try {
       final (proveedor, metricas, calificaciones, meses) = await (
         _repositorio.perfil(),
@@ -26,7 +40,7 @@ class PerfilCubit extends Cubit<PerfilEstado> {
         _repositorio.calificaciones(),
         _repositorio.hectareasPorMes(),
       ).wait;
-      if (isClosed) return;
+      if (isClosed || turno != _pedida) return;
       emit(
         PerfilListo(
           proveedor: proveedor,
@@ -36,7 +50,7 @@ class PerfilCubit extends Cubit<PerfilEstado> {
         ),
       );
     } on Object {
-      if (!isClosed) emit(const PerfilError());
+      if (!isClosed && turno == _pedida) alFallar?.call();
     }
   }
 }

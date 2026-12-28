@@ -133,6 +133,9 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
 
   bool _revisando = false;
 
+  /// Si la cuenta estaba aprobada en la revisión anterior.
+  bool? _aprobada;
+
   /// Una revisión: cuenta aprobada, avisos de la negociación y, si el
   /// operador está disponible, solicitudes nuevas. Sin red, no hace nada.
   Future<void> revisar() async {
@@ -140,6 +143,12 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     _revisando = true;
     try {
       final cuenta = await _cuenta.estado();
+      // La cuenta sin aprobar no lee la bandeja: el cambio se nota aquí.
+      final antes = _aprobada;
+      _aprobada = cuenta.aprobada;
+      if (antes != null && antes != cuenta.aprobada) {
+        _bus.publicarCuentaActualizada();
+      }
       if (!cuenta.aprobada) return;
       await _revisarAvisos();
       final disponible =

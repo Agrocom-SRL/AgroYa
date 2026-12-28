@@ -155,8 +155,8 @@ class _ShellClienteState extends State<ShellCliente> {
   StreamSubscription<void>? _bandejaCambio;
   PuenteSocket? _socket;
 
-  /// El estado de la cuenta que dicta el servidor; se relee con
-  /// `cuenta.actualizada`. Sin repositorio (pruebas mínimas) no existe.
+  /// El estado de la cuenta que dicta el servidor; se relee solo cuando la
+  /// cuenta cambia (ADR 0041). Sin repositorio (pruebas mínimas) no existe.
   EstadoCuentaCubit? _estadoCuenta;
 
   @override
@@ -184,11 +184,9 @@ class _ShellClienteState extends State<ShellCliente> {
     _socket = context.read<PuenteSocket?>();
     final repoCuenta = context.read<EstadoCuentaRepositorio?>();
     if (repoCuenta != null) {
-      final bus = context.read<BusDeCambios?>();
-      _estadoCuenta = EstadoCuentaCubit(
+      _estadoCuenta = EstadoCuentaCubit.deLaSesion(
         repoCuenta,
-        alActualizar: bus?.cuentaActualizada,
-        alVolverAPrimerPlano: bus?.alVolverAPrimerPlano,
+        context.read<BusDeCambios?>(),
       )..cargar();
     }
     unawaited(_socket?.iniciar());
@@ -244,7 +242,11 @@ class _ShellClienteState extends State<ShellCliente> {
     }
     final navegador = Navigator.of(context);
     final estado = _inicio.state;
-    final cuenta = estado is InicioClienteListo
+    // Manda lo último que dijo `mis-datos`; el resumen del inicio pudo leerse
+    // antes de la aprobación.
+    final cuenta = servidor?.aprobada ?? false
+        ? EstadoCuentaCliente.aprobado
+        : estado is InicioClienteListo
         ? estado.resumen.estadoCuenta
         : EstadoCuentaCliente.aprobado;
     final resultado = await navegador.push<_Publicada>(
