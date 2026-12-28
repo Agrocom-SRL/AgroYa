@@ -103,6 +103,8 @@ void main() {
         find.byKey(const ValueKey('solicitar-hectareas')),
         '60',
       );
+      await tocar(t, find.byKey(const ValueKey('cultivo-Soya')));
+      await tocar(t, find.byKey(const ValueKey('opcion-TipoTerreno.limpio')));
       await tocar(t, find.byKey(const ValueKey('opcion-Insecticida')));
       await captura(t, 'cliente_05_publicar_aplicacion');
       await tocar(t, find.byKey(const ValueKey('solicitar-continuar')));
