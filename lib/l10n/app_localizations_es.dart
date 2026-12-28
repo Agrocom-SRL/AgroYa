@@ -422,15 +422,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadUbicacionAyuda =>
-      'Los sugerimos según el punto del mapa. Cámbialos si no son los correctos.';
+      'Se completan con el punto del mapa. Cámbialos si no son los correctos.';
 
   @override
-  String nuevaPropiedadSugerencia(String lugar) {
-    return 'El punto del mapa parece estar en $lugar. Dejamos lo que elegiste.';
-  }
-
-  @override
-  String get nuevaPropiedadUsarSugerencia => 'Usar la ubicación del mapa';
+  String get nuevaPropiedadZonaDesconocida =>
+      'No reconocimos la zona de este punto. Elige el departamento y la provincia.';
 
   @override
   String get nuevaPropiedadUbicacionCargando =>
@@ -2843,7 +2839,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String fotoPerfilFotoPerfilTocaPara(String nombre) {
-    return 'Foto de perfil de $nombre. Toca para cambiarla';
+    return 'Foto de perfil de $nombre. Toca para verla o cambiarla';
   }
 
   @override
@@ -2868,6 +2864,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fotoPerfilReintentar => 'Reintentar';
+
+  @override
+  String get fotoPerfilVer => 'Ver foto';
+
+  @override
+  String get fotoPerfilVerDescripcion => 'Tu foto de perfil';
+
+  @override
+  String get fotoPerfilVerCargando => 'Cargando tu foto';
+
+  @override
+  String get fotoPerfilVerError =>
+      'No pudimos cargar tu foto. Vuelve a intentarlo.';
+
+  @override
+  String get fotoPerfilVerSinRed => 'Sin conexión. Conéctate para ver tu foto.';
 
   @override
   String get fotoPerfilTomarUnaFoto => 'Tomar una foto';

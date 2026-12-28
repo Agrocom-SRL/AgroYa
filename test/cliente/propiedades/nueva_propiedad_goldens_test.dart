@@ -17,6 +17,7 @@ import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -222,6 +223,25 @@ void main() {
         await _comparar('nueva_propiedad_ubicacion_error_$nombre');
       },
     );
+  }
+
+  for (final (nombre, tamano, escala, modo) in [
+    variantes[0],
+    variantes[2],
+    variantes[3],
+  ]) {
+    testWidgets('paso 2, punto sin zona conocida, $nombre', skip: saltar, (
+      tester,
+    ) async {
+      await _abrir(tester, tamano: tamano, escala: escala, modo: modo);
+      await marcarPuntoPropiedad(tester, punto: const GeoPunto(-20, -80));
+      await tester.tap(
+        find.byKey(const ValueKey('nueva-propiedad-usar-punto')),
+      );
+      await asentarPropiedades(tester);
+      await _aUbicacion(tester, clave: 'propiedad-zona-desconocida');
+      await _comparar('nueva_propiedad_zona_desconocida_$nombre');
+    });
   }
 
   testWidgets('editar propiedad con su ubicación precargada', skip: saltar, (

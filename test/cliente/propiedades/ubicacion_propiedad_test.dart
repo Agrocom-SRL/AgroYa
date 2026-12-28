@@ -20,6 +20,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'ayudas_propiedades.dart';
 
 const _inicio = GeoPunto(-17.2, -62.65);
+const _cochabamba = GeoPunto(-17.3895, -66.1568);
+const _laPaz = GeoPunto(-16.5, -68.15);
+const _oceano = GeoPunto(-20, -80);
 
 NuevaPropiedadCubit _formulario({
   Future<CatalogoUbicaciones> Function()? ubicaciones,
@@ -83,6 +86,39 @@ Future<void> _abrir(
   await tester.pumpAndSettle();
 }
 
+/// Vuelve al mapa con «Cambiar ubicación», lo deja en [punto] y avanza.
+Future<void> _cambiarPunto(WidgetTester tester, GeoPunto punto) async {
+  await tester.drag(find.byType(ListView), const Offset(0, 3000));
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.byKey(const ValueKey('nueva-propiedad-cambiar-ubicacion')),
+  );
+  await tester.pumpAndSettle();
+  await marcarPuntoPropiedad(tester, punto: punto);
+  await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
+  await tester.pumpAndSettle();
+}
+
+/// Una propiedad guardada en Warnes, aunque su punto cae en Cuatro Cañadas:
+/// así se nota si abrirla la cambia.
+Propiedad _guardada({
+  UbicacionTerreno lugar = const UbicacionTerreno(
+    departamentoCodigo: '07',
+    provinciaCodigo: '0702',
+    municipio: 'Warnes',
+  ),
+}) => Propiedad(
+  lote: Lote(
+    id: '5',
+    nombre: 'Soya Norte',
+    ubicacion: 'x',
+    cultivo: 'Soya',
+    hectareas: _ha,
+    poligono: const [_inicio],
+    lugar: lugar,
+  ),
+);
+
 Future<void> _elegirDepartamento(WidgetTester tester, String nombre) async {
   final campo = find.byKey(const ValueKey('propiedad-departamento'));
   await tester.ensureVisible(campo);
@@ -115,31 +151,58 @@ void main() {
       c.marcarPunto(_inicio);
       expect(c.state.provinciaCodigo, '0711');
       expect(c.state.municipio, 'Cuatro Cañadas');
-      c.marcarPunto(const GeoPunto(-17.3895, -66.1568));
+      c.marcarPunto(_cochabamba);
       expect(c.state.departamentoCodigo, '03');
-      expect(c.state.sugerencia, isNull);
+      expect(c.state.municipio, isNot('Cuatro Cañadas'));
     });
 
-    test('lo elegido a mano no se pisa; la sugerencia se acepta aparte', () {
+    test('elegir a mano y mover el punto trae la zona del punto nuevo', () {
       c
         ..marcarPunto(_inicio)
         ..elegirProvincia('0702')
-        ..marcarPunto(const GeoPunto(-17.3895, -66.1568));
+        ..marcarPunto(_cochabamba);
+      expect(c.state.departamentoCodigo, '03');
+      expect(c.state.provinciaCodigo, anyOf(isNull, startsWith('03')));
+      expect(c.state.municipio, isNotEmpty);
+      expect(c.state.ubicacionAMano, isFalse);
+      // Y sigue al punto las veces que haga falta.
+      c.marcarPunto(_inicio);
+      expect(c.state.provinciaCodigo, '0711');
+      expect(c.state.municipio, 'Cuatro Cañadas');
+    });
+
+    test('volver del mapa sin mover el punto respeta lo elegido a mano', () {
+      c
+        ..marcarPunto(_inicio)
+        ..elegirProvincia('0702')
+        ..marcarPunto(_inicio)
+        ..marcarPunto(const GeoPunto(-17.2001, -62.65));
+      expect(c.state.provinciaCodigo, '0702');
+    });
+
+    test('varios movimientos chicos seguidos cuentan como otro punto', () {
+      c
+        ..marcarPunto(_inicio)
+        ..elegirProvincia('0702')
+        ..marcarPunto(const GeoPunto(-17.2003, -62.65))
+        ..marcarPunto(const GeoPunto(-17.2006, -62.65));
+      expect(c.state.provinciaCodigo, '0711');
+    });
+
+    test('fuera de las zonas conocidas no queda la anterior y se elige a '
+        'mano', () {
+      c
+        ..marcarPunto(_inicio)
+        ..marcarPunto(_oceano);
+      expect(c.state.departamentoCodigo, isNull);
+      expect(c.state.provinciaCodigo, isNull);
+      expect(c.state.municipio, isEmpty);
+      expect(c.state.zonaDesconocida, isTrue);
+      c.elegirDepartamento('02');
+      expect(c.state.zonaDesconocida, isFalse);
+      c.marcarPunto(_inicio);
       expect(c.state.departamentoCodigo, '07');
-      expect(c.state.provinciaCodigo, '0702');
-      expect(c.state.sugerencia!.departamentoCodigo, '03');
-      c.usarSugerencia();
-      expect(c.state.departamentoCodigo, '03');
-      expect(c.state.sugerencia, isNull);
-    });
-
-    test('volver del mapa sin mover el punto no sugiere otra cosa', () {
-      c
-        ..marcarPunto(_inicio)
-        ..elegirProvincia('0702')
-        ..marcarPunto(_inicio);
-      expect(c.state.provinciaCodigo, '0702');
-      expect(c.state.sugerencia, isNull);
+      expect(c.state.zonaDesconocida, isFalse);
     });
 
     test('la lista de municipios es la de la provincia elegida', () {
@@ -147,6 +210,123 @@ void main() {
       final nombres = c.state.municipiosParaElegir.map((m) => m.nombre);
       expect(nombres, contains('San Julián'));
       expect(nombres, isNot(contains('Montero')));
+    });
+  });
+
+  group('Zona del punto con lecturas tardías o fallidas', () {
+    test(
+      'el índice llega después de mover el punto: manda el último',
+      () async {
+        final indice = await BuscadorLugaresAsset.compartido.indice();
+        final pendiente = Completer<IndiceLugares>();
+        final c = _formulario(lugares: () => pendiente.future);
+        addTearDown(c.close);
+        final lectura = c.cargarLugares();
+        await c.cargarUbicaciones();
+        c
+          ..marcarPunto(_inicio)
+          ..marcarPunto(_cochabamba);
+        expect(c.state.departamentoCodigo, isNull, reason: 'aún sin zona');
+        pendiente.complete(indice);
+        await lectura;
+        expect(c.state.departamentoCodigo, '03');
+      },
+    );
+
+    test(
+      'lo elegido a mano antes de que llegue el índice se respeta',
+      () async {
+        final indice = await BuscadorLugaresAsset.compartido.indice();
+        final pendiente = Completer<IndiceLugares>();
+        final c = _formulario(lugares: () => pendiente.future);
+        addTearDown(c.close);
+        final lectura = c.cargarLugares();
+        await c.cargarUbicaciones();
+        c
+          ..marcarPunto(_inicio)
+          ..elegirDepartamento('02');
+        pendiente.complete(indice);
+        await lectura;
+        expect(c.state.departamentoCodigo, '02');
+      },
+    );
+
+    test('sin red no queda la zona anterior; al volver la señal se '
+        'completa con el punto vigente', () async {
+      var conRed = false;
+      final c = _formulario(
+        lugares: BuscadorLugaresAsset.compartido.indice,
+        ubicaciones: () async =>
+            conRed ? CatalogoUbicaciones.demo : throw const SinConexion(),
+        editar: _guardada(),
+      );
+      addTearDown(c.close);
+      await c.cargarLugares();
+      await c.cargarUbicaciones();
+      expect(c.state.completa, isTrue, reason: 'abrir no borra lo guardado');
+      c.marcarPunto(_cochabamba);
+      expect(c.state.departamentoCodigo, isNull);
+      expect(c.state.completa, isFalse, reason: 'no guarda la zona vieja');
+      await pumpEventQueue();
+      conRed = true;
+      // Volver al mapa y avanzar sin mover también reintenta.
+      c.marcarPunto(_cochabamba);
+      await pumpEventQueue();
+      expect(c.state.departamentoCodigo, '03');
+    });
+
+    test('si el índice no se pudo leer, avisa y se relee al marcar', () async {
+      var falla = true;
+      final c = _formulario(
+        lugares: () async => falla
+            ? throw StateError('sin índice')
+            : await BuscadorLugaresAsset.compartido.indice(),
+      );
+      addTearDown(c.close);
+      await c.cargarLugares();
+      await c.cargarUbicaciones();
+      falla = false;
+      c.marcarPunto(_laPaz);
+      await pumpEventQueue();
+      expect(c.state.departamentoCodigo, '02');
+      expect(c.state.municipios, isNotEmpty);
+    });
+  });
+
+  group('Editar una propiedad', () {
+    Future<NuevaPropiedadCubit> abrir(Propiedad p) async {
+      final c = _formulario(
+        lugares: BuscadorLugaresAsset.compartido.indice,
+        editar: p,
+      );
+      addTearDown(c.close);
+      await c.cargarUbicaciones();
+      await c.cargarLugares();
+      return c;
+    }
+
+    test('abrirla y avanzar no cambia la zona guardada', () async {
+      final c = await abrir(_guardada());
+      c.marcarPunto(_inicio);
+      expect(c.state.provinciaCodigo, '0702');
+      expect(c.state.municipio, 'Warnes');
+    });
+
+    test('mover el punto actualiza la zona guardada', () async {
+      final c = await abrir(_guardada());
+      c.marcarPunto(_laPaz);
+      expect(c.state.departamentoCodigo, '02');
+      expect(c.state.municipio, isNot('Warnes'));
+    });
+
+    test('una antigua sin códigos conserva su municipio al abrirla', () async {
+      final c = await abrir(
+        _guardada(lugar: const UbicacionTerreno(municipio: 'Pailón')),
+      );
+      expect(c.state.municipio, 'Pailón');
+      c.marcarPunto(_laPaz);
+      expect(c.state.departamentoCodigo, '02');
+      expect(c.state.municipio, isNot('Pailón'));
     });
   });
 
@@ -342,9 +522,8 @@ void main() {
       }
     });
 
-    testWidgets('mover el punto no pisa lo elegido a mano: lo ofrece', (
-      tester,
-    ) async {
+    testWidgets('elegir a mano, volver, mover el punto y avanzar actualiza '
+        'los tres campos', (tester) async {
       await _abrir(tester, PropiedadesControladas());
       final municipio = find.byKey(const ValueKey('propiedad-municipio'));
       await tester.ensureVisible(municipio);
@@ -353,39 +532,33 @@ void main() {
       await tester.tap(find.text('San Julián').last);
       await tester.pumpAndSettle();
       expect(_enCampo('propiedad-municipio', 'San Julián'), findsOneWidget);
-      final cambiar = find.byKey(
-        const ValueKey('nueva-propiedad-cambiar-ubicacion'),
-      );
-      await tester.drag(find.byType(ListView), const Offset(0, 3000));
-      await tester.pumpAndSettle();
-      await tester.tap(cambiar);
-      await tester.pumpAndSettle();
-      // Cochabamba.
-      await marcarPuntoPropiedad(
-        tester,
-        punto: const GeoPunto(-17.3895, -66.1568),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('nueva-propiedad-usar-punto')),
-      );
-      await tester.pumpAndSettle();
-      final usar = find.byKey(const ValueKey('propiedad-usar-sugerencia'));
+
+      // Ir al mapa y volver sin moverlo respeta lo elegido.
+      await _cambiarPunto(tester, _inicio);
+      expect(_enCampo('propiedad-municipio', 'San Julián'), findsOneWidget);
+
+      await _cambiarPunto(tester, _cochabamba);
+      expect(_enCampo('propiedad-departamento', 'Cochabamba'), findsOneWidget);
+      expect(_enCampo('propiedad-provincia', 'Ñuflo de Chávez'), findsNothing);
+      expect(_enCampo('propiedad-municipio', 'San Julián'), findsNothing);
+      expect(find.text('Usar la ubicación del mapa'), findsNothing);
+    });
+
+    testWidgets('un punto fuera de las zonas conocidas lo avisa', (
+      tester,
+    ) async {
+      await _abrir(tester, PropiedadesControladas());
+      await _cambiarPunto(tester, _oceano);
+      expect(_enCampo('propiedad-departamento', 'Santa Cruz'), findsNothing);
       await tester.scrollUntilVisible(
-        usar,
+        find.byKey(const ValueKey('propiedad-zona-desconocida')),
         150,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(_enCampo('propiedad-municipio', 'San Julián'), findsOneWidget);
-      // Por encima del pie fijo con «Guardar».
-      await tester.drag(find.byType(ListView), const Offset(0, -200));
-      await tester.pumpAndSettle();
-      await tester.tap(usar);
-      await tester.pumpAndSettle();
-      expect(usar, findsNothing);
-      await tester.drag(find.byType(ListView), const Offset(0, 300));
-      await tester.pumpAndSettle();
-      expect(_enCampo('propiedad-departamento', 'Cochabamba'), findsOneWidget);
-      expect(usar, findsNothing);
+      expect(
+        find.textContaining('No reconocimos la zona de este punto'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('la hoja de provincias solo trae las del departamento y '

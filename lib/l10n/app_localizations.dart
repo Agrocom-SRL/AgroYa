@@ -805,20 +805,14 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadUbicacionAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Los sugerimos según el punto del mapa. Cámbialos si no son los correctos.'**
+  /// **'Se completan con el punto del mapa. Cámbialos si no son los correctos.'**
   String get nuevaPropiedadUbicacionAyuda;
 
-  /// No description provided for @nuevaPropiedadSugerencia.
+  /// No description provided for @nuevaPropiedadZonaDesconocida.
   ///
   /// In es, this message translates to:
-  /// **'El punto del mapa parece estar en {lugar}. Dejamos lo que elegiste.'**
-  String nuevaPropiedadSugerencia(String lugar);
-
-  /// No description provided for @nuevaPropiedadUsarSugerencia.
-  ///
-  /// In es, this message translates to:
-  /// **'Usar la ubicación del mapa'**
-  String get nuevaPropiedadUsarSugerencia;
+  /// **'No reconocimos la zona de este punto. Elige el departamento y la provincia.'**
+  String get nuevaPropiedadZonaDesconocida;
 
   /// No description provided for @nuevaPropiedadUbicacionCargando.
   ///
@@ -4672,7 +4666,7 @@ abstract class AppLocalizations {
   /// No description provided for @fotoPerfilFotoPerfilTocaPara.
   ///
   /// In es, this message translates to:
-  /// **'Foto de perfil de {nombre}. Toca para cambiarla'**
+  /// **'Foto de perfil de {nombre}. Toca para verla o cambiarla'**
   String fotoPerfilFotoPerfilTocaPara(String nombre);
 
   /// No description provided for @fotoPerfilSinFotoPerfilToca.
@@ -4716,6 +4710,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reintentar'**
   String get fotoPerfilReintentar;
+
+  /// No description provided for @fotoPerfilVer.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver foto'**
+  String get fotoPerfilVer;
+
+  /// No description provided for @fotoPerfilVerDescripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu foto de perfil'**
+  String get fotoPerfilVerDescripcion;
+
+  /// No description provided for @fotoPerfilVerCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando tu foto'**
+  String get fotoPerfilVerCargando;
+
+  /// No description provided for @fotoPerfilVerError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tu foto. Vuelve a intentarlo.'**
+  String get fotoPerfilVerError;
+
+  /// No description provided for @fotoPerfilVerSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Conéctate para ver tu foto.'**
+  String get fotoPerfilVerSinRed;
 
   /// No description provided for @fotoPerfilTomarUnaFoto.
   ///

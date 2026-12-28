@@ -293,9 +293,9 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   }
 
   /// Departamento y provincia (obligatorios) con municipio (opcional): dónde
-  /// queda la propiedad, ya sugerido por el punto y siempre editable. Mientras
-  /// el catálogo carga o
-  /// si falla, en su lugar va el estado con su salida.
+  /// queda la propiedad. Siguen al punto del mapa y siempre se pueden cambiar.
+  /// Mientras el catálogo carga o si falla, en su lugar va el estado con su
+  /// salida.
   List<Widget> _ubicacion(
     BuildContext context,
     NuevaPropiedadEstado estado,
@@ -356,16 +356,12 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
               : () => _elegirMunicipio(estado),
         ),
         const SizedBox(height: EspaciadoCampo.s),
-        if (estado.sugerencia case final s?)
-          _SugerenciaDelPunto(
-            lugar:
-                estado.catalogo.etiqueta(
-                  departamentoCodigo: s.departamentoCodigo,
-                  provinciaCodigo: s.provinciaCodigo,
-                  municipio: s.municipio,
-                ) ??
-                s.municipio,
-            alUsar: cubit.usarSugerencia,
+        if (estado.zonaDesconocida)
+          AvisoMarketplace(
+            key: const ValueKey('propiedad-zona-desconocida'),
+            mensaje: l10n.nuevaPropiedadZonaDesconocida,
+            tono: TonoAviso.alerta,
+            icono: Icons.wrong_location_outlined,
           )
         else
           Text(
@@ -1091,40 +1087,6 @@ class _UbicacionError extends StatelessWidget {
             texto: reintentar,
             icono: Icons.refresh_rounded,
             onPressed: alReintentar,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// El punto se movió y sugiere otro lugar que el elegido a mano: lo ofrece
-/// sin cambiar nada hasta que la persona lo acepte.
-class _SugerenciaDelPunto extends StatelessWidget {
-  const _SugerenciaDelPunto({required this.lugar, required this.alUsar});
-
-  final String lugar;
-  final VoidCallback alUsar;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      key: const ValueKey('propiedad-sugerencia'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AvisoMarketplace(
-          mensaje: l10n.nuevaPropiedadSugerencia(lugar),
-          icono: Icons.place_outlined,
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: BotonSecundarioCampo(
-            key: const ValueKey('propiedad-usar-sugerencia'),
-            texto: l10n.nuevaPropiedadUsarSugerencia,
-            icono: Icons.check_rounded,
-            onPressed: alUsar,
           ),
         ),
       ],
