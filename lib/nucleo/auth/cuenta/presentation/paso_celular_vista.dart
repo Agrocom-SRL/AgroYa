@@ -377,10 +377,10 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             ),
           ],
           if (widget.antesDelBoton != null) ...[
-            const SizedBox(height: EspaciadoCampo.xl),
+            const SizedBox(height: EspaciadoCampo.m),
             widget.antesDelBoton!,
           ],
-          const SizedBox(height: EspaciadoCampo.xl),
+          const SizedBox(height: EspaciadoCampo.l),
           BotonPrincipalMarketplace(
             key: const Key('paso-celular-enviar'),
             texto: l10n.registroCelularEnviarCodigo,

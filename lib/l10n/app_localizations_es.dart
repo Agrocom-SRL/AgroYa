@@ -716,18 +716,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get registroLegalAcepto =>
-      'Acepto los Términos y la Política de privacidad';
+  String registroLegalAcepto(String terminos, String privacidad) {
+    return 'Acepto los $terminos y la $privacidad';
+  }
+
+  @override
+  String get registroLegalAceptoTerminos => 'Términos';
 
   @override
   String get registroLegalAceptoFalta =>
       'Acepta los Términos y la Política de privacidad para crear tu cuenta.';
-
-  @override
-  String get registroLegalLeerTerminos => 'Leer los Términos';
-
-  @override
-  String get registroLegalLeerPrivacidad => 'Leer la Política de privacidad';
 
   @override
   String get registroLegalTerminos => 'Términos y condiciones';
