@@ -1405,13 +1405,13 @@ abstract class AppLocalizations {
   /// No description provided for @reaceptacionTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Actualizamos los términos'**
+  /// **'Antes de empezar'**
   String get reaceptacionTitulo;
 
   /// No description provided for @reaceptacionDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Para seguir usando AgroYa, lee y acepta los documentos que cambiaron.'**
+  /// **'Lee y acepta los términos y la política de privacidad para usar AgroYa. Te lo pedimos una sola vez.'**
   String get reaceptacionDetalle;
 
   /// No description provided for @reaceptacionCambiaron.

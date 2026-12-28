@@ -786,11 +786,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin conexión: ves la última versión guardada en tu teléfono. Conéctate para ver si hay una más reciente.';
 
   @override
-  String get reaceptacionTitulo => 'Actualizamos los términos';
+  String get reaceptacionTitulo => 'Antes de empezar';
 
   @override
   String get reaceptacionDetalle =>
-      'Para seguir usando AgroYa, lee y acepta los documentos que cambiaron.';
+      'Lee y acepta los términos y la política de privacidad para usar AgroYa. Te lo pedimos una sola vez.';
 
   @override
   String get reaceptacionCambiaron =>
