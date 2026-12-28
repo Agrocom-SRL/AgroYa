@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'aviso.dart';
+import 'aviso_de_cuenta.dart';
 import 'categoria_aviso.dart';
 import 'destino_aviso.dart';
 
@@ -55,6 +56,10 @@ class MensajePush {
   final int? solicitudRepublicadaEn;
 
   bool get esMensaje => tipo == 'mensaje_nuevo';
+
+  /// Pudo cambiar la cuenta: hay que releer `mis-datos`.
+  bool get cambiaLaCuenta =>
+      avisoCambiaLaCuenta(recursoTipo: recursoTipo, categoria: categoria);
 
   /// A dónde lleva el push al tocarlo: en `solicitud_republicada`, la
   /// solicitud nueva (sin el estado de la rescindida); si no, su recurso.

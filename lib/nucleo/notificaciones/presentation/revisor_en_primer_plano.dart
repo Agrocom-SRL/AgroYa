@@ -18,7 +18,11 @@ import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 /// Con un [PuenteSocket] en el árbol: al volver a primer plano reconecta el
 /// socket si estaba caído, y mientras está conectado espacia la consulta a
 /// [periodoConSocket] (nunca la apaga); al caerse vuelve a [periodo] de
-/// inmediato.
+/// inmediato. Cuando el puente pide releer (conectó tarde o tras una caída)
+/// revisa enseguida.
+///
+/// Cada vuelta se publica en el bus (`consultaPeriodica`): la usa el estado de
+/// la cuenta mientras no está aprobada.
 ///
 /// Un cambio que llega por el socket o el push (no los que publica la propia
 /// consulta, que se repetirían en bucle) pide una revisión enseguida, sin
@@ -60,6 +64,10 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
   Timer? _espera;
   Timer? _repaso;
   StreamSubscription<CambioDeSolicitud>? _cambios;
+  StreamSubscription<void>? _relecturas;
+
+  /// El «volvió a primer plano» que publicó este mismo widget: ya revisa.
+  var _propio = false;
   BusDeCambios? _bus;
   PuenteSocket? _socket;
   var _activo = false;
@@ -75,6 +83,7 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
     _socket = context.read<PuenteSocket?>();
     _socket?.conectado.addListener(_alCambiarSocket);
     _cambios = _bus?.cambios.listen(_alCambio);
+    _relecturas = _bus?.alVolverAPrimerPlano.listen((_) => _alRelectura());
     WidgetsBinding.instance.addObserver(this);
     final estado = WidgetsBinding.instance.lifecycleState;
     if (estado == null || estado == AppLifecycleState.resumed) _iniciar();
@@ -83,6 +92,7 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
   @override
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     if (estado == AppLifecycleState.resumed) {
+      _propio = _bus != null;
       _bus?.publicarPrimerPlano();
       unawaited(_socket?.alVolverAPrimerPlano());
       _iniciar();
@@ -121,6 +131,21 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
     });
   }
 
+  /// El socket conectó tarde o tras una caída y pide releer todo: también la
+  /// bandeja, sin esperar al ritmo espaciado que empieza ahora.
+  void _alRelectura() {
+    if (_propio) {
+      _propio = false;
+      return;
+    }
+    if (!_activo) return;
+    _espera?.cancel();
+    _espera = Timer(widget.antirrebote, () {
+      _espera = null;
+      unawaited(_revisarYAvisar());
+    });
+  }
+
   Future<void> _revisarYAvisar() async {
     if (!_activo) return;
     await _revisar();
@@ -132,6 +157,7 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
   }
 
   Future<void> _revisar() async {
+    _bus?.publicarConsultaPeriodica();
     try {
       await widget.alRevisar();
     } on Object {
@@ -152,6 +178,7 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
     WidgetsBinding.instance.removeObserver(this);
     _socket?.conectado.removeListener(_alCambiarSocket);
     unawaited(_cambios?.cancel());
+    unawaited(_relecturas?.cancel());
     _detener();
     super.dispose();
   }
