@@ -132,6 +132,26 @@ class PropiedadesCubit extends Cubit<PropiedadesEstado> {
     }
   }
 
+  /// Vuelve a leer la propiedad [id] y la cambia en su lugar. En silencio: si
+  /// no se pudo, queda la que ya se mostraba.
+  Future<void> refrescar(String id) async {
+    if (isClosed) return;
+    try {
+      final propiedad = await _repositorio.propiedad(id);
+      final s = state;
+      if (isClosed || s is! PropiedadesListas) return;
+      emit(
+        s.copiar(
+          propiedades: [
+            for (final p in s.propiedades) p.id == id ? propiedad : p,
+          ],
+        ),
+      );
+    } on Object {
+      return;
+    }
+  }
+
   /// Suma la propiedad recién guardada y la resalta.
   void agregada(Propiedad propiedad) {
     final s = state;

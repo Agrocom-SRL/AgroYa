@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
-import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_estado.dart';
+import 'package:agroya/cliente/propiedades/presentation/fotos_terreno_estado.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
 
-/// Lado de una miniatura: cabe tres por fila en un teléfono chico.
-const double ladoMiniaturaFoto = 96;
+/// Lado de una miniatura: caben tres por fila en un teléfono de 360, también
+/// dentro de una tarjeta.
+const double ladoMiniaturaFoto = 92;
 
-/// Una foto del terreno con su estado (subiendo, pendiente, fallida) y la
+/// Una foto de la propiedad con su estado (subiendo, pendiente, fallida) y la
 /// acción de quitarla.
 class MiniaturaFotoTerreno extends StatelessWidget {
   const MiniaturaFotoTerreno({
@@ -32,12 +33,15 @@ class MiniaturaFotoTerreno extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final fallida = foto.situacion == SituacionFoto.fallida;
-    final subiendo = foto.situacion == SituacionFoto.subiendo;
+    final enCurso =
+        foto.situacion == SituacionFoto.subiendo ||
+        foto.situacion == SituacionFoto.quitando;
     final estado = switch (foto.situacion) {
-      SituacionFoto.guardada => 'guardada',
-      SituacionFoto.subiendo => 'subiendo',
+      SituacionFoto.guardada => l10n.terrenosFotoEstadoGuardada,
+      SituacionFoto.subiendo => l10n.terrenosFotoEstadoSubiendo,
       SituacionFoto.pendiente => l10n.terrenosSubePublicar,
       SituacionFoto.fallida => l10n.terrenosPudoSubir,
+      SituacionFoto.quitando => l10n.terrenosFotoEstadoQuitando,
     };
     return SizedBox.square(
       dimension: ladoMiniaturaFoto,
@@ -53,12 +57,15 @@ class MiniaturaFotoTerreno extends StatelessWidget {
                 borderRadius: BorderRadius.circular(RadioCampo.media),
                 child: InkWell(
                   onTap: fallida ? alReintentar : alAbrir,
-                  child: ImagenTerreno(bytes: foto.bytes, url: foto.url),
+                  child: ImagenTerreno(
+                    bytes: foto.bytes,
+                    url: foto.servidor?.urlParaLista,
+                  ),
                 ),
               ),
             ),
           ),
-          if (subiendo || fallida)
+          if (enCurso || fallida)
             Positioned.fill(
               child: IgnorePointer(
                 ignoring: !fallida,
@@ -71,7 +78,7 @@ class MiniaturaFotoTerreno extends StatelessWidget {
                         : null,
                   ),
                   child: Center(
-                    child: subiendo
+                    child: enCurso
                         ? SizedBox.square(
                             dimension: 28,
                             child: CircularProgressIndicator(
@@ -106,7 +113,7 @@ class MiniaturaFotoTerreno extends StatelessWidget {
                 ),
               ),
             ),
-          if (!subiendo)
+          if (!enCurso)
             Positioned(
               top: -EspaciadoCampo.s,
               right: -EspaciadoCampo.s,

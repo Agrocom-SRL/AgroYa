@@ -9,8 +9,8 @@ import '../../../nucleo/marketplace/dominio/dominio.dart'
     show FallaMarketplace, Lote;
 import '../../../nucleo/marketplace/foto_preparador.dart';
 
-import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
-import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_cubit.dart';
+import 'package:agroya/cliente/propiedades/domain/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/propiedades/presentation/fotos_terreno_cubit.dart';
 
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart'
     show ControlMapaCampo;
@@ -145,9 +145,19 @@ class SolicitarVista extends StatelessWidget {
           lote?.fotos ?? const [],
         );
       },
-      child: _VistaSolicitar(
-        alSolicitado: alSolicitado,
-        alVolverAlInicio: alVolverAlInicio,
+      child: BlocListener<FotosTerrenoCubit, FotosTerrenoEstado>(
+        // Las fotos son de la propiedad: su fila muestra las de ahora.
+        listenWhen: (antes, ahora) => antes.cambios != ahora.cambios,
+        listener: (context, fotos) {
+          final cubit = context.read<SolicitarCubit>();
+          final lote = cubit.state.loteGuardado;
+          if (lote == null || lote.terrenoId != fotos.terrenoId) return;
+          cubit.propiedadCorregida(lote.conFotos(fotos.guardadas));
+        },
+        child: _VistaSolicitar(
+          alSolicitado: alSolicitado,
+          alVolverAlInicio: alVolverAlInicio,
+        ),
       ),
     );
   }

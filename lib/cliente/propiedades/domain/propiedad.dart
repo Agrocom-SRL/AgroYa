@@ -21,6 +21,10 @@ class Propiedad {
 
   /// El punto de la propiedad en el mapa.
   GeoPunto get ubicacion => lote.centro;
+
+  /// La misma propiedad con otras [fotos].
+  Propiedad conFotos(List<FotoTerreno> fotos) =>
+      Propiedad(lote: lote.conFotos(fotos), accesos: accesos);
 }
 
 /// Campos del formulario de una propiedad que el servidor puede rechazar

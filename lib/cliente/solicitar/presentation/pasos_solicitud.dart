@@ -7,7 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 
-import 'package:agroya/cliente/solicitar/presentation/galeria_fotos_terreno.dart';
+import 'package:agroya/cliente/propiedades/presentation/galeria_fotos_terreno.dart';
 
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';

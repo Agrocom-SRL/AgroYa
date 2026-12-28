@@ -42,7 +42,7 @@ import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 
 import 'package:agroya/nucleo/preferencias/preferencias_de_app.dart';
 import 'package:agroya/nucleo/configuracion_de_app.dart';
-import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/propiedades/domain/fotos_terreno_repositorio.dart';
 
 import 'package:agroya/nucleo/notificaciones/data/almacenes_locales.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart'

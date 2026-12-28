@@ -80,6 +80,19 @@ class Lote {
   final List<FotoTerreno> fotos;
 
   GeoPunto get centro => centroDe(poligono);
+
+  /// El mismo terreno con otras [fotos].
+  Lote conFotos(List<FotoTerreno> fotos) => Lote(
+    id: id,
+    nombre: nombre,
+    ubicacion: ubicacion,
+    cultivo: cultivo,
+    hectareas: hectareas,
+    poligono: poligono,
+    fotos: fotos,
+    lugar: lugar,
+    limpieza: limpieza,
+  );
 }
 
 /// Hectáreas de un contorno dibujado, como decimal exacto con un decimal.

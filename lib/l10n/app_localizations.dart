@@ -4543,12 +4543,6 @@ abstract class AppLocalizations {
   /// **'{fotos} de {maximo} fotos'**
   String terrenosFotos(int fotos, int maximo);
 
-  /// No description provided for @terrenosAgregaFotosDelEstado.
-  ///
-  /// In es, this message translates to:
-  /// **'Agrega fotos del estado del terreno: el operador las ve antes de ofertar y ajusta mejor su precio.'**
-  String get terrenosAgregaFotosDelEstado;
-
   /// No description provided for @terrenosSubenCuandoPubliquesSolicitud.
   ///
   /// In es, this message translates to:
@@ -4576,7 +4570,7 @@ abstract class AppLocalizations {
   /// No description provided for @terrenosAgregarUnaFotoDel.
   ///
   /// In es, this message translates to:
-  /// **'Agregar una foto del terreno'**
+  /// **'Agregar una foto de la propiedad'**
   String get terrenosAgregarUnaFotoDel;
 
   /// No description provided for @terrenosAgregar.
@@ -4801,6 +4795,30 @@ abstract class AppLocalizations {
   /// **'Quitamos la foto.'**
   String get terrenosFotoQuitada;
 
+  /// No description provided for @terrenosQuitarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra de la propiedad. Los operadores dejarán de verla, también en las solicitudes que ya publicaste.'**
+  String get terrenosQuitarDetalle;
+
+  /// No description provided for @terrenosFotoEstadoGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'guardada'**
+  String get terrenosFotoEstadoGuardada;
+
+  /// No description provided for @terrenosFotoEstadoSubiendo.
+  ///
+  /// In es, this message translates to:
+  /// **'subiendo'**
+  String get terrenosFotoEstadoSubiendo;
+
+  /// No description provided for @terrenosFotoEstadoQuitando.
+  ///
+  /// In es, this message translates to:
+  /// **'quitando'**
+  String get terrenosFotoEstadoQuitando;
+
   /// No description provided for @terrenosFotoNoQuitada.
   ///
   /// In es, this message translates to:
@@ -4985,7 +5003,7 @@ abstract class AppLocalizations {
   /// No description provided for @terrenosFotoDelTerreno.
   ///
   /// In es, this message translates to:
-  /// **'Foto {numero} del terreno, {estado}'**
+  /// **'Foto {numero} de la propiedad, {estado}'**
   String terrenosFotoDelTerreno(int numero, String estado);
 
   /// No description provided for @terrenosReintentar.
@@ -13891,7 +13909,7 @@ abstract class AppLocalizations {
   /// No description provided for @bloqueadosVacioDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Si bloqueas a alguien desde un chat, aparece aquí y puedes desbloquearlo cuando quieras.'**
+  /// **'Para bloquear a alguien, abre el chat de un trabajo, toca el menú ⋮ y elige «Bloquear». Aquí verás a esa persona y podrás desbloquearla cuando quieras.'**
   String get bloqueadosVacioDetalle;
 
   /// No description provided for @bloqueadosDesde.

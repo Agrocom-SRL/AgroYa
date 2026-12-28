@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
-import 'package:agroya/cliente/solicitar/presentation/miniatura_foto_terreno.dart';
+import 'package:agroya/cliente/propiedades/presentation/miniatura_foto_terreno.dart';
 
-/// El botón cuadrado que agrega otra foto al terreno.
+/// El botón cuadrado que agrega otra foto a la propiedad.
 class CasillaAgregarFoto extends StatelessWidget {
   const CasillaAgregarFoto({required this.alToque, super.key});
 

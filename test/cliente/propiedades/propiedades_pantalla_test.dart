@@ -278,6 +278,14 @@ void main() {
     expect(find.byType(NuevaPropiedadPantalla), findsNothing);
     expect(repo.guardadas.single.lote.nombre, 'Aroma');
     expect(find.text('Guardamos «Aroma» en tus propiedades.'), findsOneWidget);
+    // Llega a su vista con las fotos primero y a la vista, sin obligar.
+    expect(find.byType(PropiedadDetallePantalla), findsOneWidget);
+    expect(
+      find.byKey(const Key('fotos-terreno-agregar')).hitTestable(),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
     expect(find.text('8 · 807 ha'), findsOneWidget);
     expect(find.text('33 ha'), findsOneWidget);
   });

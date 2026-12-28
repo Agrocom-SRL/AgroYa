@@ -270,15 +270,19 @@ class _ShellClienteState extends State<ShellCliente> {
 
   /// La vista de una propiedad sobre la navegación. «Publicar solicitud aquí»
   /// abre el flujo de publicar con esa propiedad ya elegida.
-  void _verPropiedad(Lote lote) {
-    Navigator.of(context).push<void>(
+  /// Si allí se corrige o cambian sus fotos, el inicio se vuelve a leer.
+  Future<void> _verPropiedad(Lote lote) async {
+    var cambio = false;
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => PropiedadDetallePantalla(
           propiedadId: lote.id,
           alPublicar: (p) => _publicarLote(lote: p.lote),
+          alActualizada: (_) => cambio = true,
         ),
       ),
     );
+    if (cambio && mounted) unawaited(_inicio.actualizar());
   }
 
   @override

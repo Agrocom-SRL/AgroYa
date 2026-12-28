@@ -67,6 +67,7 @@ Future<void> _pantalla(
   Size tamano = _chico,
   double escala = 1,
   ModoVisualCampo modo = ModoVisualCampo.claro,
+  bool recienRegistrada = false,
 }) async {
   prepararPantallaPropiedades(tester, tamano: tamano, escala: escala);
   tester.view.padding = const FakeViewPadding(top: 48);
@@ -75,7 +76,11 @@ Future<void> _pantalla(
       repositorio: repo,
       conScaffold: false,
       modo: modo,
-      child: PropiedadDetallePantalla(propiedadId: '7', alPublicar: (_) {}),
+      child: PropiedadDetallePantalla(
+        propiedadId: '7',
+        alPublicar: (_) {},
+        recienRegistrada: recienRegistrada,
+      ),
     ),
   );
   await tester.runAsync(() async {
@@ -121,35 +126,60 @@ void main() {
     }, skip: saltar);
   }
 
-  testWidgets('detalle con las fotos a la vista (claro 360)', (tester) async {
+  for (final (nombre, tamano, escala, modo) in variantes) {
+    for (final conFotos in [true, false]) {
+      final que = conFotos ? 'fotos' : 'sin_fotos';
+      testWidgets('$que a la vista $nombre', (tester) async {
+        await _pantalla(
+          tester,
+          PropiedadesControladas()..fijas = [_propiedad(conFotos: conFotos)],
+          tamano: tamano,
+          escala: escala,
+          modo: modo,
+        );
+        for (var i = 0; i < 4; i++) {
+          await tester.drag(
+            find.byKey(const ValueKey('propiedad-detalle-desplazable')),
+            const Offset(0, -600),
+          );
+          await tester.pump();
+        }
+        await asentarPropiedades(tester);
+        await _comparar('propiedad_detalle_${que}_$nombre');
+      }, skip: saltar);
+    }
+  }
+
+  for (final (nombre, tamano, escala, modo) in variantes) {
+    testWidgets('recién registrada $nombre', (tester) async {
+      await _pantalla(
+        tester,
+        PropiedadesControladas()..fijas = [_propiedad(conFotos: false)],
+        tamano: tamano,
+        escala: escala,
+        modo: modo,
+        recienRegistrada: true,
+      );
+      await _comparar('propiedad_detalle_recien_registrada_$nombre');
+    }, skip: saltar);
+  }
+
+  testWidgets('confirmar que se quita una foto (claro 360)', (tester) async {
     await _pantalla(tester, PropiedadesControladas()..fijas = [_propiedad()]);
+    final quitar = find.byKey(const Key('fotos-terreno-quitar-1'));
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('visor-foto-0')),
+      quitar,
       300,
       scrollable: find.descendant(
         of: find.byKey(const ValueKey('propiedad-detalle-desplazable')),
         matching: find.byType(Scrollable),
       ),
     );
-    await tester.drag(
-      find.byKey(const ValueKey('propiedad-detalle-desplazable')),
-      const Offset(0, -400),
-    );
+    await tester.ensureVisible(quitar);
+    await tester.pumpAndSettle();
+    await tester.tap(quitar);
     await asentarPropiedades(tester);
-    await _comparar('propiedad_detalle_fotos_claro_360');
-  }, skip: saltar);
-
-  testWidgets('detalle sin fotos (claro 360)', (tester) async {
-    await _pantalla(
-      tester,
-      PropiedadesControladas()..fijas = [_propiedad(conFotos: false)],
-    );
-    await tester.drag(
-      find.byKey(const ValueKey('propiedad-detalle-desplazable')),
-      const Offset(0, -600),
-    );
-    await asentarPropiedades(tester);
-    await _comparar('propiedad_detalle_sin_fotos_claro_360');
+    await _comparar('propiedad_detalle_quitar_foto_claro_360');
   }, skip: saltar);
 
   testWidgets('cargando (claro 360)', (tester) async {
