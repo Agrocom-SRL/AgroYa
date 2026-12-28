@@ -7,7 +7,7 @@ import '../domain/legal.dart';
 import 'reaceptacion_legal_cubit.dart';
 import 'reaceptacion_legal_pantalla.dart';
 
-/// Compuerta de la re-aceptación de los documentos legales (ADR 0042), común
+/// Compuerta de la aceptación única de los documentos legales (ADR 0065), común
 /// a los dos flavors: envuelve lo que ve una persona con sesión. Pregunta al
 /// servidor qué falta aceptar al entrar y al volver a primer plano; mientras
 /// haya algo pendiente muestra [ReaceptacionLegalPantalla] en lugar de
