@@ -179,7 +179,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 **Oferta en el mapa (proveedor).** Cada solicitud abierta es un marcador con el precio por hectárea escrito; el detalle muestra ubicación (departamento, provincia, municipio), hectáreas, cultivo, producto, fecha y los requisitos del cliente. Jerarquía: precio propuesto como título; aceptarlo o contraofertar abajo (56 px, ancho completo). En «Mis ofertas» se ordena por quién tiene el turno. La oferta que ya no está vigente y la solicitud ya adjudicada quedan a la vista con un texto neutro, sin color de error. Ofertar y responder requieren red: si no hay señal, el botón muestra el estado y no se queda a medias.
 
-**Línea de tiempo del servicio (cliente).** Cinco puntos en vertical: publicada, ofertas, operador elegido, trabajo terminado y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
+**Línea de tiempo del servicio (cliente).** Cinco puntos en vertical: publicada, ofertas, trabajo en marcha, trabajo terminado y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
 
 **Evidencias y acta (cliente).** Superficie confirmada como dato protagonista, estado del acta con ícono y texto, datos de la aplicación y grilla de evidencias con la leyenda debajo de cada foto. La acción principal es dar la conformidad, con una confirmación en hoja; reportar un problema es la acción secundaria en texto.
 

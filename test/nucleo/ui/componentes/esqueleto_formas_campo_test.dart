@@ -25,7 +25,6 @@ final _variantes = <String, Widget>{
   'EsqueletoTarjetaPersona': const EsqueletoTarjetaPersona(),
   'EsqueletoDetalleSolicitud': const EsqueletoDetalleSolicitud(altoMapa: 200),
   'EsqueletoDetalleSolicitud sin mapa': const EsqueletoDetalleSolicitud(),
-  'EsqueletoSeguimiento': const EsqueletoSeguimiento(),
   'EsqueletoTarjetaCalificacion': const EsqueletoTarjetaCalificacion(),
   'EsqueletoTarjetaDron': const EsqueletoTarjetaDron(),
   'EsqueletoTarjetaDocumento': const EsqueletoTarjetaDocumento(),

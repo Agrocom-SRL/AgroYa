@@ -5,6 +5,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/operador/negociacion/presentation/observaciones_cliente.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/disposicion_lotes.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/fila_dato_solicitud.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
@@ -199,6 +202,25 @@ class _Cuerpo extends StatelessWidget {
     );
   }
 
+  /// Lo que hay que saber del lote para decidir el precio: las observaciones
+  /// del cliente, los obstáculos y la disposición de los lotes.
+  static List<Widget> _delCliente(AppLocalizations l10n, SolicitudAbierta s) {
+    final filas = [
+      ?filaObstaculos(l10n, s.limpieza),
+      ?filaDisposicionLotes(l10n, s.disposicionLotes),
+    ];
+    return [
+      if (s.observaciones case final texto?) ...[
+        const SizedBox(height: EspaciadoCampo.xl),
+        ObservacionesCliente(texto),
+      ],
+      if (filas.isNotEmpty) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        ListaDatosSolicitud(filas: filas),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -316,6 +338,7 @@ class _Cuerpo extends StatelessWidget {
               const SizedBox(height: EspaciadoCampo.xl),
               _Precio(estado: estado, justificacion: justificacion),
             ],
+            if (estado.solicitud case final s?) ..._delCliente(l10n, s),
             // Las fotos van al final: el precio y la acción van primero.
             if (estado.solicitud?.terreno?.fotos.isNotEmpty ?? false) ...[
               const SizedBox(height: EspaciadoCampo.xl),

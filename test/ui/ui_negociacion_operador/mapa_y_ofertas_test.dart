@@ -992,8 +992,8 @@ void main() {
       await abrir(tester, id: 3);
       await bajarHasta(tester, find.text('Qué pide el cliente'));
       expect(find.byKey(const ValueKey('detalle-que-pide')), findsOneWidget);
-      await bajarHasta(tester, find.text('Estado del terreno'));
-      expect(find.text('Acceso difícil'), findsOneWidget);
+      await bajarHasta(tester, find.text('Obstáculos'));
+      expect(find.text('Muchos'), findsOneWidget);
       await bajarHasta(tester, find.textContaining('no ves su nombre'));
       expect(find.textContaining('no ves su nombre'), findsOneWidget);
     });

@@ -24,7 +24,7 @@ import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
-import '../../seguimiento/presentation/seguimiento_pantalla.dart';
+import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/comparador_ofertas.dart';
@@ -123,7 +123,7 @@ class _VistaState extends State<_Vista> {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
             builder: (_) =>
-                SeguimientoPantalla(solicitudId: estado.solicitud!.id),
+                SolicitudDetallePantalla(solicitudId: estado.solicitud!.id),
           ),
         );
       },

@@ -7,11 +7,11 @@ enum PantallaDestino {
   /// El comparador de ofertas.
   comparador,
 
-  /// «Trabajo en marcha»; con la solicitud terminada o rescindida ofrece
-  /// calificar.
-  seguimiento,
+  /// El detalle de un trabajo acordado; si terminó y falta calificar, abre
+  /// la calificación.
+  trabajo,
 
-  /// El detalle de la solicitud (cancelada, rescindida, en reclamo...).
+  /// El detalle de la solicitud sin más (cancelada, rescindida, en reclamo...).
   detalle,
 }
 
@@ -35,7 +35,7 @@ PantallaDestino pantallaPorDestino(DestinoDeSolicitud destino) =>
     switch (destino) {
       DestinoDeSolicitud.negociacion => PantallaDestino.comparador,
       DestinoDeSolicitud.trabajo ||
-      DestinoDeSolicitud.trabajoParaCalificar => PantallaDestino.seguimiento,
+      DestinoDeSolicitud.trabajoParaCalificar => PantallaDestino.trabajo,
       DestinoDeSolicitud.detalle => PantallaDestino.detalle,
     };
 

@@ -14,7 +14,6 @@ import '../../cliente/red/dobles_red.dart';
 Map<String, Object?> _terreno() => {
   'nombre': 'Lote Norte',
   'hectareas': '80.0',
-  'acceso_dificil': true,
   'referencias_acceso': 'Camino vecinal',
   'colindantes_sensibles': 'Apiario al este',
   'geometria': {
@@ -44,6 +43,8 @@ Map<String, Object?> _item(int id, {String estado = 'adjudicada'}) => {
   'ventana_hasta': '2026-12-05',
   'urgente': true,
   'observaciones': 'Entrar por el portón azul',
+  'limpieza': 'muchos_obstaculos',
+  'disposicion_lotes': 'separados',
   'terreno': _terreno(),
   'precio_ha_acordado': '115.00',
   'monto_final': null,
@@ -84,7 +85,9 @@ void main() {
     expect(c.montoAcordado, Decimal.parse('9257.5'));
     expect(c.cultivo, 'soya');
     expect(c.urgente, isTrue);
-    expect(c.accesoDificil, isTrue);
+    expect(c.limpieza, 'muchos_obstaculos');
+    expect(c.disposicionLotes, 'separados');
+    expect(c.observaciones, 'Entrar por el portón azul');
     expect(c.referenciasAcceso, 'Camino vecinal');
     expect(c.colindantesSensibles, 'Apiario al este');
     expect(c.terreno?.nombre, 'Lote Norte');
@@ -94,6 +97,43 @@ void main() {
     expect(c.contactoCargo, 'Gerente');
     expect(c.contactoEmpresa, 'San Rafael SRL');
     expect(e.servidor.de('GET', '/api/proveedores/mi/servicios'), hasLength(1));
+  });
+
+  test('«Trabajo terminado» es un POST sin cuerpo', () async {
+    e.servidor.responder(
+      'POST',
+      '/api/solicitudes/10/finalizar',
+      cuerpo: {
+        'solicitud': {'id': 10, 'estado': 'finalizada'},
+      },
+    );
+    await repo.finalizar(10);
+    final envio = e.servidor.de('POST', '/api/solicitudes/10/finalizar').single;
+    expect(envio.cuerpo, isNull);
+  });
+
+  test('finalizar: el 409 queda identificable y sin red avisa', () async {
+    e.servidor.responder(
+      'POST',
+      '/api/solicitudes/10/finalizar',
+      codigo: 409,
+      cuerpo: {
+        'codigo': 'estado_no_permite_finalizar',
+        'message': 'Ya no se puede finalizar.',
+      },
+    );
+    await expectLater(
+      repo.finalizar(10),
+      throwsA(
+        isA<OperacionRechazada>().having(
+          (x) => x.motivo,
+          'motivo',
+          'estado_no_permite_finalizar',
+        ),
+      ),
+    );
+    e.servidor.sinRed = true;
+    await expectLater(repo.finalizar(10), throwsA(isA<SinConexion>()));
   });
 
   test('traduce el estado: en curso, finalizado y rescindido', () async {

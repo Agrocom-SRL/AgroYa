@@ -61,65 +61,6 @@ EntornoRed _entorno() {
 }
 
 void main() {
-  group('SolicitudesRed finalizar', () {
-    test('POST sin cuerpo y vuelve a leer las solicitudes', () async {
-      final red = _entorno();
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/7/finalizar',
-        cuerpo: {'solicitud': solicitudJson(id: 7, estado: 'finalizada')},
-      );
-      final repo = SolicitudesRed(red.http, red.fuente);
-      final antes = red.servidor.de('GET', '/api/solicitudes').length;
-      await repo.finalizar('7');
-      final envio = red.servidor
-          .de('POST', '/api/solicitudes/7/finalizar')
-          .single;
-      expect(envio.cuerpo, isNull);
-      expect(red.servidor.de('GET', '/api/solicitudes').length, antes + 1);
-    });
-
-    test('un 409 estado_no_permite_finalizar queda identificable', () async {
-      final red = _entorno();
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/7/finalizar',
-        codigo: 409,
-        cuerpo: {
-          'codigo': 'estado_no_permite_finalizar',
-          'message': 'Ya no se puede finalizar.',
-        },
-      );
-      final repo = SolicitudesRed(red.http, red.fuente);
-      await expectLater(
-        repo.finalizar('7'),
-        throwsA(
-          isA<OperacionRechazada>()
-              .having((e) => e.codigo, 'codigo', 409)
-              .having((e) => e.motivo, 'motivo', 'estado_no_permite_finalizar'),
-        ),
-      );
-    });
-
-    test('un 403 se explica y sin red lanza SinConexion', () async {
-      final red = _entorno();
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/7/finalizar',
-        codigo: 403,
-      );
-      final repo = SolicitudesRed(red.http, red.fuente);
-      await expectLater(
-        repo.finalizar('7'),
-        throwsA(
-          isA<OperacionRechazada>().having((e) => e.codigo, 'codigo', 403),
-        ),
-      );
-      red.servidor.sinRed = true;
-      await expectLater(repo.finalizar('7'), throwsA(isA<SinConexion>()));
-    });
-  });
-
   group('SolicitudesRed rescindir', () {
     test('manda el motivo recortado y vuelve a leer', () async {
       final red = _entorno();

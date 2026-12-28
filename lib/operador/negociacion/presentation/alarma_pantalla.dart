@@ -69,7 +69,7 @@ class AlarmaPantalla extends StatelessWidget {
         l10n.alarmaVerSolicitudes,
       ),
       AlertaAviso(aviso: final a) => (
-        l10n.alarmaTituloAdjudicada,
+        l10n.seguimientoContratoEnEjecucion,
         Text(
           a.titulo,
           style: TipografiaCampo.valorDestacado.copyWith(

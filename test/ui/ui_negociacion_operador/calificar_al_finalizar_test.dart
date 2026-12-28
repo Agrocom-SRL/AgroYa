@@ -92,7 +92,7 @@ void main() {
     repo.terminado = true;
     await cambio(tester);
     expect(find.byType(CalificarClientePantalla), findsNothing);
-    expect(find.text('Trabajo finalizado'), findsOneWidget);
+    expect(find.text('Trabajo terminado'), findsOneWidget);
   });
 
   testWidgets('sin calificar, «Ver el trabajo» lleva al trabajo terminado con '
@@ -108,7 +108,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(CalificarClientePantalla), findsNothing);
     expect(find.byType(ContratoPantalla), findsOneWidget);
-    expect(find.text('Trabajo finalizado'), findsOneWidget);
+    expect(find.text('Trabajo terminado'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('reclamo-entrada')),
       200,

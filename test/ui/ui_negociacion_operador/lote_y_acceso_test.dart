@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
@@ -135,7 +136,7 @@ void main() {
       );
       await esperar(tester);
       expect(find.text('Trabajo en marcha'), findsNWidgets(2));
-      expect(find.text('Trabajo finalizado'), findsOneWidget);
+      expect(find.text('Trabajo terminado'), findsOneWidget);
       expect(find.textContaining('51,2', findRichText: true), findsNothing);
       expect(find.textContaining('%', findRichText: true), findsNothing);
     });
@@ -213,7 +214,7 @@ void main() {
       );
       await esperar(tester);
       expect(
-        find.text('Todavía no tienes un servicio adjudicado'),
+        find.text('Todavía no tienes un trabajo en marcha'),
         findsOneWidget,
       );
       await decodificarImagenes(tester);
@@ -274,7 +275,7 @@ void main() {
         tester,
       ) async {
         await abrir(tester, 10, tamano: tamano, escala: escala);
-        expect(find.text('Pasar a «En trabajo»'), findsOneWidget);
+        expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
         expect(tester.takeException(), isNull);
         await decodificarImagenes(tester);
         await golden(tester, 'servicio_en_ejecucion_${sufijo(tamano, escala)}');
@@ -299,21 +300,24 @@ void main() {
       expect(find.text('+591 76543210'), findsOneWidget);
     });
 
-    testWidgets('adjudicado: una sola acción principal, pasar a En trabajo', (
-      tester,
-    ) async {
-      await abrir(tester, 9);
-      expect(find.text('Pasar a «En trabajo»'), findsOneWidget);
-      expect(find.text('Marcar en ejecución'), findsNothing);
-      expect(find.text('Subir foto de avance'), findsNothing);
-      await decodificarImagenes(tester);
-      await golden(tester, 'servicio_adjudicado_412x915_x1');
-      await tester.tap(find.text('Pasar a «En trabajo»'));
-      await esperar(tester);
-      expect(find.text('Pasar a «En trabajo»'), findsNothing);
-      await irA(tester, find.byKey(const ValueKey('aviso-en-trabajo')));
-      expect(find.byKey(const ValueKey('aviso-en-trabajo')), findsOneWidget);
-    });
+    testWidgets(
+      'adjudicado: la principal es «Trabajo terminado» y pasar a En trabajo es secundaria',
+      (tester) async {
+        await abrir(tester, 9);
+        expect(find.byType(BotonPrimarioCampo), findsOneWidget);
+        expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
+        expect(find.text('Marcar en ejecución'), findsNothing);
+        expect(find.text('Subir foto de avance'), findsNothing);
+        await decodificarImagenes(tester);
+        await golden(tester, 'servicio_adjudicado_412x915_x1');
+        await irA(tester, find.text('Pasar a «En trabajo»'));
+        await tester.tap(find.text('Pasar a «En trabajo»'));
+        await esperar(tester);
+        expect(find.text('Pasar a «En trabajo»'), findsNothing);
+        await irA(tester, find.byKey(const ValueKey('aviso-en-trabajo')));
+        expect(find.byKey(const ValueKey('aviso-en-trabajo')), findsOneWidget);
+      },
+    );
 
     testWidgets('el contacto del cliente se ve tras la adjudicación', (
       tester,

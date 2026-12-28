@@ -8,7 +8,6 @@
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
-import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/operador/app/app_operador.dart';
 import 'package:agroya/operador/di/dependencias_operador.dart';
@@ -100,8 +99,8 @@ void main() {
         const SolicitudDetallePantalla(solicitudId: '4101'),
     'detalle finalizada': () =>
         const SolicitudDetallePantalla(solicitudId: '4103'),
-    'seguimiento': () =>
-        SeguimientoPantalla(solicitudId: '4102', reloj: () => ahoraDePrueba),
+    'detalle en marcha': () =>
+        const SolicitudDetallePantalla(solicitudId: '4102'),
     'chat': () => ChatConOperadorPantalla(solicitudId: '4102'),
   };
   for (final MapEntry(key: nombre, value: pantalla) in pantallas.entries) {

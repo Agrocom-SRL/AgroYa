@@ -34,7 +34,13 @@ class FilaDato extends StatelessWidget {
           : Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                nombre,
+                // Una etiqueta larga se parte en vez de empujar el dato.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.6,
+                  ),
+                  child: nombre,
+                ),
                 const SizedBox(width: EspaciadoCampo.l),
                 Expanded(child: dato),
               ],

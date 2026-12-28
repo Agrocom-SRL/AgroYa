@@ -22,7 +22,6 @@ import 'package:agroya/cliente/problema/presentation/reportar_problema_pantalla.
 import 'package:agroya/nucleo/chat/domain/chat.dart';
 import 'package:agroya/nucleo/chat/domain/chat_repositorio.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
-import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/historial_pantalla.dart';
 import 'package:agroya/nucleo/calificar/presentation/calificar_pagina.dart';
@@ -45,12 +44,16 @@ const _alta = Variante(ModoVisualCampo.claro, Size(412, 2400), 1);
 
 /// Chat sin ningún mensaje (ni siquiera el del sistema).
 class _ChatSinMensajes implements ChatRepositorio {
+  _ChatSinMensajes({this.soloLectura = false});
+
+  final bool soloLectura;
+
   @override
   Future<PaginaMensajes> mensajes(
     String solicitudId, {
     String? despues,
     String? antes,
-  }) async => const PaginaMensajes(mensajes: []);
+  }) async => PaginaMensajes(mensajes: const [], soloLectura: soloLectura);
 
   @override
   Future<void> marcarLeidos(String solicitudId, String cursor) async {}
@@ -363,17 +366,6 @@ void main() {
       expect(a.porId('4103')!.estado, EstadoSolicitud.calificada);
       expect(find.text('Calificada'), findsWidgets);
       expect(find.byKey(const ValueKey('calificar')), findsNothing);
-    });
-
-    testWidgets('adjudicada y en ejecución: la acción es el seguimiento', (
-      tester,
-    ) async {
-      await abrir(tester, '4102');
-      expect(find.text('Ver trabajo y chat'), findsOneWidget);
-      expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('ver-seguimiento')));
-      await asentar(tester, veces: 10);
-      expect(find.byType(SeguimientoPantalla), findsOneWidget);
     });
 
     testWidgets('calificada: muestra estrellas y no ofrece acción', (
@@ -704,7 +696,7 @@ void main() {
       final s = almacen.porId('4101')!;
       expect(s.estado, EstadoSolicitud.adjudicada);
       expect(s.precioHaAcordado, Decimal.fromInt(110));
-      expect(find.byType(SeguimientoPantalla), findsOneWidget);
+      expect(find.byType(SolicitudDetallePantalla), findsOneWidget);
     });
 
     testWidgets(
@@ -1006,7 +998,7 @@ void main() {
     });
   });
 
-  group('seguimiento', () {
+  group('detalle con el trabajo acordado', () {
     Future<AlmacenDemoCliente> abrir(
       WidgetTester tester,
       String id, {
@@ -1016,9 +1008,9 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: SeguimientoPantalla(
+        pantalla: SolicitudDetallePantalla(
           solicitudId: id,
-          reloj: () => ahoraDePrueba,
+          ofrecerCalificar: true,
         ),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -1026,64 +1018,61 @@ void main() {
       return almacen;
     }
 
-    testWidgets('en ejecución es un contrato: sin avance, fotos ni mapa', (
-      tester,
-    ) async {
-      await abrir(tester, '4102');
-      expect(find.text('Trabajo en marcha'), findsWidgets);
-      expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
-      expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
-      expect(find.byKey(const ValueKey('trabajo-dron')), findsOneWidget);
-      expect(find.byKey(const ValueKey('monto-acordado')), findsOneWidget);
-      expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
-      expect(find.byKey(const ValueKey('rescindir-contrato')), findsOneWidget);
-      expect(find.byKey(const ValueKey('trabajo-chat')), findsOneWidget);
-      // Nada de la ejecución en el lote.
-      expect(find.textContaining('%'), findsNothing);
-      expect(find.textContaining('todavía no empezó'), findsNothing);
-      expect(find.textContaining('Todavía no hay fotos'), findsNothing);
-      expect(find.text('Dónde está el operador'), findsNothing);
-      expect(find.textContaining('Inicio de vuelo'), findsNothing);
-      expect(find.textContaining('Cierre y precio final'), findsNothing);
-      expect(find.byKey(const ValueKey('foto-f1')), findsNothing);
-    });
+    testWidgets(
+      'en marcha: operador, contacto, lo acordado, mensajes y rescindir',
+      (tester) async {
+        await abrir(tester, '4102');
+        expect(find.text('Trabajo en marcha'), findsWidgets);
+        expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
+        expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
+        expect(find.byKey(const ValueKey('trabajo-dron')), findsOneWidget);
+        expect(find.byKey(const ValueKey('monto-acordado')), findsOneWidget);
+        expect(find.byKey(const ValueKey('trabajo-llamar')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('rescindir-contrato')),
+          findsOneWidget,
+        );
+        expect(find.text('Mensajes'), findsOneWidget);
+        // El cierre lo marca el operador (ADR 0061).
+        expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('cierre-del-operador')),
+          findsOneWidget,
+        );
+        expect(find.text('Ver trabajo y chat'), findsNothing);
+        // Nada de la ejecución en el lote.
+        expect(find.textContaining('%'), findsNothing);
+        expect(find.textContaining('todavía no empezó'), findsNothing);
+        expect(find.textContaining('Todavía no hay fotos'), findsNothing);
+        expect(find.text('Dónde está el operador'), findsNothing);
+        expect(find.textContaining('Inicio de vuelo'), findsNothing);
+        expect(find.textContaining('Cierre y precio final'), findsNothing);
+        expect(find.byKey(const ValueKey('foto-f1')), findsNothing);
+      },
+    );
 
-    testWidgets('adjudicada antes de la fecha es «Trabajo adjudicado»', (
-      tester,
-    ) async {
+    testWidgets('adjudicada antes de la fecha también es «Trabajo en '
+        'marcha»', (tester) async {
       final almacen = almacenDePrueba();
       almacen.adjudicar(almacen.ofertaPorId('of-4101-a')!);
       await abrir(tester, '4101', existente: almacen);
-      expect(find.text('Trabajo adjudicado'), findsOneWidget);
-      expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
+      expect(find.text('Trabajo en marcha'), findsWidgets);
+      expect(find.text('Trabajo adjudicado'), findsNothing);
     });
 
-    testWidgets('«Trabajo terminado» confirma, finaliza y ofrece calificar', (
-      tester,
-    ) async {
-      final almacen = await abrir(tester, '4102');
-      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
-      await asentar(tester);
-      expect(find.text('¿El trabajo ya terminó?'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('confirmar-terminado')));
-      await asentar(tester, veces: 10);
-      expect(almacen.porId('4102')!.estado, EstadoSolicitud.finalizada);
-      expect(find.byType(CalificarPagina), findsOneWidget);
-    });
-
-    testWidgets('volver en la confirmación no finaliza', (tester) async {
-      final almacen = await abrir(tester, '4102');
-      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
-      await asentar(tester);
-      await tester.tap(find.text('Volver'));
-      await asentar(tester);
-      expect(almacen.porId('4102')!.estado, EstadoSolicitud.enEjecucion);
+    testWidgets('sin operador no hay «Mensajes»', (tester) async {
+      await abrir(tester, '4101');
+      expect(find.byKey(const ValueKey('trabajo-chat')), findsNothing);
     });
 
     testWidgets('«Rescindir trabajo» pide un motivo de al menos 10 letras', (
       tester,
     ) async {
       final almacen = await abrir(tester, '4102');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('rescindir-contrato')),
+      );
+      await asentar(tester);
       await tester.tap(find.byKey(const ValueKey('rescindir-contrato')));
       await asentar(tester);
       expect(
@@ -1118,26 +1107,12 @@ void main() {
       expect(find.byType(CalificarPagina), findsOneWidget);
     });
 
-    testWidgets('sin conexión al terminar avisa y no cambia el estado', (
-      tester,
-    ) async {
-      final almacen = await abrir(tester, '4102');
-      almacen.sinRed = true;
-      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
-      await asentar(tester);
-      await tester.tap(find.byKey(const ValueKey('confirmar-terminado')));
-      await asentar(tester, veces: 10);
-      expect(find.byKey(const ValueKey('aviso-contrato')), findsOneWidget);
-      almacen.sinRed = false;
-      expect(almacen.porId('4102')!.estado, EstadoSolicitud.enEjecucion);
-    });
-
     testWidgets('terminada y por calificar: la calificación reemplaza al '
         'trabajo', (tester) async {
       await abrir(tester, '4103');
       expect(find.byType(CalificarPagina), findsOneWidget);
       expect(
-        find.byType(SeguimientoPantalla, skipOffstage: false),
+        find.byType(SolicitudDetallePantalla, skipOffstage: false),
         findsNothing,
       );
     });
@@ -1153,14 +1128,14 @@ void main() {
       expect(find.byType(CalificarPagina), findsNothing);
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
-      expect(find.byKey(const ValueKey('calificar-operador')), findsNothing);
+      expect(find.byKey(const ValueKey('calificar')), findsNothing);
       expect(
         find.byKey(const ValueKey('seguimiento-precio-final')),
         findsNothing,
       );
     });
 
-    testWidgets('el chat se abre desde el contrato', (tester) async {
+    testWidgets('«Mensajes» abre el chat', (tester) async {
       await abrir(tester, '4102');
       await tester.tap(find.byKey(const ValueKey('trabajo-chat')));
       await asentar(tester, veces: 10);
@@ -1298,6 +1273,26 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'chat cerrado sin mensajes no invita a escribir ni a reclamar',
+      (tester) async {
+        await montar(
+          tester,
+          flavor: Flavor.cliente,
+          pantalla: ChatConOperadorPantalla(solicitudId: '4104'),
+          dependencias: dependenciasDePrueba(
+            almacenDePrueba(),
+            chat: _ChatSinMensajes(soloLectura: true),
+          ),
+        );
+        await asentar(tester);
+        expect(find.text('Este chat quedó sin mensajes'), findsOneWidget);
+        expect(find.textContaining('Escríbele al operador'), findsNothing);
+        expect(find.textContaining('reclama a soporte'), findsNothing);
+        expect(find.byKey(const ValueKey('chat-reclamar')), findsNothing);
+      },
+    );
 
     testWidgets('chat vacío orienta a escribir', (tester) async {
       final almacen = almacenDePrueba();

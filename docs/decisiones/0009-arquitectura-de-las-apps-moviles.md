@@ -1,6 +1,6 @@
 # ADR 0009 — Arquitectura de las apps móviles
 
-**Estado:** Aceptada; actualizada por los ADR 0021 (dos flavors), 0030 (todo en línea) y 0033 (estructura por app y núcleo compartido) · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
+**Estado:** Aceptada; actualizada por los ADR 0021 (dos flavors), 0030 (todo en línea), 0033 (estructura por app y núcleo compartido) y [0061](0061-trabajo-en-marcha-y-cierre-por-el-operador.md) (el operador marca «Trabajo terminado») · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 
@@ -48,7 +48,7 @@ Cada función tiene tres capas: `presentation/` (pantallas y cubits), `domain/` 
 
 ### Un rol escritor por registro
 
-La solicitud la escribe el cliente; cada oferta, su autor (cliente o proveedor); la rescisión y su penalización, quien rescinde; «Trabajo terminado», el cliente; cada mensaje, su autor; la calificación del servicio, el cliente; la calificación del cliente, el proveedor. Cada una es un registro propio.
+La solicitud la escribe el cliente; cada oferta, su autor (cliente o proveedor); la rescisión y su penalización, quien rescinde; «Trabajo terminado», el operador (ADR 0061); cada mensaje, su autor; la calificación del servicio, el cliente; la calificación del cliente, el proveedor. Cada una es un registro propio.
 
 ## Consecuencias
 

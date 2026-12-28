@@ -6,7 +6,7 @@ import '../../../nucleo/calificar/presentation/calificar_pagina.dart';
 import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/fuente_proveedor.dart';
-import '../../seguimiento/presentation/seguimiento_pantalla.dart';
+import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import '../domain/calificacion_repositorio.dart';
 
 /// Abre la página para calificar al proveedor de [servicio], la misma que usa
@@ -47,10 +47,8 @@ Future<bool> abrirCalificarPorId(
         alVerTrabajo: reemplazar
             ? () => Navigator.of(contextoPagina).pushReplacement(
                 MaterialPageRoute<void>(
-                  builder: (_) => SeguimientoPantalla(
-                    solicitudId: solicitudId,
-                    calificacionOfrecida: true,
-                  ),
+                  builder: (_) =>
+                      SolicitudDetallePantalla(solicitudId: solicitudId),
                 ),
               )
             : null,

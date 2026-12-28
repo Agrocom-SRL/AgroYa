@@ -113,17 +113,77 @@ void main() {
       expect(find.text('Periodo'), findsOneWidget);
     });
 
-    testWidgets('«Pasar a En trabajo» es la principal y se oculta al usarla', (
+    testWidgets('«Pasar a En trabajo» es secundaria y se oculta al usarla', (
       tester,
     ) async {
       await abrir(tester, 10);
       final pasar = find.byKey(const ValueKey('pasar-en-trabajo'));
+      await irA(tester, pasar);
       expect(pasar, findsOneWidget);
       await tester.tap(pasar);
       await esperar(tester);
       expect(pasar, findsNothing);
       await irA(tester, find.byKey(const ValueKey('aviso-en-trabajo')));
       expect(find.byKey(const ValueKey('aviso-en-trabajo')), findsOneWidget);
+    });
+
+    testWidgets('destaca las observaciones y dice obstáculos y lotes', (
+      tester,
+    ) async {
+      await abrir(tester, 10);
+      await irA(tester, find.byKey(const ValueKey('observaciones-cliente')));
+      expect(find.text('Observaciones del cliente'), findsOneWidget);
+      await irA(tester, find.text('Algunos'));
+      expect(find.text('Obstáculos'), findsOneWidget);
+      expect(find.text('Lotes'), findsOneWidget);
+    });
+  });
+
+  group('Trabajo terminado', () {
+    Future<void> confirmar(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Se cierra el chat'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('confirmar-terminado')));
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+    }
+
+    testWidgets('lo marca el operador y abre la calificación', (tester) async {
+      await abrir(tester, 10);
+      await confirmar(tester);
+      expect(
+        (await entorno.contratosDemo.trabajoPorSolicitud(10))!.estado,
+        EstadoContrato.finalizado,
+      );
+      expect(find.byType(CalificarClientePantalla), findsOneWidget);
+    });
+
+    testWidgets('«Volver» no termina', (tester) async {
+      await abrir(tester, 10);
+      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Volver'));
+      await tester.pumpAndSettle();
+      expect(
+        (await entorno.contratosDemo.trabajoPorSolicitud(10))!.estado,
+        EstadoContrato.enCurso,
+      );
+    });
+
+    testWidgets('sin conexión avisa y sigue en marcha', (tester) async {
+      await abrir(tester, 10);
+      entorno.contratosDemo.sinRed = true;
+      await confirmar(tester);
+      await irA(tester, find.byKey(const ValueKey('aviso-terminar')));
+      expect(find.byKey(const ValueKey('aviso-terminar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
+    });
+
+    testWidgets('terminado, los mensajes quedan como historial', (
+      tester,
+    ) async {
+      await abrir(tester, 8, sinCalificar: true);
+      expect(find.text('Ver mensajes'), findsOneWidget);
     });
   });
 
@@ -196,7 +256,7 @@ void main() {
     ) async {
       await abrir(tester, 8, sinCalificar: true);
       expect(find.byType(CalificarClientePantalla), findsNothing);
-      expect(find.text('Trabajo finalizado'), findsOneWidget);
+      expect(find.text('Trabajo terminado'), findsOneWidget);
       expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
       expect(find.byKey(const ValueKey('pasar-en-trabajo')), findsNothing);

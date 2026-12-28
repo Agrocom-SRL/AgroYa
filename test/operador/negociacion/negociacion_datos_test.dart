@@ -147,7 +147,6 @@ void main() {
           terreno: {
             'nombre': 'Lote Norte',
             'hectareas': '80.0000',
-            'acceso_dificil': true,
             'referencias_acceso': 'Camino vecinal',
             'geometria': {
               'type': 'Polygon',
@@ -165,8 +164,26 @@ void main() {
       );
       expect(s.terreno!.poligono, hasLength(3));
       expect(s.terreno!.poligono.first, const GeoPunto(-17.5, -63.2));
-      expect(s.accesoDificil, isTrue);
       expect(s.referenciasAcceso, 'Camino vecinal');
+    });
+
+    test('lee los obstáculos y el cultivo de la solicitud manda sobre el del '
+        'terreno', () {
+      final s = MapeoNegociacion.solicitud({
+        ..._abierta(
+          terreno: {
+            'nombre': 'Lote Norte',
+            'hectareas': '80',
+            'cultivo': 'maiz',
+          },
+        ),
+        'cultivo': 'soya',
+        'limpieza': 'algunos_obstaculos',
+        'observaciones': '  ',
+      });
+      expect(s.terreno!.cultivo, 'soya');
+      expect(s.limpieza, 'algunos_obstaculos');
+      expect(s.observaciones, isNull);
     });
 
     test(
