@@ -51,16 +51,6 @@ ResumenInicio _resumenDemo() {
   );
 }
 
-class _CuentaRechazada implements EstadoCuentaRepositorio {
-  const _CuentaRechazada();
-
-  @override
-  Future<EstadoCuenta> cargar() async => const EstadoCuenta(
-    aprobacion: EstadoAprobacion.rechazado,
-    puedePublicar: false,
-  );
-}
-
 Future<void> _abrir(
   WidgetTester tester,
   InicioClienteRepositorio inicio,
@@ -726,7 +716,7 @@ void main() {
                 estadoCuenta: EstadoCuentaCliente.rechazado,
               ),
             ),
-            estadoCuenta: const _CuentaRechazada(),
+            estadoCuenta: const EstadoCuentaDemo(),
           ),
         ),
       );
