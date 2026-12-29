@@ -1,6 +1,8 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
+
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+
 import '../../red/fuente_solicitudes.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/inicio_cliente_repositorio.dart';
@@ -34,7 +36,6 @@ class InicioClienteRed implements InicioClienteRepositorio {
         final (avisos, sinLeer) = await _avisos();
         yield ReglasInicioCliente.resumir(
           nombre: perfil.nombre.trim().split(RegExp(r'\s+')).first,
-          empresa: perfil.empresa.isEmpty ? null : perfil.empresa,
           solicitudes: solicitudes,
           avisos: avisos,
           notificacionesSinLeer: sinLeer,

@@ -138,11 +138,6 @@ class RegistroCubit<S extends SesionDeAcceso> extends Cubit<RegistroEstado<S>> {
     _emitir(state.copiarCon(cedula: valor.trim()));
   }
 
-  /// La empresa o razón social opcional, ya recortada.
-  void empresa(String valor) {
-    _emitir(state.copiarCon(empresa: valor.trim()));
-  }
-
   /// [telefono] llega normalizado. El envío del código lo hace el
   /// `CodigoCelularCubit` de la pantalla.
   void confirmarCelular(String telefono) {
@@ -310,7 +305,6 @@ class RegistroCubit<S extends SesionDeAcceso> extends Cubit<RegistroEstado<S>> {
           telefono: _otroDeTipo(correo: false),
           correo: _otroDeTipo(correo: true),
           cedula: state.cedula.isEmpty ? null : state.cedula,
-          empresa: state.empresa.isEmpty ? null : state.empresa,
         ),
       );
       _token = null;

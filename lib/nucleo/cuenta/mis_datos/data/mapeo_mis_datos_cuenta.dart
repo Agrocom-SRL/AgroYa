@@ -3,8 +3,8 @@ import '../domain/mis_datos.dart';
 /// `datos` de `GET /api/cuenta/mis-datos` a los grupos de «Mis datos». Sirve
 /// a las dos apps: el servidor ya trae el bloque propio (`cliente` o
 /// `proveedor`). Sin sección de cuenta ni rol (ADR 0056): el estado se ve en
-/// el perfil. Empresa y documento fiscal solo para una empresa; la empresa
-/// de referencia opcional va aparte, en [MisDatos.empresa].
+/// el perfil. La cuenta de cliente no tiene datos propios fuera de identidad y
+/// contacto.
 MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
   String? texto(Object? v) {
     final t = v == null ? null : '$v'.trim();
@@ -17,23 +17,8 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
   final apellidos = texto(datos['apellidos']);
   final unido = [nombres, apellidos].nonNulls.join(' ');
   final documento = mapa(datos['documento_identidad']);
-  final cliente = mapa(datos['cliente']);
   final proveedor = mapa(datos['proveedor']);
-  // Solo una empresa con operadores tiene razón social y documento fiscal.
-  final proveedorEmpresa = proveedor?['tipo'] == 'tercero';
-  final edicionEmpresa = mapa(mapa(datos['edicion'])?['empresa']);
-  final empresa = texto((cliente ?? proveedor)?['empresa']);
-
   return MisDatos(
-    // Un servidor anterior no trae `edicion.empresa`: se muestra solo lo
-    // declarado, sin editar.
-    empresa: edicionEmpresa == null && empresa == null
-        ? null
-        : EmpresaMisDatos(
-            valor: empresa,
-            editable: edicionEmpresa?['editable'] == true,
-            motivo: texto(edicionEmpresa?['motivo']),
-          ),
     grupos: [
       GrupoDatosCuenta(
         titulo: TextosMisDatos.grupoIdentidad,
@@ -65,31 +50,6 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
           ),
         ],
       ),
-      if (cliente != null)
-        GrupoDatosCuenta(
-          titulo: TextosMisDatos.grupoCliente,
-          datos: [
-            DatoCuenta(
-              etiqueta: TextosMisDatos.tipo,
-              clase: ClaseDato.tipo,
-              valor: cliente['tipo'] == 'empresa'
-                  ? TextosMisDatos.empresaTipo
-                  : TextosMisDatos.personaTipo,
-            ),
-            if (cliente['tipo'] == 'empresa') ...[
-              DatoCuenta(
-                etiqueta: TextosMisDatos.empresa,
-                clase: ClaseDato.empresa,
-                valor: texto(cliente['razon_social']),
-              ),
-              DatoCuenta(
-                etiqueta: TextosMisDatos.documentoFiscal,
-                clase: ClaseDato.documentoFiscal,
-                valor: texto(cliente['documento_fiscal']),
-              ),
-            ],
-          ],
-        ),
       if (proveedor != null)
         GrupoDatosCuenta(
           titulo: TextosMisDatos.grupoOperador,
@@ -104,18 +64,6 @@ MisDatos mapearMisDatosCuenta(Map<dynamic, dynamic> datos) {
                 _ => null,
               },
             ),
-            if (proveedorEmpresa) ...[
-              DatoCuenta(
-                etiqueta: TextosMisDatos.empresa,
-                clase: ClaseDato.empresa,
-                valor: texto(proveedor['razon_social']),
-              ),
-              DatoCuenta(
-                etiqueta: TextosMisDatos.documentoFiscal,
-                clase: ClaseDato.documentoFiscal,
-                valor: texto(proveedor['documento_fiscal']),
-              ),
-            ],
           ],
         ),
     ],

@@ -7,23 +7,17 @@ import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 /// `/api/cuenta/mis-datos` que daría el servidor. Cada app registra la suya
 /// ([MisDatosDemo.cliente] o [MisDatosDemo.operador]).
 class MisDatosDemo implements MisDatosRepositorio {
-  MisDatosDemo.cliente() : _respuesta = _cliente, _empresa = null;
+  MisDatosDemo.cliente() : _respuesta = _cliente;
 
-  MisDatosDemo.operador()
-    : _respuesta = _operador,
-      _empresa = 'Agroservicios del Sur';
+  MisDatosDemo.operador() : _respuesta = _operador;
 
-  final Map<String, Object?> Function(String? empresa) _respuesta;
-  String? _empresa;
+  final Map<String, Object?> Function() _respuesta;
 
   @override
-  Future<void> guardarEmpresa(String? empresa) async => _empresa = empresa;
-
-  @override
-  Future<MisDatos> cargar() async => mapearMisDatosCuenta(_respuesta(_empresa));
+  Future<MisDatos> cargar() async => mapearMisDatosCuenta(_respuesta());
 }
 
-Map<String, Object?> _cliente(String? empresa) => {
+Map<String, Object?> _cliente() => {
   'tipo_cuenta': 'cliente',
   'username': 'hugo.antelo',
   'nombre_completo': DatosDemo.clienteNombre,
@@ -43,22 +37,14 @@ Map<String, Object?> _cliente(String? empresa) => {
     'documentos_faltantes': <String>[],
     'verificada_por_oficina': false,
   },
-  'cliente': {
-    'tipo': 'empresa',
-    'razon_social': DatosDemo.clienteEmpresa,
-    'documento_fiscal': '1029384027',
-    'empresa': empresa,
-  },
+  'cliente': {'nombre': DatosDemo.clienteNombre},
   'proveedor': null,
-  'edicion': {
-    'empresa': {'editable': true, 'motivo': null},
-  },
 };
 
-Map<String, Object?> _operador(String? empresa) => {
+Map<String, Object?> _operador() => {
   'tipo_cuenta': 'proveedor',
   'username': 'mamani',
-  'nombre_completo': 'Mamani Agroservicios',
+  'nombre_completo': 'Rodrigo Mamani Cruz',
   'nombres': 'Rodrigo',
   'apellidos': 'Mamani Cruz',
   'documento_identidad': {'tipo': 'ci', 'numero': '7894561 SC'},
@@ -79,11 +65,6 @@ Map<String, Object?> _operador(String? empresa) => {
   'proveedor': {
     'rol': 'titular',
     'tipo': 'independiente',
-    'razon_social': 'Mamani Agroservicios',
-    'documento_fiscal': '4587123 SC',
-    'empresa': empresa,
-  },
-  'edicion': {
-    'empresa': {'editable': true, 'motivo': null},
+    'nombre': 'Rodrigo Mamani Cruz',
   },
 };

@@ -12,7 +12,7 @@ class DisponibilidadEstado {
     this.error = false,
     this.sinRed = false,
     this.propia,
-    this.empresa,
+    this.proveedor,
     this.preferencias = const PreferenciasAviso(),
     this.cambiando = false,
     this.aviso,
@@ -22,7 +22,7 @@ class DisponibilidadEstado {
   final bool error;
   final bool sinRed;
   final EstadoDisponibilidad? propia;
-  final EstadoDisponibilidad? empresa;
+  final EstadoDisponibilidad? proveedor;
 
   /// Parámetros de aviso del contrato vigente (solo lectura aquí; se editan
   /// en «Avisos»).
@@ -30,17 +30,17 @@ class DisponibilidadEstado {
   final bool cambiando;
   final String? aviso;
 
-  /// La empresa está ocupada: tampoco recibes avisos aunque tú estés
+  /// El proveedor del que dependes está ocupado: tampoco recibes avisos aunque tú estés
   /// disponible.
-  bool get empresaOcupada =>
-      empresa != null && empresa!.valor != Disponibilidad.disponible;
+  bool get proveedorOcupado =>
+      proveedor != null && proveedor!.valor != Disponibilidad.disponible;
 
   DisponibilidadEstado copiarCon({
     bool? cargando,
     bool? error,
     bool? sinRed,
     EstadoDisponibilidad? propia,
-    EstadoDisponibilidad? empresa,
+    EstadoDisponibilidad? proveedor,
     PreferenciasAviso? preferencias,
     bool? cambiando,
     String? Function()? aviso,
@@ -49,7 +49,7 @@ class DisponibilidadEstado {
     error: error ?? this.error,
     sinRed: sinRed ?? this.sinRed,
     propia: propia ?? this.propia,
-    empresa: empresa ?? this.empresa,
+    proveedor: proveedor ?? this.proveedor,
     preferencias: preferencias ?? this.preferencias,
     cambiando: cambiando ?? this.cambiando,
     aviso: aviso != null ? aviso() : this.aviso,
@@ -83,7 +83,7 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
         state.copiarCon(
           cargando: false,
           propia: cuenta.disponibilidad,
-          empresa: cuenta.disponibilidadEmpresa,
+          proveedor: cuenta.disponibilidadProveedor,
           preferencias: prefs,
         ),
       );

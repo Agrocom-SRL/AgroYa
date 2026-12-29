@@ -59,7 +59,6 @@ class DatosDemo {
 
   /// Id de la cuenta demo del cliente: de él sale su avatar.
   static const clienteId = 'demo-cliente-1';
-  static const clienteEmpresa = 'Agropecuaria Los Tajibos';
   static const operadorNombre = 'Rodrigo Sandoval Justiniano';
 
   /// Proveedor que usa la sesión demo del operador.
@@ -219,7 +218,7 @@ class DatosDemo {
 
     final resenasRodrigo = [
       Resena(
-        autor: 'Agropecuaria Los Tajibos',
+        autor: 'Marta Ribera Suárez',
         puntaje: 5,
         fecha: hace(const Duration(days: 6)),
         comentario:
@@ -238,7 +237,7 @@ class DatosDemo {
         comentario: 'Buen trabajo, se atrasó un día por la lluvia.',
       ),
       Resena(
-        autor: 'Cooperativa Pailón Verde',
+        autor: 'Julián Cuéllar Paz',
         puntaje: 5,
         fecha: hace(const Duration(days: 63)),
       ),
@@ -477,7 +476,7 @@ class DatosDemo {
       ),
       CalificacionRecibida(
         servicioId: 'srv-1031',
-        autor: 'Fumigaciones Pampa Verde',
+        autor: 'Esteban Vaca Justiniano',
         puntaje: 5,
         fecha: hace(const Duration(days: 27)),
       ),

@@ -54,9 +54,7 @@ class TrabajoDemo implements TrabajoRepositorio {
       puntos90dActual: 1,
       puntos90dResultante: firme ? 3 : 1,
       nivelActual: NivelReincidencia.aviso,
-      nivelResultante: firme
-          ? NivelReincidencia.prioridadBaja
-          : NivelReincidencia.aviso,
+      nivelResultante: NivelReincidencia.aviso,
       proponeSuspension: false,
       horasParaEvidencia: firme ? 0 : 72,
       version: versionVigente,

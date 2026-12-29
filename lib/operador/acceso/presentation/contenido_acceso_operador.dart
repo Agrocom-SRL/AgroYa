@@ -40,7 +40,6 @@ final contenidoOnboardingOperador = ContenidoOnboarding(
 final contenidoRegistroOperador = ContenidoRegistro(
   app: AppCuenta.proveedor,
   foto: ImagenesCampo.portadaOperador,
-  etiquetaEmpresa: (l10n) => l10n.registroEmpresaOperador,
   pasosTrasCrearCuenta: (context, alTerminar) =>
       AltaDronPasos(alTerminar: alTerminar),
 );

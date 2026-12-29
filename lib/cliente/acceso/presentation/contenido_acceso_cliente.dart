@@ -39,7 +39,6 @@ final contenidoOnboardingCliente = ContenidoOnboarding(
 final contenidoRegistroCliente = ContenidoRegistro(
   app: AppCuenta.cliente,
   foto: ImagenesCampo.perfilCliente,
-  etiquetaEmpresa: (l10n) => l10n.registroEmpresaCliente,
 );
 
 /// Lo que el cliente aporta a los flujos compartidos (ADR 0060, punto 2).

@@ -24,7 +24,7 @@ import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.d
 /// Perfil del cliente (pestaña Perfil): lo propio de la persona y su cuenta,
 /// cada opción en un solo sitio.
 ///
-/// - Cabecera: foto (un toque la cambia), nombre, rol y empresa, estado de
+/// - Cabecera: foto (un toque la cambia), nombre, rol, estado de
 ///   la cuenta (ícono y texto), estrellas (solo lectura) y el menú ⋮ con la
 ///   configuración de la app ([MenuConfiguracionCampo]).
 /// - Cifras: propiedades, servicios y hectáreas.
@@ -172,9 +172,7 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                     tamano: 88,
                   ),
                   nombre: cuenta.nombre,
-                  detalle: cuenta.empresa.isEmpty
-                      ? t.perfilClienteRol
-                      : '${t.perfilClienteRol} · ${cuenta.empresa}',
+                  detalle: t.perfilClienteRol,
                   // Solo lectura: las calificaciones se abren desde su
                   // fila en «Actividad».
                   extra: EstrellasPerfilCampo(

@@ -51,7 +51,7 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
       siguientePaso: SiguientePasoProveedor.deCodigo(mi['siguiente_paso']),
       aptoParaOfertas: mi['apto_para_ofertas'] == true,
       disponibilidad: disponibilidad(mi['disponibilidad']),
-      disponibilidadEmpresa: disponibilidad(mi['disponibilidad_empresa']),
+      disponibilidadProveedor: disponibilidad(mi['disponibilidad_proveedor']),
     );
   }
 

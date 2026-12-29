@@ -35,9 +35,6 @@ class AccesoRedCliente
     return SesionCliente(
       nombre: '${usuario['name'] ?? ''}',
       usuario: (usuario['username'] as String?) ?? '',
-      empresa: cliente['tipo'] == 'empresa'
-          ? '${cliente['razon_social']}'
-          : null,
       telefono: cliente['telefono'] as String?,
     );
   }

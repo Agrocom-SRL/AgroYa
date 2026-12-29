@@ -463,7 +463,7 @@ class DependenciasCliente {
   /// (demo y pruebas) el tema queda solo en el teléfono.
   final PreferenciasDeAppRepositorio? preferenciasApp;
 
-  /// Contactos de referencia del cliente empresa; sin él, el cliente no los
+  /// Contactos de referencia del cliente; sin él, no los
   /// gestiona (las pruebas que no los necesitan lo omiten).
   final ContactosRepositorio? contactos;
 

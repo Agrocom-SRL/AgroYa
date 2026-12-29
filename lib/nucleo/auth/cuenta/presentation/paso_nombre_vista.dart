@@ -15,10 +15,6 @@ import 'paso_celular_vista.dart' show DestinoAcceso, celularParaCampo;
 /// Máximo de caracteres de nombre y de apellido en el registro.
 const int largoMaximoNombreRegistro = 80;
 
-/// Máximo de caracteres de la empresa opcional del registro (contrato de
-/// `agroya-web`).
-const int largoMaximoEmpresaRegistro = 150;
-
 /// Cuerpo del paso «¿Cómo te llamas?» del registro por celular (ADR 0045).
 /// Compartido por las dos apps; las pantallas de registro ponen la marca
 /// alrededor. No guarda nada: entrega el nombre y el apellido ya recortados
@@ -33,9 +29,6 @@ class PasoNombreVista extends StatefulWidget {
     this.otroContactoInicial = '',
     this.alCedula,
     this.cedulaInicial = '',
-    this.etiquetaEmpresa,
-    this.alEmpresa,
-    this.empresaInicial = '',
     this.antesDelBoton,
     super.key,
   });
@@ -58,12 +51,6 @@ class PasoNombreVista extends StatefulWidget {
   final ValueChanged<String>? alCedula;
   final String cedulaInicial;
 
-  /// Con [etiquetaEmpresa] y [alEmpresa] se ofrece el campo opcional de la
-  /// empresa o razón social, que se entrega recortado antes de continuar.
-  final String? etiquetaEmpresa;
-  final ValueChanged<String>? alEmpresa;
-  final String empresaInicial;
-
   /// Contenido justo sobre «Continuar» (las casillas legales del registro:
   /// la aceptación va en el primer paso, ADR 0060).
   final Widget? antesDelBoton;
@@ -76,7 +63,6 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
   late final _nombre = TextEditingController(text: widget.nombreInicial);
   late final _apellido = TextEditingController(text: widget.apellidoInicial);
   late final _cedula = TextEditingController(text: widget.cedulaInicial);
-  late final _empresa = TextEditingController(text: widget.empresaInicial);
   late final _otro = TextEditingController(
     text:
         widget.otroContacto == DestinoAcceso.celular &&
@@ -107,7 +93,6 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
     _apellido.dispose();
     _otro.dispose();
     _cedula.dispose();
-    _empresa.dispose();
     super.dispose();
   }
 
@@ -140,14 +125,6 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
   String? _errorCedula(AppLocalizations l10n) =>
       _conCedula ? errorCedulaRegistro(l10n, _cedula.text) : null;
 
-  bool get _conEmpresa =>
-      widget.etiquetaEmpresa != null && widget.alEmpresa != null;
-
-  String? _errorEmpresa(AppLocalizations l10n) =>
-      _conEmpresa && _empresa.text.trim().length > largoMaximoEmpresaRegistro
-      ? l10n.registroCelularDemasiadoLargo(largoMaximoEmpresaRegistro)
-      : null;
-
   void _continuar() {
     final l10n = AppLocalizations.of(context);
     setState(() => _intentado = true);
@@ -155,8 +132,7 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
         _error(_apellido.text, l10n.registroCelularApellidoVacio, l10n) !=
             null ||
         _errorOtro(l10n) != null ||
-        _errorCedula(l10n) != null ||
-        _errorEmpresa(l10n) != null) {
+        _errorCedula(l10n) != null) {
       return;
     }
     final tipo = widget.otroContacto;
@@ -165,7 +141,6 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
       alOtro(normalizarOtroContacto(tipo, _otro.text));
     }
     if (_conCedula) widget.alCedula!(_cedula.text.trim());
-    if (_conEmpresa) widget.alEmpresa!(_empresa.text.trim());
     widget.alContinuar(_nombre.text.trim(), _apellido.text.trim());
   }
 
@@ -182,7 +157,6 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
               _errorApellido(l10n),
               _errorOtro(l10n),
               _errorCedula(l10n),
-              _errorEmpresa(l10n),
             ].nonNulls.join(' ')
           : null,
     );
@@ -261,20 +235,6 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
               error: _intentado ? _errorCedula(l10n) : null,
               onChanged: (_) => setState(() {}),
               onFieldSubmitted: (_) => _continuar(),
-            ),
-          ],
-          if (_conEmpresa) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            CampoFormularioMarketplace(
-              key: const Key('paso-nombre-empresa'),
-              etiqueta: widget.etiquetaEmpresa!,
-              icono: Icons.storefront_outlined,
-              controller: _empresa,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.organizationName],
-              onChanged: (_) => setState(() {}),
-              errorServidor: _intentado ? _errorEmpresa(l10n) : null,
             ),
           ],
           if (widget.antesDelBoton case final antes?) ...[
