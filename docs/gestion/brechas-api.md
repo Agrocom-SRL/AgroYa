@@ -35,7 +35,7 @@ La capa de datos ya cubre estas rutas (ADR 0020); falta la pantalla que las use.
 |---|---|
 | `PUT` y `DELETE /api/perfil/foto` | Elegir, cambiar y quitar la foto de perfil en la cuenta (cliente) y en el perfil (operador); mostrarla en la tarjeta del proveedor de la oferta. |
 | `POST` y `DELETE /api/terrenos/{id}/fotos` | Galería de fotos del terreno al crearlo o editarlo (cliente); verlas en el detalle de la solicitud abierta (operador). |
-| `GET` y `POST /api/solicitudes/{id}/pago-confirmado` | «Ya recibí el pago» del proveedor titular en el servicio finalizado; el cliente ve el pago confirmado en el contrato. |
+| `GET` y `POST /api/solicitudes/{id}/pago-confirmado` | «Ya recibí el pago» del operador en el servicio finalizado; el cliente ve el pago confirmado en el contrato. |
 | `POST /api/dispositivos` y `DELETE /api/dispositivos/{token}` | Sin pantalla: se llaman al iniciar y cerrar sesión cuando exista un proveedor de push que entregue el token. |
 | `/api/soporte/tickets` y sus rutas (ADR 0057) | Hecho en `nucleo/soporte`: «Ayuda y soporte» con `contacto` de `GET /api/legal/vigentes` y los tickets. La entrada del Perfil del operador y el registro de `SoporteRepositorio` en su raíz de composición quedan por cablear tras la mudanza de `lib/operador/`. |
 
