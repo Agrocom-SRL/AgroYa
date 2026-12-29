@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
@@ -22,11 +23,15 @@ enum FalloEdicion {
   /// trae lo que dijo el servidor.
   regla,
   rechazada,
+
+  /// `403 cuenta_restringida`: con lo que dijo el servidor y salida.
+  bloqueada,
 }
 
 FalloEdicion falloDeEditar(Object error) {
   if (error is SinConexion) return FalloEdicion.sinConexion;
   if (error is! OperacionRechazada) return FalloEdicion.rechazada;
+  if (esBloqueoDeCuenta(error.motivo)) return FalloEdicion.bloqueada;
   return switch (error.codigo) {
     409 => FalloEdicion.noPermitida,
     404 => FalloEdicion.noEncontrada,

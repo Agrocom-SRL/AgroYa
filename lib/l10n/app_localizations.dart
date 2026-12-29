@@ -1168,6 +1168,12 @@ abstract class AppLocalizations {
   /// **'Otros números para ubicarte'**
   String get contactosPerfilDetalle;
 
+  /// No description provided for @tratoNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Este trato no está disponible por ahora. Elige otra opción.'**
+  String get tratoNoDisponible;
+
   /// No description provided for @trabajoOtrosNumeros.
   ///
   /// In es, this message translates to:

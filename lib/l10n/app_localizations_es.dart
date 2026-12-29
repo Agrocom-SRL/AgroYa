@@ -641,6 +641,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contactosPerfilDetalle => 'Otros números para ubicarte';
 
   @override
+  String get tratoNoDisponible =>
+      'Este trato no está disponible por ahora. Elige otra opción.';
+
+  @override
   String get trabajoOtrosNumeros => 'Otros números';
 
   @override

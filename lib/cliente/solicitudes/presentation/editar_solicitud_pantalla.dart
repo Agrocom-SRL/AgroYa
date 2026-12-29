@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:agroya/cliente/solicitar/presentation/campo_detalle_hectareas.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart' show DiaBolivia, Lote;
@@ -33,7 +36,7 @@ String textoDeFalloEdicion(
     mensajeServidor == null || mensajeServidor.isEmpty
         ? l10n.solicitudesPudimosCompletarOperacion
         : l10n.editarErrorRegla(mensajeServidor),
-  FalloEdicion.rechazada =>
+  FalloEdicion.bloqueada || FalloEdicion.rechazada =>
     mensajeServidor ?? l10n.solicitudesPudimosCompletarOperacion,
 };
 
@@ -440,8 +443,13 @@ class _FormularioState extends State<_Formulario> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocConsumer<EditarSolicitudCubit, EditarSolicitudEstado>(
-      listenWhen: (a, b) => b.editada != null,
+      listenWhen: (a, b) =>
+          b.editada != null || b.fallo == FalloEdicion.bloqueada,
       listener: (context, estado) {
+        if (estado.fallo == FalloEdicion.bloqueada) {
+          unawaited(mostrarCuentaBloqueada(context, estado.mensaje!));
+          return;
+        }
         if (estado.ofertasAnuladas) {
           ScaffoldMessenger.of(
             context,

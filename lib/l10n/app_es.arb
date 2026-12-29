@@ -230,6 +230,7 @@
   "@contactosFilaSemantica": {"placeholders": {"nombre": {"type": "String"}, "celular": {"type": "String"}}},
   "contactosPerfilFila": "Contactos de referencia",
   "contactosPerfilDetalle": "Otros números para ubicarte",
+  "tratoNoDisponible": "Este trato no está disponible por ahora. Elige otra opción.",
   "trabajoOtrosNumeros": "Otros números",
   "numeroCopiar": "Copiar número",
   "numeroCopiado": "Número copiado",

@@ -15,12 +15,16 @@ class OfertarEstado {
     this.oferta,
     this.mensaje,
     this.sinRed = false,
+    this.motivo,
   });
 
   final FaseOferta estado;
   final OfertaNegociada? oferta;
   final String? mensaje;
   final bool sinRed;
+
+  /// El `codigo` del rechazo, si vino.
+  final String? motivo;
 
   bool get enviando => estado == FaseOferta.enviando;
 }
@@ -72,7 +76,13 @@ class OfertarCubit extends Cubit<OfertarEstado> {
     } on OperacionRechazada catch (e) {
       // Una respuesta del servidor cierra el intento: el próximo es nuevo.
       _clave = null;
-      emit(OfertarEstado(estado: FaseOferta.fallo, mensaje: _mensajeDe(e)));
+      emit(
+        OfertarEstado(
+          estado: FaseOferta.fallo,
+          mensaje: _mensajeDe(e),
+          motivo: e.motivo,
+        ),
+      );
     }
   }
 
@@ -83,6 +93,7 @@ class OfertarCubit extends Cubit<OfertarEstado> {
     if (e.motivo == 'cuenta_no_aprobada') {
       return '${_l10n.cuentaEnRevisionTitulo}. ${_l10n.cuentaEnRevisionOfertar}';
     }
+    if (e.motivo == 'otra_parte_no_disponible') return _l10n.tratoNoDisponible;
     if (e.motivo != 'cuenta_en_espera') return e.mensaje;
     final motivo = e.detalle?['motivo'];
     final texto = motivo is String ? motivo.trim() : '';
