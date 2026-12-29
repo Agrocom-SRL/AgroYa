@@ -58,6 +58,14 @@ void main() {
           await t.pumpAndSettle();
           expect(t.takeException(), isNull);
           Rect? anterior;
+          final tamanos = {
+            for (final e in barra.value)
+              t
+                  .renderObject<RenderParagraph>(find.text(e))
+                  .textScaler
+                  .scale(12),
+          };
+          expect(tamanos, hasLength(1), reason: 'mismo tamaño: $tamanos');
           for (final e in barra.value) {
             final texto = t.renderObject<RenderParagraph>(find.text(e));
             expect(texto.didExceedMaxLines, isFalse, reason: e);

@@ -18,7 +18,7 @@ import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_cubit.dart';
 
-/// La pestaña «Servicio»: los contratos adjudicados del equipo, con lo
+/// La pestaña «Servicios»: los contratos adjudicados del equipo, con lo
 /// acordado y el contacto del cliente. Se leen en línea; sin red muestra el
 /// error con «Reintentar» y el pull-to-refresh vuelve a pedirlos.
 class ContratosPantalla extends StatelessWidget {
@@ -101,7 +101,7 @@ class _ContratosVistaState extends State<ContratosVista> {
             // ejecución en una pastilla blanca (no es una alerta: va sin
             // ámbar).
             CabeceraVerdeCampo(
-              titulo: l10n.proveedorEjecucionServicio,
+              titulo: l10n.navServicios,
               conPasto: true,
               pie: enCurso == 0
                   ? null
