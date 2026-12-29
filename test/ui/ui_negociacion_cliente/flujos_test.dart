@@ -4,6 +4,7 @@
 
 import 'package:agroya/cliente/solicitudes/presentation/republicar_solicitud.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
+
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
@@ -84,7 +85,6 @@ class _CuentaPendiente implements CuentaRepositorio {
   @override
   Future<CuentaCliente> cuenta() async => CuentaCliente(
     nombre: 'Cliente de prueba',
-    empresa: '',
     telefono: '',
     usuario: 'cliente',
     serviciosTotales: _almacen.solicitudes.length,

@@ -568,7 +568,6 @@ void main() {
         tester,
       ) async {
         await abrirRegistro(tester, tamano: tamano, escala: escala);
-        expect(find.text('Empresa (opcional)'), findsOneWidget);
         expect(find.byKey(const Key('registro-acepta-legal')), findsOneWidget);
         expect(tester.takeException(), isNull);
         await golden(tester, 'registro_paso1_${sufijo(tamano, escala)}');

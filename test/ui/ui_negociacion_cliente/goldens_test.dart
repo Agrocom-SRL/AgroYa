@@ -85,7 +85,6 @@ class _CuentaPendiente implements CuentaRepositorio {
   @override
   Future<CuentaCliente> cuenta() async => CuentaCliente(
     nombre: 'Cliente de prueba',
-    empresa: '',
     telefono: '',
     usuario: 'cliente',
     serviciosTotales: _almacen.solicitudes.length,

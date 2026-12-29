@@ -121,7 +121,6 @@ void main() {
       expect(cubit.state.paso, PasoRegistro.listo);
       expect(cubit.state.sesion?.nombre, 'Ana Pérez');
       expect(cubit.state.cuentaCreada, isTrue);
-      expect(acceso.ultimo?.empresa, isNull);
       expect(store.valor, isNull);
       expect(acceso.ultimo?.nombre, 'Ana');
       expect(acceso.ultimo?.aceptacion.terminosVersion, '2026-3');
@@ -129,15 +128,6 @@ void main() {
     },
   );
 
-  test('la empresa opcional viaja recortada y sin ella no se envía', () async {
-    await cubit.cargar();
-    cubit.empresa('  Agroservicios del Sur ');
-    await cubit.confirmarNombre('Ana', 'Pérez');
-    cubit.confirmarCelular('+59171234567');
-    cubit.aceptar(mayorDeEdad: true, terminos: true, privacidad: true);
-    await cubit.codigoVerificado(_token);
-    expect(acceso.ultimo?.empresa, 'Agroservicios del Sur');
-  });
   test('envía el otro contacto opcional según el tipo (ADR 0087)', () async {
     await hastaCodigo();
     cubit.otroContacto('ana@example.com');

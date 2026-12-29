@@ -20,6 +20,7 @@ const List<String> pruebasHumo = [
   'test/arquitectura/importaciones_test.dart',
   'test/arquitectura/nucleo_compartido_test.dart',
   'test/arquitectura/reglas_flavors_test.dart',
+  'test/arquitectura/solo_personas_test.dart',
   'test/tool/selector_test.dart',
   'test/nucleo/l10n/redaccion_neutra_test.dart',
   // También recorre lib/ en disco: los colores y radios sueltos (ADR 0060).

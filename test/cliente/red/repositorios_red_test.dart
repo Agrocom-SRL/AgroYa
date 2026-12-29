@@ -20,8 +20,7 @@ import 'dobles_red.dart';
 const _ficha = {
   'cliente': {
     'id': 1,
-    'tipo': 'empresa',
-    'razon_social': 'Agropecuaria San Rafael SRL',
+    'nombre': 'Rosario Antelo Vaca',
     'telefono': '+591 76543210',
     'estado': 'activo',
     'calificacion_promedio': '4.00',
@@ -399,7 +398,6 @@ void main() {
       final repo = InicioClienteRed(red.fuente, red.http, CuentaRed(red.http));
       final resumen = await repo.observar().first;
       expect(resumen.nombre, 'Rosario');
-      expect(resumen.empresa, 'Agropecuaria San Rafael SRL');
       expect(resumen.solicitudActiva?.id, '5');
       expect(resumen.recientes.map((s) => s.id), ['8']);
       expect(resumen.avisos, hasLength(1));
@@ -491,23 +489,8 @@ void main() {
       final cuenta = await CuentaRed(red.http).cuenta();
       expect(cuenta.nombre, 'Rosario Antelo Vaca');
       expect(cuenta.usuario, 'agro.sanrafael');
-      expect(cuenta.empresa, 'Agropecuaria San Rafael SRL');
       expect(cuenta.telefono, '+591 76543210');
       expect(cuenta.serviciosTotales, 3);
-    });
-
-    test('una persona no tiene empresa', () async {
-      final red = _entornoConServicios();
-      red.servidor
-        ..responder('GET', '/api/auth/sesion', cuerpo: _sesion)
-        ..responder(
-          'GET',
-          '/api/clientes/mi',
-          cuerpo: {
-            'cliente': {..._ficha['cliente']!, 'tipo': 'persona'},
-          },
-        );
-      expect((await CuentaRed(red.http).cuenta()).empresa, isEmpty);
     });
   });
 

@@ -8,6 +8,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'dobles_red.dart';
+
 import 'package:agroya/nucleo/auth/acceso/data/onboarding_store.dart';
 
 class _OnboardingEnMemoria implements OnboardingStore {
@@ -487,8 +488,7 @@ void main() {
           cuerpo: {
             'cliente': {
               'id': 1,
-              'tipo': 'empresa',
-              'razon_social': 'Agropecuaria San Rafael SRL',
+              'nombre': 'Rosario Antelo Vaca',
               'telefono': '+591 76543210',
             },
           },

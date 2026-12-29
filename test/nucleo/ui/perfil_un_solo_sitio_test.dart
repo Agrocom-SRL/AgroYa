@@ -114,7 +114,7 @@ void main() {
       ),
     );
     _verificar(r);
-    // La empresa demo tiene contactos de referencia.
+    // El cliente demo tiene contactos de referencia.
     expect(r.perfil, contains('Contactos de referencia'));
   });
 

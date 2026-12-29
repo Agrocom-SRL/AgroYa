@@ -6,7 +6,6 @@
         "ruta": "/api/clientes/registro",
         "autenticada": false,
         "cuerpo": {
-            "tipo": "persona",
             "nombre": "Juana Rojas Paz",
             "username": "juana.rojas",
             "email": "juana.rojas@correo.bo",
@@ -27,9 +26,7 @@
         "cuerpo": {
             "cliente": {
                 "id": 4,
-                "tipo": "persona",
-                "razon_social": "Juana Rojas Paz",
-                "documento_fiscal": null,
+                "nombre": "Juana Rojas Paz",
                 "telefono": "+59169912345",
                 "estado": "pendiente",
                 "calificacion_promedio": "0.00",
