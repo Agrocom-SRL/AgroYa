@@ -163,6 +163,11 @@ class EstadoCuentaProveedor {
 abstract interface class CuentaProveedorRepositorio {
   Future<EstadoCuentaProveedor> estado();
 
+  /// La cuenta es de un operador vinculado a un proveedor (`proveedor.rol`
+  /// de `GET /api/cuenta/mis-datos`): solo ella tiene encargado. El titular,
+  /// incluido el independiente, no.
+  Future<bool> tieneEncargado();
+
   /// Tras un rechazo, vuelve a la cola de revisión.
   Future<void> reenviarARevision();
 

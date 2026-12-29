@@ -226,6 +226,10 @@ class DependenciasCliente {
       solicitudes: solicitudesDemo,
       solicitud: solicitud,
       propiedades: propiedadesDemo,
+      // La cuenta demo está aprobada; en el primer uso todavía no.
+      verificacion: primerUso
+          ? null
+          : VerificacionDemo(inicial: VerificacionDemo.aprobada),
       ofertas: latencia == null
           ? OfertasDemo(almacen)
           : OfertasDemo(almacen, latencia: latencia),

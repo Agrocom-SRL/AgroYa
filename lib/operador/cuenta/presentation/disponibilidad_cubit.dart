@@ -13,6 +13,7 @@ class DisponibilidadEstado {
     this.sinRed = false,
     this.propia,
     this.proveedor,
+    this.conEncargado = false,
     this.preferencias = const PreferenciasAviso(),
     this.cambiando = false,
     this.aviso,
@@ -24,6 +25,9 @@ class DisponibilidadEstado {
   final EstadoDisponibilidad? propia;
   final EstadoDisponibilidad? proveedor;
 
+  /// Operador vinculado: solo él tiene un encargado que avisar.
+  final bool conEncargado;
+
   /// Parámetros de aviso del contrato vigente (solo lectura aquí; se editan
   /// en «Avisos»).
   final PreferenciasAviso preferencias;
@@ -33,7 +37,9 @@ class DisponibilidadEstado {
   /// El proveedor del que dependes está ocupado: tampoco recibes avisos aunque tú estés
   /// disponible.
   bool get proveedorOcupado =>
-      proveedor != null && proveedor!.valor != Disponibilidad.disponible;
+      conEncargado &&
+      proveedor != null &&
+      proveedor!.valor != Disponibilidad.disponible;
 
   DisponibilidadEstado copiarCon({
     bool? cargando,
@@ -41,6 +47,7 @@ class DisponibilidadEstado {
     bool? sinRed,
     EstadoDisponibilidad? propia,
     EstadoDisponibilidad? proveedor,
+    bool? conEncargado,
     PreferenciasAviso? preferencias,
     bool? cambiando,
     String? Function()? aviso,
@@ -50,6 +57,7 @@ class DisponibilidadEstado {
     sinRed: sinRed ?? this.sinRed,
     propia: propia ?? this.propia,
     proveedor: proveedor ?? this.proveedor,
+    conEncargado: conEncargado ?? this.conEncargado,
     preferencias: preferencias ?? this.preferencias,
     cambiando: cambiando ?? this.cambiando,
     aviso: aviso != null ? aviso() : this.aviso,
@@ -78,9 +86,16 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
       } on FallaMarketplace {
         // Los parámetros son un resumen: sin ellos la pantalla sigue útil.
       }
+      var conEncargado = false;
+      try {
+        conEncargado = await _repositorio.tieneEncargado();
+      } on FallaMarketplace {
+        // Sin saberlo no se habla de un encargado.
+      }
       if (isClosed) return;
       emit(
         state.copiarCon(
+          conEncargado: conEncargado,
           cargando: false,
           propia: cuenta.disponibilidad,
           proveedor: cuenta.disponibilidadProveedor,
@@ -102,7 +117,24 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
     emit(state.copiarCon(cambiando: true, aviso: () => null));
     try {
       final nueva = await _repositorio.cambiarDisponibilidad(valor);
-      if (!isClosed) emit(state.copiarCon(cambiando: false, propia: nueva));
+      // El estado del encargado se relee: el aviso no puede quedar viejo.
+      EstadoDisponibilidad? delProveedor;
+      if (state.conEncargado) {
+        try {
+          delProveedor = (await _repositorio.estado()).disponibilidadProveedor;
+        } on FallaMarketplace {
+          // El cambio propio ya quedó; se relee al volver a abrir.
+        }
+      }
+      if (!isClosed) {
+        emit(
+          state.copiarCon(
+            cambiando: false,
+            propia: nueva,
+            proveedor: delProveedor,
+          ),
+        );
+      }
     } on SinConexion {
       if (!isClosed) {
         emit(

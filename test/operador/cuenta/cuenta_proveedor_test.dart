@@ -130,6 +130,7 @@ void main() {
       'carga la propia, la del proveedor y los parámetros de aviso',
       () async {
         final repo = CuentaProveedorDemo(
+          conEncargado: true,
           estado: const EstadoCuentaProveedor(
             proveedorId: 1,
             aprobacion: EstadoAprobacion.aprobado,
@@ -155,6 +156,22 @@ void main() {
         expect(c.state.preferencias.tiposAplicacionExcluidos, hasLength(2));
       },
     );
+
+    test('el independiente ocupado no tiene encargado que avisar', () async {
+      final c = DisponibilidadCubit(
+        CuentaProveedorDemo(),
+        null,
+        AppLocalizationsEs(),
+      );
+      await c.cargar();
+      await c.cambiar(Disponibilidad.ocupado);
+      expect(c.state.propia!.valor, Disponibilidad.ocupado);
+      expect(c.state.proveedorOcupado, isFalse);
+      await c.cargar();
+      expect(c.state.proveedorOcupado, isFalse);
+      await c.cambiar(Disponibilidad.disponible);
+      expect(c.state.proveedorOcupado, isFalse);
+    });
 
     test('cambiar actualiza; sin red avisa y no cambia', () async {
       final repo = CuentaProveedorDemo();
@@ -202,6 +219,9 @@ class _CuentaSinRed implements CuentaProveedorRepositorio {
   _CuentaSinRed(this._base);
 
   final CuentaProveedorRepositorio _base;
+
+  @override
+  Future<bool> tieneEncargado() async => false;
 
   @override
   Future<EstadoCuentaProveedor> estado() => _base.estado();

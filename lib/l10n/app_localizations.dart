@@ -475,7 +475,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilClienteEstadLotes.
   ///
   /// In es, this message translates to:
-  /// **'lotes'**
+  /// **'propiedades'**
   String get perfilClienteEstadLotes;
 
   /// No description provided for @perfilClienteEstadServicios.

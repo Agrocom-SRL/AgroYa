@@ -30,7 +30,8 @@ import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.d
 /// - Cifras: propiedades, servicios y hectáreas.
 /// - «Mi cuenta»: datos personales, teléfono y contactos de referencia.
 /// - «Actividad»: calificaciones.
-/// - «Privacidad y datos»: eliminar la cuenta.
+/// - «Privacidad y datos»: usuarios bloqueados (la cuenta se elimina desde
+///   «Mis datos»).
 /// - «Cerrar sesión», con confirmación.
 ///
 /// La bandeja de notificaciones vive en la campana del inicio y no se repite

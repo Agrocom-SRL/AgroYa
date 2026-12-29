@@ -56,6 +56,14 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
   }
 
   @override
+  Future<bool> tieneEncargado() async {
+    final r = await _http.obtener('/api/cuenta/mis-datos');
+    final datos = r['datos'];
+    final proveedor = datos is Map ? datos['proveedor'] : null;
+    return proveedor is Map && proveedor['rol'] == 'operador';
+  }
+
+  @override
   Future<void> reenviarARevision() async {
     await _http.enviar('/api/proveedores/mi/reenviar');
   }

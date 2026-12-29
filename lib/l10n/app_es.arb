@@ -92,7 +92,7 @@
   "publicarLoteCerrar": "Cerrar",
 
   "perfilClienteRol": "Cliente",
-  "perfilClienteEstadLotes": "lotes",
+  "perfilClienteEstadLotes": "propiedades",
   "perfilClienteEstadServicios": "servicios",
   "perfilClienteEstadCalificacion": "como cliente",
   "perfilMisCampos": "Mis lotes",

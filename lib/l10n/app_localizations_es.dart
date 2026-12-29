@@ -222,7 +222,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilClienteRol => 'Cliente';
 
   @override
-  String get perfilClienteEstadLotes => 'lotes';
+  String get perfilClienteEstadLotes => 'propiedades';
 
   @override
   String get perfilClienteEstadServicios => 'servicios';
