@@ -6,14 +6,29 @@ import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantal
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_abierta_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
+import 'package:agroya/nucleo/ui/componentes/insignia_camara_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 
 import 'ayudas.dart';
+
+/// La cuenta sin foto de perfil, confirmado por el servidor.
+class _SinFoto implements FotoPerfilRepositorio {
+  @override
+  Future<String?> actual() async => null;
+
+  @override
+  Future<void> quitar() async {}
+
+  @override
+  Future<String> subir(List<int> bytes) async => '';
+}
 
 void main() {
   setUpAll(cargarFuentes);
@@ -58,6 +73,34 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
   }
+
+  group('mapa: insignia de cámara', () {
+    for (final (modo, tamano, escala) in [
+      (ModoVisualCampo.claro, telefonoChico, 1.0),
+      (ModoVisualCampo.oscuro, telefonoGrande, 2.0),
+    ]) {
+      final nombre =
+          'insignia_camara_${modo.name}_${tamano.width.toInt()}'
+          '_x${escala.toInt()}';
+      testWidgets(nombre, (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await montarEn(
+          tester,
+          RepositoryProvider<FotoPerfilRepositorio>.value(
+            value: _SinFoto(),
+            child: MapaSolicitudesPantalla(reloj: relojFijo),
+          ),
+          modo,
+          tamano,
+          aSangre: true,
+        );
+        expect(find.byType(InsigniaCamaraCampo), findsOneWidget);
+        await decodificarImagenes(tester);
+        await golden(tester, nombre);
+      });
+    }
+  });
 
   final pantallas = <String, Widget Function()>{
     'mapa': () => MapaSolicitudesPantalla(reloj: relojFijo),
