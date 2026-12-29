@@ -677,7 +677,11 @@ class _Contenido extends StatelessWidget {
             FilaDato(l10n.detalleSolicitudObstaculos, obstaculos),
           if (s.accesos != null) FilaDato(l10n.solicitudesAccesos, s.accesos!),
           if (s.detalleHectareas != null)
-            FilaDato(l10n.detalleHectareasRotulo, s.detalleHectareas!),
+            FilaDato(
+              l10n.detalleHectareasRotulo,
+              s.detalleHectareas!,
+              apilado: true,
+            ),
           if (s.observaciones != null)
             FilaDato(l10n.solicitudesObservaciones, s.observaciones!),
         ]),

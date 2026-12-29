@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -1704,4 +1705,41 @@ void main() {
       expect(posicion(), antes, reason: 'al irse');
     });
   }
+
+  testWidgets('el detalle de 500 caracteres se lee entero y a todo el ancho', (
+    tester,
+  ) async {
+    final detalle = ('Lote cruzando el camino. ' * 20).substring(0, 493);
+    final completo = '$detalle FINAL.';
+    expect(completo.length, 500);
+    final almacen = almacenDePrueba();
+    almacen.reemplazar(
+      almacen.porId('4101')!.copiarCon(detalleHectareas: completo),
+    );
+    await montar(
+      tester,
+      pantalla: const SolicitudDetallePantalla(solicitudId: '4101'),
+      dependencias: dependenciasDePrueba(almacen),
+      variante: const Variante(ModoVisualCampo.claro, Variante.compacto, 1),
+      flavor: Flavor.cliente,
+    );
+    await asentar(tester);
+    final valor = find.text(completo);
+    await tester.scrollUntilVisible(
+      valor,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final parrafo = tester.renderObject<RenderParagraph>(
+      find.descendant(of: valor, matching: find.byType(RichText)),
+    );
+    expect(parrafo.didExceedMaxLines, isFalse);
+    final rotulo = find.text('Detalle de las hectáreas');
+    expect(tester.getTopLeft(valor).dx, tester.getTopLeft(rotulo).dx);
+    expect(
+      tester.getTopLeft(valor).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(rotulo).dy),
+    );
+    expect(tester.getSize(valor).width, greaterThan(250));
+  });
 }

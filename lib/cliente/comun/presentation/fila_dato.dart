@@ -3,19 +3,20 @@ import 'package:flutter/material.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 
-/// «Etiqueta … valor». Con el texto ampliado pasa a dos renglones para que
-/// ninguno de los dos se corte.
+/// «Etiqueta … valor». Con el texto ampliado, o si [apilado] (un valor largo,
+/// escrito por la persona), el valor va debajo, a todo el ancho.
 class FilaDato extends StatelessWidget {
-  const FilaDato(this.etiqueta, this.valor, {super.key});
+  const FilaDato(this.etiqueta, this.valor, {this.apilado = false, super.key});
 
   final String etiqueta;
   final String valor;
+  final bool apilado;
 
   @override
   Widget build(BuildContext context) {
     final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
-    final ampliado = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final ampliado = apilado || MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final nombre = Text(
       etiqueta,
       style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
