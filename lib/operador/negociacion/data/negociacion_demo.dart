@@ -174,6 +174,7 @@ class AlmacenNegociacionDemo {
     int ofertas = 0,
     MiNegociacion mia = MiNegociacion.ninguna,
     String? observaciones,
+    String? detalleHectareas,
     String? limpieza,
     String? disposicionLotes,
     Duration vence = const Duration(days: 6),
@@ -197,6 +198,7 @@ class AlmacenNegociacionDemo {
     productoIndicado: 'Glifosato 480 SL, 2 L/ha',
     aportaProducto: 'cliente',
     observaciones: observaciones,
+    detalleHectareas: detalleHectareas,
     terreno: _lote(id, ubicacion, cultivo, ha, centro),
     fotoPortadaUrl: id.isOdd ? fotosDemoDeTerreno.first.url : null,
     limpieza: limpieza,
@@ -221,6 +223,9 @@ class AlmacenNegociacionDemo {
       // Vence hoy: el lote sale en ámbar en el mapa.
       vence: const Duration(hours: 6),
       observaciones: 'Hay una línea de alta tensión en el borde sur.',
+      detalleHectareas:
+          'Son 3 lotes: dos juntos de 20 ha y uno aparte de 10 ha cruzando '
+          'el camino.',
       limpieza: 'limpio',
       disposicionLotes: 'continuos',
     ),

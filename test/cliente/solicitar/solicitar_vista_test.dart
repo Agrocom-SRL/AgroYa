@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'dart:async';
 
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
@@ -59,6 +60,17 @@ Future<void> elegirDia(
   await tester.pumpAndSettle();
   await tester.tap(dia);
   await tester.pumpAndSettle();
+}
+
+const _rechazo = OperacionRechazada(
+  'Tu cuenta está suspendida.',
+  codigo: 403,
+  motivo: 'cuenta_restringida',
+);
+
+class _NoPublica extends RepositorioEspia {
+  @override
+  Future<Solicitud> publicar(NuevaSolicitud solicitud) async => throw _rechazo;
 }
 
 void main() {
@@ -979,5 +991,33 @@ void main() {
     await elegirDia(tester, 'fecha-limite-4', prefijo: 'publicar-limite');
     expect(cubit.state.fechaLimite, DateTime(2026, 11, 27));
     semantica.dispose();
+  });
+
+  testWidgets('publicar: abre la salida, sin reintento y con el borrador', (
+    tester,
+  ) async {
+    prepararPantalla(tester, _telefono);
+    final repo = _NoPublica();
+    final cubit = crearCubit(repo);
+    addTearDown(cubit.close);
+    await completarHastaPrecio(cubit);
+    cubit.cambiarPrecio('120');
+    await tester.pumpWidget(
+      envolver(
+        repositorio: repo,
+        child: BlocProvider.value(
+          value: cubit,
+          child: SolicitarVista(alSolicitado: (_) {}, alVolverAlInicio: (_) {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('solicitar-continuar')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('bloqueo-mensaje')), findsOneWidget);
+    expect(find.byKey(const ValueKey('solicitar-error-envio')), findsNothing);
+    expect(cubit.state.falloEnvio, isNull);
+    expect(cubit.state.precio.toString(), '120');
   });
 }

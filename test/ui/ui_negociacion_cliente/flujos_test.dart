@@ -2,10 +2,13 @@
 // ofertas, seguimiento, chat, calificación y reclamo) contra los
 // repositorios demo.
 
+import 'package:agroya/cliente/solicitudes/presentation/republicar_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -166,6 +169,67 @@ class _OfertasConFoto implements OfertasRepositorio {
 
 typedef DependenciasClienteFactory =
     DependenciasCliente Function(AlmacenDemoCliente almacen);
+
+const _rechazo = OperacionRechazada(
+  'Tu cuenta está suspendida.',
+  codigo: 403,
+  motivo: 'cuenta_restringida',
+);
+
+class _Restringida extends SolicitudesDemo {
+  _Restringida(super.almacen) : super(latencia: Duration.zero);
+
+  bool activa = false;
+
+  @override
+  Future<void> cancelar(String id, String motivo) =>
+      activa ? Future.error(_rechazo) : super.cancelar(id, motivo);
+
+  @override
+  Future<Solicitud> republicar(String id, {bool publicar = true}) =>
+      Future.error(_rechazo);
+}
+
+class _OtraParte extends OfertasDemo {
+  _OtraParte(super.almacen) : super(latencia: Duration.zero);
+
+  @override
+  Future<void> aceptar(String ofertaId) async => throw const OperacionRechazada(
+    'x',
+    codigo: 409,
+    motivo: 'otra_parte_no_disponible',
+  );
+}
+
+/// Ofertas que rechazan al aceptar con [fallo] y que pueden guardarse una
+/// ([oculta]) para que «llegue» después.
+class _Guionada extends OfertasDemo {
+  _Guionada(super.almacen) : super(latencia: Duration.zero);
+
+  Object? fallo;
+  String? oculta;
+
+  @override
+  Future<List<OfertaRecibida>> deLaSolicitud(
+    String solicitudId, {
+    FiltrosOfertas filtros = const FiltrosOfertas(),
+  }) async => [
+    for (final o in await super.deLaSolicitud(solicitudId, filtros: filtros))
+      if (o.id != oculta) o,
+  ];
+
+  @override
+  Future<void> aceptar(String ofertaId) async => throw fallo!;
+}
+
+const _mensaje = ValueKey('bloqueo-mensaje');
+
+Future<void> _tocar(WidgetTester tester, Finder boton) async {
+  await tester.ensureVisible(boton);
+  await asentar(tester);
+  await tester.tap(boton);
+  await asentar(tester, veces: 10);
+}
 
 void main() {
   Widget historial() => Scaffold(
@@ -1027,7 +1091,7 @@ void main() {
         expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
         expect(find.byKey(const ValueKey('trabajo-dron')), findsOneWidget);
         expect(find.byKey(const ValueKey('monto-acordado')), findsOneWidget);
-        expect(find.byKey(const ValueKey('trabajo-llamar')), findsOneWidget);
+        expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
         expect(
           find.byKey(const ValueKey('rescindir-contrato')),
           findsOneWidget,
@@ -1469,5 +1533,213 @@ void main() {
       expect(find.text('El equipo se fue antes de terminar.'), findsOneWidget);
       expect(almacen.problemas, isEmpty);
     });
+  });
+
+  testWidgets('cancelar en el detalle abre la salida', (tester) async {
+    final almacen = almacenDePrueba();
+    final repo = _Restringida(almacen)..activa = true;
+    await montar(
+      tester,
+      pantalla: const SolicitudDetallePantalla(solicitudId: '4101'),
+      dependencias: dependenciasDePrueba(almacen, solicitudes: repo),
+      flavor: Flavor.cliente,
+    );
+    await asentar(tester);
+    await _tocar(tester, find.byKey(const ValueKey('cancelar-solicitud')));
+    await tester.enterText(find.byType(TextField).last, 'Cambió la fecha');
+    await asentar(tester);
+    await _tocar(tester, find.byKey(const ValueKey('confirmar-cancelar')));
+
+    expect(find.byKey(_mensaje), findsOneWidget);
+  });
+
+  testWidgets('republicar en el detalle abre la salida', (tester) async {
+    final almacen = almacenDePrueba();
+    final repo = _Restringida(almacen);
+    await tester.runAsync(() => repo.cancelar('4101', 'Cambió la fecha'));
+    await montar(
+      tester,
+      pantalla: const SolicitudDetallePantalla(solicitudId: '4101'),
+      dependencias: dependenciasDePrueba(almacen, solicitudes: repo),
+      flavor: Flavor.cliente,
+    );
+    await asentar(tester);
+    await _tocar(tester, find.byKey(const ValueKey('republicar')));
+    await _tocar(tester, find.byKey(const ValueKey('confirmar-republicar')));
+
+    expect(find.byKey(_mensaje), findsOneWidget);
+  });
+
+  testWidgets('republicar desde la lista abre la salida, sin SnackBar', (
+    tester,
+  ) async {
+    final almacen = almacenDePrueba();
+    final repo = _Restringida(almacen);
+    await tester.runAsync(() => repo.cancelar('4101', 'Cambió la fecha'));
+    final solicitud = almacen.porId('4101')!;
+    await montar(
+      tester,
+      pantalla: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                republicarDesdeLista(context, solicitud, () async {}),
+            child: const Text('republicar'),
+          ),
+        ),
+      ),
+      dependencias: dependenciasDePrueba(almacen, solicitudes: repo),
+      flavor: Flavor.cliente,
+    );
+    await _tocar(tester, find.text('republicar'));
+    await _tocar(tester, find.byKey(const ValueKey('confirmar-republicar')));
+
+    expect(find.byKey(_mensaje), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('el aviso de ofertas se ve y se anuncia desde abajo', (
+    tester,
+  ) async {
+    final almacen = almacenDePrueba();
+    await montar(
+      tester,
+      pantalla: OfertasPantalla(
+        solicitudId: '4101',
+        reloj: () => ahoraDePrueba,
+      ),
+      dependencias: dependenciasDePrueba(almacen, ofertas: _OtraParte(almacen)),
+      variante: const Variante(ModoVisualCampo.claro, Variante.compacto, 1),
+      flavor: Flavor.cliente,
+    );
+    await asentar(tester);
+    final boton = find.byWidgetPredicate(
+      (w) => '${w.key}'.startsWith("[<'aceptar-"),
+    );
+    await tester.scrollUntilVisible(
+      boton,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tocar(tester, boton.first);
+    await _tocar(tester, find.byKey(const ValueKey('confirmar-aceptar')));
+
+    final aviso = find.byKey(const ValueKey('aviso-respuesta')).hitTestable();
+    expect(aviso, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: aviso,
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.liveRegion == true,
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  for (final caso in ['409', 'contraoferta', 'cambio', 'nueva']) {
+    testWidgets('con la lista desplazada, el aviso «$caso» no la mueve', (
+      tester,
+    ) async {
+      final almacen = almacenDePrueba();
+      final ofertas = _Guionada(almacen);
+      if (caso == 'nueva') ofertas.oculta = 'of-4101-c';
+      ofertas.fallo = caso == 'cambio'
+          ? const OfertaCambio('La retiraron.')
+          : const OperacionRechazada(
+              'x',
+              codigo: 409,
+              motivo: 'otra_parte_no_disponible',
+            );
+      await montar(
+        tester,
+        pantalla: OfertasPantalla(
+          solicitudId: '4101',
+          reloj: () => ahoraDePrueba,
+        ),
+        dependencias: dependenciasDePrueba(almacen, ofertas: ofertas),
+        variante: const Variante(ModoVisualCampo.claro, Variante.amplio, 1),
+        flavor: Flavor.cliente,
+      );
+      await asentar(tester);
+      // La de la lista: el aviso fijo trae su propio desplazamiento.
+      final lista = find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      double posicion() => tester.state<ScrollableState>(lista).position.pixels;
+      tester.state<ScrollableState>(lista).position.jumpTo(350);
+      await asentar(tester);
+      final cubit = tester
+          .element(find.byType(RefreshIndicator))
+          .read<OfertasCubit>();
+      final tocada = cubit.state.ofertas.firstWhere((o) => o.id == 'of-4101-a');
+      final boton = find.byKey(ValueKey('aceptar-${tocada.id}'));
+      await tester.ensureVisible(boton);
+      await asentar(tester);
+      final antes = posicion();
+      expect(antes, greaterThan(0));
+
+      switch (caso) {
+        case 'contraoferta':
+          unawaited(cubit.contraofertar(tocada, Decimal.parse('100')));
+        case 'nueva':
+          ofertas.oculta = null;
+          unawaited(cubit.actualizar());
+        default:
+          unawaited(cubit.aceptar(tocada));
+      }
+      await asentar(tester, veces: 10);
+
+      expect(find.byKey(const ValueKey('aviso-respuesta')), findsOneWidget);
+      expect(posicion(), antes, reason: 'al aparecer');
+      if (caso == '409' || caso == 'cambio') {
+        expect(boton.hitTestable(), findsOneWidget);
+      }
+
+      cubit.descartarAviso();
+      await asentar(tester);
+      expect(find.byKey(const ValueKey('aviso-respuesta')), findsNothing);
+      expect(posicion(), antes, reason: 'al irse');
+    });
+  }
+
+  testWidgets('el detalle de 500 caracteres se lee entero y a todo el ancho', (
+    tester,
+  ) async {
+    final detalle = ('Lote cruzando el camino. ' * 20).substring(0, 493);
+    final completo = '$detalle FINAL.';
+    expect(completo.length, 500);
+    final almacen = almacenDePrueba();
+    almacen.reemplazar(
+      almacen.porId('4101')!.copiarCon(detalleHectareas: completo),
+    );
+    await montar(
+      tester,
+      pantalla: const SolicitudDetallePantalla(solicitudId: '4101'),
+      dependencias: dependenciasDePrueba(almacen),
+      variante: const Variante(ModoVisualCampo.claro, Variante.compacto, 1),
+      flavor: Flavor.cliente,
+    );
+    await asentar(tester);
+    final valor = find.text(completo);
+    await tester.scrollUntilVisible(
+      valor,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final parrafo = tester.renderObject<RenderParagraph>(
+      find.descendant(of: valor, matching: find.byType(RichText)),
+    );
+    expect(parrafo.didExceedMaxLines, isFalse);
+    final rotulo = find.text('Detalle de las hectáreas');
+    expect(tester.getTopLeft(valor).dx, tester.getTopLeft(rotulo).dx);
+    expect(
+      tester.getTopLeft(valor).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(rotulo).dy),
+    );
+    expect(tester.getSize(valor).width, greaterThan(250));
   });
 }

@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import 'package:agroya/nucleo/contactos/domain/contacto.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/trabajo/domain/etapa_trabajo.dart';
 
@@ -52,8 +53,8 @@ class Contrato {
     this.montoFinal,
     this.contactoNombre,
     this.contactoTelefono,
-    this.contactoCargo,
-    this.contactoEmpresa,
+    this.contactosDeReferencia = const [],
+    this.detalleHectareas,
     this.rescindidaPor,
     this.motivoRescision,
     this.rescindidaEn,
@@ -89,10 +90,11 @@ class Contrato {
   final String? contactoNombre;
   final String? contactoTelefono;
 
-  /// Cargo de la persona de contacto y razón social, si el cliente es una
-  /// empresa.
-  final String? contactoCargo;
-  final String? contactoEmpresa;
+  /// Los otros números que registró el cliente (ADR 0067).
+  final List<PersonaContacto> contactosDeReferencia;
+
+  /// Lo que el cliente contó de sus hectáreas.
+  final String? detalleHectareas;
 
   /// Quién rescindió (`cliente` o `proveedor`), con su motivo y cuándo.
   final String? rescindidaPor;
@@ -130,8 +132,8 @@ class Contrato {
         montoFinal: montoFinal,
         contactoNombre: contactoNombre,
         contactoTelefono: contactoTelefono,
-        contactoCargo: contactoCargo,
-        contactoEmpresa: contactoEmpresa,
+        contactosDeReferencia: contactosDeReferencia,
+        detalleHectareas: detalleHectareas,
         rescindidaPor: rescindidaPor,
         motivoRescision: motivoRescision,
         rescindidaEn: rescindidaEn,

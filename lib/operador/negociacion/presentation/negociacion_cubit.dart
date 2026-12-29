@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -53,6 +54,7 @@ class NegociacionEstado {
     this.enviando = false,
     this.enviado,
     this.mensaje,
+    this.bloqueo,
     this.sinRed = false,
     this.trabajo,
   });
@@ -78,6 +80,9 @@ class NegociacionEstado {
   /// precio del cliente como primera oferta), `adjudicada`, `rechazada` o `retirada`.
   final String? enviado;
   final String? mensaje;
+
+  /// `403` de cuenta recién recibido: la pantalla ofrece la salida.
+  final String? bloqueo;
 
   /// El último intento falló por falta de red: el precio se conserva.
   final bool sinRed;
@@ -142,7 +147,9 @@ class NegociacionEstado {
     String? Function()? mensaje,
     bool? sinRed,
     Contrato? trabajo,
+    String? bloqueo,
   }) => NegociacionEstado(
+    bloqueo: bloqueo,
     fase: fase ?? this.fase,
     solicitud: solicitud ?? this.solicitud,
     rondas: rondas ?? this.rondas,
@@ -354,7 +361,19 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
       );
     } on OperacionRechazada catch (e) {
       if (isClosed) return;
-      emit(state.copiarCon(enviando: false, mensaje: () => _explicar(e)));
+      emit(
+        state.copiarCon(
+          enviando: false,
+          mensaje: () => _explicar(e),
+          bloqueo: esBloqueoDeCuenta(e.motivo) ? e.mensaje : null,
+        ),
+      );
+      if (e.motivo == 'otra_parte_no_disponible') {
+        await cargar();
+        if (!isClosed) {
+          emit(state.copiarCon(mensaje: () => _l10n.tratoNoDisponible));
+        }
+      }
     }
   }
 
@@ -420,7 +439,19 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
       // Una respuesta del servidor cierra el intento: el próximo es nuevo.
       _clave = null;
       if (isClosed) return;
-      emit(state.copiarCon(enviando: false, mensaje: () => _explicar(e)));
+      emit(
+        state.copiarCon(
+          enviando: false,
+          mensaje: () => _explicar(e),
+          bloqueo: esBloqueoDeCuenta(e.motivo) ? e.mensaje : null,
+        ),
+      );
+      if (e.motivo == 'otra_parte_no_disponible') {
+        await cargar();
+        if (!isClosed) {
+          emit(state.copiarCon(mensaje: () => _l10n.tratoNoDisponible));
+        }
+      }
     }
   }
 
@@ -450,6 +481,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
   }
 
   String _explicar(OperacionRechazada e) => switch (e.motivo) {
+    'otra_parte_no_disponible' => _l10n.tratoNoDisponible,
     'oferta_no_vigente' => _l10n.proveedorNegociacionEsaOfertaEstaVigente2,
     'solicitud_ya_adjudicada' =>
       _l10n.proveedorNegociacionClienteEligioOtroOperador,

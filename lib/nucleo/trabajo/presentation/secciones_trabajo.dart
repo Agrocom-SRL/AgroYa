@@ -1,8 +1,9 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/contactos/domain/contacto.dart';
+import 'package:agroya/nucleo/contactos/presentation/hoja_numero.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -58,15 +59,15 @@ class AvisoRescisionTrabajo extends StatelessWidget {
   );
 }
 
-/// La otra parte del trabajo: su nombre, cargo, dron y teléfono (el servidor
+/// La otra parte del trabajo: su nombre, dron y números (el servidor
 /// los entrega solo tras adjudicar) y el acceso al chat mientras siga vivo.
 class TarjetaOtraParteTrabajo extends StatelessWidget {
   const TarjetaOtraParteTrabajo({
     required this.rotulo,
     this.nombre,
-    this.detalle,
     this.dron,
     this.telefono,
+    this.otrosNumeros = const [],
     this.textoChat,
     this.alChat,
     super.key,
@@ -76,17 +77,17 @@ class TarjetaOtraParteTrabajo extends StatelessWidget {
   final String rotulo;
   final String? nombre;
 
-  /// Cargo y empresa, si los hay.
-  final String? detalle;
   final String? dron;
   final String? telefono;
+
+  /// Sus contactos de referencia; vacío no muestra nada.
+  final List<PersonaContacto> otrosNumeros;
   final String? textoChat;
   final VoidCallback? alChat;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     return TarjetaPaginaCampo(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,12 +99,6 @@ class TarjetaOtraParteTrabajo extends StatelessWidget {
           if (nombre != null) ...[
             const SizedBox(height: EspaciadoCampo.s),
             Text(nombre!, style: EscalaPaginaCampo.tituloSeccion(context)),
-            if (detalle != null && detalle!.isNotEmpty)
-              Text(
-                detalle!,
-                key: const ValueKey('trabajo-detalle-parte'),
-                style: EscalaPaginaCampo.secundario(context),
-              ),
             if (dron != null)
               Text(
                 '${l10n.seguimientoDron}: $dron',
@@ -112,16 +107,24 @@ class TarjetaOtraParteTrabajo extends StatelessWidget {
               ),
             if (telefono != null) ...[
               const SizedBox(height: EspaciadoCampo.xs),
-              Text(
-                telefono!,
+              _FilaNumero(
                 key: const ValueKey('trabajo-contacto'),
-                style: TipografiaCampo.metadatoFuerte.copyWith(
-                  color: paleta.texto,
-                ),
+                persona: PersonaContacto(nombre: nombre!, telefono: telefono!),
+                conNombre: false,
               ),
-              const SizedBox(height: EspaciadoCampo.s),
-              _Llamar(telefono: telefono!),
             ],
+          ],
+          if (otrosNumeros.isNotEmpty) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.trabajoOtrosNumeros,
+                style: EscalaPaginaCampo.rotuloGrupo(context),
+              ),
+            ),
+            for (final (i, c) in otrosNumeros.indexed)
+              _FilaNumero(key: ValueKey('trabajo-otro-$i'), persona: c),
           ],
           if (alChat != null) ...[
             const SizedBox(height: EspaciadoCampo.m),
@@ -140,36 +143,54 @@ class TarjetaOtraParteTrabajo extends StatelessWidget {
   }
 }
 
-/// «Llamar»: abre el teléfono con el número marcado; la persona decide si
-/// llama. Si no se puede abrir, dice el número.
-class _Llamar extends StatelessWidget {
-  const _Llamar({required this.telefono});
+/// Un número de la otra parte; al tocarlo se abre [HojaNumero].
+class _FilaNumero extends StatelessWidget {
+  const _FilaNumero({required this.persona, this.conNombre = true, super.key});
 
-  final String telefono;
+  final PersonaContacto persona;
 
-  Future<void> _llamar(BuildContext context) async {
-    final mensajero = ScaffoldMessenger.maybeOf(context);
-    final aviso = AppLocalizations.of(context).trabajoLlamarFallo(telefono);
-    var abierto = false;
-    try {
-      abierto = await launchUrl(
-        Uri(scheme: 'tel', path: telefono.replaceAll(RegExp(r'[^0-9+]'), '')),
-      );
-    } on Object {
-      // Sin app de teléfono (una tableta, un simulador).
-    }
-    if (!abierto) mensajero?.showSnackBar(SnackBar(content: Text(aviso)));
-  }
+  /// El contacto principal ya tiene el nombre arriba.
+  final bool conNombre;
 
   @override
-  Widget build(BuildContext context) => BotonSecundarioCampo(
-    key: const ValueKey('trabajo-llamar'),
-    texto: AppLocalizations.of(context).trabajoLlamar,
-    icono: Icons.phone_outlined,
-    enAcento: true,
-    anchoCompleto: true,
-    onPressed: () => _llamar(context),
-  );
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => HojaNumero.abrir(context, persona),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ObjetivoTactilCampo.guantes,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (conNombre)
+                      Text(
+                        persona.nombre,
+                        style: EscalaPaginaCampo.tituloFila(context),
+                      ),
+                    Text(
+                      persona.telefono,
+                      style: TipografiaCampo.metadatoFuerte.copyWith(
+                        color: paleta.texto,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: paleta.textoSecundario),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Lo acordado: el monto (hectáreas por precio, que calcula el servidor) y,

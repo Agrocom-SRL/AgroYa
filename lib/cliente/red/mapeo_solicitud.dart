@@ -1,3 +1,5 @@
+import 'package:agroya/nucleo/contactos/domain/contacto.dart';
+
 import 'dart:math' as math;
 
 import 'package:decimal/decimal.dart';
@@ -285,6 +287,8 @@ abstract final class MapeoSolicitud {
       ventanaHasta:
           dia(j['ventana_hasta']) ?? dia(j['ventana_desde']) ?? DateTime.now(),
       observaciones: j['observaciones'] as String?,
+      detalleHectareas: _texto(j['detalle_hectareas']),
+      contactosDelOperador: PersonaContacto.lista(j['contactos_del_operador']),
       accesos: acceso is String && acceso.trim().isNotEmpty ? acceso : null,
       precioHaPropuesto: decimal(j['precio_ha_propuesto']),
       precioHaAcordado: decimalOpcional(j['precio_ha_acordado']),

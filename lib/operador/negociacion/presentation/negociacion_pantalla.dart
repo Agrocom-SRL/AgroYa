@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:decimal/decimal.dart';
 
 import 'dart:async';
@@ -106,9 +107,14 @@ class _VistaState extends State<_Vista> {
     final paleta = context.paleta;
     return BlocConsumer<NegociacionCubit, NegociacionEstado>(
       listenWhen: (a, b) =>
+          (a.bloqueo == null && b.bloqueo != null) ||
           (a.enviado != b.enviado && b.enviado != null) ||
           (a.fase != b.fase && b.fase == FaseNegociacion.trabajo),
       listener: (context, estado) {
+        if (estado.bloqueo case final mensaje?) {
+          unawaited(mostrarCuentaBloqueada(context, mensaje));
+          return;
+        }
         final trabajo = estado.trabajo;
         if (estado.fase == FaseNegociacion.trabajo && trabajo != null) {
           // Ya se adjudicó: la negociación no existe; se pasa al trabajo.
@@ -210,6 +216,10 @@ class _Cuerpo extends StatelessWidget {
       ?filaDisposicionLotes(l10n, s.disposicionLotes),
     ];
     return [
+      if (s.detalleHectareas case final texto?) ...[
+        const SizedBox(height: EspaciadoCampo.xl),
+        DetalleHectareas(texto),
+      ],
       if (s.observaciones case final texto?) ...[
         const SizedBox(height: EspaciadoCampo.xl),
         ObservacionesCliente(texto),

@@ -1,14 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
-import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
-import '../../../nucleo/ui/componentes/barras_sistema_campo.dart';
-import '../../../nucleo/ui/componentes/pagina_perfil_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
+import '../../auth/cuenta/presentation/campo_otro_contacto.dart';
+import '../../auth/cuenta/presentation/paso_celular_vista.dart';
+import '../../marketplace/ui/boton_principal_marketplace.dart';
+import '../../marketplace/ui/campo_formulario_marketplace.dart';
+import '../../ui/componentes/barras_sistema_campo.dart';
+import '../../ui/componentes/pagina_perfil_campo.dart';
+import '../../ui/paleta_campo.dart';
+import '../../ui/tokens_campo.dart';
 import '../domain/contacto.dart';
 import 'contactos_cubit.dart';
 
@@ -18,14 +21,14 @@ import 'contactos_cubit.dart';
 class HojaContacto extends StatefulWidget {
   const HojaContacto({required this.guardar, this.contacto, super.key});
 
-  final ContactoCliente? contacto;
+  final ContactoReferencia? contacto;
   final Future<ResultadoContacto> Function(DatosContacto datos) guardar;
 
   /// Abre la hoja; devuelve `true` si el contacto se guardó.
   static Future<bool?> abrir(
     BuildContext context, {
     required Future<ResultadoContacto> Function(DatosContacto datos) guardar,
-    ContactoCliente? contacto,
+    ContactoReferencia? contacto,
   }) => showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -40,9 +43,15 @@ class HojaContacto extends StatefulWidget {
 
 class _HojaContactoState extends State<HojaContacto> {
   late final _nombre = TextEditingController(text: widget.contacto?.nombre);
-  late final _celular = TextEditingController(text: widget.contacto?.telefono);
-  late final _cargo = TextEditingController(text: widget.contacto?.cargo);
-  late bool _principal = widget.contacto?.esPrincipal ?? false;
+  late final _celular = TextEditingController(
+    text: widget.contacto?.telefono.replaceFirst(RegExp(r'^\+591'), ''),
+  );
+
+  /// Un número de otro país se edita entero, con su `+`.
+  late final bool _extranjero = switch (widget.contacto?.telefono) {
+    final t? => t.startsWith('+') && !t.startsWith('+591'),
+    null => false,
+  };
   bool _enviando = false;
   bool _intento = false;
   String? _fallo;
@@ -51,29 +60,27 @@ class _HojaContactoState extends State<HojaContacto> {
   void dispose() {
     _nombre.dispose();
     _celular.dispose();
-    _cargo.dispose();
     super.dispose();
   }
 
   bool get _nombreValido => _nombre.text.trim().isNotEmpty;
-  bool get _celularValido =>
-      _celular.text.replaceAll(RegExp(r'\D'), '').length >= 7;
+  String? _errorCelular(AppLocalizations t) =>
+      errorOtroContacto(t, DestinoAcceso.celular, _celular.text);
 
   Future<void> _guardar() async {
     setState(() => _intento = true);
-    if (!_nombreValido || !_celularValido) return;
+    final celular = normalizarOtroContacto(
+      DestinoAcceso.celular,
+      _celular.text,
+    );
+    if (!_nombreValido || celular == null) return;
     final t = AppLocalizations.of(context);
     setState(() {
       _enviando = true;
       _fallo = null;
     });
     final r = await widget.guardar(
-      DatosContacto(
-        nombre: _nombre.text,
-        telefono: _celular.text,
-        cargo: _cargo.text,
-        esPrincipal: _principal,
-      ),
+      DatosContacto(nombre: _nombre.text, telefono: celular),
     );
     if (!mounted) return;
     switch (r) {
@@ -136,38 +143,18 @@ class _HojaContactoState extends State<HojaContacto> {
               key: const ValueKey('contacto-celular'),
               controller: _celular,
               keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.next,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
+              ],
+              prefijo: _extranjero ? null : '+591',
               etiqueta: t.contactosCelular,
-              errorServidor: _intento && !_celularValido
-                  ? t.contactosErrorCelular
-                  : null,
+              errorServidor: _intento ? _errorCelular(t) : null,
+              onFieldSubmitted: (_) => _guardar(),
             ),
             const SizedBox(height: EspaciadoCampo.m),
-            CampoFormularioMarketplace(
-              estilo: EstiloCampo.limpio,
-              icono: Icons.work_outline_rounded,
-              key: const ValueKey('contacto-cargo'),
-              controller: _cargo,
-              textCapitalization: TextCapitalization.sentences,
-              etiqueta: t.contactosCargo,
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            SwitchListTile(
-              key: const ValueKey('contacto-principal'),
-              contentPadding: EdgeInsets.zero,
-              value: _principal,
-              // El principal actual no se desmarca: se marca a otro.
-              onChanged: widget.contacto?.esPrincipal ?? false
-                  ? null
-                  : (v) => setState(() => _principal = v),
-              title: Text(
-                t.contactosHacerPrincipal,
-                style: EscalaPaginaCampo.tituloFila(context),
-              ),
-              subtitle: Text(
-                t.contactosHacerPrincipalAyuda,
-                style: EscalaPaginaCampo.secundario(context),
-              ),
+            Text(
+              t.contactosAvisar,
+              style: EscalaPaginaCampo.secundario(context),
             ),
             if (_fallo != null) ...[
               const SizedBox(height: EspaciadoCampo.s),

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
@@ -169,6 +170,7 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
         clave,
         (foto) => foto.copiarCon(situacion: SituacionFoto.fallida),
         mensaje: falla.mensaje,
+        fallo: e,
         error: true,
         sinRed: falla.sinRed,
       );
@@ -192,6 +194,7 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
     bool error = false,
     bool sinRed = false,
     bool cambio = false,
+    Object? fallo,
   }) {
     final lista = [
       for (final f in _porTerreno[terreno] ?? const <FotoDeTerreno>[])
@@ -206,6 +209,9 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
         esError: error,
         sinRed: sinRed,
         cambios: cambio ? state.cambios + 1 : null,
+        bloqueo: fallo is OperacionRechazada && esBloqueoDeCuenta(fallo.motivo)
+            ? fallo.mensaje
+            : null,
       ),
     );
   }
@@ -254,6 +260,7 @@ class FotosTerrenoCubit extends Cubit<FotosTerrenoEstado> {
           clave,
           (f) => f.copiarCon(situacion: SituacionFoto.guardada),
           mensaje: falla.mensaje,
+          fallo: e,
           error: true,
           sinRed: falla.sinRed,
         );

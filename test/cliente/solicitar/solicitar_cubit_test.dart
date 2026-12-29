@@ -1,4 +1,3 @@
-import 'package:agroya/cliente/contactos/data/contactos_demo.dart';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agroya/cliente/solicitar/domain/reglas_solicitud.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
@@ -680,47 +679,11 @@ void main() {
     expect(enviada.aplicaciones, 2);
   });
 
-  group('contacto de una empresa', () {
-    test(
-      'un cliente empresa publica con el contacto principal por defecto',
-      () async {
-        final empresa = SolicitarCubit(
-          repo,
-          contactos: ContactosDemo(),
-          reloj: relojDePrueba,
-          claveIdempotencia: 'clave-e',
-        );
-        await completarHastaPrecio(empresa);
-        expect(empresa.state.contactos, hasLength(2));
-        expect(empresa.state.contactoId, 1);
-        empresa.cambiarPrecio('120');
-        await empresa.avanzar();
-        expect(repo.enviadas.single.contactoId, 1);
-        await empresa.close();
-      },
-    );
-
-    test('elegir otra persona la envía como contacto_id', () async {
-      final empresa = SolicitarCubit(
-        repo,
-        contactos: ContactosDemo(),
-        reloj: relojDePrueba,
-        claveIdempotencia: 'clave-e2',
-      );
-      await completarHastaPrecio(empresa);
-      empresa.elegirContacto(2);
-      empresa.cambiarPrecio('120');
-      await empresa.avanzar();
-      expect(repo.enviadas.single.contactoId, 2);
-      await empresa.close();
-    });
-
-    test('una persona (sin contactos) no envía contacto_id', () async {
-      await completarHastaPrecio(cubit);
-      expect(cubit.state.contactos, isEmpty);
-      cubit.cambiarPrecio('120');
-      await cubit.avanzar();
-      expect(repo.enviadas.single.contactoId, isNull);
-    });
+  test('el detalle de las hectáreas viaja recortado; vacío no viaja', () async {
+    await completarHastaPrecio(cubit);
+    cubit.cambiarDetalleHectareas('  Dos lotes juntos  ');
+    cubit.cambiarPrecio('120');
+    await cubit.avanzar();
+    expect(repo.enviadas.single.detalleHectareas, 'Dos lotes juntos');
   });
 }

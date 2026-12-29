@@ -30,6 +30,7 @@ class CambiosSolicitud {
     this.ventanaDesde,
     this.ventanaHasta,
     this.observaciones,
+    this.detalleHectareas,
     this.precioHa,
     this.justificacionPrecio,
     this.terrenoId,
@@ -52,6 +53,7 @@ class CambiosSolicitud {
   final DateTime? ventanaDesde;
   final DateTime? ventanaHasta;
   final String? observaciones;
+  final String? detalleHectareas;
   final Decimal? precioHa;
   final String? justificacionPrecio;
   final String? terrenoId;
@@ -90,6 +92,7 @@ class CambiosSolicitud {
       ventanaDesde == null &&
       ventanaHasta == null &&
       observaciones == null &&
+      detalleHectareas == null &&
       precioHa == null &&
       justificacionPrecio == null &&
       terrenoId == null &&

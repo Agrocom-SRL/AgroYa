@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/contactos/domain/contacto.dart';
 import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
@@ -34,8 +35,15 @@ class ContratosDemo implements ContratosRepositorio {
               precioHaAcordado: Decimal.parse('115'),
               contactoNombre: 'Rosario Antelo Vaca',
               contactoTelefono: '+591 76543210',
-              contactoCargo: 'Gerente',
-              contactoEmpresa: 'Agropecuaria San Rafael SRL',
+              contactosDeReferencia: const [
+                PersonaContacto(
+                  nombre: 'Mario Suárez Rojas',
+                  telefono: '+59171234567',
+                ),
+              ],
+              detalleHectareas:
+                  'Son 3 lotes: dos juntos de 20 ha y uno aparte de 10 ha '
+                  'cruzando el camino.',
             ),
             Contrato(
               id: 9,

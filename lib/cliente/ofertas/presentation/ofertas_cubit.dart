@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
@@ -22,6 +23,12 @@ enum AvisoOfertas {
   contraofertaEnviada,
   rechazada,
   cambio,
+
+  /// `409 otra_parte_no_disponible`: se dice sin explicar por qué.
+  noDisponible,
+
+  /// `403` de cuenta: [OfertasEstado.mensajeAviso] con salida.
+  bloqueada,
   sinConexion,
   error,
 
@@ -311,10 +318,15 @@ class OfertasCubit extends Cubit<OfertasEstado> {
         state.copiarCon(
           respondiendo: null,
           accion: null,
-          aviso: AvisoOfertas.error,
+          aviso: e.motivo == 'otra_parte_no_disponible'
+              ? AvisoOfertas.noDisponible
+              : esBloqueoDeCuenta(e.motivo)
+              ? AvisoOfertas.bloqueada
+              : AvisoOfertas.error,
           mensajeAviso: e.mensaje,
         ),
       );
+      if (e.motivo == 'otra_parte_no_disponible') await _leer();
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/contactos/domain/contacto.dart';
 import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
@@ -159,6 +160,8 @@ class Solicitud {
     required this.estado,
     this.tipoAplicacion = 'otro',
     this.observaciones,
+    this.detalleHectareas,
+    this.contactosDelOperador = const [],
     this.accesos,
     this.precioHaAcordado,
     this.montoEstimado,
@@ -204,6 +207,13 @@ class Solicitud {
   final DateTime ventanaDesde;
   final DateTime ventanaHasta;
   final String? observaciones;
+
+  /// Lo que el cliente contó de sus hectáreas (lotes, caminos).
+  final String? detalleHectareas;
+
+  /// Los otros números del operador; el servidor los entrega solo después de
+  /// adjudicar.
+  final List<PersonaContacto> contactosDelOperador;
 
   /// Cómo se llega al lote (referencias de acceso del terreno).
   final String? accesos;
@@ -312,6 +322,7 @@ class Solicitud {
     DateTime? ventanaDesde,
     DateTime? ventanaHasta,
     String? observaciones,
+    String? detalleHectareas,
     int? puntajeDelCliente,
     String? nombreProveedor,
     String? fotoProveedorUrl,
@@ -344,6 +355,8 @@ class Solicitud {
     ventanaDesde: ventanaDesde ?? this.ventanaDesde,
     ventanaHasta: ventanaHasta ?? this.ventanaHasta,
     observaciones: observaciones ?? this.observaciones,
+    detalleHectareas: detalleHectareas ?? this.detalleHectareas,
+    contactosDelOperador: contactosDelOperador,
     accesos: accesos,
     precioHaPropuesto: precioHaPropuesto ?? this.precioHaPropuesto,
     precioHaAcordado: precioHaAcordado,

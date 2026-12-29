@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -191,6 +192,7 @@ class _VistaState extends State<_Vista> {
               solicitud: s ?? widget.solicitud,
               cargandoDetalle: s == null,
               ahora: widget.reloj(),
+              alNoDisponible: _recargar,
             );
           },
         ),
@@ -207,8 +209,11 @@ class _Contenido extends StatelessWidget {
     required this.solicitud,
     required this.cargandoDetalle,
     required this.ahora,
+    this.alNoDisponible,
   });
 
+  /// Releer la solicitud: el trato dejó de estar disponible.
+  final VoidCallback? alNoDisponible;
   final SolicitudAbierta solicitud;
   final bool cargandoDetalle;
   final DateTime ahora;
@@ -310,6 +315,10 @@ class _Contenido extends StatelessWidget {
       ],
       const SizedBox(height: EspaciadoCampo.l),
       _Precio(solicitud: s),
+      if (s.detalleHectareas case final texto?) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        DetalleHectareas(texto),
+      ],
       if (s.observaciones case final texto?) ...[
         const SizedBox(height: EspaciadoCampo.l),
         ObservacionesCliente(texto),
@@ -372,6 +381,10 @@ class _Contenido extends StatelessWidget {
     return BlocConsumer<OfertarCubit, OfertarEstado>(
       listener: (context, estado) {
         if (estado.estado == FaseOferta.enviada) HapticaCampo.confirmacion();
+        if (esBloqueoDeCuenta(estado.motivo)) {
+          unawaited(mostrarCuentaBloqueada(context, estado.mensaje!));
+        }
+        if (estado.motivo == 'otra_parte_no_disponible') alNoDisponible?.call();
       },
       builder: (context, ofertar) {
         return DetalleSolicitudConMapa(

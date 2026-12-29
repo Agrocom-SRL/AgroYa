@@ -2,26 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../../nucleo/ui/componentes/componentes_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tema_campo.dart';
-import '../../../nucleo/ui/tipografia_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
-
-import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
-
+import '../../ui/componentes/componentes_campo.dart';
+import '../../ui/paleta_campo.dart';
+import '../../ui/tema_campo.dart';
+import '../../ui/tipografia_campo.dart';
+import '../../ui/tokens_campo.dart';
+import '../../marketplace/ui/estado_falla.dart';
 import '../domain/contacto.dart';
 import '../domain/contactos_repositorio.dart';
 import 'contactos_cubit.dart';
 import 'hoja_contacto.dart';
 
-/// Contactos de referencia del cliente empresa: quién atiende al operador en
-/// cada solicitud. Se agrega, se corrige (tocando la fila) y se quita; el
-/// principal es el que se usa cuando una solicitud no elige a otra persona.
-/// Usa la plantilla de las páginas del perfil ([PaginaPerfilCampo]): cada
-/// contacto en una tarjeta blanca con su casilla green-100 y «Agregar
-/// contacto» como botón principal verde de marca al pie.
+/// Contactos de referencia de la cuenta (ADR 0067): a qué otros números
+/// pueden llamar cuando hay un trabajo acordado. La misma pantalla en las dos
+/// apps. Se agrega, se corrige tocando la fila y se elimina.
 class ContactosPantalla extends StatelessWidget {
   const ContactosPantalla({super.key});
 
@@ -44,8 +38,9 @@ class _Vista extends StatelessWidget {
     return BlocBuilder<ContactosCubit, ContactosEstado>(
       builder: (context, estado) => PaginaPerfilCampo(
         titulo: t.contactosTitulo,
+        tituloCompacto: true,
         etiquetaVolver: t.componentesVolver,
-        pie: estado is ContactosListos
+        pie: estado is ContactosListos && !estado.lista.lleno
             ? BotonPrimarioCampo(
                 key: const ValueKey('contacto-agregar'),
                 texto: t.contactosAgregar,
@@ -76,7 +71,10 @@ class _Lista extends StatelessWidget {
   final ContactosListos estado;
 
   /// Abre la hoja para agregar (sin [contacto]) o corregir.
-  static Future<void> abrir(BuildContext context, [ContactoCliente? contacto]) {
+  static Future<void> abrir(
+    BuildContext context, [
+    ContactoReferencia? contacto,
+  ]) {
     final cubit = context.read<ContactosCubit>();
     return HojaContacto.abrir(
       context,
@@ -85,7 +83,7 @@ class _Lista extends StatelessWidget {
     );
   }
 
-  Future<void> _quitar(BuildContext context, ContactoCliente c) async {
+  Future<void> _quitar(BuildContext context, ContactoReferencia c) async {
     final t = AppLocalizations.of(context);
     final cubit = context.read<ContactosCubit>();
     final mensajes = ScaffoldMessenger.of(context);
@@ -111,7 +109,7 @@ class _Lista extends StatelessWidget {
     if (!context.mounted) return;
     final r = await enviarConCarga(
       context,
-      () => cubit.darDeBaja(c.id),
+      () => cubit.eliminar(c.id),
       mensaje: t.envioQuitando,
     );
     if (r is ContactoFallo) {
@@ -131,21 +129,40 @@ class _Lista extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final unico = estado.contactos.length <= 1;
+    final contactos = estado.lista.contactos;
+    // Con el texto muy ampliado, la introducción va después de la lista para
+    // que la primera tarjeta se vea sin desplazar.
+    final grande = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    final intro = Text(
+      t.contactosIntro,
+      style: EscalaPaginaCampo.cuerpo(context),
+    );
     return ListView(
       padding: PaginaPerfilCampo.relleno,
       children: [
-        Text(t.contactosIntro, style: EscalaPaginaCampo.cuerpo(context)),
-        const SizedBox(height: PaginaPerfilCampo.separacion),
-        for (final c in estado.contactos) ...[
+        if (!grande) ...[
+          intro,
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+        ],
+        if (contactos.isEmpty)
+          Text(
+            t.contactosVacio,
+            key: const ValueKey('contactos-vacio'),
+            style: EscalaPaginaCampo.secundario(context),
+          )
+        else ...[
+          Text(
+            t.contactosContador(contactos.length, estado.lista.maximo),
+            key: const ValueKey('contactos-contador'),
+            style: EscalaPaginaCampo.rotuloGrupo(context),
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+        ],
+        for (final c in contactos) ...[
           Semantics(
             container: true,
             button: !estado.ocupado,
-            label: t.contactosFilaSemantica(
-              c.nombre,
-              c.cargo ?? '',
-              c.telefono,
-            ),
+            label: t.contactosFilaSemantica(c.nombre, c.telefono),
             onTap: estado.ocupado ? null : () => abrir(context, c),
             child: PresionableCampo(
               key: ValueKey('contacto-${c.id}'),
@@ -173,11 +190,6 @@ class _Lista extends StatelessWidget {
                               c.nombre,
                               style: EscalaPaginaCampo.tituloFila(context),
                             ),
-                            if (c.cargo != null)
-                              Text(
-                                c.cargo!,
-                                style: EscalaPaginaCampo.secundario(context),
-                              ),
                             const SizedBox(height: EspaciadoCampo.xs),
                             Text(
                               c.telefono,
@@ -185,31 +197,19 @@ class _Lista extends StatelessWidget {
                                 color: paleta.texto,
                               ),
                             ),
-                            if (c.esPrincipal) ...[
-                              const SizedBox(height: EspaciadoCampo.s),
-                              ChipEstadoMarketplace(
-                                etiqueta: t.contactosPrincipal,
-                                tono: TonoEstado.exito,
-                                icono: Icons.star_rounded,
-                              ),
-                            ],
                           ],
                         ),
                       ),
                     ),
                     IconButton(
                       key: ValueKey('contacto-quitar-${c.id}'),
-                      tooltip: unico
-                          ? t.contactosUnicoAviso
-                          : t.contactosQuitar,
-                      onPressed: unico || estado.ocupado
+                      tooltip: t.contactosQuitar,
+                      onPressed: estado.ocupado
                           ? null
                           : () => _quitar(context, c),
                       icon: Icon(
                         Icons.delete_outline_rounded,
-                        color: unico || estado.ocupado
-                            ? null
-                            : context.paleta.error,
+                        color: estado.ocupado ? null : paleta.error,
                       ),
                     ),
                   ],
@@ -219,11 +219,16 @@ class _Lista extends StatelessWidget {
           ),
           const SizedBox(height: EspaciadoCampo.s),
         ],
-        if (unico && estado.contactos.isNotEmpty)
+        if (estado.lista.lleno)
           Text(
-            t.contactosUnicoAviso,
+            t.contactosLleno(estado.lista.maximo),
+            key: const ValueKey('contactos-lleno'),
             style: EscalaPaginaCampo.secundario(context),
           ),
+        if (grande) ...[
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+          intro,
+        ],
       ],
     );
   }

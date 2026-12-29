@@ -124,6 +124,7 @@ class SolicitudAbierta {
     this.aportaProducto,
     this.urgente = false,
     this.observaciones,
+    this.detalleHectareas,
     this.terreno,
     this.limpieza,
     this.referenciasAcceso,
@@ -174,6 +175,9 @@ class SolicitudAbierta {
   final String? aportaProducto;
   final bool urgente;
   final String? observaciones;
+
+  /// Lo que el cliente contó de sus hectáreas.
+  final String? detalleHectareas;
 
   /// El terreno con su polígono; solo viene en el detalle.
   final Lote? terreno;

@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
@@ -119,8 +120,14 @@ class _VistaState extends State<_Vista> {
     return RefrescoPorCuenta(
       alRefrescar: _leerCuenta,
       child: BlocConsumer<OfertasCubit, OfertasEstado>(
-        listenWhen: (a, b) => !a.adjudicada && b.adjudicada,
+        listenWhen: (a, b) =>
+            (!a.adjudicada && b.adjudicada) ||
+            (a.aviso != b.aviso && b.aviso == AvisoOfertas.bloqueada),
         listener: (context, estado) {
+          if (!estado.adjudicada) {
+            unawaited(mostrarCuentaBloqueada(context, estado.mensajeAviso!));
+            return;
+          }
           HapticaCampo.confirmacion();
           // El operador quedó elegido: de aquí en adelante se sigue el trabajo.
           Navigator.of(context).pushReplacement(
@@ -371,7 +378,7 @@ class _ListaState extends State<_Lista> {
       child: hijo,
     );
 
-    return RefreshIndicator(
+    final lista = RefreshIndicator(
       color: context.paleta.acentoTexto,
       onRefresh: cubit.actualizar,
       child: Center(
@@ -414,8 +421,6 @@ class _ListaState extends State<_Lista> {
                     ),
                   ),
                 ),
-              if (estado.aviso != null)
-                separado(_AvisoRespuesta(estado: estado)),
               if (cerradaLaSolicitud)
                 separado(
                   AvisoMarketplace(
@@ -520,6 +525,32 @@ class _ListaState extends State<_Lista> {
           ),
         ),
       ),
+    );
+    // El resultado de responder queda fijo sobre la lista: desde una tarjeta
+    // de más abajo también se ve. La estructura es siempre la misma para que
+    // la lista no pierda su posición cuando el aviso aparece o se va.
+    return Column(
+      children: [
+        if (estado.aviso != null)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height / 3,
+            ),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                margen,
+                EspaciadoCampo.m,
+                margen,
+                EspaciadoCampo.s,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: _AvisoRespuesta(estado: estado),
+              ),
+            ),
+          ),
+        Expanded(key: const ValueKey('ofertas-lista'), child: lista),
+      ],
     );
   }
 }
@@ -1098,6 +1129,16 @@ class _AvisoRespuesta extends StatelessWidget {
         l10n.ofertasCambioMientrasDecidias(
           estado.mensajeAviso ?? l10n.ofertasOfertaCambio,
         ),
+      ),
+      AvisoOfertas.noDisponible => (
+        TonoAviso.alerta,
+        Icons.update_rounded,
+        l10n.tratoNoDisponible,
+      ),
+      AvisoOfertas.bloqueada => (
+        TonoAviso.error,
+        Icons.error_outline_rounded,
+        estado.mensajeAviso!,
       ),
       AvisoOfertas.sinConexion => (
         TonoAviso.error,

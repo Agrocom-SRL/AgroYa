@@ -131,7 +131,7 @@ class NuevaSolicitud {
     required this.tipoTerreno,
     this.accesos,
     this.observaciones,
-    this.contactoId,
+    this.detalleHectareas,
     this.justificacionPrecio,
     this.tipoProducto = TipoProducto.liquido,
     this.aplicaciones = 1,
@@ -157,9 +157,8 @@ class NuevaSolicitud {
   final String? accesos;
   final String? observaciones;
 
-  /// Persona de contacto de un cliente empresa (`contacto_id` del contrato);
-  /// `null` si el cliente es una persona o no eligió.
-  final int? contactoId;
+  /// Lo que el cliente cuenta de sus hectáreas (`detalle_hectareas`).
+  final String? detalleHectareas;
 
   /// Por qué el cliente propone ese precio (opcional, hasta 500
   /// caracteres); el operador lo lee antes de ofertar.

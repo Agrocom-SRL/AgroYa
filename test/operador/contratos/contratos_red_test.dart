@@ -48,12 +48,11 @@ Map<String, Object?> _item(int id, {String estado = 'adjudicada'}) => {
   'terreno': _terreno(),
   'precio_ha_acordado': '115.00',
   'monto_final': null,
-  'contacto': {
-    'nombre': 'Rosario Antelo',
-    'telefono': '+591 76543210',
-    'cargo': 'Gerente',
-    'empresa': 'San Rafael SRL',
-  },
+  'contacto': {'nombre': 'Rosario Antelo', 'telefono': '+591 76543210'},
+  'contactos_de_referencia': [
+    {'nombre': 'Mario Suárez', 'telefono': '+59171234567'},
+  ],
+  'detalle_hectareas': 'Dos lotes juntos',
 };
 
 void main() {
@@ -94,8 +93,8 @@ void main() {
     expect(c.terreno?.poligono, hasLength(4));
     expect(c.contactoNombre, 'Rosario Antelo');
     expect(c.contactoTelefono, '+591 76543210');
-    expect(c.contactoCargo, 'Gerente');
-    expect(c.contactoEmpresa, 'San Rafael SRL');
+    expect(c.contactosDeReferencia.single.nombre, 'Mario Suárez');
+    expect(c.detalleHectareas, 'Dos lotes juntos');
     expect(e.servidor.de('GET', '/api/proveedores/mi/servicios'), hasLength(1));
   });
 

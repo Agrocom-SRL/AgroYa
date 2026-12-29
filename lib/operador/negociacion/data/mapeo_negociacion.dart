@@ -109,6 +109,7 @@ abstract final class MapeoNegociacion {
       urgente: j['urgente'] == true,
       enOtroDepartamento: j['en_otro_departamento'] == true,
       observaciones: _texto(j['observaciones']),
+      detalleHectareas: _texto(j['detalle_hectareas']),
       terreno: lote,
       limpieza: _texto(j['limpieza']),
       referenciasAcceso: terreno is Map

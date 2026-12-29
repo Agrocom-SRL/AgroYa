@@ -71,6 +71,7 @@ class FotosTerrenoEstado {
     this.esError = false,
     this.sinRed = false,
     this.cambios = 0,
+    this.bloqueo,
   });
 
   final List<FotoDeTerreno> fotos;
@@ -84,6 +85,9 @@ class FotosTerrenoEstado {
   /// Cuántas veces la persona subió o quitó una foto del servidor. Al crecer,
   /// quien muestra la propiedad en otra parte la pone al día con [guardadas].
   final int cambios;
+
+  /// `403` de cuenta recién recibido: la pantalla ofrece la salida.
+  final String? bloqueo;
 
   /// Las fotos que el servidor ya tiene.
   List<FotoTerreno> get guardadas => [for (final f in fotos) ?f.servidor];
@@ -100,7 +104,9 @@ class FotosTerrenoEstado {
     bool? esError,
     bool? sinRed,
     int? cambios,
+    String? bloqueo,
   }) => FotosTerrenoEstado(
+    bloqueo: bloqueo,
     fotos: fotos ?? this.fotos,
     terrenoId: identical(terrenoId, _igual)
         ? this.terrenoId

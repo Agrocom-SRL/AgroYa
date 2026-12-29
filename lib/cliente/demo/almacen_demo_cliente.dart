@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/contactos/domain/contacto.dart';
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
@@ -6,7 +7,9 @@ import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../acceso/domain/acceso_repositorio.dart';
 import '../ofertas/domain/oferta_recibida.dart';
+
 import 'package:agroya/nucleo/chat/domain/chat.dart';
+
 import '../solicitudes/domain/solicitud.dart';
 
 Decimal _d(String v) => Decimal.parse(v);
@@ -100,6 +103,18 @@ class AlmacenDemoCliente {
   int _vigentes(String id) => (_ofertas[id] ?? const [])
       .where((o) => o.estado == EstadoOferta.vigente)
       .length;
+
+  /// Números y texto de mentira para ver el trabajo adjudicado en la demo.
+  static const _otrosNumeros = [
+    PersonaContacto(nombre: 'Ayudante de Ejemplo', telefono: '+59170000001'),
+    PersonaContacto(
+      nombre: 'Segundo Número Ficticio',
+      telefono: '+59170000002',
+    ),
+  ];
+
+  static const _detalleDemo =
+      'Ejemplo: son 2 lotes, uno junto al portón y otro cruzando el camino.';
 
   /// Agrega la solicitud de un formulario; la misma clave devuelve la misma
   /// solicitud (idempotencia).
@@ -207,6 +222,7 @@ class AlmacenDemoCliente {
         ventanaDesde: s.ventanaDesde,
         ventanaHasta: s.ventanaHasta,
         observaciones: s.observaciones,
+        detalleHectareas: s.detalleHectareas,
         accesos: s.accesos,
         precioHaPropuesto: s.precioHaPropuesto,
         precioHaAcordado: oferta.precioHa,
@@ -223,6 +239,7 @@ class AlmacenDemoCliente {
         nombreProveedor: oferta.proveedor.nombre,
         telefonoProveedor: _telefonoDemo(oferta.proveedor.id),
         dronProveedor: _nombreDron(oferta.proveedor),
+        contactosDelOperador: _otrosNumeros,
         disposicionLotes: s.disposicionLotes,
       ),
     );
@@ -463,6 +480,8 @@ class AlmacenDemoCliente {
           ? null
           : _telefonoDemo(proveedorId),
       dronProveedor: dron,
+      contactosDelOperador: proveedorId == null ? const [] : _otrosNumeros,
+      detalleHectareas: proveedorId == null ? null : _detalleDemo,
       disposicionLotes: disposicionLotes,
     );
 

@@ -16,7 +16,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `calificar/`: calificar al proveedor tras terminar o rescindir; al pasar el trabajo a terminado (por aviso o con la pantalla abierta) y si el servidor deja calificar, el detalle la abre solo una vez.
 - Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_cliente.dart` registra `ReclamosRepositorio`. No es el ticket de soporte (`lib/nucleo/soporte/`), que ya no tiene la categoría «reclamo»; el aviso `reclamo_respondido` abre el reclamo (`abrir_bandeja_avisos.dart`) y `reporte_revisado` se ve solo en la campana.
 - `chat/`: conversación con el operador; los mensajes nuevos llegan en vivo por el socket (`mensaje.nuevo`, `PuenteSocket.seguirConversacion`) y, sin socket, por el bus de cambios.
-- `contactos/`: contacto del operador tras la adjudicación.
+- Contactos de referencia: viven en `lib/nucleo/contactos/` (ADR 0067); el perfil los ofrece en «Mi cuenta».
 - `problema/`: reportar un problema o a la otra parte.
 - `cuenta/`: perfil y datos de la cuenta; «Mis datos» (`mis_datos_pantalla.dart`) muestra en solo lectura lo que el servidor entrega (`/api/auth/sesion` y `/api/clientes/mi`), siempre abre aunque la cuenta no esté aprobada y ofrece «Editar perfil» solo si el servidor lo permite.
 - `verificacion/`: verificación de identidad (selfie y cédula por el anverso y el reverso, siempre con la cámara, nunca de la galería; estado y siguiente paso del servidor); reutiliza la captura, los permisos y la vista previa de `nucleo/`. `presentation/tarjeta_estado_cuenta.dart` es la tarjeta «Estado de la cuenta» con lo que falta.

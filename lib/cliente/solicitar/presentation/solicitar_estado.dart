@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/ui/componentes/fecha_en_cuadros.dart';
 import '../../cultivos/domain/cultivo_sugerido.dart';
-import '../../contactos/domain/contacto.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/reglas_solicitud.dart';
@@ -73,8 +72,8 @@ class SolicitarEstado {
     this.mensajeRechazo,
     this.cuentaEnEspera = false,
     this.solicitud,
-    this.contactos = const [],
-    this.contactoId,
+    this.detalleHectareas = '',
+    this.bloqueo,
     this.estadoCuenta = EstadoCuentaCliente.aprobado,
   });
 
@@ -170,6 +169,11 @@ class SolicitarEstado {
 
   /// Cómo se llega al lote, para los operadores que lo evalúan.
   final String accesos;
+  final String detalleHectareas;
+
+  /// `403` de cuenta recién recibido al publicar: el borrador sigue y la
+  /// pantalla ofrece la salida.
+  final String? bloqueo;
   final String observaciones;
 
   /// Lo que hay escrito en el campo de precio por hectárea, tal cual.
@@ -188,12 +192,6 @@ class SolicitarEstado {
 
   /// La solicitud publicada; con valor, el flujo terminó.
   final Solicitud? solicitud;
-
-  /// Contactos de referencia de un cliente empresa; vacío si es persona.
-  final List<ContactoCliente> contactos;
-
-  /// El contacto elegido para esta solicitud; por defecto, el principal.
-  final int? contactoId;
 
   /// Estado de aprobación conocido al abrir el flujo. Lo decide el servidor;
   /// la app solo bloquea «Publicar solicitud» y explica por qué.
@@ -309,8 +307,8 @@ class SolicitarEstado {
     Object? mensajeRechazo = _sinCambio,
     bool? cuentaEnEspera,
     Solicitud? solicitud,
-    List<ContactoCliente>? contactos,
-    Object? contactoId = _sinCambio,
+    String? detalleHectareas,
+    String? bloqueo,
     EstadoCuentaCliente? estadoCuenta,
   }) => SolicitarEstado(
     claveIdempotencia: claveIdempotencia,
@@ -373,10 +371,8 @@ class SolicitarEstado {
         : mensajeRechazo as String?,
     cuentaEnEspera: cuentaEnEspera ?? this.cuentaEnEspera,
     solicitud: solicitud ?? this.solicitud,
-    contactos: contactos ?? this.contactos,
-    contactoId: identical(contactoId, _sinCambio)
-        ? this.contactoId
-        : contactoId as int?,
+    detalleHectareas: detalleHectareas ?? this.detalleHectareas,
+    bloqueo: bloqueo,
     estadoCuenta: estadoCuenta ?? this.estadoCuenta,
   );
 }

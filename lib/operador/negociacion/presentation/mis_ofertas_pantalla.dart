@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -118,7 +120,10 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<MisOfertasCubit, MisOfertasEstado>(
+    return BlocConsumer<MisOfertasCubit, MisOfertasEstado>(
+      listenWhen: (a, b) => a.bloqueo == null && b.bloqueo != null,
+      listener: (context, estado) =>
+          unawaited(mostrarCuentaBloqueada(context, estado.bloqueo!)),
       builder: (context, estado) {
         final cubit = context.read<MisOfertasCubit>();
         final mercado = context.watch<MapaSolicitudesCubit>().state;

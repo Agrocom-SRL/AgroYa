@@ -1045,14 +1045,32 @@ abstract class AppLocalizations {
   /// No description provided for @contactosIntro.
   ///
   /// In es, this message translates to:
-  /// **'El operador que elijas ve a la persona de contacto de cada solicitud, con su cargo, solo después de adjudicarla.'**
+  /// **'Números a los que también te pueden llamar. Solo los ve la otra parte cuando acuerdan un trabajo.'**
   String get contactosIntro;
 
-  /// No description provided for @contactosPrincipal.
+  /// No description provided for @contactosAvisar.
   ///
   /// In es, this message translates to:
-  /// **'Principal'**
-  String get contactosPrincipal;
+  /// **'Avisa a esa persona antes de registrarla.'**
+  String get contactosAvisar;
+
+  /// No description provided for @contactosVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes contactos. Agrega a un ayudante o tu otro número, por si no contestas.'**
+  String get contactosVacio;
+
+  /// No description provided for @contactosContador.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {maximo}'**
+  String contactosContador(int n, int maximo);
+
+  /// No description provided for @contactosLleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes {maximo} contactos, el máximo. Para agregar otro, elimina uno.'**
+  String contactosLleno(int maximo);
 
   /// No description provided for @contactosAgregar.
   ///
@@ -1075,32 +1093,14 @@ abstract class AppLocalizations {
   /// No description provided for @contactosNombre.
   ///
   /// In es, this message translates to:
-  /// **'Nombre completo'**
+  /// **'Nombre'**
   String get contactosNombre;
 
   /// No description provided for @contactosCelular.
   ///
   /// In es, this message translates to:
-  /// **'Teléfono'**
+  /// **'Número de celular'**
   String get contactosCelular;
-
-  /// No description provided for @contactosCargo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cargo (opcional)'**
-  String get contactosCargo;
-
-  /// No description provided for @contactosHacerPrincipal.
-  ///
-  /// In es, this message translates to:
-  /// **'Es el contacto principal'**
-  String get contactosHacerPrincipal;
-
-  /// No description provided for @contactosHacerPrincipalAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Se usa cuando una solicitud no elige a otra persona.'**
-  String get contactosHacerPrincipalAyuda;
 
   /// No description provided for @contactosGuardar.
   ///
@@ -1129,26 +1129,14 @@ abstract class AppLocalizations {
   /// No description provided for @contactosQuitarAviso.
   ///
   /// In es, this message translates to:
-  /// **'Las solicitudes que ya publicaste conservan a esta persona.'**
+  /// **'La otra parte ya no verá este número.'**
   String get contactosQuitarAviso;
-
-  /// No description provided for @contactosUnicoAviso.
-  ///
-  /// In es, this message translates to:
-  /// **'Una empresa necesita al menos un contacto: agrega otro antes de eliminar a este.'**
-  String get contactosUnicoAviso;
 
   /// No description provided for @contactosErrorNombre.
   ///
   /// In es, this message translates to:
   /// **'Escribe el nombre.'**
   String get contactosErrorNombre;
-
-  /// No description provided for @contactosErrorCelular.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe un teléfono de al menos 7 dígitos.'**
-  String get contactosErrorCelular;
 
   /// No description provided for @contactosSinConexion.
   ///
@@ -1165,8 +1153,8 @@ abstract class AppLocalizations {
   /// No description provided for @contactosFilaSemantica.
   ///
   /// In es, this message translates to:
-  /// **'{nombre}, {cargo}, {celular}'**
-  String contactosFilaSemantica(String nombre, String cargo, String celular);
+  /// **'{nombre}, {celular}'**
+  String contactosFilaSemantica(String nombre, String celular);
 
   /// No description provided for @contactosPerfilFila.
   ///
@@ -1177,20 +1165,62 @@ abstract class AppLocalizations {
   /// No description provided for @contactosPerfilDetalle.
   ///
   /// In es, this message translates to:
-  /// **'{n, plural, one{1 persona} other{{n} personas}}'**
-  String contactosPerfilDetalle(int n);
+  /// **'Otros números para ubicarte'**
+  String get contactosPerfilDetalle;
 
-  /// No description provided for @contactosEmpresaPublicar.
+  /// No description provided for @tratoNoDisponible.
   ///
   /// In es, this message translates to:
-  /// **'Persona de contacto'**
-  String get contactosEmpresaPublicar;
+  /// **'Este trato no está disponible por ahora. Elige otra opción.'**
+  String get tratoNoDisponible;
 
-  /// No description provided for @contactosEmpresaPublicarAyuda.
+  /// No description provided for @trabajoOtrosNumeros.
   ///
   /// In es, this message translates to:
-  /// **'El operador elegido verá a quién llamar.'**
-  String get contactosEmpresaPublicarAyuda;
+  /// **'Otros números'**
+  String get trabajoOtrosNumeros;
+
+  /// No description provided for @numeroCopiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar número'**
+  String get numeroCopiar;
+
+  /// No description provided for @numeroCopiado.
+  ///
+  /// In es, this message translates to:
+  /// **'Número copiado'**
+  String get numeroCopiado;
+
+  /// No description provided for @numeroWhatsApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir por WhatsApp'**
+  String get numeroWhatsApp;
+
+  /// No description provided for @numeroWhatsAppFallo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir WhatsApp. Copia el número {telefono}.'**
+  String numeroWhatsAppFallo(String telefono);
+
+  /// No description provided for @detalleHectareasCampo.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle de tus hectáreas'**
+  String get detalleHectareasCampo;
+
+  /// No description provided for @detalleHectareasEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejemplo: son 3 lotes, dos juntos de 20 ha y uno aparte de 10 ha cruzando el camino.'**
+  String get detalleHectareasEjemplo;
+
+  /// No description provided for @detalleHectareasRotulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle de las hectáreas'**
+  String get detalleHectareasRotulo;
 
   /// No description provided for @registroClienteTitulo.
   ///

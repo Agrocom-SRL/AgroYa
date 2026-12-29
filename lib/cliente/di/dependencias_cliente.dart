@@ -93,9 +93,9 @@ import 'package:agroya/cliente/calificar/domain/calificacion_repositorio.dart';
 
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
-import 'package:agroya/cliente/contactos/data/contactos_demo.dart';
-import 'package:agroya/cliente/contactos/data/contactos_red.dart';
-import 'package:agroya/cliente/contactos/domain/contactos_repositorio.dart';
+import 'package:agroya/nucleo/contactos/data/contactos_demo.dart';
+import 'package:agroya/nucleo/contactos/data/contactos_red.dart';
+import 'package:agroya/nucleo/contactos/domain/contactos_repositorio.dart';
 import 'package:agroya/cliente/cuenta/data/cuenta_demo.dart';
 import 'package:agroya/cliente/cuenta/data/cuenta_red.dart';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';

@@ -2,7 +2,9 @@ import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
+
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../domain/resumen_solicitudes.dart';
@@ -87,6 +89,9 @@ class SolicitudesRed implements SolicitudesRepositorio {
         if (c.ventanaHasta != null)
           'ventana_hasta': MapeoSolicitud.diaApi(c.ventanaHasta!),
         if (c.observaciones != null) 'observaciones': c.observaciones!.trim(),
+        // Vacío borra el detalle.
+        if (c.detalleHectareas case final d?)
+          'detalle_hectareas': d.trim().isEmpty ? null : d.trim(),
         if (c.precioHa != null) 'precio_ha_propuesto': '${c.precioHa}',
         if (c.justificacionPrecio != null)
           'justificacion_precio': c.justificacionPrecio!.trim(),

@@ -60,3 +60,29 @@ class ObservacionesCliente extends StatelessWidget {
     );
   }
 }
+
+/// El detalle que dio el cliente de sus hectáreas (lotes, caminos), para
+/// decidir el precio y ubicarse.
+class DetalleHectareas extends StatelessWidget {
+  const DetalleHectareas(this.texto, {super.key});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => TarjetaPaginaCampo(
+    key: const ValueKey('detalle-hectareas'),
+    child: MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            AppLocalizations.of(context).detalleHectareasRotulo,
+            style: EscalaPaginaCampo.rotuloGrupo(context),
+          ),
+          const SizedBox(height: EspaciadoCampo.xs),
+          Text(texto, style: EscalaPaginaCampo.cuerpo(context)),
+        ],
+      ),
+    ),
+  );
+}
