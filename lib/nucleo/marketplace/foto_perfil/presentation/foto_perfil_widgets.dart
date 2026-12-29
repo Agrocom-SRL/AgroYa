@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../ui/componentes/hoja_origen_foto_campo.dart';
+import '../../../ui/componentes/insignia_camara_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../../foto_preparador.dart';
@@ -104,22 +105,10 @@ class AvatarFotoPerfil extends StatelessWidget {
                         ),
                       ),
                     ),
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      padding: const EdgeInsets.all(EspaciadoCampo.xs),
-                      decoration: BoxDecoration(
-                        color: paleta.superficie,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: paleta.bordeFuerte),
-                      ),
-                      child: Icon(
-                        Icons.photo_camera_outlined,
-                        size: 16,
-                        color: paleta.acentoTexto,
-                      ),
-                    ),
+                  const Positioned(
+                    right: -InsigniaCamaraCampo.desborde,
+                    bottom: -InsigniaCamaraCampo.desborde,
+                    child: InsigniaCamaraCampo(),
                   ),
                 ],
               ),

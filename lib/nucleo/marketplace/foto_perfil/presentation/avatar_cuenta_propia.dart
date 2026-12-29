@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../entorno/url_servidor.dart';
 import '../../ui/avatar_aleatorio.dart';
 import '../foto_perfil_repositorio.dart';
@@ -14,6 +15,9 @@ import '../foto_perfil_repositorio.dart';
 /// Lee la foto al mostrarse, así refleja la que se acaba de cambiar o quitar
 /// en Perfil. La nueva aparece recién cuando terminó de bajar (sin parpadeo) y
 /// sin red queda la última que se vio. Nunca falla ni bloquea el saludo.
+///
+/// Cuando el servidor confirma que no hay foto lleva la insignia de cámara y
+/// lo anuncia; mientras carga o si falla, no: no se sabe que falte.
 class AvatarCuentaPropia extends StatefulWidget {
   const AvatarCuentaPropia({
     required this.cuentaId,
@@ -94,10 +98,14 @@ class _AvatarCuentaPropiaState extends State<AvatarCuentaPropia> {
         if (vista != null && vista.$1 == id) foto = vista.$2;
       }
     }
+    final sinFoto = _leida && foto == null;
     return AvatarCuenta(
       cuentaId: id,
       iniciales: widget.iniciales,
-      etiqueta: widget.etiqueta,
+      etiqueta: sinFoto
+          ? AppLocalizations.of(context).inicioPerfilSinFoto
+          : widget.etiqueta,
+      conInsigniaCamara: sinFoto,
       foto: foto,
       alTocar: widget.alTocar,
       ladoTocable: widget.ladoTocable,
