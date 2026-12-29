@@ -13,9 +13,7 @@ import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/cliente/calificar/domain/calificacion_repositorio.dart';
-import 'package:agroya/cliente/contactos/domain/contacto.dart';
-import 'package:agroya/cliente/contactos/domain/contactos_repositorio.dart';
-import 'package:agroya/cliente/contactos/presentation/contactos_pantalla.dart';
+import 'package:agroya/nucleo/contactos/presentation/fila_contactos_perfil.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
 import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
@@ -30,8 +28,8 @@ import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.d
 ///   la cuenta (ícono y texto), estrellas (solo lectura) y el menú ⋮ con la
 ///   configuración de la app ([MenuConfiguracionCampo]).
 /// - Cifras: propiedades, servicios y hectáreas.
-/// - «Mi cuenta»: datos personales, teléfono y contraseña.
-/// - «Actividad»: calificaciones y, si es empresa, contactos de referencia.
+/// - «Mi cuenta»: datos personales, teléfono y contactos de referencia.
+/// - «Actividad»: calificaciones.
 /// - «Privacidad y datos»: eliminar la cuenta.
 /// - «Cerrar sesión», con confirmación.
 ///
@@ -71,9 +69,6 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
       // Se conserva lo que ya se ve.
     }
   }
-
-  /// El repositorio de contactos existe solo si la app lo provee.
-  bool get conContactos => context.read<ContactosRepositorio?>() != null;
 
   static String _iniciales(String nombre) => nombre
       .split(' ')
@@ -158,6 +153,8 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                 alToque: () => abrirVerificacion(context),
               ),
             ...SeccionesCuentaPerfil.filasMiCuenta(context),
+            if (FilaContactosPerfil.disponible(context))
+              const FilaContactosPerfil(),
           ];
           return FotoPerfilProveedor(
             child: CustomScrollView(
@@ -248,8 +245,6 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                                 ),
                               ),
                             ),
-                            if (cuenta.empresa.isNotEmpty && conContactos)
-                              const _FilaContactos(),
                           ],
                         ),
                         if (widget.alCerrarSesion != null) ...[
@@ -283,30 +278,6 @@ EstadoCuentaPerfil _estadoPerfil(EstadoCuentaCliente e) => switch (e) {
   EstadoCuentaCliente.rechazado => EstadoCuentaPerfil.rechazado,
   EstadoCuentaCliente.suspendido => EstadoCuentaPerfil.suspendido,
 };
-
-/// «Contactos de referencia · N personas»: abre la pantalla de contactos.
-class _FilaContactos extends StatelessWidget {
-  const _FilaContactos();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return FuturoEstable<List<ContactoCliente>>(
-      crear: () => context.read<ContactosRepositorio>().listar(),
-      builder: (context, snap) => FilaAjusteCampo(
-        clave: const Key('perfil-contactos'),
-        icono: Icons.groups_outlined,
-        titulo: t.contactosPerfilFila,
-        detalle: snap.data == null
-            ? null
-            : t.contactosPerfilDetalle(snap.data!.length),
-        alToque: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const ContactosPantalla()),
-        ),
-      ),
-    );
-  }
-}
 
 class _Datos {
   const _Datos(this.cuenta, this.resumen, this.lotes);

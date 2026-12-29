@@ -6,7 +6,9 @@ import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../acceso/domain/acceso_repositorio.dart';
 import '../ofertas/domain/oferta_recibida.dart';
+
 import 'package:agroya/nucleo/chat/domain/chat.dart';
+
 import '../solicitudes/domain/solicitud.dart';
 
 Decimal _d(String v) => Decimal.parse(v);
@@ -207,6 +209,7 @@ class AlmacenDemoCliente {
         ventanaDesde: s.ventanaDesde,
         ventanaHasta: s.ventanaHasta,
         observaciones: s.observaciones,
+        detalleHectareas: s.detalleHectareas,
         accesos: s.accesos,
         precioHaPropuesto: s.precioHaPropuesto,
         precioHaAcordado: oferta.precioHa,

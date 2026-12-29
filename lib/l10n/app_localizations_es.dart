@@ -567,10 +567,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contactosIntro =>
-      'El operador que elijas ve a la persona de contacto de cada solicitud, con su cargo, solo después de adjudicarla.';
+      'Números a los que también te pueden llamar. Solo los ve la otra parte cuando acuerdan un trabajo.';
 
   @override
-  String get contactosPrincipal => 'Principal';
+  String get contactosAvisar => 'Avisa a esa persona antes de registrarla.';
+
+  @override
+  String get contactosVacio =>
+      'Todavía no tienes contactos. Agrega a un ayudante o tu otro número, por si no contestas.';
+
+  @override
+  String contactosContador(int n, int maximo) {
+    return '$n de $maximo';
+  }
+
+  @override
+  String contactosLleno(int maximo) {
+    return 'Ya tienes $maximo contactos, el máximo. Para agregar otro, elimina uno.';
+  }
 
   @override
   String get contactosAgregar => 'Agregar contacto';
@@ -582,20 +596,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contactosNuevo => 'Nuevo contacto';
 
   @override
-  String get contactosNombre => 'Nombre completo';
+  String get contactosNombre => 'Nombre';
 
   @override
-  String get contactosCelular => 'Teléfono';
-
-  @override
-  String get contactosCargo => 'Cargo (opcional)';
-
-  @override
-  String get contactosHacerPrincipal => 'Es el contacto principal';
-
-  @override
-  String get contactosHacerPrincipalAyuda =>
-      'Se usa cuando una solicitud no elige a otra persona.';
+  String get contactosCelular => 'Número de celular';
 
   @override
   String get contactosGuardar => 'Guardar';
@@ -612,19 +616,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get contactosQuitarAviso =>
-      'Las solicitudes que ya publicaste conservan a esta persona.';
-
-  @override
-  String get contactosUnicoAviso =>
-      'Una empresa necesita al menos un contacto: agrega otro antes de eliminar a este.';
+  String get contactosQuitarAviso => 'La otra parte ya no verá este número.';
 
   @override
   String get contactosErrorNombre => 'Escribe el nombre.';
-
-  @override
-  String get contactosErrorCelular =>
-      'Escribe un teléfono de al menos 7 dígitos.';
 
   @override
   String get contactosSinConexion =>
@@ -635,30 +630,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos guardar el contacto. Vuelve a intentarlo.';
 
   @override
-  String contactosFilaSemantica(String nombre, String cargo, String celular) {
-    return '$nombre, $cargo, $celular';
+  String contactosFilaSemantica(String nombre, String celular) {
+    return '$nombre, $celular';
   }
 
   @override
   String get contactosPerfilFila => 'Contactos de referencia';
 
   @override
-  String contactosPerfilDetalle(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n personas',
-      one: '1 persona',
-    );
-    return '$_temp0';
+  String get contactosPerfilDetalle => 'Otros números para ubicarte';
+
+  @override
+  String get trabajoOtrosNumeros => 'Otros números';
+
+  @override
+  String get numeroCopiar => 'Copiar número';
+
+  @override
+  String get numeroCopiado => 'Número copiado';
+
+  @override
+  String get numeroWhatsApp => 'Escribir por WhatsApp';
+
+  @override
+  String numeroWhatsAppFallo(String telefono) {
+    return 'No pudimos abrir WhatsApp. Copia el número $telefono.';
   }
 
   @override
-  String get contactosEmpresaPublicar => 'Persona de contacto';
+  String get detalleHectareasCampo => 'Detalle de tus hectáreas';
 
   @override
-  String get contactosEmpresaPublicarAyuda =>
-      'El operador elegido verá a quién llamar.';
+  String get detalleHectareasEjemplo =>
+      'Ejemplo: son 3 lotes, dos juntos de 20 ha y uno aparte de 10 ha cruzando el camino.';
+
+  @override
+  String get detalleHectareasRotulo => 'Detalle de las hectáreas';
 
   @override
   String get registroClienteTitulo => 'Registro de cliente';

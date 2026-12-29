@@ -471,6 +471,7 @@ class _Contenido extends StatelessWidget {
           nombre: s.nombreProveedor,
           dron: s.dronProveedor,
           telefono: s.telefonoProveedor,
+          otrosNumeros: s.contactosDelOperador,
         ),
         const SizedBox(height: EspaciadoCampo.l),
         TarjetaAcordadoTrabajo(
@@ -667,6 +668,8 @@ class _Contenido extends StatelessWidget {
           if (etiquetaObstaculos(l10n, s.limpieza) case final obstaculos?)
             FilaDato(l10n.detalleSolicitudObstaculos, obstaculos),
           if (s.accesos != null) FilaDato(l10n.solicitudesAccesos, s.accesos!),
+          if (s.detalleHectareas != null)
+            FilaDato(l10n.detalleHectareasRotulo, s.detalleHectareas!),
           if (s.observaciones != null)
             FilaDato(l10n.solicitudesObservaciones, s.observaciones!),
         ]),

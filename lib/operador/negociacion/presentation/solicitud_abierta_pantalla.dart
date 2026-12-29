@@ -310,6 +310,10 @@ class _Contenido extends StatelessWidget {
       ],
       const SizedBox(height: EspaciadoCampo.l),
       _Precio(solicitud: s),
+      if (s.detalleHectareas case final texto?) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        DetalleHectareas(texto),
+      ],
       if (s.observaciones case final texto?) ...[
         const SizedBox(height: EspaciadoCampo.l),
         ObservacionesCliente(texto),

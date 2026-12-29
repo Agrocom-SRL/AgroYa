@@ -26,6 +26,9 @@ import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/contactos/data/contactos_demo.dart';
+import 'package:agroya/nucleo/contactos/data/contactos_red.dart';
+import 'package:agroya/nucleo/contactos/domain/contactos_repositorio.dart';
 import 'package:agroya/nucleo/moderacion/data/moderacion_demo.dart';
 import 'package:agroya/nucleo/moderacion/data/moderacion_red.dart';
 import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
@@ -90,6 +93,7 @@ class DependenciasProveedor {
     this.misDatos,
     this.estadoCuenta,
     this.soporte,
+    this.contactos,
     this.reclamos,
     this.moderacion,
     this.crearPuenteSocket,
@@ -119,6 +123,7 @@ class DependenciasProveedor {
     perfil: PerfilDemo(almacen),
     fotoPerfil: FotoPerfilDemo(),
     soporte: SoporteDemo(app: 'operador'),
+    contactos: ContactosDemo(),
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
     moderacion: ModeracionDemo(),
     misDatos: MisDatosDemo.operador(),
@@ -179,6 +184,7 @@ class DependenciasProveedor {
     ),
     datosPersonales: DatosPersonalesRed(http),
     soporte: SoporteRed(http),
+    contactos: ContactosRed(http),
     reclamos: ReclamosRed(http),
     moderacion: ModeracionRed(http),
     preparadorFoto: PreparadorFoto(
@@ -212,6 +218,7 @@ class DependenciasProveedor {
   final SoporteRepositorio? soporte;
 
   /// El reclamo de un trabajo terminado (desde el contrato).
+  final ContactosRepositorio? contactos;
   final ReclamosRepositorio? reclamos;
   final ModeracionRepositorio? moderacion;
 
@@ -284,6 +291,8 @@ class DependenciasProveedor {
     RepositoryProvider<LegalRepositorio>.value(value: legal),
     if (soporte != null)
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
+    if (contactos != null)
+      RepositoryProvider<ContactosRepositorio>.value(value: contactos!),
     if (reclamos != null)
       RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
     if (moderacion != null)

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/cliente/solicitar/presentation/campo_detalle_hectareas.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart' show DiaBolivia, Lote;
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
@@ -103,6 +104,7 @@ class _FormularioState extends State<_Formulario> {
   late final TextEditingController _hectareas;
   late final TextEditingController _cultivo;
   late final TextEditingController _producto;
+  late final TextEditingController _detalle;
   late final TextEditingController _observaciones;
   late final TextEditingController _precio;
   late final TextEditingController _justificacion;
@@ -131,6 +133,7 @@ class _FormularioState extends State<_Formulario> {
     _hectareas = TextEditingController(text: '${_s.hectareas}');
     _cultivo = TextEditingController(text: _s.cultivo);
     _producto = TextEditingController(text: _s.producto);
+    _detalle = TextEditingController(text: _s.detalleHectareas ?? '');
     _observaciones = TextEditingController(text: _s.observaciones ?? '');
     _precio = TextEditingController(text: '${_s.precioHaPropuesto}');
     _justificacion = TextEditingController();
@@ -184,6 +187,7 @@ class _FormularioState extends State<_Formulario> {
       _hectareas,
       _cultivo,
       _producto,
+      _detalle,
       _observaciones,
       _precio,
       _justificacion,
@@ -264,6 +268,11 @@ class _FormularioState extends State<_Formulario> {
       productoIndicado: cambiado('producto_indicado', _producto, _s.producto),
       ventanaDesde: fechasCambian ? ventana.desde : null,
       ventanaHasta: fechasCambian ? ventana.hasta : null,
+      detalleHectareas: cambiado(
+        'detalle_hectareas',
+        _detalle,
+        _s.detalleHectareas,
+      ),
       observaciones: cambiado(
         'observaciones',
         _observaciones,
@@ -482,6 +491,14 @@ class _FormularioState extends State<_Formulario> {
                           FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
                         ],
                         errorServidor: _errorHectareas,
+                      ),
+                    ),
+                    _campo(
+                      'detalle_hectareas',
+                      CampoDetalleHectareas(
+                        key: const ValueKey('editar-detalle-hectareas'),
+                        controller: _detalle,
+                        enabled: _edita('detalle_hectareas'),
                       ),
                     ),
                     _campo(

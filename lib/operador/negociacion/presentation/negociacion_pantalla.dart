@@ -210,6 +210,10 @@ class _Cuerpo extends StatelessWidget {
       ?filaDisposicionLotes(l10n, s.disposicionLotes),
     ];
     return [
+      if (s.detalleHectareas case final texto?) ...[
+        const SizedBox(height: EspaciadoCampo.xl),
+        DetalleHectareas(texto),
+      ],
       if (s.observaciones case final texto?) ...[
         const SizedBox(height: EspaciadoCampo.xl),
         ObservacionesCliente(texto),

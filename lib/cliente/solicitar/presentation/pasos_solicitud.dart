@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -27,7 +28,10 @@ import '../domain/solicitud_repositorio.dart'
         MotivoUrgencia,
         TipoProducto,
         TipoTerreno;
+
 import 'package:agroya/cliente/solicitar/presentation/opciones_disposicion_lotes.dart';
+
+import 'campo_detalle_hectareas.dart';
 import 'solicitar_cubit.dart';
 import 'solicitar_estado.dart';
 import 'textos_errores_solicitud.dart';
@@ -265,12 +269,16 @@ IconData _iconoProducto(String producto) => switch (producto) {
 class _PasoAplicacionState extends State<PasoAplicacion> {
   late final _cultivo = TextEditingController(text: widget.estado.cultivo);
 
+  late final _detalle = TextEditingController(
+    text: widget.estado.detalleHectareas,
+  );
   late final _hectareas = TextEditingController(
     text: widget.estado.hectareasTexto,
   );
 
   @override
   void dispose() {
+    _detalle.dispose();
     _hectareas.dispose();
     _cultivo.dispose();
     super.dispose();
@@ -365,6 +373,12 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
             tope: e.loteGuardado?.hectareas.toString() ?? '',
           ),
           onChanged: cubit.cambiarHectareas,
+        ),
+        const SizedBox(height: EspaciadoCampo.l),
+        CampoDetalleHectareas(
+          key: const ValueKey('solicitar-detalle-hectareas'),
+          controller: _detalle,
+          onChanged: cubit.cambiarDetalleHectareas,
         ),
         _entreBloques,
         ..._selectorCultivo(l10n, cubit, e),
@@ -562,8 +576,7 @@ class _CampoHectareas extends StatelessWidget {
 /// La propiedad elegida (con su foto), la fecha deseada en tres cuadros
 /// «Año | Mes | Día» que abren cada uno una hoja con sus opciones (se puede
 /// pedir con meses de anticipación; igual la fecha límite), la urgencia
-/// (interruptor, fecha límite y motivo), el contacto de referencia de una
-/// empresa y las observaciones para los operadores. La app solo sugiere
+/// (interruptor, fecha límite y motivo) y las observaciones para los operadores. La app solo sugiere
 /// marcarla urgente: nunca la marca sola (ADR 0023).
 class PasoCuando extends StatefulWidget {
   const PasoCuando({required this.estado, super.key});
@@ -735,31 +748,6 @@ class _PasoCuandoState extends State<PasoCuando> {
                 ),
             ],
           ),
-        ],
-        if (e.contactos.isNotEmpty) ...[
-          _entreBloques,
-          _Etiqueta(l10n.contactosEmpresaPublicar),
-          Text(
-            l10n.contactosEmpresaPublicarAyuda,
-            style: TipografiaCampo.ayuda.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          for (final c in e.contactos) ...[
-            FilaSeleccionableCampo(
-              key: ValueKey('solicitar-contacto-${c.id}'),
-              icono: Icons.person_outline_rounded,
-              titulo: c.nombre,
-              detalle: [?c.cargo, c.telefono].join(' · '),
-              seleccionada: c.id == e.contactoId,
-              onTap: () {
-                HapticaCampo.seleccion();
-                cubit.elegirContacto(c.id);
-              },
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-          ],
         ],
         _entreBloques,
         CampoFormularioMarketplace(
