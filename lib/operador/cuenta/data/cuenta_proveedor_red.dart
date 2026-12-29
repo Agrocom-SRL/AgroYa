@@ -25,7 +25,6 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
     return EstadoDisponibilidad(
       valor: Disponibilidad.deCodigo(m['valor'] as String?),
       cambiadaEn: _fecha(m['cambiada_en']),
-      cambiadaPorPropia: m['cambiada_por_propia'] as bool?,
     );
   }
 
@@ -51,16 +50,7 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
       siguientePaso: SiguientePasoProveedor.deCodigo(mi['siguiente_paso']),
       aptoParaOfertas: mi['apto_para_ofertas'] == true,
       disponibilidad: disponibilidad(mi['disponibilidad']),
-      disponibilidadProveedor: disponibilidad(mi['disponibilidad_proveedor']),
     );
-  }
-
-  @override
-  Future<bool> tieneEncargado() async {
-    final r = await _http.obtener('/api/cuenta/mis-datos');
-    final datos = r['datos'];
-    final proveedor = datos is Map ? datos['proveedor'] : null;
-    return proveedor is Map && proveedor['rol'] == 'operador';
   }
 
   @override

@@ -1,6 +1,6 @@
 /// Qué representa un dato: la página elige su ícono y, si se puede tocar,
 /// adónde lleva (el bloque de edición o el cambio de correo).
-enum ClaseDato { nombre, documento, celular, correo, tipo }
+enum ClaseDato { nombre, documento, celular, correo }
 
 /// Un dato de la cuenta que la página «Mis datos» muestra en solo lectura.
 /// [valor] nulo o vacío se pinta «Sin registrar».
@@ -14,7 +14,7 @@ class DatoCuenta {
   bool get sinRegistrar => (valor ?? '').trim().isEmpty;
 }
 
-/// Un grupo con título («Identidad», «Contacto», «Operador»…).
+/// Un grupo con título («Identidad», «Contacto»).
 class GrupoDatosCuenta {
   const GrupoDatosCuenta({required this.titulo, required this.datos});
 
@@ -35,16 +35,10 @@ class MisDatos {
 abstract final class TextosMisDatos {
   static const grupoIdentidad = 'Identidad';
   static const grupoContacto = 'Contacto';
-  static const grupoOperador = 'Operador';
   static const nombreCompleto = 'Nombre completo';
   static const cedula = 'Cédula de identidad';
   static const celular = 'Celular';
   static const correo = 'Correo electrónico';
-  static const tipo = 'Tipo';
-  static const tipoProveedor = 'Tipo de proveedor';
-  static const proveedorPropio = 'Operador';
-  static const proveedorIndependiente = 'Operador independiente';
-  static const proveedorTercero = 'Dueño de drones';
 
   /// Etiqueta de la fila del documento según su tipo.
   static String tipoDocumento(Object? tipo) => switch (tipo) {

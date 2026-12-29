@@ -12,8 +12,6 @@ class DisponibilidadEstado {
     this.error = false,
     this.sinRed = false,
     this.propia,
-    this.proveedor,
-    this.conEncargado = false,
     this.preferencias = const PreferenciasAviso(),
     this.cambiando = false,
     this.aviso,
@@ -23,10 +21,6 @@ class DisponibilidadEstado {
   final bool error;
   final bool sinRed;
   final EstadoDisponibilidad? propia;
-  final EstadoDisponibilidad? proveedor;
-
-  /// Operador vinculado: solo él tiene un encargado que avisar.
-  final bool conEncargado;
 
   /// Parámetros de aviso del contrato vigente (solo lectura aquí; se editan
   /// en «Avisos»).
@@ -34,20 +28,11 @@ class DisponibilidadEstado {
   final bool cambiando;
   final String? aviso;
 
-  /// El proveedor del que dependes está ocupado: tampoco recibes avisos aunque tú estés
-  /// disponible.
-  bool get proveedorOcupado =>
-      conEncargado &&
-      proveedor != null &&
-      proveedor!.valor != Disponibilidad.disponible;
-
   DisponibilidadEstado copiarCon({
     bool? cargando,
     bool? error,
     bool? sinRed,
     EstadoDisponibilidad? propia,
-    EstadoDisponibilidad? proveedor,
-    bool? conEncargado,
     PreferenciasAviso? preferencias,
     bool? cambiando,
     String? Function()? aviso,
@@ -56,8 +41,6 @@ class DisponibilidadEstado {
     error: error ?? this.error,
     sinRed: sinRed ?? this.sinRed,
     propia: propia ?? this.propia,
-    proveedor: proveedor ?? this.proveedor,
-    conEncargado: conEncargado ?? this.conEncargado,
     preferencias: preferencias ?? this.preferencias,
     cambiando: cambiando ?? this.cambiando,
     aviso: aviso != null ? aviso() : this.aviso,
@@ -78,11 +61,6 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
 
   Future<void> cargar() async {
     emit(state.copiarCon(cargando: true, error: false, sinRed: false));
-    // Las tres lecturas salen a la vez; la de «Mis datos» no retrasa la
-    // pantalla ni la rompe si falla.
-    final encargado = Future.sync(
-      _repositorio.tieneEncargado,
-    ).then<bool>((v) => v, onError: (Object _) => false);
     final avisos = _leerAvisos();
     try {
       final cuenta = await _repositorio.estado();
@@ -92,12 +70,9 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
         state.copiarCon(
           cargando: false,
           propia: cuenta.disponibilidad,
-          proveedor: cuenta.disponibilidadProveedor,
           preferencias: prefs,
         ),
       );
-      final conEncargado = await encargado;
-      if (!isClosed) emit(state.copiarCon(conEncargado: conEncargado));
     } on SinConexion {
       if (!isClosed) {
         emit(state.copiarCon(cargando: false, error: true, sinRed: true));
@@ -122,24 +97,7 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
     emit(state.copiarCon(cambiando: true, aviso: () => null));
     try {
       final nueva = await _repositorio.cambiarDisponibilidad(valor);
-      // El estado del encargado se relee: el aviso no puede quedar viejo.
-      EstadoDisponibilidad? delProveedor;
-      if (state.conEncargado) {
-        try {
-          delProveedor = (await _repositorio.estado()).disponibilidadProveedor;
-        } on FallaMarketplace {
-          // El cambio propio ya quedó; se relee al volver a abrir.
-        }
-      }
-      if (!isClosed) {
-        emit(
-          state.copiarCon(
-            cambiando: false,
-            propia: nueva,
-            proveedor: delProveedor,
-          ),
-        );
-      }
+      if (!isClosed) emit(state.copiarCon(cambiando: false, propia: nueva));
     } on SinConexion {
       if (!isClosed) {
         emit(

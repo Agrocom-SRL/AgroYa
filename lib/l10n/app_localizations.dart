@@ -991,7 +991,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPublicoEquipo.
   ///
   /// In es, this message translates to:
-  /// **'EQUIPO'**
+  /// **'DRON'**
   String get perfilPublicoEquipo;
 
   /// No description provided for @perfilPublicoDron.
@@ -4669,12 +4669,6 @@ abstract class AppLocalizations {
   /// **'Todavía no registraste drones'**
   String get proveedorDronTodaviaRegistrasteDrones;
 
-  /// No description provided for @proveedorDronSinDronAprobadoLlegan.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin un dron aprobado no llegan ofertas. Cada dron lo aprueba un administrador.'**
-  String get proveedorDronSinDronAprobadoLlegan;
-
   /// No description provided for @marketplaceAccesoFumigacionConDron.
   ///
   /// In es, this message translates to:
@@ -7261,18 +7255,6 @@ abstract class AppLocalizations {
   /// **'No te avisamos mientras estás trabajando.'**
   String get disponibilidadEnTrabajoDetalle;
 
-  /// No description provided for @disponibilidadTeMarcaron.
-  ///
-  /// In es, this message translates to:
-  /// **'{estado, select, ocupado{Te marcaron como ocupado} en_trabajo{Te marcaron en trabajo} other{Te marcaron como disponible}}'**
-  String disponibilidadTeMarcaron(String estado);
-
-  /// No description provided for @disponibilidadEncargadoOcupado.
-  ///
-  /// In es, this message translates to:
-  /// **'{estado, select, en_trabajo{Tu encargado está en un trabajo} other{Tu encargado está ocupado}}: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.'**
-  String disponibilidadEncargadoOcupado(String estado);
-
   /// No description provided for @disponibilidadSinRed.
   ///
   /// In es, this message translates to:
@@ -7924,7 +7906,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaPendienteOperadoresTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Tienes operadores vinculados'**
+  /// **'Hay otras cuentas asociadas a la tuya'**
   String get cuentaPendienteOperadoresTitulo;
 
   /// No description provided for @cuentaPendienteDarDeBaja.
@@ -7954,7 +7936,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaPendienteCambioEncargado.
   ///
   /// In es, this message translates to:
-  /// **'Pide a un administrador de AgroYa el cambio de encargado.'**
+  /// **'Pide a un administrador de AgroYa que las separe.'**
   String get cuentaPendienteCambioEncargado;
 
   /// No description provided for @cuentaPendienteSinAccion.
@@ -11378,7 +11360,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronFotosSoloTitular.
   ///
   /// In es, this message translates to:
-  /// **'Solo el titular de la cuenta puede ver y subir las fotos de este dron. Pídele que las suba desde su app.'**
+  /// **'Con tu cuenta no puedes ver ni subir las fotos de este dron. Escribe a soporte.'**
   String get proveedorDronFotosSoloTitular;
 
   /// No description provided for @proveedorDronFotoNumero.
@@ -14653,13 +14635,13 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaNoAptoSinEquipo.
   ///
   /// In es, this message translates to:
-  /// **'Tu dron todavía no está asignado a un operador. Escribe a soporte.'**
+  /// **'Tu dron todavía no está habilitado para ofertar. Escribe a soporte.'**
   String get cuentaNoAptoSinEquipo;
 
   /// No description provided for @cuentaNoAptoVigencia.
   ///
   /// In es, this message translates to:
-  /// **'Tu equipo de operador y dron no está vigente. Escribe a soporte.'**
+  /// **'La habilitación de tu dron no está vigente. Escribe a soporte.'**
   String get cuentaNoAptoVigencia;
 
   /// No description provided for @cuentaNoAptoOtro.
@@ -14719,7 +14701,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronPrincipalEnOtroEquipo.
   ///
   /// In es, this message translates to:
-  /// **'Este dron lo usa otro operador de tu equipo. Elige otro.'**
+  /// **'Este dron lo usa otro operador. Elige otro.'**
   String get proveedorDronPrincipalEnOtroEquipo;
 
   /// No description provided for @proveedorDronPrincipalCuentaNoDisponible.
@@ -14737,7 +14719,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronPrincipalSoloTitular.
   ///
   /// In es, this message translates to:
-  /// **'Solo el titular de la cuenta puede elegir el dron principal.'**
+  /// **'Con tu cuenta no puedes elegir el dron principal. Escribe a soporte.'**
   String get proveedorDronPrincipalSoloTitular;
 
   /// No description provided for @proveedorDronPrincipalSinRed.

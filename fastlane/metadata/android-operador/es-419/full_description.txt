@@ -1,4 +1,4 @@
-AgroYa Operador es la app para quienes ofrecen el servicio de fumigación con drones en Bolivia: operadores independientes y dueños de drones. Recibe las solicitudes de los productores, ofrece tu precio por hectárea y coordina el trabajo con el cliente.
+AgroYa Operador es la app para los operadores que ofrecen el servicio de fumigación con drones en Bolivia. Recibe las solicitudes de los productores, ofrece tu precio por hectárea y coordina el trabajo con el cliente.
 
 Si necesitas contratar una fumigación para tu campo, descarga AgroYa.
 

@@ -46,7 +46,6 @@ IconData _icono(ClaseDato clase) => switch (clase) {
   ClaseDato.documento => Icons.badge_outlined,
   ClaseDato.celular => Icons.phone_android_rounded,
   ClaseDato.correo => Icons.mail_outline_rounded,
-  ClaseDato.tipo => Icons.category_outlined,
 };
 
 class _Vista extends StatelessWidget {

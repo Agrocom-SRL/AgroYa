@@ -30,4 +30,4 @@ No hay sondeo en las pantallas: se refrescan por `BusDeCambios`.
 
 - **Departamentos donde trabajo y silencio** (ADR 0099): el operador declara los departamentos del catálogo donde trabaja en Notificaciones (`nuevas_solicitudes.departamentos_trabajo`, al menos uno); la tarjeta marca «En otro departamento» lo que el cliente amplió (`en_otro_departamento`). El horario de silencio se guarda en el servidor (`silencio` de `/api/preferencias/avisos`); la app no lo aplica.
 - **Versión mínima** (`nucleo/version/`): cada petición lleva `X-App`, `X-App-Plataforma` y `X-App-Version`; al arrancar y al volver a primer plano la app lee `GET /api/apps/version` y, bajo la mínima o con un `426`, muestra «Actualiza AgroYa» sin salida salvo «Actualizar»; bajo la recomendada, un aviso «Ahora no» una vez por arranque. Sin red no bloquea y la demo nunca bloquea.
-- Las cuentas son solo de personas (ADR 0068): sin razón social, NIT ni tipo persona o empresa.
+- Las cuentas son solo de personas (ADR 0068): sin razón social, NIT ni tipo persona o empresa. Cada operador gestiona sus drones y su disponibilidad: no hay encargado, vínculos ni disponibilidad de otros (ADR 0069).
