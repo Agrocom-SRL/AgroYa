@@ -222,10 +222,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilClienteRol => 'Cliente';
 
   @override
-  String get perfilClienteEstadLotes => 'propiedades';
+  String perfilClienteEstadLotes(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: 'propiedades',
+      one: 'propiedad',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get perfilClienteEstadServicios => 'servicios';
+  String perfilClienteEstadServicios(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: 'servicios',
+      one: 'servicio',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get perfilClienteEstadCalificacion => 'como cliente';

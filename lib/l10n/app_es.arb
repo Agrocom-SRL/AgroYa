@@ -92,8 +92,10 @@
   "publicarLoteCerrar": "Cerrar",
 
   "perfilClienteRol": "Cliente",
-  "perfilClienteEstadLotes": "propiedades",
-  "perfilClienteEstadServicios": "servicios",
+  "perfilClienteEstadLotes": "{cantidad, plural, =1{propiedad} other{propiedades}}",
+  "@perfilClienteEstadLotes": {"placeholders": {"cantidad": {"type": "int"}}},
+  "perfilClienteEstadServicios": "{cantidad, plural, =1{servicio} other{servicios}}",
+  "@perfilClienteEstadServicios": {"placeholders": {"cantidad": {"type": "int"}}},
   "perfilClienteEstadCalificacion": "como cliente",
   "perfilMisCampos": "Mis lotes",
   "perfilAgregarCampo": "+ Agregar",

@@ -78,36 +78,41 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
 
   Future<void> cargar() async {
     emit(state.copiarCon(cargando: true, error: false, sinRed: false));
+    // Las tres lecturas salen a la vez; la de «Mis datos» no retrasa la
+    // pantalla ni la rompe si falla.
+    final encargado = Future.sync(
+      _repositorio.tieneEncargado,
+    ).then<bool>((v) => v, onError: (Object _) => false);
+    final avisos = _leerAvisos();
     try {
       final cuenta = await _repositorio.estado();
-      PreferenciasAviso? prefs;
-      try {
-        prefs = await _avisos?.leer();
-      } on FallaMarketplace {
-        // Los parámetros son un resumen: sin ellos la pantalla sigue útil.
-      }
-      var conEncargado = false;
-      try {
-        conEncargado = await _repositorio.tieneEncargado();
-      } on FallaMarketplace {
-        // Sin saberlo no se habla de un encargado.
-      }
+      final prefs = await avisos;
       if (isClosed) return;
       emit(
         state.copiarCon(
-          conEncargado: conEncargado,
           cargando: false,
           propia: cuenta.disponibilidad,
           proveedor: cuenta.disponibilidadProveedor,
           preferencias: prefs,
         ),
       );
+      final conEncargado = await encargado;
+      if (!isClosed) emit(state.copiarCon(conEncargado: conEncargado));
     } on SinConexion {
       if (!isClosed) {
         emit(state.copiarCon(cargando: false, error: true, sinRed: true));
       }
     } on OperacionRechazada {
       if (!isClosed) emit(state.copiarCon(cargando: false, error: true));
+    }
+  }
+
+  /// Los parámetros son un resumen: sin ellos la pantalla sigue útil.
+  Future<PreferenciasAviso?> _leerAvisos() async {
+    try {
+      return await _avisos?.leer();
+    } on Object {
+      return null;
     }
   }
 

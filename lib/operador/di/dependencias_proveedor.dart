@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
@@ -116,23 +117,12 @@ class DependenciasProveedor {
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
     String? usuarioDemo,
-  }) => DependenciasProveedor(
-    negociacion: negociacion ?? DependenciasNegociacion.demo(),
-    contratos: contratos ?? DependenciasContratos.demo(),
-    drones: DronesDemo(almacen),
-    perfil: PerfilDemo(almacen),
-    fotoPerfil: FotoPerfilDemo(),
-    soporte: SoporteDemo(app: 'operador'),
-    contactos: ContactosDemo(),
-    reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
-    moderacion: ModeracionDemo(),
-    misDatos: MisDatosDemo.operador(),
-    estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
-    datosPersonales: DatosPersonalesDemo(
+  }) {
+    final personales = DatosPersonalesDemo(
       const DatosPersonales(
-        nombres: 'Rubén',
-        apellidos: 'Mamani Quispe',
-        nombreCompleto: 'Rubén Mamani Quispe',
+        nombres: DatosDemo.operadorNombres,
+        apellidos: DatosDemo.operadorApellidos,
+        nombreCompleto: DatosDemo.operadorNombre,
         documento: DocumentoIdentidad(
           tipo: TipoDocumentoIdentidad.ci,
           numero: '4587123',
@@ -142,15 +132,29 @@ class DependenciasProveedor {
         telefono: '+591 7654 3210',
         telefonoVerificado: true,
       ),
-    ),
-    preparadorFoto:
-        preparadorFoto ??
-        PreparadorFoto(
-          selectorImagen ?? SelectorImagenImagePicker(),
-          CompresorEvidenciaAdaptativo(),
-        ),
-    push: DispositivosPushDemo(TokenPushEnMemoria()),
-  );
+    );
+    return DependenciasProveedor(
+      negociacion: negociacion ?? DependenciasNegociacion.demo(),
+      contratos: contratos ?? DependenciasContratos.demo(),
+      drones: DronesDemo(almacen),
+      perfil: PerfilDemo(almacen),
+      fotoPerfil: FotoPerfilDemo(),
+      soporte: SoporteDemo(app: 'operador'),
+      contactos: ContactosDemo(),
+      reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
+      moderacion: ModeracionDemo(),
+      misDatos: MisDatosDemo.operador(personales: () => personales.actual),
+      estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
+      datosPersonales: personales,
+      preparadorFoto:
+          preparadorFoto ??
+          PreparadorFoto(
+            selectorImagen ?? SelectorImagenImagePicker(),
+            CompresorEvidenciaAdaptativo(),
+          ),
+      push: DispositivosPushDemo(TokenPushEnMemoria()),
+    );
+  }
 
   /// Contra la API: contratos, perfil y drones por red; la negociación la
   /// arma quien compone la app (necesita el notificador local).

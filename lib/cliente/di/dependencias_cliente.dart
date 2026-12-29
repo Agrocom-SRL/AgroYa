@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
@@ -219,6 +220,21 @@ class DependenciasCliente {
     final propiedadesDemo = latencia == null
         ? PropiedadesDemo(solicitud, almacen: almacen)
         : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia);
+    final personales = DatosPersonalesDemo(
+      const DatosPersonales(
+        nombres: DatosDemo.clienteNombres,
+        apellidos: DatosDemo.clienteApellidos,
+        nombreCompleto: DatosDemo.clienteNombre,
+        documento: DocumentoIdentidad(
+          tipo: TipoDocumentoIdentidad.ci,
+          numero: '6123456',
+        ),
+        correo: 'hugo.antelo@ejemplo.com',
+        correoVerificado: true,
+        telefono: '+591 7712 3456',
+        telefonoVerificado: true,
+      ),
+    );
     return DependenciasCliente(
       crearPuenteSocket: crearPuenteSocket,
       // Sin latencia (la app demo) el operador adjudicado lleva un avatar de
@@ -270,25 +286,11 @@ class DependenciasCliente {
       moderacion: ModeracionDemo(
         latencia: latencia ?? const Duration(milliseconds: 300),
       ),
-      misDatos: MisDatosDemo.cliente(),
+      misDatos: MisDatosDemo.cliente(personales: () => personales.actual),
       estadoCuenta: EstadoCuentaDemo(
         usuarioActual: () => almacen?.sesion?.usuario,
       ),
-      datosPersonales: DatosPersonalesDemo(
-        const DatosPersonales(
-          nombres: 'Hugo',
-          apellidos: 'Antelo',
-          nombreCompleto: 'Hugo Antelo',
-          documento: DocumentoIdentidad(
-            tipo: TipoDocumentoIdentidad.ci,
-            numero: '6123456',
-          ),
-          correo: 'hugo.antelo@ejemplo.com',
-          correoVerificado: true,
-          telefono: '+591 7712 3456',
-          telefonoVerificado: true,
-        ),
-      ),
+      datosPersonales: personales,
       // La persona demo se registró con el celular ya verificado (ADR 0071).
       seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
       notaAcceso:

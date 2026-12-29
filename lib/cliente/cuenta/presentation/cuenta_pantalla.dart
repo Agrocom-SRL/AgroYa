@@ -139,13 +139,19 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
           final miCuenta = [
             if (context.read<MisDatosRepositorio?>() != null)
               FilaMisDatosPerfil(
-                alToque: () => abrir(
-                  MisDatosPantalla(
-                    alCerrarSesion: widget.alCerrarSesion == null
-                        ? null
-                        : _salir,
-                  ),
-                ),
+                // Al volver se relee: el nombre pudo cambiar.
+                alToque: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => MisDatosPantalla(
+                        alCerrarSesion: widget.alCerrarSesion == null
+                            ? null
+                            : _salir,
+                      ),
+                    ),
+                  );
+                  if (mounted) await _refrescar();
+                },
               ),
             if (BotonVerificarIdentidad.disponible(context))
               FilaVerificacionPerfil(
@@ -199,11 +205,15 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                           cifras: [
                             (
                               valor: '${d.lotes.length}',
-                              etiqueta: t.perfilClienteEstadLotes,
+                              etiqueta: t.perfilClienteEstadLotes(
+                                d.lotes.length,
+                              ),
                             ),
                             (
                               valor: '${cuenta.serviciosTotales}',
-                              etiqueta: t.perfilClienteEstadServicios,
+                              etiqueta: t.perfilClienteEstadServicios(
+                                cuenta.serviciosTotales,
+                              ),
                             ),
                             (
                               valor: FormatoMarketplace.hectareasNumero(

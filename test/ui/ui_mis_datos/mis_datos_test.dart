@@ -138,7 +138,7 @@ void main() {
       );
       expect(find.text('Mis datos'), findsOneWidget);
       expect(find.text('Nombre completo'), findsOneWidget);
-      expect(find.text('Hugo Antelo Vaca'), findsOneWidget);
+      expect(find.text('Hugo Antelo Suárez'), findsOneWidget);
       expect(find.text('Cédula de identidad'), findsOneWidget);
       expect(find.text('Celular'), findsOneWidget);
       expect(find.text('Correo electrónico'), findsOneWidget);
@@ -261,7 +261,7 @@ void main() {
         repos: _repos(RolApp.operador, MisDatosDemo.operador()),
         tamano: const Size(412, 2400),
       );
-      expect(find.text('Rodrigo Mamani Cruz'), findsOneWidget);
+      expect(find.text('Rodrigo Sandoval Justiniano'), findsOneWidget);
       expect(find.text('Tipo de proveedor'), findsOneWidget);
       expect(find.text('Operador independiente'), findsOneWidget);
       // Sin rol ni datos fiscales.

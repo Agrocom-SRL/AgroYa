@@ -55,11 +55,15 @@ class DatosDemo {
   late final MetricasProveedor metricasOperador;
   late final ResumenCalificaciones calificacionesDelOperador;
 
-  static const clienteNombre = 'Hugo Antelo Suárez';
+  static const clienteNombres = 'Hugo';
+  static const clienteApellidos = 'Antelo Suárez';
+  static const clienteNombre = '$clienteNombres $clienteApellidos';
 
   /// Id de la cuenta demo del cliente: de él sale su avatar.
   static const clienteId = 'demo-cliente-1';
-  static const operadorNombre = 'Rodrigo Sandoval Justiniano';
+  static const operadorNombres = 'Rodrigo';
+  static const operadorApellidos = 'Sandoval Justiniano';
+  static const operadorNombre = '$operadorNombres $operadorApellidos';
 
   /// Proveedor que usa la sesión demo del operador.
   Proveedor get operadorDemo => proveedores.first;

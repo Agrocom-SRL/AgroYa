@@ -475,14 +475,14 @@ abstract class AppLocalizations {
   /// No description provided for @perfilClienteEstadLotes.
   ///
   /// In es, this message translates to:
-  /// **'propiedades'**
-  String get perfilClienteEstadLotes;
+  /// **'{cantidad, plural, =1{propiedad} other{propiedades}}'**
+  String perfilClienteEstadLotes(int cantidad);
 
   /// No description provided for @perfilClienteEstadServicios.
   ///
   /// In es, this message translates to:
-  /// **'servicios'**
-  String get perfilClienteEstadServicios;
+  /// **'{cantidad, plural, =1{servicio} other{servicios}}'**
+  String perfilClienteEstadServicios(int cantidad);
 
   /// No description provided for @perfilClienteEstadCalificacion.
   ///

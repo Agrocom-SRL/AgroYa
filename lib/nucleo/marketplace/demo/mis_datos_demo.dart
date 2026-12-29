@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/data/mapeo_mis_datos_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
@@ -7,22 +8,34 @@ import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 /// `/api/cuenta/mis-datos` que daría el servidor. Cada app registra la suya
 /// ([MisDatosDemo.cliente] o [MisDatosDemo.operador]).
 class MisDatosDemo implements MisDatosRepositorio {
-  MisDatosDemo.cliente() : _respuesta = _cliente;
+  MisDatosDemo.cliente({this.personales}) : _respuesta = _cliente;
 
-  MisDatosDemo.operador() : _respuesta = _operador;
+  MisDatosDemo.operador({this.personales}) : _respuesta = _operador;
 
   final Map<String, Object?> Function() _respuesta;
 
+  /// Los datos editables de la demo: un cambio de nombre se ve aquí.
+  final DatosPersonales Function()? personales;
+
   @override
-  Future<MisDatos> cargar() async => mapearMisDatosCuenta(_respuesta());
+  Future<MisDatos> cargar() async {
+    final editados = personales?.call();
+    return mapearMisDatosCuenta({
+      ..._respuesta(),
+      if (editados != null) ...{
+        'nombres': editados.nombres,
+        'apellidos': editados.apellidos,
+      },
+    });
+  }
 }
 
 Map<String, Object?> _cliente() => {
   'tipo_cuenta': 'cliente',
   'username': 'hugo.antelo',
   'nombre_completo': DatosDemo.clienteNombre,
-  'nombres': 'Hugo',
-  'apellidos': 'Antelo Vaca',
+  'nombres': DatosDemo.clienteNombres,
+  'apellidos': DatosDemo.clienteApellidos,
   'documento_identidad': {'tipo': 'ci', 'numero': '4561237 SC'},
   'telefono': '+591 7712 3456',
   'telefono_verificado': false,
@@ -44,9 +57,9 @@ Map<String, Object?> _cliente() => {
 Map<String, Object?> _operador() => {
   'tipo_cuenta': 'proveedor',
   'username': 'mamani',
-  'nombre_completo': 'Rodrigo Mamani Cruz',
-  'nombres': 'Rodrigo',
-  'apellidos': 'Mamani Cruz',
+  'nombre_completo': DatosDemo.operadorNombre,
+  'nombres': DatosDemo.operadorNombres,
+  'apellidos': DatosDemo.operadorApellidos,
   'documento_identidad': {'tipo': 'ci', 'numero': '7894561 SC'},
   'telefono': '+591 7654 3210',
   'telefono_verificado': false,
@@ -65,6 +78,6 @@ Map<String, Object?> _operador() => {
   'proveedor': {
     'rol': 'titular',
     'tipo': 'independiente',
-    'nombre': 'Rodrigo Mamani Cruz',
+    'nombre': DatosDemo.operadorNombre,
   },
 };
