@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1373,6 +1374,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioPerfil => 'Abrir mi perfil';
+
+  @override
+  String get inicioPerfilSinFoto => 'Abrir mi perfil y agregar tu foto';
 
   @override
   String get inicioPublicarLote => 'Publicar lote';

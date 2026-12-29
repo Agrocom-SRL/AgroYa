@@ -18,6 +18,7 @@ import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/auth/registro/domain/registro_con_celular.dart';
+import 'package:agroya/nucleo/ui/componentes/insignia_camara_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -89,6 +90,17 @@ Future<void> _asentar(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 200));
   }
+}
+
+/// Decodifica las fotos que ya están en pantalla (la destacada y las de «Mis
+/// campos»): sin esto salían o no según cuánto tardara cada carga.
+Future<void> _decodificarFotos(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final e in find.byType(Image).evaluate().toList()) {
+      await precacheImage((e.widget as Image).image, e);
+    }
+  });
+  await _asentar(tester);
 }
 
 Future<void> _comparar(WidgetTester tester, String nombre) => expectLater(
@@ -241,12 +253,14 @@ void main() {
 
       testWidgets('inicio: con servicios', skip: saltar, (tester) async {
         await _abrir(tester, dependenciasDePrueba(), oscuro: oscuro);
+        await _decodificarFotos(tester);
         await _comparar(tester, 'inicio_$modo');
         await tester.drag(
           find.byType(SingleChildScrollView).first,
           const Offset(0, -620),
         );
         await _asentar(tester);
+        await _decodificarFotos(tester);
         await _comparar(tester, 'inicio_abajo_$modo');
       });
 
@@ -331,6 +345,7 @@ void main() {
       );
       await tester.pump();
       await _asentar(tester);
+      await _decodificarFotos(tester);
       await _comparar(tester, 'ipad_h_inicio');
     });
 
@@ -346,7 +361,35 @@ void main() {
 
     testWidgets('vertical: inicio', skip: saltar, (tester) async {
       await _abrir(tester, dependenciasDePrueba(), tamano: _ipadVertical);
+      await _decodificarFotos(tester);
       await _comparar(tester, 'ipad_v_inicio');
     });
+  });
+
+  group('inicio: insignia de cámara', () {
+    for (final (oscuro, tamano, escala) in [
+      (false, _telefonoChico, 2.0),
+      (true, const Size(412, 915), 1.0),
+    ]) {
+      final nombre =
+          'insignia_camara_${oscuro ? 'oscuro' : 'claro'}_'
+          '${tamano.width.toInt()}_x${escala.toInt()}';
+      testWidgets(nombre, skip: saltar, (tester) async {
+        // La app del cliente sigue el tema elegido, no el del sistema.
+        SharedPreferences.setMockInitialValues({
+          'tema_visual': oscuro ? 'oscuro' : 'claro',
+        });
+        await _abrir(
+          tester,
+          dependenciasDePrueba(),
+          tamano: tamano,
+          oscuro: oscuro,
+          escala: escala,
+        );
+        expect(find.byType(InsigniaCamaraCampo), findsOneWidget);
+        await _decodificarFotos(tester);
+        await _comparar(tester, nombre);
+      });
+    }
   });
 }

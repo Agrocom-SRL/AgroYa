@@ -460,6 +460,7 @@
   "inicioHola": "Hola, {nombre}",
   "@inicioHola": {"placeholders": {"nombre": {"type": "String"}}},
   "inicioPerfil": "Abrir mi perfil",
+  "inicioPerfilSinFoto": "Abrir mi perfil y agregar tu foto",
   "inicioPublicarLote": "Publicar lote",
   "inicioTienesSolicitudesCurso": "No tienes solicitudes en curso",
   "inicioTocaPublicarLoteMarca": "Toca «Publicar solicitud», marca tu terreno y compara las ofertas de los operadores.",
