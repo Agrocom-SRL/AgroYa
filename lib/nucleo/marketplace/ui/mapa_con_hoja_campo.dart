@@ -11,6 +11,7 @@ import '../../ui/tokens_campo.dart';
 import '../../ui/transiciones_campo.dart';
 import '../dominio/geo.dart';
 import 'ambito_mapa_campo.dart';
+import 'area_tapada_mapa_campo.dart';
 import 'boton_circular_mapa_campo.dart';
 import 'boton_mi_ubicacion_campo.dart';
 import 'capa_mapa_campo.dart';
@@ -239,6 +240,10 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
   /// tamaño del texto).
   double _minima = 0.15;
 
+  /// Alto real de la fila de arriba ([MapaConHojaCampo.buscador] o
+  /// [MapaConHojaCampo.superior]), medido en el último layout.
+  final _altoSuperior = ValueNotifier<double>(0);
+
   static const double _media = MapaConHojaCampo.fraccionMedia;
   static const double _altoAsa = 5;
   static const double _anchoAsa = 44;
@@ -271,6 +276,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
       ..removeListener(_alMoverse)
       ..dispose();
     _tamano.dispose();
+    _altoSuperior.dispose();
     super.dispose();
   }
 
@@ -424,7 +430,16 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                   ),
                   child: mapa!,
                 ),
-                child: RepaintBoundary(child: widget.mapa),
+                child: RepaintBoundary(
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _altoSuperior,
+                    builder: (context, superior, mapa) => AreaTapadaMapaCampo(
+                      tapado: _tapado(margenSuperior, superior),
+                      child: mapa!,
+                    ),
+                    child: widget.mapa,
+                  ),
+                ),
               ),
               if (_conControles)
                 Positioned(
@@ -436,17 +451,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                     child: Padding(
                       // En compacto, el borde visible de los botones queda a
                       // 16 del borde: su área de toque sobresale hacia afuera.
-                      padding: EdgeInsets.all(
-                        widget.compacto
-                            ? math.max(
-                                0,
-                                EspaciadoCampo.l -
-                                    (widget.ladoControles -
-                                            ControlFlotanteCampo.visible) /
-                                        2,
-                              )
-                            : EspaciadoCampo.l,
-                      ),
+                      padding: EdgeInsets.all(_margenControles),
                       child: _controles(context),
                     ),
                   ),
@@ -703,7 +708,20 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
             lado: widget.ladoControles,
             sombra: widget.sombraControles,
           );
-    final buscador = widget.buscador ?? widget.superior;
+    // La fila [superior] se alinea por lo que se ve: en compacto, los
+    // botones dejan su área táctil hacia afuera y lo suyo (avatar, cápsula)
+    // no tiene esa holgura, así que se le suma a la izquierda.
+    final superior = widget.superior;
+    final buscador =
+        widget.buscador ??
+        (superior == null || !widget.compacto || cerrar != null
+            ? superior
+            : Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: EspaciadoCampo.l - _margenControles,
+                ),
+                child: superior,
+              ));
     if (buscador == null) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -721,7 +739,14 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
               cerrar,
               const SizedBox(width: EspaciadoCampo.s),
             ],
-            Expanded(child: buscador),
+            Expanded(
+              child: MedidorDeAltoCampo(
+                alMedir: (alto) {
+                  if (mounted) _altoSuperior.value = alto;
+                },
+                child: buscador,
+              ),
+            ),
           ],
         ),
         if (derecha.isNotEmpty) ...[
@@ -729,6 +754,33 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
           columna,
         ],
       ],
+    );
+  }
+
+  /// Margen de la fila de controles de arriba.
+  double get _margenControles => widget.compacto
+      ? math.max(
+          0,
+          EspaciadoCampo.l -
+              (widget.ladoControles - ControlFlotanteCampo.visible) / 2,
+        )
+      : EspaciadoCampo.l;
+
+  /// Lo que flota sobre el mapa: la fila de arriba bajo la barra de estado,
+  /// la esquina de la hoja abajo y los botones a los lados (lo que se ve de
+  /// ellos).
+  EdgeInsets _tapado(double margenSuperior, double superior) {
+    final lado =
+        EspaciadoCampo.l +
+        BotonCircularMapaCampo.visibleDe(widget.ladoControles) +
+        EspaciadoCampo.xs;
+    return EdgeInsets.fromLTRB(
+      lado,
+      superior == 0
+          ? margenSuperior
+          : margenSuperior + _margenControles + superior + EspaciadoCampo.s,
+      lado,
+      RadioCampo.hoja,
     );
   }
 

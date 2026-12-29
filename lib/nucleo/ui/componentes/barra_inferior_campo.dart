@@ -16,7 +16,9 @@ import 'navegacion_adaptativa_campo.dart';
 /// [anchoMarcaAmbar] × [altoMarcaAmbar] al pie (el acento, ADR 0060; ≥ 3:1
 /// sobre `navegacionActiva`); la píldora sigue siendo la señal principal.
 /// Cada destino mide al menos 64 de alto, por encima del objetivo táctil
-/// mínimo, y su etiqueta crece con el texto escalado.
+/// mínimo. La etiqueta crece con el texto escalado hasta
+/// [escalaMaximaEtiqueta] y nunca se corta: si la más larga no cabe, las
+/// cuatro se reducen a la vez, así todas miden lo mismo. El lector de pantalla la lee completa.
 class BarraInferiorCampo extends StatelessWidget {
   const BarraInferiorCampo({
     required this.destinos,
@@ -37,6 +39,38 @@ class BarraInferiorCampo extends StatelessWidget {
   static const double anchoMarcaAmbar = 16;
   static const double altoMarcaAmbar = 3;
 
+  /// Tope del escalado de las etiquetas (como la barra de Material).
+  static const double escalaMaximaEtiqueta = 1.3;
+
+  /// El escalado de las cuatro etiquetas: el del sistema, acotado, y
+  /// reducido lo que haga falta para que entre la más larga (medida con el
+  /// peso de la activa, para que no cambie al cambiar de pestaña).
+  TextScaler _escalaComun(BuildContext context, double ancho) {
+    final acotada = MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: escalaMaximaEtiqueta);
+    var mayor = 0.0;
+    for (final d in destinos) {
+      final pintor = TextPainter(
+        text: TextSpan(
+          text: d.etiqueta,
+          style: DefaultTextStyle.of(context).style.merge(
+            TipografiaCampo.etiqueta.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: acotada,
+      )..layout();
+      if (pintor.width > mayor) mayor = pintor.width;
+      pintor.dispose();
+    }
+    final hueco = ancho / destinos.length - EspaciadoCampo.xs * 2;
+    if (mayor <= hueco) return acotada;
+    final base = TipografiaCampo.etiqueta.fontSize!;
+    // El margen cubre el redondeo de los glifos al escalar.
+    return TextScaler.linear(acotada.scale(base) / base * hueco / mayor * 0.99);
+  }
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
@@ -47,19 +81,25 @@ class BarraInferiorCampo extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Row(
-          children: [
-            for (var i = 0; i < destinos.length; i++)
-              Expanded(
-                child: _Destino(
-                  destino: destinos[i],
-                  activo: i == indice,
-                  posicion: i + 1,
-                  total: destinos.length,
-                  onTap: () => onSeleccionar(i),
-                ),
-              ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final escala = _escalaComun(context, c.maxWidth);
+            return Row(
+              children: [
+                for (var i = 0; i < destinos.length; i++)
+                  Expanded(
+                    child: _Destino(
+                      destino: destinos[i],
+                      activo: i == indice,
+                      posicion: i + 1,
+                      total: destinos.length,
+                      escala: escala,
+                      onTap: () => onSeleccionar(i),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -72,10 +112,12 @@ class _Destino extends StatelessWidget {
     required this.activo,
     required this.posicion,
     required this.total,
+    required this.escala,
     required this.onTap,
   });
 
   final DestinoCampo destino;
+  final TextScaler escala;
   final bool activo;
   final int posicion;
   final int total;
@@ -153,15 +195,21 @@ class _Destino extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),
-                Text(
-                  destino.etiqueta,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TipografiaCampo.etiqueta.copyWith(
-                    fontWeight: activo ? FontWeight.w800 : FontWeight.w600,
-                    color: activo
-                        ? paleta.etiquetaNavegacionActiva
-                        : paleta.textoSecundario,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: EspaciadoCampo.xs,
+                  ),
+                  child: Text(
+                    destino.etiqueta,
+                    maxLines: 1,
+                    softWrap: false,
+                    textScaler: escala,
+                    style: TipografiaCampo.etiqueta.copyWith(
+                      fontWeight: activo ? FontWeight.w800 : FontWeight.w600,
+                      color: activo
+                          ? paleta.etiquetaNavegacionActiva
+                          : paleta.textoSecundario,
+                    ),
                   ),
                 ),
               ],
