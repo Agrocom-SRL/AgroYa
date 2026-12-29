@@ -1027,7 +1027,7 @@ void main() {
         expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
         expect(find.byKey(const ValueKey('trabajo-dron')), findsOneWidget);
         expect(find.byKey(const ValueKey('monto-acordado')), findsOneWidget);
-        expect(find.byKey(const ValueKey('trabajo-llamar')), findsOneWidget);
+        expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
         expect(
           find.byKey(const ValueKey('rescindir-contrato')),
           findsOneWidget,

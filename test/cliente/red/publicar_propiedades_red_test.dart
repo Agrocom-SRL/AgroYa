@@ -355,7 +355,7 @@ void main() {
       observaciones: 'Entrar por el portón sur.',
       tipoTerreno: TipoTerreno.limpio,
       aplicaciones: 2,
-      contactoId: 2,
+      detalleHectareas: 'Dos lotes juntos',
       urgente: urgente,
       fechaLimite: urgente ? DateTime(2026, 12, 22) : null,
       motivoUrgencia: urgente ? MotivoUrgencia.clima : null,
@@ -414,7 +414,7 @@ void main() {
       final esperado = _peticion('solicitudes-crear');
       for (final campo in [
         'terreno_id',
-        'contacto_id',
+        'detalle_hectareas',
         'tipo_aplicacion',
         'tipo_insumo',
         'productos',

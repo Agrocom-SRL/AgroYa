@@ -14,7 +14,6 @@ const _funciones = <String, Set<String>>{
     'acceso',
     'calificar',
     'chat',
-    'contactos',
     'cuenta',
     'cultivos',
     'en_vivo',

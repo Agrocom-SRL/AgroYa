@@ -8,7 +8,7 @@
         "cuerpo": {
             "uuid_cliente": "5b0f6a52-0c1e-4b6c-9d57-7f9d3a1c2e01",
             "terreno_id": 11,
-            "contacto_id": 2,
+            "detalle_hectareas": "Dos lotes juntos",
             "tipo_aplicacion": "herbicida",
             "hectareas_solicitadas": "100.0000",
             "producto_indicado": "Glifosato 480 SL, 2 L/ha",
@@ -35,7 +35,7 @@
                 "id": 18,
                 "uuid_cliente": "5b0f6a52-0c1e-4b6c-9d57-7f9d3a1c2e01",
                 "terreno_id": 11,
-                "contacto_id": 2,
+                "detalle_hectareas": "Dos lotes juntos",
                 "tipo_aplicacion": "herbicida",
                 "hectareas_solicitadas": "100.0000",
                 "cultivo": "Soya",
