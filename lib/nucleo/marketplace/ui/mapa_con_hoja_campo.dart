@@ -11,6 +11,7 @@ import '../../ui/tokens_campo.dart';
 import '../../ui/transiciones_campo.dart';
 import '../dominio/geo.dart';
 import 'ambito_mapa_campo.dart';
+import 'area_tapada_mapa_campo.dart';
 import 'boton_circular_mapa_campo.dart';
 import 'boton_mi_ubicacion_campo.dart';
 import 'capa_mapa_campo.dart';
@@ -239,6 +240,10 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
   /// tamaño del texto).
   double _minima = 0.15;
 
+  /// Alto real de la fila de arriba ([MapaConHojaCampo.buscador] o
+  /// [MapaConHojaCampo.superior]), medido en el último layout.
+  final _altoSuperior = ValueNotifier<double>(0);
+
   static const double _media = MapaConHojaCampo.fraccionMedia;
   static const double _altoAsa = 5;
   static const double _anchoAsa = 44;
@@ -271,6 +276,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
       ..removeListener(_alMoverse)
       ..dispose();
     _tamano.dispose();
+    _altoSuperior.dispose();
     super.dispose();
   }
 
@@ -424,7 +430,16 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                   ),
                   child: mapa!,
                 ),
-                child: RepaintBoundary(child: widget.mapa),
+                child: RepaintBoundary(
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _altoSuperior,
+                    builder: (context, superior, mapa) => AreaTapadaMapaCampo(
+                      tapado: _tapado(margenSuperior, superior),
+                      child: mapa!,
+                    ),
+                    child: widget.mapa,
+                  ),
+                ),
               ),
               if (_conControles)
                 Positioned(
@@ -721,7 +736,14 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
               cerrar,
               const SizedBox(width: EspaciadoCampo.s),
             ],
-            Expanded(child: buscador),
+            Expanded(
+              child: MedidorDeAltoCampo(
+                alMedir: (alto) {
+                  if (mounted) _altoSuperior.value = alto;
+                },
+                child: buscador,
+              ),
+            ),
           ],
         ),
         if (derecha.isNotEmpty) ...[
@@ -729,6 +751,20 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
           columna,
         ],
       ],
+    );
+  }
+
+  /// Lo que flota sobre el mapa: la fila de arriba bajo la barra de estado,
+  /// la esquina de la hoja abajo y los botones a los lados.
+  EdgeInsets _tapado(double margenSuperior, double superior) {
+    final lado = widget.ladoControles + EspaciadoCampo.m;
+    return EdgeInsets.fromLTRB(
+      lado,
+      superior == 0
+          ? margenSuperior
+          : margenSuperior + EspaciadoCampo.l + superior + EspaciadoCampo.s,
+      lado,
+      RadioCampo.hoja,
     );
   }
 

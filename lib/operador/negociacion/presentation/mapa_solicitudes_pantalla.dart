@@ -594,12 +594,18 @@ class _Saludo extends StatefulWidget {
   /// avatar y la campana, la mayor), con la escala de texto del sistema; sirve
   /// para encuadrar los pines por debajo.
   static double alto(BuildContext context) {
-    final escala = MediaQuery.textScalerOf(context);
+    final sistema = MediaQuery.textScalerOf(context);
+    final escala = sistema.clamp(
+      maxScaleFactor: SaludoSobreMapaCampo.escalaMaxima,
+    );
+    // Con letra grande el nombre puede bajar a una segunda línea.
+    final lineasNombre = sistema.scale(1) > 1 ? 2 : 1;
     final dosLineas =
         escala.scale(TipografiaCampo.etiquetaCampo.fontSize!) *
             TipografiaCampo.etiquetaCampo.height! +
         escala.scale(TipografiaCampo.tituloPagina.fontSize!) *
-            TipografiaCampo.tituloPagina.height!;
+            TipografiaCampo.tituloPagina.height! *
+            lineasNombre;
     return math.max(dosLineas + EspaciadoCampo.xs, ladoTactilOperador(context));
   }
 
