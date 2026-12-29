@@ -151,10 +151,9 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
       }
       if (!cuenta.aprobada) return;
       await _revisarAvisos();
-      final disponible =
-          cuenta.disponibilidad.valor == Disponibilidad.disponible &&
-          cuenta.disponibilidadProveedor.valor == Disponibilidad.disponible;
-      if (disponible) await _revisarSolicitudes();
+      if (cuenta.disponibilidad.valor == Disponibilidad.disponible) {
+        await _revisarSolicitudes();
+      }
     } on FallaMarketplace {
       // Sin red o con un rechazo: no se avisa ni se encola; la próxima
       // revisión lo intenta de nuevo.

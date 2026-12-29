@@ -23,16 +23,12 @@ import 'package:agroya/operador/dron/presentation/drones_cubit.dart';
 /// ([PaginaPerfilCampo]) que se abre desde «Mis drones»: una tarjeta con
 /// foto por dron ([TarjetaDron]).
 ///
-/// El titular los gestiona: el «+» ámbar de la cabecera registra uno y cada
+/// El operador los gestiona: el «+» ámbar de la cabecera registra uno y cada
 /// dron `pendiente` o `rechazado` se abre para corregirlo; de los demás se
 /// abren sus fotos. Con más de un dron aprobado elige con cuál oferta («Usar
-/// como principal», ADR 0064). Con
-/// [soloLectura] (el operador de un proveedor, que ve los drones de su equipo)
-/// no hay «+» ni edición.
+/// como principal», ADR 0064).
 class DronesPantalla extends StatelessWidget {
-  const DronesPantalla({this.soloLectura = false, super.key});
-
-  final bool soloLectura;
+  const DronesPantalla({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -45,18 +41,17 @@ class DronesPantalla extends StatelessWidget {
           return PaginaPerfilCampo(
             titulo: l10n.proveedorDronMisDrones,
             acciones: [
-              if (!soloLectura)
-                BotonIconoAmbarCampo(
-                  key: const Key('drones-agregar'),
-                  icono: Icons.add_rounded,
-                  etiqueta: l10n.proveedorDronAgregar,
-                  lado: ObjetivoTactilCampo.guantes,
-                  onPressed: () => _abrir(context),
-                ),
+              BotonIconoAmbarCampo(
+                key: const Key('drones-agregar'),
+                icono: Icons.add_rounded,
+                etiqueta: l10n.proveedorDronAgregar,
+                lado: ObjetivoTactilCampo.guantes,
+                onPressed: () => _abrir(context),
+              ),
             ],
             cuerpo: RefrescoPorCuenta(
               alRefrescar: context.read<DronesCubit>().refrescar,
-              child: DronesVista(soloLectura: soloLectura),
+              child: const DronesVista(),
             ),
           );
         },
@@ -81,9 +76,7 @@ Future<void> _abrir(BuildContext context, {Dron? dron}) async {
 
 /// La lista de drones sobre un [DronesCubit] ya provisto.
 class DronesVista extends StatelessWidget {
-  const DronesVista({this.soloLectura = false, super.key});
-
-  final bool soloLectura;
+  const DronesVista({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -151,13 +144,9 @@ class DronesVista extends StatelessWidget {
                     icono: Icons.flight_outlined,
                     ilustracion: IlustracionCampo.vacioDrones,
                     titulo: l10n.proveedorDronTodaviaRegistrasteDrones,
-                    detalle: soloLectura
-                        ? l10n.proveedorDronSinDronAprobadoLlegan
-                        : l10n.proveedorDronAgregaTuPrimero,
-                    etiquetaAccion: soloLectura
-                        ? null
-                        : l10n.proveedorDronAgregarPrimero,
-                    alAccion: soloLectura ? null : () => _abrir(context),
+                    detalle: l10n.proveedorDronAgregaTuPrimero,
+                    etiquetaAccion: l10n.proveedorDronAgregarPrimero,
+                    alAccion: () => _abrir(context),
                   ),
                 DronesListos(
                   :final drones,
@@ -169,7 +158,7 @@ class DronesVista extends StatelessWidget {
                     key: const ValueKey('lista'),
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (puedeElegir && !soloLectura) ...[
+                      if (puedeElegir) ...[
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: EspaciadoCampo.xs,
@@ -193,7 +182,6 @@ class DronesVista extends StatelessWidget {
                           falla: falla?.$1 == d.id ? falla!.$2 : null,
                           ofrecerPrincipal:
                               puedeElegir &&
-                              !soloLectura &&
                               d.aprobacion.habilitado &&
                               !d.principal,
                           alElegirPrincipal: cambiandoA == null
@@ -201,9 +189,7 @@ class DronesVista extends StatelessWidget {
                                     .read<DronesCubit>()
                                     .elegirPrincipal(d.id)
                               : null,
-                          alAbrir: soloLectura
-                              ? null
-                              : () => _abrir(context, dron: d),
+                          alAbrir: () => _abrir(context, dron: d),
                         ),
                         const SizedBox(height: PaginaPerfilCampo.separacion),
                       ],

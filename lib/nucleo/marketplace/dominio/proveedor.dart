@@ -1,14 +1,8 @@
 import 'package:decimal/decimal.dart';
 
-/// Quién ejecuta el servicio y cómo se relaciona con Agrocom.
-enum TipoProveedor {
-  propioAgrocom('Operador'),
-  independiente('Operador independiente'),
-  duenoDeDrones('Dueño de drones');
-
-  const TipoProveedor(this.etiqueta);
-  final String etiqueta;
-}
+/// Quién ejecuta el servicio y cómo se relaciona con Agrocom. Es un dato del
+/// contrato que ordena el comparador; no se muestra (ADR 0069).
+enum TipoProveedor { propioAgrocom, independiente, duenoDeDrones }
 
 enum PropiedadDron {
   agrocom('Propio'),

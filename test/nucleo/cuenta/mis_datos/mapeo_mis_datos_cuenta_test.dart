@@ -65,17 +65,12 @@ void main() {
     }
   });
 
-  test('operador independiente: solo el tipo de proveedor, sin rol', () {
-    final m = mapearMisDatosCuenta(_proveedor('independiente'));
-    expect(m.grupos.last.titulo, 'Operador');
-    expect(m.grupos.last.datos.map((d) => d.etiqueta), ['Tipo de proveedor']);
-    expect(_dato(m, 'Tipo de proveedor')!.valor, 'Operador independiente');
-  });
-
-  test('dueño de drones: solo el tipo de proveedor', () {
-    final m = mapearMisDatosCuenta(_proveedor('tercero'));
-    expect(m.grupos.last.datos.map((d) => d.etiqueta), ['Tipo de proveedor']);
-    expect(_dato(m, 'Tipo de proveedor')!.valor, 'Dueño de drones');
+  test('operador: identidad y contacto, sin tipo de proveedor ni rol', () {
+    for (final tipo in ['propio', 'independiente', 'tercero']) {
+      final m = mapearMisDatosCuenta(_proveedor(tipo));
+      expect(m.grupos.map((g) => g.titulo), ['Identidad', 'Contacto']);
+      expect(_dato(m, 'Tipo de proveedor'), isNull, reason: tipo);
+    }
   });
 
   test('sin nombres separados usa el nombre completo', () {

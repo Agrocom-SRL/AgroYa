@@ -243,9 +243,7 @@ class _Contenido extends StatelessWidget {
               tamano: 88,
             ),
             nombre: p.nombre,
-            detalle: p.tipo == TipoProveedor.propioAgrocom
-                ? t.perfilProveedorRolOperador
-                : '${t.perfilProveedorRolOperador} · ${p.tipo.etiqueta}',
+            detalle: t.perfilProveedorRolOperador,
             // Sin calificaciones el operador empieza con 5 estrellas. Solo
             // lectura: las calificaciones se abren desde «Actividad».
             extra: EstrellasPerfilCampo(

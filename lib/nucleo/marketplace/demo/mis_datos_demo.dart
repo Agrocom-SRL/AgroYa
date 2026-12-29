@@ -75,9 +75,5 @@ Map<String, Object?> _operador() => {
     'verificada_por_oficina': false,
   },
   'cliente': null,
-  'proveedor': {
-    'rol': 'titular',
-    'tipo': 'independiente',
-    'nombre': DatosDemo.operadorNombre,
-  },
+  'proveedor': {'nombre': DatosDemo.operadorNombre},
 };

@@ -44,23 +44,10 @@ enum Disponibilidad {
 }
 
 class EstadoDisponibilidad {
-  const EstadoDisponibilidad({
-    required this.valor,
-    this.cambiadaEn,
-    this.cambiadaPorPropia,
-  });
+  const EstadoDisponibilidad({required this.valor, this.cambiadaEn});
 
   final Disponibilidad valor;
   final DateTime? cambiadaEn;
-
-  /// `false` si la movió otra cuenta (el encargado); `null` si
-  /// nunca se movió.
-  final bool? cambiadaPorPropia;
-
-  /// «Te marcaron como ocupado»: la cambió otra cuenta y no estás
-  /// disponible.
-  bool get laCambioOtraCuenta =>
-      cambiadaPorPropia == false && valor != Disponibilidad.disponible;
 }
 
 /// Qué sigue del registro (`siguiente_paso` de `GET /api/proveedores/mi`,
@@ -99,7 +86,6 @@ class EstadoCuentaProveedor {
     required this.documentosFaltantes,
     required this.aptoParaOfertas,
     required this.disponibilidad,
-    required this.disponibilidadProveedor,
     this.motivo,
     this.siguientePaso,
     this.documentosPorSubir,
@@ -125,7 +111,6 @@ class EstadoCuentaProveedor {
   /// Aprobado y con al menos un equipo apto.
   final bool aptoParaOfertas;
   final EstadoDisponibilidad disponibilidad;
-  final EstadoDisponibilidad disponibilidadProveedor;
 
   /// Qué sigue del registro según el servidor; `null` si no lo informó.
   final SiguientePasoProveedor? siguientePaso;
@@ -162,11 +147,6 @@ class EstadoCuentaProveedor {
 /// (ADR 0024).
 abstract interface class CuentaProveedorRepositorio {
   Future<EstadoCuentaProveedor> estado();
-
-  /// La cuenta es de un operador vinculado a un proveedor (`proveedor.rol`
-  /// de `GET /api/cuenta/mis-datos`): solo ella tiene encargado. El titular,
-  /// incluido el independiente, no.
-  Future<bool> tieneEncargado();
 
   /// Tras un rechazo, vuelve a la cola de revisión.
   Future<void> reenviarARevision();
