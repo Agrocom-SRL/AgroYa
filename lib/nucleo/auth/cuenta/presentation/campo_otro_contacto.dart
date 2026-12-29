@@ -54,8 +54,12 @@ class CampoOtroContacto extends StatelessWidget {
     this.onChanged,
     this.onFieldSubmitted,
     this.validator,
+    this.textInputAction = TextInputAction.done,
     super.key,
   });
+
+  /// «Siguiente» cuando hay otro campo debajo.
+  final TextInputAction textInputAction;
 
   /// Lo que se escribe en el campo (no por dónde entró la persona).
   final DestinoAcceso tipo;
@@ -80,9 +84,11 @@ class CampoOtroContacto extends StatelessWidget {
       icono: correo ? Icons.mail_outline : Icons.phone_android_rounded,
       prefijo: correo ? null : l10n.registroCelularPrefijo,
       controller: controller,
-      ayuda: l10n.registroOtroContactoAyuda,
+      ayuda: correo
+          ? l10n.registroOtroContactoAyuda
+          : l10n.registroCelularContactoAyuda,
       keyboardType: correo ? TextInputType.emailAddress : TextInputType.phone,
-      textInputAction: TextInputAction.done,
+      textInputAction: textInputAction,
       autofillHints: [
         correo ? AutofillHints.email : AutofillHints.telephoneNumber,
       ],

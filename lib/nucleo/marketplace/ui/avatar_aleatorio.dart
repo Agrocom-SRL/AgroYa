@@ -235,12 +235,24 @@ class AvatarCuenta extends StatelessWidget {
       button: true,
       label: etiqueta,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: alTocar,
-        child: SizedBox.square(
-          dimension: ladoTocable < tamano ? tamano : ladoTocable,
-          child: Center(child: avatar),
+      onTap: alTocar,
+      child: SizedBox.square(
+        dimension: ladoTocable < tamano ? tamano : ladoTocable,
+        // La onda va encima de la foto: debajo quedaría tapada.
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            avatar,
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: alTocar,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
