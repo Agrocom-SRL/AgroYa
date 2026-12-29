@@ -11,7 +11,7 @@ QUÉ PUEDES HACER
 • Aceptar, rechazar o hacer una contraoferta, por rondas, hasta llegar a un acuerdo.
 • Conversar por chat con el operador para preguntar por su precio y coordinar el trabajo.
 • Ver el trabajo en marcha: operador, contacto, dron, precio por hectárea y monto acordado.
-• Marcar el trabajo como terminado o rescindirlo con un motivo.
+• Ver las fotos del avance que sube el operador y rescindir el trabajo con un motivo.
 • Calificar al operador y abrir un reclamo si algo salió mal.
 
 CÓMO FUNCIONA
