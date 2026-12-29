@@ -45,6 +45,14 @@ class CampoJustificacionPrecio extends StatelessWidget {
             LengthLimitingTextInputFormatter(JustificacionPrecio.maximo),
           ],
           decoration: InputDecoration(
+            // `icon` queda a la altura de la primera línea; `prefixIcon` se
+            // centraría en el campo de varias líneas.
+            icon: ExcludeSemantics(
+              child: Icon(
+                Icons.sticky_note_2_outlined,
+                color: paleta.textoSecundario,
+              ),
+            ),
             labelText: l10n.precioJustificacionEtiqueta,
             helperText: l10n.precioJustificacionAyuda,
             helperMaxLines: 2,

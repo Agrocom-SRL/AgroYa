@@ -70,7 +70,10 @@ class FilaDatoSolicitud extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: EspaciadoCampo.m),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          // En una línea, ícono, etiqueta y valor comparten el centro.
+          crossAxisAlignment: apilada
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             Icon(
               icono,
@@ -88,13 +91,21 @@ class FilaDatoSolicitud extends StatelessWidget {
                         dato,
                       ],
                     )
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Flexible(child: nombre),
-                        const SizedBox(width: EspaciadoCampo.m),
-                        Expanded(child: dato),
-                      ],
+                  // La etiqueta mide lo suyo (hasta el 60 %) y el valor
+                  // ocupa el resto: su borde derecho es el mismo en todas.
+                  : LayoutBuilder(
+                      builder: (context, medidas) => Row(
+                        children: [
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: medidas.maxWidth * 0.6,
+                            ),
+                            child: nombre,
+                          ),
+                          const SizedBox(width: EspaciadoCampo.m),
+                          Expanded(child: dato),
+                        ],
+                      ),
                     ),
             ),
           ],

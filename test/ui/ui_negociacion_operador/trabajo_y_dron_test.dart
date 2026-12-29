@@ -3,6 +3,7 @@
 // oferta que se retiró sola.
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/solicitudes/presentation/fila_dato_solicitud.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -218,6 +219,34 @@ void main() {
       tester.element(find.byKey(_claveDron)),
       alignment: 0.5,
     );
+    await avanzar(tester);
+  }
+
+  /// Baja hasta las filas «Superficie», «Obstáculos»...
+  Future<void> hastaLosDatos(WidgetTester tester) async {
+    // El detalle tiene dos listas; la negociación, una.
+    final filas = find.byWidgetPredicate(
+      (w) =>
+          w is ListaDatosSolicitud &&
+          (w.key == const ValueKey('detalle-que-pide') || w.key == null) &&
+          w.filas.any((f) => f.etiqueta != 'Cómo llegar') &&
+          w.filas.every((f) => !f.largo),
+    );
+    await tester.scrollUntilVisible(
+      filas,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byWidgetPredicate(
+              (w) =>
+                  w.key == const ValueKey('detalle-desplazable') ||
+                  w.key == const ValueKey('negociacion-desplazable'),
+            ),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await Scrollable.ensureVisible(tester.element(filas), alignment: 0.1);
     await avanzar(tester);
   }
 
@@ -463,6 +492,11 @@ void main() {
           'trabajo_dron_negociacion': (
             () => NegociacionPantalla(solicitudId: 3, solicitud: solicitud(3)),
             hastaElDron,
+          ),
+          'trabajo_datos_detalle': (() => detalle(3), hastaLosDatos),
+          'trabajo_datos_negociacion': (
+            () => NegociacionPantalla(solicitudId: 3, solicitud: solicitud(3)),
+            hastaLosDatos,
           ),
           'trabajo_retirada': (
             () => const Scaffold(body: MisOfertasPantalla()),
