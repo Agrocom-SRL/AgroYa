@@ -8748,6 +8748,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos enviar el código por ahora; no es un problema de tu cuenta.';
 
   @override
+  String get codigoCelularVerificar => 'Verificar código';
+
+  @override
+  String get codigoCelularVencido => 'El código venció. Pide uno nuevo.';
+
+  @override
   String codigoCelularVence(String tiempo) {
     return 'El código vence en $tiempo.';
   }

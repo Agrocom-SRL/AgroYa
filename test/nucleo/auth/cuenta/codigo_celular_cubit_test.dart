@@ -87,6 +87,38 @@ class _ReenvioCorto extends VerificacionCodigoDemo {
   }
 }
 
+/// Falla la red al confirmar o al reenviar mientras [sinRedAhora] sea `true`.
+class _RedIntermitente extends VerificacionCodigoDemo {
+  _RedIntermitente({super.ahora});
+
+  bool sinRedAhora = false;
+  int reenvios = 0;
+
+  @override
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  }) async {
+    if (sinRedAhora) throw const VerificacionSinConexion();
+    return super.confirmar(verificacionId: verificacionId, codigo: codigo);
+  }
+
+  @override
+  Future<VerificacionIniciada> reenviar({
+    required String verificacionId,
+    required String telefono,
+    required AppCuenta app,
+  }) async {
+    reenvios++;
+    if (sinRedAhora) throw const VerificacionSinConexion();
+    return super.reenviar(
+      verificacionId: verificacionId,
+      telefono: telefono,
+      app: app,
+    );
+  }
+}
+
 Future<void> _pausa() => Future<void>.delayed(Duration.zero);
 
 void main() {
@@ -215,6 +247,103 @@ void main() {
     await c.close();
   });
 
+  test('tras fallar la red al confirmar, escribir vuelve al campo', () async {
+    final red = _RedIntermitente(ahora: () => reloj)..sinRedAhora = true;
+    final c = CodigoCelularCubit(repositorio: red, ahora: () => reloj);
+    await c.iniciar('70000000', AppCuenta.cliente);
+    c.escribir('000000');
+    await _pausa();
+    await _pausa();
+    expect(c.state.fase, FaseCodigoCelular.sinConexion);
+    expect(c.state.codigo, '000000');
+    expect(c.state.editableEn(reloj), isTrue);
+    red.sinRedAhora = false;
+    c.escribir('00000');
+    expect(c.state.fase, FaseCodigoCelular.esperandoCodigo);
+    c.escribir('000000');
+    expect(c.puedeVerificar, isTrue);
+    await c.confirmar();
+    expect(c.state.fase, FaseCodigoCelular.verificado);
+    await c.close();
+  });
+
+  test('tras la falla de red el mismo código se reenvía a mano', () async {
+    final red = _RedIntermitente(ahora: () => reloj)..sinRedAhora = true;
+    final c = CodigoCelularCubit(repositorio: red, ahora: () => reloj);
+    await c.iniciar('70000000', AppCuenta.cliente);
+    c.escribir('000000');
+    await _pausa();
+    await _pausa();
+    red.sinRedAhora = false;
+    expect(c.puedeVerificar, isTrue);
+    await c.confirmar();
+    expect(c.state.fase, FaseCodigoCelular.verificado);
+    await c.close();
+  });
+
+  test('el rechazado no se puede volver a enviar, ni tras editarlo', () async {
+    await arrancar();
+    cubit.escribir('123456');
+    await _pausa();
+    await _pausa();
+    cubit.escribir('12345');
+    cubit.escribir('123456');
+    expect(cubit.puedeVerificar, isFalse);
+    await cubit.confirmar();
+    expect(repo.confirmaciones, 1);
+  });
+
+  test('con un código nuevo vuelve a confirmarse solo', () async {
+    await arrancar();
+    cubit.escribir('123456');
+    await _pausa();
+    await _pausa();
+    reloj = reloj.add(const Duration(seconds: 31));
+    await cubit.reenviar();
+    expect(cubit.state.confirmacionManual, isFalse);
+    cubit.escribir('000000');
+    await _pausa();
+    await _pausa();
+    expect(repo.confirmaciones, 2);
+  });
+
+  test('la espera por intentos bloquea hasta que termina', () async {
+    final c = CodigoCelularCubit(
+      repositorio: _Falla(
+        const VerificacionDemasiadosIntentos(Duration(seconds: 45)),
+      ),
+      ahora: () => reloj,
+    );
+    await c.iniciar('70000000', AppCuenta.cliente);
+    c.escribir('111111');
+    await _pausa();
+    await _pausa();
+    c.escribir('11111');
+    expect(c.state.codigo, '111111');
+    reloj = reloj.add(const Duration(seconds: 46));
+    c.escribir('11111');
+    expect(c.state.codigo, '11111');
+    expect(c.state.fase, FaseCodigoCelular.esperandoCodigo);
+    await c.close();
+  });
+
+  test('si el reenvío falla, «Reintentar» vuelve a reenviar', () async {
+    final red = _RedIntermitente(ahora: () => reloj);
+    final c = CodigoCelularCubit(repositorio: red, ahora: () => reloj);
+    await c.iniciar('70000000', AppCuenta.cliente);
+    reloj = reloj.add(const Duration(seconds: 31));
+    red.sinRedAhora = true;
+    await c.reenviar();
+    expect(c.state.fase, FaseCodigoCelular.sinConexion);
+    expect(c.state.hayVerificacion, isTrue);
+    red.sinRedAhora = false;
+    await c.reintentar();
+    expect(red.reenvios, 2);
+    expect(c.state.fase, FaseCodigoCelular.esperandoCodigo);
+    expect(c.state.codigo, '');
+    await c.close();
+  });
+
   test('cambiar número vuelve al estado inicial', () async {
     await arrancar();
     cubit.escribir('12');
@@ -249,7 +378,9 @@ void main() {
     expect(repo.confirmaciones, 1);
     cubit.escribir('123457');
     await _pausa();
-    await _pausa();
+    expect(repo.confirmaciones, 1);
+    expect(cubit.puedeVerificar, isTrue);
+    await cubit.confirmar();
     expect(repo.confirmaciones, 2);
   });
 

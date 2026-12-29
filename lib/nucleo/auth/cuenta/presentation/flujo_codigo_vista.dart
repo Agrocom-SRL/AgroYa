@@ -386,14 +386,29 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
             onPressed: () => _confirmar(cubit),
           ),
         const SizedBox(height: EspaciadoCampo.s),
-        _Reenvio(cubit: cubit, estado: estado),
+        _Reenvio(
+          cubit: cubit,
+          estado: estado,
+          alReenviar: () {
+            // El código anterior ya no sirve: casillas vacías.
+            _codigo.clear();
+            setState(() => _errorLocal = null);
+            cubit.reenviar();
+          },
+        ),
       ],
     );
   }
 }
 
 class _Reenvio extends StatelessWidget {
-  const _Reenvio({required this.cubit, required this.estado});
+  const _Reenvio({
+    required this.cubit,
+    required this.estado,
+    required this.alReenviar,
+  });
+
+  final VoidCallback alReenviar;
 
   final FlujoCodigoCubit cubit;
   final FlujoCodigoEstado estado;
@@ -410,7 +425,7 @@ class _Reenvio extends StatelessWidget {
           style: TextButton.styleFrom(
             minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
           ),
-          onPressed: estado.puedeReenviar ? cubit.reenviar : null,
+          onPressed: estado.puedeReenviar ? alReenviar : null,
           child: Text(
             espera
                 ? l10n.cuentaCodigoReenviarEn(
