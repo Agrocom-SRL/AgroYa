@@ -110,8 +110,12 @@ void main() {
     }
   }
 
-  Future<void> montar(WidgetTester tester, {String? nota}) async {
-    tester.view.physicalSize = const Size(412, 915) * 2;
+  Future<void> montar(
+    WidgetTester tester, {
+    String? nota,
+    Size tamano = const Size(412, 915),
+  }) async {
+    tester.view.physicalSize = tamano * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -262,6 +266,19 @@ void main() {
     expect(acceso.registros.single.nombre, 'Ana');
     expect(acceso.registros.single.telefono, '+59170000000');
     expect(entro?.nombre, 'Ana Roca');
+    await cerrar(tester);
+  });
+
+  testWidgets('sin cuenta: el celular se ve sin desplazar en 360x640', (
+    tester,
+  ) async {
+    acceso.entrada = const EntradaConCelularSinCuenta();
+    await montar(tester, tamano: const Size(360, 640));
+    await verificar(tester);
+    final celular = find.byKey(const Key('registro-otro-celular'));
+    expect(tester.getBottomLeft(celular).dy, lessThanOrEqualTo(640));
+    expect(find.text(l10n.registroCelularEtiqueta), findsOneWidget);
+    expect(find.text(l10n.registroCelularContactoAyuda), findsOneWidget);
     await cerrar(tester);
   });
 

@@ -1372,7 +1372,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get inicioPerfil => 'Tu perfil';
+  String get inicioPerfil => 'Abrir mi perfil';
 
   @override
   String get inicioPublicarLote => 'Publicar lote';
@@ -8641,7 +8641,28 @@ class AppLocalizationsEs extends AppLocalizations {
       'Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.';
 
   @override
-  String get registroCelularEtiqueta => 'Número celular';
+  String get registroCelularEtiqueta => 'Tu número de celular';
+
+  @override
+  String get registroCelularContactoAyuda =>
+      'Lo verá la otra parte solo cuando acuerden un trabajo.';
+
+  @override
+  String get registroContactoTitulo => '¿Cómo te contactamos?';
+
+  @override
+  String get registroDatosTitulo => 'Tus datos';
+
+  @override
+  String get registroContactoApoyo => 'Te enviaremos un código a tu correo.';
+
+  @override
+  String get registroContactoYaRegistrado =>
+      'Este celular, correo o cédula ya tiene una cuenta en esta app. Ingresa con ella o usa otros datos.';
+
+  @override
+  String get editarDatosCelularEnUso =>
+      'Este celular ya tiene una cuenta en esta app. Ingresa con ella o usa otro número.';
 
   @override
   String get registroCelularPrefijo => '+591';
@@ -8848,7 +8869,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaFallaCorreoEnUso =>
-      'Ese correo ya está en otra cuenta. Usa otro correo.';
+      'Este correo ya tiene una cuenta en esta app. Ingresa con ella o usa otro correo.';
 
   @override
   String get cuentaFallaCorreoYaVerificado =>

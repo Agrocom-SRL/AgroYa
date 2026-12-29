@@ -306,6 +306,46 @@ void main() {
     await cerrar(tester);
   });
 
+  testWidgets('el celular se ve sin desplazar en 360x640, también con el '
+      'teclado abierto', (tester) async {
+    await montar(tester);
+    await alNombre(tester);
+    final celular = find.byKey(const Key('registro-otro-celular'));
+    final correo = find.byKey(const Key('paso-celular-correo'));
+    expect(tester.getBottomLeft(celular).dy, lessThanOrEqualTo(640));
+    expect(
+      tester.getTopLeft(celular).dy,
+      lessThan(tester.getTopLeft(correo).dy),
+    );
+    expect(find.text(l10n(tester).registroCelularEtiqueta), findsOneWidget);
+    expect(
+      find.text(l10n(tester).registroCelularContactoAyuda),
+      findsOneWidget,
+    );
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 560);
+    await asentar(tester);
+    expect(tester.getBottomLeft(celular).dy, lessThanOrEqualTo(640 - 280));
+    await cerrar(tester);
+  });
+
+  testWidgets('ya tiene cuenta: el aviso queda bajo el celular', (
+    tester,
+  ) async {
+    acceso.falla = const RegistroCuentaYaRegistrada();
+    await montar(tester);
+    await alCodigo(tester);
+    await escribirCodigo(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('registro-otro-celular')),
+        matching: find.text(l10n(tester).registroContactoYaRegistrado),
+      ),
+      findsOneWidget,
+    );
+    await cerrar(tester);
+  });
+
   testWidgets('ya tiene cuenta: «Iniciar sesión» lleva al ingreso', (
     tester,
   ) async {

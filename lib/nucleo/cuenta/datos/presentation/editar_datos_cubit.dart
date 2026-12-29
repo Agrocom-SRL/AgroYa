@@ -13,6 +13,7 @@ class EditarDatosEstado {
     this.sinConexion = false,
     this.errores = const {},
     this.mensaje,
+    this.motivo,
   });
 
   final FaseEditarDatos fase;
@@ -25,6 +26,9 @@ class EditarDatosEstado {
 
   /// Aviso general del último intento fallido, ya listo para mostrar.
   final String? mensaje;
+
+  /// El `codigo` del servidor en el último rechazo (`telefono_en_uso`…).
+  final String? motivo;
 }
 
 /// Lee los datos y guarda un bloque. El servidor decide: sin aprobar, todo va
@@ -108,6 +112,7 @@ class EditarDatosCubit extends Cubit<EditarDatosEstado> {
               key.split('.').first: value,
           },
           mensaje: e.errores.isEmpty ? e.mensaje : null,
+          motivo: e.motivo,
         ),
       );
       return false;

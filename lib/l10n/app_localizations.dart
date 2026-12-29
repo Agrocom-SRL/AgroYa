@@ -2357,7 +2357,7 @@ abstract class AppLocalizations {
   /// No description provided for @inicioPerfil.
   ///
   /// In es, this message translates to:
-  /// **'Tu perfil'**
+  /// **'Abrir mi perfil'**
   String get inicioPerfil;
 
   /// No description provided for @inicioPublicarLote.
@@ -14071,8 +14071,44 @@ abstract class AppLocalizations {
   /// Etiqueta del campo de celular del registro.
   ///
   /// In es, this message translates to:
-  /// **'Número celular'**
+  /// **'Tu número de celular'**
   String get registroCelularEtiqueta;
+
+  /// No description provided for @registroCelularContactoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo verá la otra parte solo cuando acuerden un trabajo.'**
+  String get registroCelularContactoAyuda;
+
+  /// No description provided for @registroContactoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo te contactamos?'**
+  String get registroContactoTitulo;
+
+  /// No description provided for @registroDatosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get registroDatosTitulo;
+
+  /// No description provided for @registroContactoApoyo.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviaremos un código a tu correo.'**
+  String get registroContactoApoyo;
+
+  /// No description provided for @registroContactoYaRegistrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Este celular, correo o cédula ya tiene una cuenta en esta app. Ingresa con ella o usa otros datos.'**
+  String get registroContactoYaRegistrado;
+
+  /// No description provided for @editarDatosCelularEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Este celular ya tiene una cuenta en esta app. Ingresa con ella o usa otro número.'**
+  String get editarDatosCelularEnUso;
 
   /// Prefijo de Bolivia que se muestra antes del campo de celular.
   ///
@@ -14383,7 +14419,7 @@ abstract class AppLocalizations {
   /// 409 correo_en_uso.
   ///
   /// In es, this message translates to:
-  /// **'Ese correo ya está en otra cuenta. Usa otro correo.'**
+  /// **'Este correo ya tiene una cuenta en esta app. Ingresa con ella o usa otro correo.'**
   String get cuentaFallaCorreoEnUso;
 
   /// 409 correo_ya_verificado.

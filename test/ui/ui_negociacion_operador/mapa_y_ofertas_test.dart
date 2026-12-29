@@ -258,7 +258,7 @@ void main() {
       expect(avatar.right, lessThanOrEqualTo(texto.left));
       expect(texto.right, lessThanOrEqualTo(campana.left));
       // Sin navegación (la pantalla suelta) el avatar es solo decorativo.
-      expect(find.bySemanticsLabel('Tu perfil'), findsNothing);
+      expect(find.bySemanticsLabel('Abrir mi perfil'), findsNothing);
       // Se lee como encabezado.
       final semantica = tester.getSemantics(find.text('Hola, Rodrigo'));
       expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);

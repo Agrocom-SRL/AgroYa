@@ -11,7 +11,7 @@ QUÉ PUEDES HACER
 • Recibir avisos de solicitudes nuevas y elegir cuáles te interesan: hectáreas mínimas, tipos de aplicación y solicitudes urgentes.
 • Indicar tu disponibilidad: Disponible, Ocupado o En trabajo.
 • Registrar tus drones con sus datos y fotos.
-• Ver tus trabajos adjudicados con el contacto del cliente, rescindir un trabajo con un motivo y calificar al cliente.
+• Ver tus trabajos adjudicados con el contacto del cliente, marcar el trabajo como terminado, subir fotos del avance, rescindir un trabajo con un motivo y calificar al cliente.
 • Si eres una empresa, el encargado ofrece y puede delegar la oferta a los operadores de su equipo.
 
 CÓMO FUNCIONA
