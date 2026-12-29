@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 
 import 'package:decimal/decimal.dart';
@@ -441,6 +442,11 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       );
     } on OperacionRechazada catch (e) {
       if (isClosed) return;
+      if (esBloqueoDeCuenta(e.motivo)) {
+        // Reintentar no sirve: se queda en el formulario, con lo escrito.
+        emit(state.copiarCon(enviando: false, bloqueo: e.mensaje));
+        return;
+      }
       emit(
         state.copiarCon(
           enviando: false,

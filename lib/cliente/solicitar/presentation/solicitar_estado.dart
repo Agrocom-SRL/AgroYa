@@ -73,6 +73,7 @@ class SolicitarEstado {
     this.cuentaEnEspera = false,
     this.solicitud,
     this.detalleHectareas = '',
+    this.bloqueo,
     this.estadoCuenta = EstadoCuentaCliente.aprobado,
   });
 
@@ -169,6 +170,10 @@ class SolicitarEstado {
   /// Cómo se llega al lote, para los operadores que lo evalúan.
   final String accesos;
   final String detalleHectareas;
+
+  /// `403` de cuenta recién recibido al publicar: el borrador sigue y la
+  /// pantalla ofrece la salida.
+  final String? bloqueo;
   final String observaciones;
 
   /// Lo que hay escrito en el campo de precio por hectárea, tal cual.
@@ -303,6 +308,7 @@ class SolicitarEstado {
     bool? cuentaEnEspera,
     Solicitud? solicitud,
     String? detalleHectareas,
+    String? bloqueo,
     EstadoCuentaCliente? estadoCuenta,
   }) => SolicitarEstado(
     claveIdempotencia: claveIdempotencia,
@@ -366,6 +372,7 @@ class SolicitarEstado {
     cuentaEnEspera: cuentaEnEspera ?? this.cuentaEnEspera,
     solicitud: solicitud ?? this.solicitud,
     detalleHectareas: detalleHectareas ?? this.detalleHectareas,
+    bloqueo: bloqueo,
     estadoCuenta: estadoCuenta ?? this.estadoCuenta,
   );
 }

@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -39,6 +40,7 @@ Future<bool> confirmarRepublicar(BuildContext context) async {
 FalloAccion falloDeRepublicar(Object error) {
   if (error is SinConexion) return FalloAccion.sinConexion;
   if (error is! OperacionRechazada) return FalloAccion.rechazada;
+  if (esBloqueoDeCuenta(error.motivo)) return FalloAccion.bloqueada;
   return switch ((error.codigo, error.motivo)) {
     (409, _) => FalloAccion.republicarNoPermitido,
     (404, _) => FalloAccion.republicarNoEncontrada,
@@ -57,7 +59,7 @@ String textoDeFalloAccion(
   String? mensajeServidor,
 ) => switch (fallo) {
   FalloAccion.sinConexion => l10n.solicitudesSinConexionGuardoCambio,
-  FalloAccion.rechazada =>
+  FalloAccion.bloqueada || FalloAccion.rechazada =>
     mensajeServidor ?? l10n.solicitudesPudimosCompletarOperacion,
   FalloAccion.republicarNoPermitido => l10n.republicarErrorNoPermitido,
   FalloAccion.republicarNoEncontrada => l10n.republicarErrorNoEncontrada,
@@ -91,17 +93,21 @@ Future<void> republicarDesdeLista(
       ),
     );
   } on FallaMarketplace catch (e) {
-    mensajes.showSnackBar(
-      SnackBar(
-        content: Text(
-          textoDeFalloAccion(
-            l10n,
-            falloDeRepublicar(e),
-            e is OperacionRechazada ? e.mensaje : null,
+    if (e is OperacionRechazada && esBloqueoDeCuenta(e.motivo)) {
+      if (context.mounted) await mostrarCuentaBloqueada(context, e.mensaje);
+    } else {
+      mensajes.showSnackBar(
+        SnackBar(
+          content: Text(
+            textoDeFalloAccion(
+              l10n,
+              falloDeRepublicar(e),
+              e is OperacionRechazada ? e.mensaje : null,
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
   }
   await alTerminar();
 }

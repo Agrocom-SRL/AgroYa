@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -137,17 +138,23 @@ class SolicitarVista extends StatelessWidget {
         );
       },
       child: BlocListener<FotosTerrenoCubit, FotosTerrenoEstado>(
-        // Las fotos son de la propiedad: su fila muestra las de ahora.
-        listenWhen: (antes, ahora) => antes.cambios != ahora.cambios,
-        listener: (context, fotos) {
-          final cubit = context.read<SolicitarCubit>();
-          final lote = cubit.state.loteGuardado;
-          if (lote == null || lote.terrenoId != fotos.terrenoId) return;
-          cubit.propiedadCorregida(lote.conFotos(fotos.guardadas));
-        },
-        child: _VistaSolicitar(
-          alSolicitado: alSolicitado,
-          alVolverAlInicio: alVolverAlInicio,
+        listenWhen: (antes, ahora) =>
+            antes.bloqueo == null && ahora.bloqueo != null,
+        listener: (context, fotos) =>
+            unawaited(mostrarCuentaBloqueada(context, fotos.bloqueo!)),
+        child: BlocListener<FotosTerrenoCubit, FotosTerrenoEstado>(
+          // Las fotos son de la propiedad: su fila muestra las de ahora.
+          listenWhen: (antes, ahora) => antes.cambios != ahora.cambios,
+          listener: (context, fotos) {
+            final cubit = context.read<SolicitarCubit>();
+            final lote = cubit.state.loteGuardado;
+            if (lote == null || lote.terrenoId != fotos.terrenoId) return;
+            cubit.propiedadCorregida(lote.conFotos(fotos.guardadas));
+          },
+          child: _VistaSolicitar(
+            alSolicitado: alSolicitado,
+            alVolverAlInicio: alVolverAlInicio,
+          ),
         ),
       ),
     );
@@ -167,8 +174,13 @@ class _VistaSolicitar extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<SolicitarCubit, SolicitarEstado>(
       listenWhen: (antes, ahora) =>
-          antes.solicitud == null && ahora.solicitud != null,
+          (antes.solicitud == null && ahora.solicitud != null) ||
+          (antes.bloqueo == null && ahora.bloqueo != null),
       listener: (context, estado) async {
+        if (estado.bloqueo case final mensaje?) {
+          await mostrarCuentaBloqueada(context, mensaje);
+          return;
+        }
         HapticaCampo.confirmacion();
         final fotos = context.read<FotosTerrenoCubit>();
         // Un terreno nuevo ya existe en el servidor: las fotos que se

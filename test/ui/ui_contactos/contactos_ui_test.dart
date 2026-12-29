@@ -4,6 +4,8 @@ import 'package:agroya/nucleo/contactos/data/contactos_demo.dart';
 import 'package:agroya/nucleo/contactos/domain/contacto.dart';
 import 'package:agroya/nucleo/contactos/domain/contactos_repositorio.dart';
 import 'package:agroya/nucleo/contactos/presentation/contactos_pantalla.dart';
+import 'package:agroya/nucleo/contactos/presentation/hoja_contacto.dart';
+import 'package:agroya/nucleo/contactos/presentation/hoja_numero.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/trabajo/presentation/secciones_trabajo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -188,6 +190,61 @@ void main() {
     await tester.pump();
     expect(control.text.length, 500);
     expect(find.text('500/500'), findsOneWidget);
+  });
+
+  test('WhatsApp no antepone 591 a un número que ya trae «+»', () {
+    expect(HojaNumero.paraWhatsApp('+50312345'), '50312345');
+    expect(HojaNumero.paraWhatsApp('71234567'), '59171234567');
+  });
+
+  testWidgets('editar un número extranjero no muestra el +591', (tester) async {
+    for (final (telefono, prefijo) in [
+      ('+5491112345678', findsNothing),
+      ('+59171234567', findsOneWidget),
+    ]) {
+      await _montar(
+        tester,
+        Scaffold(
+          body: HojaContacto(
+            contacto: ContactoReferencia(
+              id: 1,
+              nombre: 'Ana',
+              telefono: telefono,
+            ),
+            guardar: (_) => throw StateError('no se guarda'),
+          ),
+        ),
+      );
+      expect(find.text('+591'), prefijo, reason: telefono);
+    }
+  });
+
+  testWidgets('a 200 % y 360 dp: ejemplo aparte y primera tarjeta a la vista', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final control = TextEditingController();
+    addTearDown(control.dispose);
+    await _montar(
+      tester,
+      Scaffold(
+        body: ListView(children: [CampoDetalleHectareas(controller: control)]),
+      ),
+      tamano: Variante.compacto,
+    );
+    final ejemplo = find.textContaining('dos juntos');
+    expect(
+      tester.getTopLeft(ejemplo).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('0/500')).dy),
+    );
+
+    await _montar(tester, const ContactosPantalla(), tamano: Variante.compacto);
+    final lista = (await tester.runAsync(() => ContactosDemo().listar()))!;
+    expect(
+      find.text(lista.contactos.first.nombre).hitTestable(),
+      findsOneWidget,
+    );
   });
 
   for (final modo in [ModoVisualCampo.claro, ModoVisualCampo.oscuro]) {

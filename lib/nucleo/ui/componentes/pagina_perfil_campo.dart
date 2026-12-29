@@ -81,10 +81,15 @@ class PaginaPerfilCampo extends StatelessWidget {
     this.conVolver = true,
     this.etiquetaVolver,
     this.acciones = const [],
+    this.tituloCompacto = false,
     super.key,
   });
 
   final String titulo;
+
+  /// Un título largo: su ampliación se detiene en 1,3 para que la cabecera no
+  /// se coma el alto de un teléfono chico.
+  final bool tituloCompacto;
 
   /// Contenido de la página; normalmente un `ListView` con [relleno].
   final Widget cuerpo;
@@ -168,15 +173,25 @@ class PaginaPerfilCampo extends StatelessWidget {
             LayoutBuilder(
               builder: (context, restricciones) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(
-                  textScaler: escalaTitulo(
-                    context,
-                    titulo,
-                    restricciones.maxWidth,
-                    conVolver: puedeVolver,
-                    anchoAcciones:
-                        acciones.length *
-                        (ObjetivoTactilCampo.minimo + EspaciadoCampo.s),
-                  ),
+                  textScaler: tituloCompacto
+                      ? escalaTitulo(
+                          context,
+                          titulo,
+                          restricciones.maxWidth,
+                          conVolver: puedeVolver,
+                          anchoAcciones:
+                              acciones.length *
+                              (ObjetivoTactilCampo.minimo + EspaciadoCampo.s),
+                        ).clamp(maxScaleFactor: 1.3)
+                      : escalaTitulo(
+                          context,
+                          titulo,
+                          restricciones.maxWidth,
+                          conVolver: puedeVolver,
+                          anchoAcciones:
+                              acciones.length *
+                              (ObjetivoTactilCampo.minimo + EspaciadoCampo.s),
+                        ),
                 ),
                 child: CabeceraVerdeCampo(
                   titulo: titulo,

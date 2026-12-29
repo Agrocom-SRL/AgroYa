@@ -38,6 +38,7 @@ class _Vista extends StatelessWidget {
     return BlocBuilder<ContactosCubit, ContactosEstado>(
       builder: (context, estado) => PaginaPerfilCampo(
         titulo: t.contactosTitulo,
+        tituloCompacto: true,
         etiquetaVolver: t.componentesVolver,
         pie: estado is ContactosListos && !estado.lista.lleno
             ? BotonPrimarioCampo(
@@ -129,11 +130,20 @@ class _Lista extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final paleta = context.paleta;
     final contactos = estado.lista.contactos;
+    // Con el texto muy ampliado, la introducción va después de la lista para
+    // que la primera tarjeta se vea sin desplazar.
+    final grande = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    final intro = Text(
+      t.contactosIntro,
+      style: EscalaPaginaCampo.cuerpo(context),
+    );
     return ListView(
       padding: PaginaPerfilCampo.relleno,
       children: [
-        Text(t.contactosIntro, style: EscalaPaginaCampo.cuerpo(context)),
-        const SizedBox(height: PaginaPerfilCampo.separacion),
+        if (!grande) ...[
+          intro,
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+        ],
         if (contactos.isEmpty)
           Text(
             t.contactosVacio,
@@ -215,6 +225,10 @@ class _Lista extends StatelessWidget {
             key: const ValueKey('contactos-lleno'),
             style: EscalaPaginaCampo.secundario(context),
           ),
+        if (grande) ...[
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+          intro,
+        ],
       ],
     );
   }

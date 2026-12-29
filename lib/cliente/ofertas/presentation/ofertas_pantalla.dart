@@ -378,7 +378,7 @@ class _ListaState extends State<_Lista> {
       child: hijo,
     );
 
-    return RefreshIndicator(
+    final lista = RefreshIndicator(
       color: context.paleta.acentoTexto,
       onRefresh: cubit.actualizar,
       child: Center(
@@ -421,8 +421,6 @@ class _ListaState extends State<_Lista> {
                     ),
                   ),
                 ),
-              if (estado.aviso != null)
-                separado(_AvisoRespuesta(estado: estado)),
               if (cerradaLaSolicitud)
                 separado(
                   AvisoMarketplace(
@@ -527,6 +525,26 @@ class _ListaState extends State<_Lista> {
           ),
         ),
       ),
+    );
+    if (estado.aviso == null) return lista;
+    // El resultado de responder queda fijo sobre la lista: desde una tarjeta
+    // de más abajo también se ve.
+    return Column(
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height / 3,
+          ),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(margen, EspaciadoCampo.m, margen, 0),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: _AvisoRespuesta(estado: estado),
+            ),
+          ),
+        ),
+        Expanded(child: lista),
+      ],
     );
   }
 }

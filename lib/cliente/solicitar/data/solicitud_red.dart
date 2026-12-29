@@ -107,6 +107,8 @@ class SolicitudRed implements SolicitudRepositorio {
         if (e.motivo == 'cuenta_no_aprobada') {
           throw const SolicitudCuentaNoAprobada();
         }
+        // Cuenta restringida: el borrador queda y la pantalla da la salida.
+        if (e.motivo == 'cuenta_restringida') rethrow;
         // La cuenta está en espera (ADR 0066): el borrador queda y el aviso
         // explica el motivo con el texto de la app.
         if (e.motivo == 'cuenta_en_espera') {

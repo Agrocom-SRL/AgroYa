@@ -46,6 +46,12 @@ class _HojaContactoState extends State<HojaContacto> {
   late final _celular = TextEditingController(
     text: widget.contacto?.telefono.replaceFirst(RegExp(r'^\+591'), ''),
   );
+
+  /// Un número de otro país se edita entero, con su `+`.
+  late final bool _extranjero = switch (widget.contacto?.telefono) {
+    final t? => t.startsWith('+') && !t.startsWith('+591'),
+    null => false,
+  };
   bool _enviando = false;
   bool _intento = false;
   String? _fallo;
@@ -140,7 +146,7 @@ class _HojaContactoState extends State<HojaContacto> {
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
               ],
-              prefijo: '+591',
+              prefijo: _extranjero ? null : '+591',
               etiqueta: t.contactosCelular,
               errorServidor: _intento ? _errorCelular(t) : null,
               onFieldSubmitted: (_) => _guardar(),

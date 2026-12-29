@@ -35,10 +35,11 @@ class HojaNumero extends StatefulWidget {
     mensajero?.showSnackBar(SnackBar(content: Text(copiado)));
   }
 
-  /// Las cifras con código de país, como las pide `wa.me`; un celular de
-  /// Bolivia escrito sin él lo recibe.
+  /// Las cifras con código de país, como las pide `wa.me`. Con `+` ya lo
+  /// trae; sin él, un celular de Bolivia (8 cifras) lo recibe.
   static String paraWhatsApp(String telefono) {
     final cifras = telefono.replaceAll(RegExp(r'\D'), '');
+    if (telefono.trim().startsWith('+')) return cifras;
     return cifras.length == 8 ? '591$cifras' : cifras;
   }
 

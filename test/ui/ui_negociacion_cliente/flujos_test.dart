@@ -2,6 +2,8 @@
 // ofertas, seguimiento, chat, calificación y reclamo) contra los
 // repositorios demo.
 
+import 'package:agroya/cliente/solicitudes/presentation/republicar_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
@@ -166,6 +168,46 @@ class _OfertasConFoto implements OfertasRepositorio {
 
 typedef DependenciasClienteFactory =
     DependenciasCliente Function(AlmacenDemoCliente almacen);
+
+const _rechazo = OperacionRechazada(
+  'Tu cuenta está suspendida.',
+  codigo: 403,
+  motivo: 'cuenta_restringida',
+);
+
+class _Restringida extends SolicitudesDemo {
+  _Restringida(super.almacen) : super(latencia: Duration.zero);
+
+  bool activa = false;
+
+  @override
+  Future<void> cancelar(String id, String motivo) =>
+      activa ? Future.error(_rechazo) : super.cancelar(id, motivo);
+
+  @override
+  Future<Solicitud> republicar(String id, {bool publicar = true}) =>
+      Future.error(_rechazo);
+}
+
+class _OtraParte extends OfertasDemo {
+  _OtraParte(super.almacen) : super(latencia: Duration.zero);
+
+  @override
+  Future<void> aceptar(String ofertaId) async => throw const OperacionRechazada(
+    'x',
+    codigo: 409,
+    motivo: 'otra_parte_no_disponible',
+  );
+}
+
+const _mensaje = ValueKey('bloqueo-mensaje');
+
+Future<void> _tocar(WidgetTester tester, Finder boton) async {
+  await tester.ensureVisible(boton);
+  await asentar(tester);
+  await tester.tap(boton);
+  await asentar(tester, veces: 10);
+}
 
 void main() {
   Widget historial() => Scaffold(
@@ -1469,5 +1511,107 @@ void main() {
       expect(find.text('El equipo se fue antes de terminar.'), findsOneWidget);
       expect(almacen.problemas, isEmpty);
     });
+  });
+
+  testWidgets('cancelar en el detalle abre la salida', (tester) async {
+    final almacen = almacenDePrueba();
+    final repo = _Restringida(almacen)..activa = true;
+    await montar(
+      tester,
+      pantalla: const SolicitudDetallePantalla(solicitudId: '4101'),
+      dependencias: dependenciasDePrueba(almacen, solicitudes: repo),
+      flavor: Flavor.cliente,
+    );
+    await asentar(tester);
+    await _tocar(tester, find.byKey(const ValueKey('cancelar-solicitud')));
+    await tester.enterText(find.byType(TextField).last, 'Cambió la fecha');
+    await asentar(tester);
+    await _tocar(tester, find.byKey(const ValueKey('confirmar-cancelar')));
+
+    expect(find.byKey(_mensaje), findsOneWidget);
+  });
+
+  testWidgets('republicar en el detalle abre la salida', (tester) async {
+    final almacen = almacenDePrueba();
+    final repo = _Restringida(almacen);
+    await tester.runAsync(() => repo.cancelar('4101', 'Cambió la fecha'));
+    await montar(
+      tester,
+      pantalla: const SolicitudDetallePantalla(solicitudId: '4101'),
+      dependencias: dependenciasDePrueba(almacen, solicitudes: repo),
+      flavor: Flavor.cliente,
+    );
+    await asentar(tester);
+    await _tocar(tester, find.byKey(const ValueKey('republicar')));
+    await _tocar(tester, find.byKey(const ValueKey('confirmar-republicar')));
+
+    expect(find.byKey(_mensaje), findsOneWidget);
+  });
+
+  testWidgets('republicar desde la lista abre la salida, sin SnackBar', (
+    tester,
+  ) async {
+    final almacen = almacenDePrueba();
+    final repo = _Restringida(almacen);
+    await tester.runAsync(() => repo.cancelar('4101', 'Cambió la fecha'));
+    final solicitud = almacen.porId('4101')!;
+    await montar(
+      tester,
+      pantalla: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                republicarDesdeLista(context, solicitud, () async {}),
+            child: const Text('republicar'),
+          ),
+        ),
+      ),
+      dependencias: dependenciasDePrueba(almacen, solicitudes: repo),
+      flavor: Flavor.cliente,
+    );
+    await _tocar(tester, find.text('republicar'));
+    await _tocar(tester, find.byKey(const ValueKey('confirmar-republicar')));
+
+    expect(find.byKey(_mensaje), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('el aviso de ofertas se ve y se anuncia desde abajo', (
+    tester,
+  ) async {
+    final almacen = almacenDePrueba();
+    await montar(
+      tester,
+      pantalla: OfertasPantalla(
+        solicitudId: '4101',
+        reloj: () => ahoraDePrueba,
+      ),
+      dependencias: dependenciasDePrueba(almacen, ofertas: _OtraParte(almacen)),
+      variante: const Variante(ModoVisualCampo.claro, Variante.compacto, 1),
+      flavor: Flavor.cliente,
+    );
+    await asentar(tester);
+    final boton = find.byWidgetPredicate(
+      (w) => '${w.key}'.startsWith("[<'aceptar-"),
+    );
+    await tester.scrollUntilVisible(
+      boton,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tocar(tester, boton.first);
+    await _tocar(tester, find.byKey(const ValueKey('confirmar-aceptar')));
+
+    final aviso = find.byKey(const ValueKey('aviso-respuesta')).hitTestable();
+    expect(aviso, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: aviso,
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.liveRegion == true,
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 }
