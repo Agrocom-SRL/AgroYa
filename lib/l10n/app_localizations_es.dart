@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -223,10 +222,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilClienteRol => 'Cliente';
 
   @override
-  String get perfilClienteEstadLotes => 'lotes';
+  String perfilClienteEstadLotes(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: 'propiedades',
+      one: 'propiedad',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get perfilClienteEstadServicios => 'servicios';
+  String perfilClienteEstadServicios(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: 'servicios',
+      one: 'servicio',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get perfilClienteEstadCalificacion => 'como cliente';
@@ -679,38 +694,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registroClientePasoDatos => 'Tus datos';
 
   @override
-  String get registroClientePasoEmpresa => 'Empresa';
-
-  @override
   String get registroClienteApoyoDatos =>
       'Cómo te llamas y con qué ingresarás. Toma menos de un minuto.';
 
   @override
-  String get registroClienteApoyoEmpresa =>
-      'Si publicas a nombre de una empresa, agrégala. Si no, déjalo así y crea tu cuenta.';
-
-  @override
   String get registroClienteContinuar => 'Continuar';
-
-  @override
-  String get registroEmpresaInterruptor => 'Asociar a una empresa';
-
-  @override
-  String get registroEmpresaAyuda =>
-      'Si publicas lotes a nombre de una empresa, agrégala. Tú quedas como su contacto principal.';
-
-  @override
-  String get registroEmpresaRazon => 'Razón social';
-
-  @override
-  String get registroEmpresaDocumento => 'NIT';
-
-  @override
-  String get registroEmpresaCargo => 'Tu cargo en la empresa (opcional)';
-
-  @override
-  String get registroEmpresaContactoNota =>
-      'Tu nombre y teléfono quedan como contacto principal. Después puedes agregar a otras personas desde tu perfil.';
 
   @override
   String get registroCorreoEtiqueta => 'Correo de respaldo';
@@ -4492,13 +4480,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'No te avisamos mientras estás trabajando.';
 
   @override
-  String disponibilidadEmpresaTeMarco(String estado) {
-    return 'Tu empresa te marcó como $estado';
+  String disponibilidadTeMarcaron(String estado) {
+    String _temp0 = intl.Intl.selectLogic(estado, {
+      'ocupado': 'Te marcaron como ocupado',
+      'en_trabajo': 'Te marcaron en trabajo',
+      'other': 'Te marcaron como disponible',
+    });
+    return '$_temp0';
   }
 
   @override
-  String disponibilidadEmpresaOcupada(String estado) {
-    return 'Tu empresa está $estado: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.';
+  String disponibilidadEncargadoOcupado(String estado) {
+    String _temp0 = intl.Intl.selectLogic(estado, {
+      'en_trabajo': 'Tu encargado está en un trabajo',
+      'other': 'Tu encargado está ocupado',
+    });
+    return '$_temp0: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.';
   }
 
   @override
@@ -4899,8 +4896,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'La otra parte tiene un reclamo abierto contigo';
 
   @override
-  String get cuentaPendienteOperadoresTitulo =>
-      'Tu empresa tiene operadores vinculados';
+  String get cuentaPendienteOperadoresTitulo => 'Tienes operadores vinculados';
 
   @override
   String get cuentaPendienteDarDeBaja =>
@@ -4981,7 +4977,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaSeBorra3 =>
-      'Tus lotes, fotos de terreno y datos de empresa que no estén en un servicio vigente.';
+      'Tus lotes y fotos de terreno que no estén en un servicio vigente.';
 
   @override
   String get cuentaSeBorra4 => 'Tus sesiones en todos los dispositivos.';
@@ -7561,13 +7557,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trabajoMotivoCorto => 'Escribe al menos 10 caracteres.';
 
   @override
+  String get trabajoConsecuenciaHistorial =>
+      'Los puntos se suman a tu historial y el equipo de AgroYa puede revisarlo.';
+
+  @override
   String get trabajoNivelAviso => 'advertencia';
 
   @override
   String get trabajoNivelNinguno => 'sin sanciones';
-
-  @override
-  String get trabajoNivelPrioridadBaja => 'prioridad baja';
 
   @override
   String get trabajoNivelRevision => 'revisión';
@@ -8094,17 +8091,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get misDatosFilaDetalle => 'Lo que tu cuenta tiene registrado';
-
-  @override
-  String get misDatosEmpresaGuardar => 'Guardar';
-
-  @override
-  String get misDatosEmpresaAyuda =>
-      'Es un dato de referencia. Déjalo vacío si no tienes una.';
-
-  @override
-  String get misDatosEmpresaErrorGuardar =>
-      'No pudimos guardar. Vuelve a intentarlo.';
 
   @override
   String get datoSinRegistrar => 'Sin registrar';
@@ -8804,12 +8790,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este correo no tiene una cuenta en esta app.';
 
   @override
-  String get registroEmpresaCliente => 'Razón social (opcional)';
-
-  @override
-  String get registroEmpresaOperador => 'Empresa (opcional)';
-
-  @override
   String registroRetomarTitulo(String nombre) {
     return '¿Deseas continuar con el registro de $nombre?';
   }
@@ -9054,7 +9034,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronPrincipalEnOtroEquipo =>
-      'Este dron lo usa otro operador de tu empresa. Elige otro.';
+      'Este dron lo usa otro operador de tu equipo. Elige otro.';
 
   @override
   String get proveedorDronPrincipalCuentaNoDisponible =>

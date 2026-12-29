@@ -218,7 +218,7 @@ Widget _entradaOperador() => _conAccesoOperador(
 );
 
 /// El registro común con el contenido del operador (ADR 0060, fase 1c): su
-/// primer paso, con la empresa opcional y la aceptación legal.
+/// primer paso, con la aceptación legal.
 Widget _registro() => _conAccesoOperador(
   RegistroPantalla<SesionProveedor>(
     acceso: _AccesoFalso(),
@@ -477,7 +477,6 @@ void main() {
           );
           await tester.pump(const Duration(milliseconds: 50));
           expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
-          expect(find.text('Empresa (opcional)'), findsOneWidget);
           expect(tester.takeException(), isNull);
           await _golden(tester, 'registro_operador_${nombre}_$t');
         });

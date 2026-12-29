@@ -13,6 +13,29 @@ class VerificacionDemo implements VerificacionRepositorio {
   VerificacionIdentidad _actual;
   int _siguienteId = 100;
 
+  /// La de la cuenta demo ya aprobada, con sus fotos revisadas.
+  static const aprobada = VerificacionIdentidad(
+    estado: EstadoVerificacion.aprobado,
+    siguientePaso: SiguientePasoVerificacion.listo,
+    fotos: [
+      FotoVerificacion(
+        id: 1,
+        tipo: TipoFotoVerificacion.selfie,
+        estado: EstadoFotoVerificacion.aprobado,
+      ),
+      FotoVerificacion(
+        id: 2,
+        tipo: TipoFotoVerificacion.cedulaAnverso,
+        estado: EstadoFotoVerificacion.aprobado,
+      ),
+      FotoVerificacion(
+        id: 3,
+        tipo: TipoFotoVerificacion.cedulaReverso,
+        estado: EstadoFotoVerificacion.aprobado,
+      ),
+    ],
+  );
+
   static const _sinFotos = VerificacionIdentidad(
     estado: EstadoVerificacion.pendiente,
     siguientePaso: SiguientePasoVerificacion.subirDocumentos,

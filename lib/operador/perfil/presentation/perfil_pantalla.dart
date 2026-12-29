@@ -206,12 +206,17 @@ class _Contenido extends StatelessWidget {
     final miCuenta = [
       if (context.read<MisDatosRepositorio?>() != null)
         FilaMisDatosPerfil(
-          alToque: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  MisDatosPantalla(alCerrarSesion: () => _salir(context)),
-            ),
-          ),
+          // Al volver se relee: el nombre pudo cambiar.
+          alToque: () async {
+            final perfil = context.read<PerfilCubit>();
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    MisDatosPantalla(alCerrarSesion: () => _salir(context)),
+              ),
+            );
+            if (!perfil.isClosed) await perfil.refrescar();
+          },
         ),
       // Con cuenta real, la página que sube lo que falta para la
       // aprobación (en la demo, con el repositorio de demostración).

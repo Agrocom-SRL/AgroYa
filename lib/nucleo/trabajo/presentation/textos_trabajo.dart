@@ -37,8 +37,10 @@ abstract final class TextosTrabajo {
   static String nivel(AppLocalizations t, NivelReincidencia nivel) =>
       switch (nivel) {
         NivelReincidencia.ninguno => t.trabajoNivelNinguno,
-        NivelReincidencia.aviso => t.trabajoNivelAviso,
-        NivelReincidencia.prioridadBaja => t.trabajoNivelPrioridadBaja,
+        // `prioridad_baja` ya no tiene efecto propio (ADR 0113 de
+        // `agroya-web`): se nombra como la advertencia.
+        NivelReincidencia.aviso ||
+        NivelReincidencia.prioridadBaja => t.trabajoNivelAviso,
         NivelReincidencia.suspensionPropuesta =>
           t.trabajoNivelSuspensionPropuesta,
         NivelReincidencia.revision => t.trabajoNivelRevision,

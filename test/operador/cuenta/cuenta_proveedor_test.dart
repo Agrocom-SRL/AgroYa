@@ -55,7 +55,7 @@ void main() {
             'siguiente_paso': 'subir_documentos',
             'apto_para_ofertas': false,
             'disponibilidad': _disp('disponible', propia: true),
-            'disponibilidad_empresa': _disp('disponible', propia: true),
+            'disponibilidad_proveedor': _disp('disponible', propia: true),
           },
         );
         final c = await repo.estado();
@@ -65,7 +65,7 @@ void main() {
     );
 
     test(
-      'lee el estado, lo que falta y la disponibilidad de la empresa',
+      'lee el estado, lo que falta y la disponibilidad del proveedor',
       () async {
         e.servidor.responder(
           'GET',
@@ -83,7 +83,7 @@ void main() {
             ],
             'apto_para_ofertas': false,
             'disponibilidad': _disp('ocupado', propia: false),
-            'disponibilidad_empresa': _disp('disponible', propia: true),
+            'disponibilidad_proveedor': _disp('disponible', propia: true),
           },
         );
         final c = await repo.estado();
@@ -95,8 +95,8 @@ void main() {
         expect(c.documentosPorSubir, isNull);
         expect(c.pendientes, [TipoDocumentoProveedor.cedulaAnverso]);
         expect(c.puedeVerMapa, isFalse);
-        expect(c.disponibilidad.laCambioLaEmpresa, isTrue);
-        expect(c.disponibilidadEmpresa.laCambioLaEmpresa, isFalse);
+        expect(c.disponibilidad.laCambioOtraCuenta, isTrue);
+        expect(c.disponibilidadProveedor.laCambioOtraCuenta, isFalse);
       },
     );
 
@@ -127,9 +127,10 @@ void main() {
 
   group('DisponibilidadCubit', () {
     test(
-      'carga la propia, la de la empresa y los parámetros de aviso',
+      'carga la propia, la del proveedor y los parámetros de aviso',
       () async {
         final repo = CuentaProveedorDemo(
+          conEncargado: true,
           estado: const EstadoCuentaProveedor(
             proveedorId: 1,
             aprobacion: EstadoAprobacion.aprobado,
@@ -139,7 +140,7 @@ void main() {
               valor: Disponibilidad.ocupado,
               cambiadaPorPropia: false,
             ),
-            disponibilidadEmpresa: EstadoDisponibilidad(
+            disponibilidadProveedor: EstadoDisponibilidad(
               valor: Disponibilidad.enTrabajo,
             ),
           ),
@@ -150,11 +151,27 @@ void main() {
           AppLocalizationsEs(),
         );
         await c.cargar();
-        expect(c.state.propia!.laCambioLaEmpresa, isTrue);
-        expect(c.state.empresaOcupada, isTrue);
+        expect(c.state.propia!.laCambioOtraCuenta, isTrue);
+        expect(c.state.proveedorOcupado, isTrue);
         expect(c.state.preferencias.tiposAplicacionExcluidos, hasLength(2));
       },
     );
+
+    test('el independiente ocupado no tiene encargado que avisar', () async {
+      final c = DisponibilidadCubit(
+        CuentaProveedorDemo(),
+        null,
+        AppLocalizationsEs(),
+      );
+      await c.cargar();
+      await c.cambiar(Disponibilidad.ocupado);
+      expect(c.state.propia!.valor, Disponibilidad.ocupado);
+      expect(c.state.proveedorOcupado, isFalse);
+      await c.cargar();
+      expect(c.state.proveedorOcupado, isFalse);
+      await c.cambiar(Disponibilidad.disponible);
+      expect(c.state.proveedorOcupado, isFalse);
+    });
 
     test('cambiar actualiza; sin red avisa y no cambia', () async {
       final repo = CuentaProveedorDemo();
@@ -172,12 +189,39 @@ void main() {
       expect(c2.state.aviso, contains('Sin conexión'));
     });
   });
+
+  test('cada estado tiene su frase completa', () {
+    final l10n = AppLocalizationsEs();
+    expect(
+      l10n.disponibilidadTeMarcaron('ocupado'),
+      'Te marcaron como ocupado',
+    );
+    expect(
+      l10n.disponibilidadTeMarcaron('en_trabajo'),
+      'Te marcaron en trabajo',
+    );
+    expect(
+      l10n.disponibilidadTeMarcaron('disponible'),
+      'Te marcaron como disponible',
+    );
+    expect(
+      l10n.disponibilidadEncargadoOcupado('en_trabajo'),
+      startsWith('Tu encargado está en un trabajo:'),
+    );
+    expect(
+      l10n.disponibilidadEncargadoOcupado('ocupado'),
+      startsWith('Tu encargado está ocupado:'),
+    );
+  });
 }
 
 class _CuentaSinRed implements CuentaProveedorRepositorio {
   _CuentaSinRed(this._base);
 
   final CuentaProveedorRepositorio _base;
+
+  @override
+  Future<bool> tieneEncargado() async => false;
 
   @override
   Future<EstadoCuentaProveedor> estado() => _base.estado();

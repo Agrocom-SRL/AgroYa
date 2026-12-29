@@ -46,6 +46,17 @@ void main() {
     expect(find.byKey(const ValueKey('rescision-hecha')), findsOneWidget);
   });
 
+  testWidgets('prioridad_baja no se anuncia: los puntos van al historial', (
+    tester,
+  ) async {
+    await montarTrabajo(tester, TrabajoDemo());
+    expect(
+      find.byKey(const ValueKey('consecuencia-historial')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('prioridad'), findsNothing);
+  });
+
   testWidgets('cambiar la causa cambia lo que se muestra', (tester) async {
     await montarTrabajo(tester, TrabajoDemo());
     expect(

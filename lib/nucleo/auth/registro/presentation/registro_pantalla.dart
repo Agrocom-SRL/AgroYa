@@ -23,7 +23,7 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 
 /// Registro con el contacto verificado, sin usuario ni contraseña
 /// (ADR 0045), común a las dos apps (ADR 0060, fase 1c): nombre con la
-/// empresa opcional, la mayoría de edad y la aceptación legal (la
+/// la mayoría de edad y la aceptación legal (la
 /// aceptación va antes de pedir datos, ADR 0099 A.4), el contacto, el código
 /// y la creación de la cuenta, un paso por pantalla. Después, los pasos
 /// propios de la app (`ContenidoRegistro.pasosTrasCrearCuenta`: el dron y
@@ -307,9 +307,6 @@ class _RegistroPantallaState<S extends SesionDeAcceso>
         otroContactoInicial: estado.otroContacto,
         alCedula: _registro.cedula,
         cedulaInicial: estado.cedula,
-        etiquetaEmpresa: _configuracion.registro.etiquetaEmpresa(l10n),
-        alEmpresa: _registro.empresa,
-        empresaInicial: estado.empresa,
         // La aceptación legal va en el primer paso, antes de pedir el
         // contacto (ADR 0099 A.4).
         antesDelBoton: _legal(estado),

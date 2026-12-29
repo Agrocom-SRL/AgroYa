@@ -475,14 +475,14 @@ abstract class AppLocalizations {
   /// No description provided for @perfilClienteEstadLotes.
   ///
   /// In es, this message translates to:
-  /// **'lotes'**
-  String get perfilClienteEstadLotes;
+  /// **'{cantidad, plural, =1{propiedad} other{propiedades}}'**
+  String perfilClienteEstadLotes(int cantidad);
 
   /// No description provided for @perfilClienteEstadServicios.
   ///
   /// In es, this message translates to:
-  /// **'servicios'**
-  String get perfilClienteEstadServicios;
+  /// **'{cantidad, plural, =1{servicio} other{servicios}}'**
+  String perfilClienteEstadServicios(int cantidad);
 
   /// No description provided for @perfilClienteEstadCalificacion.
   ///
@@ -1234,65 +1234,17 @@ abstract class AppLocalizations {
   /// **'Tus datos'**
   String get registroClientePasoDatos;
 
-  /// No description provided for @registroClientePasoEmpresa.
-  ///
-  /// In es, this message translates to:
-  /// **'Empresa'**
-  String get registroClientePasoEmpresa;
-
   /// No description provided for @registroClienteApoyoDatos.
   ///
   /// In es, this message translates to:
   /// **'Cómo te llamas y con qué ingresarás. Toma menos de un minuto.'**
   String get registroClienteApoyoDatos;
 
-  /// No description provided for @registroClienteApoyoEmpresa.
-  ///
-  /// In es, this message translates to:
-  /// **'Si publicas a nombre de una empresa, agrégala. Si no, déjalo así y crea tu cuenta.'**
-  String get registroClienteApoyoEmpresa;
-
   /// No description provided for @registroClienteContinuar.
   ///
   /// In es, this message translates to:
   /// **'Continuar'**
   String get registroClienteContinuar;
-
-  /// No description provided for @registroEmpresaInterruptor.
-  ///
-  /// In es, this message translates to:
-  /// **'Asociar a una empresa'**
-  String get registroEmpresaInterruptor;
-
-  /// No description provided for @registroEmpresaAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Si publicas lotes a nombre de una empresa, agrégala. Tú quedas como su contacto principal.'**
-  String get registroEmpresaAyuda;
-
-  /// No description provided for @registroEmpresaRazon.
-  ///
-  /// In es, this message translates to:
-  /// **'Razón social'**
-  String get registroEmpresaRazon;
-
-  /// No description provided for @registroEmpresaDocumento.
-  ///
-  /// In es, this message translates to:
-  /// **'NIT'**
-  String get registroEmpresaDocumento;
-
-  /// No description provided for @registroEmpresaCargo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu cargo en la empresa (opcional)'**
-  String get registroEmpresaCargo;
-
-  /// No description provided for @registroEmpresaContactoNota.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu nombre y teléfono quedan como contacto principal. Después puedes agregar a otras personas desde tu perfil.'**
-  String get registroEmpresaContactoNota;
 
   /// Etiqueta del campo de correo en el registro de las dos apps (obligatorio para la API).
   ///
@@ -7249,17 +7201,17 @@ abstract class AppLocalizations {
   /// **'No te avisamos mientras estás trabajando.'**
   String get disponibilidadEnTrabajoDetalle;
 
-  /// No description provided for @disponibilidadEmpresaTeMarco.
+  /// No description provided for @disponibilidadTeMarcaron.
   ///
   /// In es, this message translates to:
-  /// **'Tu empresa te marcó como {estado}'**
-  String disponibilidadEmpresaTeMarco(String estado);
+  /// **'{estado, select, ocupado{Te marcaron como ocupado} en_trabajo{Te marcaron en trabajo} other{Te marcaron como disponible}}'**
+  String disponibilidadTeMarcaron(String estado);
 
-  /// No description provided for @disponibilidadEmpresaOcupada.
+  /// No description provided for @disponibilidadEncargadoOcupado.
   ///
   /// In es, this message translates to:
-  /// **'Tu empresa está {estado}: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.'**
-  String disponibilidadEmpresaOcupada(String estado);
+  /// **'{estado, select, en_trabajo{Tu encargado está en un trabajo} other{Tu encargado está ocupado}}: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.'**
+  String disponibilidadEncargadoOcupado(String estado);
 
   /// No description provided for @disponibilidadSinRed.
   ///
@@ -7912,7 +7864,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaPendienteOperadoresTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Tu empresa tiene operadores vinculados'**
+  /// **'Tienes operadores vinculados'**
   String get cuentaPendienteOperadoresTitulo;
 
   /// No description provided for @cuentaPendienteDarDeBaja.
@@ -8038,7 +7990,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaSeBorra3.
   ///
   /// In es, this message translates to:
-  /// **'Tus lotes, fotos de terreno y datos de empresa que no estén en un servicio vigente.'**
+  /// **'Tus lotes y fotos de terreno que no estén en un servicio vigente.'**
   String get cuentaSeBorra3;
 
   /// No description provided for @cuentaSeBorra4.
@@ -12196,6 +12148,12 @@ abstract class AppLocalizations {
   /// **'Escribe al menos 10 caracteres.'**
   String get trabajoMotivoCorto;
 
+  /// No description provided for @trabajoConsecuenciaHistorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Los puntos se suman a tu historial y el equipo de AgroYa puede revisarlo.'**
+  String get trabajoConsecuenciaHistorial;
+
   /// No description provided for @trabajoNivelAviso.
   ///
   /// In es, this message translates to:
@@ -12207,12 +12165,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'sin sanciones'**
   String get trabajoNivelNinguno;
-
-  /// No description provided for @trabajoNivelPrioridadBaja.
-  ///
-  /// In es, this message translates to:
-  /// **'prioridad baja'**
-  String get trabajoNivelPrioridadBaja;
 
   /// No description provided for @trabajoNivelRevision.
   ///
@@ -13131,24 +13083,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Lo que tu cuenta tiene registrado'**
   String get misDatosFilaDetalle;
-
-  /// Botón de la hoja que edita la empresa de referencia en «Mis datos».
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar'**
-  String get misDatosEmpresaGuardar;
-
-  /// Ayuda bajo el campo de la empresa de referencia en «Mis datos».
-  ///
-  /// In es, this message translates to:
-  /// **'Es un dato de referencia. Déjalo vacío si no tienes una.'**
-  String get misDatosEmpresaAyuda;
-
-  /// Error al guardar la empresa de referencia en «Mis datos» sin un motivo del servidor.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos guardar. Vuelve a intentarlo.'**
-  String get misDatosEmpresaErrorGuardar;
 
   /// No description provided for @datoSinRegistrar.
   ///
@@ -14314,18 +14248,6 @@ abstract class AppLocalizations {
   /// **'Este correo no tiene una cuenta en esta app.'**
   String get entradaCelularCuentaAjena;
 
-  /// Etiqueta del campo opcional de la empresa en el registro del cliente.
-  ///
-  /// In es, this message translates to:
-  /// **'Razón social (opcional)'**
-  String get registroEmpresaCliente;
-
-  /// Etiqueta del campo opcional de la empresa en el registro del operador.
-  ///
-  /// In es, this message translates to:
-  /// **'Empresa (opcional)'**
-  String get registroEmpresaOperador;
-
   /// Al abrir la app con un registro a medias guardado en el teléfono.
   ///
   /// In es, this message translates to:
@@ -14737,7 +14659,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronPrincipalEnOtroEquipo.
   ///
   /// In es, this message translates to:
-  /// **'Este dron lo usa otro operador de tu empresa. Elige otro.'**
+  /// **'Este dron lo usa otro operador de tu equipo. Elige otro.'**
   String get proveedorDronPrincipalEnOtroEquipo;
 
   /// No description provided for @proveedorDronPrincipalCuentaNoDisponible.

@@ -62,7 +62,7 @@ class EnrutadorOperador {
   final void Function(int pestana) irAPestana;
 
   /// Abre «Mis drones» como la abre el Perfil (en solo lectura para el
-  /// operador de una empresa). Sin él, la página de siempre.
+  /// operador con encargado). Sin él, la página de siempre.
   final VoidCallback? abrirDrones;
 
   /// Qué abre la carga de una notificación del sistema. `solicitud` se

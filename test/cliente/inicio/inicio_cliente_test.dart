@@ -1,6 +1,7 @@
 // Inicio del cliente: reglas del resumen, cubit y pantalla en sus estados.
 
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+
 import 'dart:async';
 
 import 'package:agroya/cliente/app/app_cliente.dart';
@@ -41,7 +42,6 @@ ResumenInicio _resumenDemo() {
   final almacen = almacenFijo();
   return ReglasInicioCliente.resumir(
     nombre: 'Hugo',
-    empresa: 'Agropecuaria Los Tajibos',
     solicitudes: almacen.solicitudes,
     avisos: InicioClienteDemo.avisos,
     notificacionesSinLeer: 2,
@@ -354,7 +354,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Buenos días'), findsOneWidget);
         expect(find.text('Hola, Hugo', findRichText: true), findsOneWidget);
-        expect(find.text('Agropecuaria Los Tajibos'), findsNothing);
         // Campana con las no leídas.
         expect(
           find.descendant(

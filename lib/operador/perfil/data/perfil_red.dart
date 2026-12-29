@@ -67,7 +67,7 @@ class PerfilRed implements PerfilRepositorio {
     final drones = await DronesRed(_http).leer();
     return Proveedor(
       id: '${p['id']}',
-      nombre: '${p['razon_social'] ?? usuario['name']}',
+      nombre: '${p['nombre'] ?? usuario['name']}',
       tipo: switch (p['tipo']) {
         'independiente' => TipoProveedor.independiente,
         'tercero' => TipoProveedor.duenoDeDrones,

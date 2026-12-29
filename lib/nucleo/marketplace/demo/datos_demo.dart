@@ -55,12 +55,15 @@ class DatosDemo {
   late final MetricasProveedor metricasOperador;
   late final ResumenCalificaciones calificacionesDelOperador;
 
-  static const clienteNombre = 'Hugo Antelo Suárez';
+  static const clienteNombres = 'Hugo';
+  static const clienteApellidos = 'Antelo Suárez';
+  static const clienteNombre = '$clienteNombres $clienteApellidos';
 
   /// Id de la cuenta demo del cliente: de él sale su avatar.
   static const clienteId = 'demo-cliente-1';
-  static const clienteEmpresa = 'Agropecuaria Los Tajibos';
-  static const operadorNombre = 'Rodrigo Sandoval Justiniano';
+  static const operadorNombres = 'Rodrigo';
+  static const operadorApellidos = 'Sandoval Justiniano';
+  static const operadorNombre = '$operadorNombres $operadorApellidos';
 
   /// Proveedor que usa la sesión demo del operador.
   Proveedor get operadorDemo => proveedores.first;
@@ -219,26 +222,26 @@ class DatosDemo {
 
     final resenasRodrigo = [
       Resena(
-        autor: 'Agropecuaria Los Tajibos',
+        autor: 'Marta Ribera Suárez',
         puntaje: 5,
         fecha: hace(const Duration(days: 6)),
         comentario:
             'Llegó puntual y la cobertura fue pareja. Sin deriva en el borde.',
       ),
       Resena(
-        autor: 'Hacienda San Rafael',
+        autor: 'Carmen Suárez Roca',
         puntaje: 5,
         fecha: hace(const Duration(days: 19)),
         comentario: 'Muy profesional con el equipo y con la mezcla.',
       ),
       Resena(
-        autor: 'Familia Roca Vaca',
+        autor: 'Ramiro Roca Vaca',
         puntaje: 4,
         fecha: hace(const Duration(days: 41)),
         comentario: 'Buen trabajo, se atrasó un día por la lluvia.',
       ),
       Resena(
-        autor: 'Cooperativa Pailón Verde',
+        autor: 'Julián Cuéllar Paz',
         puntaje: 5,
         fecha: hace(const Duration(days: 63)),
       ),
@@ -477,7 +480,7 @@ class DatosDemo {
       ),
       CalificacionRecibida(
         servicioId: 'srv-1031',
-        autor: 'Fumigaciones Pampa Verde',
+        autor: 'Esteban Vaca Justiniano',
         puntaje: 5,
         fecha: hace(const Duration(days: 27)),
       ),

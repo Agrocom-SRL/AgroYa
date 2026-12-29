@@ -22,6 +22,9 @@ class DatosPersonalesDemo implements DatosPersonalesRepositorio {
   final Duration latencia;
   final DateTime Function() _reloj;
 
+  /// Lo que hay guardado ahora, sin latencia (para «Mis datos» de la demo).
+  DatosPersonales get actual => _datos;
+
   bool get _pendiente => _solicitud?.estado == EstadoSolicitudCambio.pendiente;
 
   EstadoDatosPersonales get _estado => EstadoDatosPersonales(

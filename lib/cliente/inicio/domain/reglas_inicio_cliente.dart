@@ -61,7 +61,6 @@ abstract final class ReglasInicioCliente {
   static ResumenInicio resumir({
     required String nombre,
     required List<Solicitud> solicitudes,
-    String? empresa,
     String? fotoUrl,
     String? cuentaId,
     List<AvisoInicio> avisos = const [],
@@ -86,7 +85,6 @@ abstract final class ReglasInicioCliente {
         .firstOrNull;
     return ResumenInicio(
       nombre: nombre,
-      empresa: empresa,
       fotoUrl: fotoUrl,
       cuentaId: cuentaId,
       solicitudActiva: ordenadas.isEmpty ? null : ordenadas.first,

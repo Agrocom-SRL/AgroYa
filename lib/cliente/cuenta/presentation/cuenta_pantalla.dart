@@ -24,13 +24,14 @@ import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.d
 /// Perfil del cliente (pestaña Perfil): lo propio de la persona y su cuenta,
 /// cada opción en un solo sitio.
 ///
-/// - Cabecera: foto (un toque la cambia), nombre, rol y empresa, estado de
+/// - Cabecera: foto (un toque la cambia), nombre, rol, estado de
 ///   la cuenta (ícono y texto), estrellas (solo lectura) y el menú ⋮ con la
 ///   configuración de la app ([MenuConfiguracionCampo]).
 /// - Cifras: propiedades, servicios y hectáreas.
 /// - «Mi cuenta»: datos personales, teléfono y contactos de referencia.
 /// - «Actividad»: calificaciones.
-/// - «Privacidad y datos»: eliminar la cuenta.
+/// - «Privacidad y datos»: usuarios bloqueados (la cuenta se elimina desde
+///   «Mis datos»).
 /// - «Cerrar sesión», con confirmación.
 ///
 /// La bandeja de notificaciones vive en la campana del inicio y no se repite
@@ -138,13 +139,19 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
           final miCuenta = [
             if (context.read<MisDatosRepositorio?>() != null)
               FilaMisDatosPerfil(
-                alToque: () => abrir(
-                  MisDatosPantalla(
-                    alCerrarSesion: widget.alCerrarSesion == null
-                        ? null
-                        : _salir,
-                  ),
-                ),
+                // Al volver se relee: el nombre pudo cambiar.
+                alToque: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => MisDatosPantalla(
+                        alCerrarSesion: widget.alCerrarSesion == null
+                            ? null
+                            : _salir,
+                      ),
+                    ),
+                  );
+                  if (mounted) await _refrescar();
+                },
               ),
             if (BotonVerificarIdentidad.disponible(context))
               FilaVerificacionPerfil(
@@ -172,9 +179,7 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                     tamano: 88,
                   ),
                   nombre: cuenta.nombre,
-                  detalle: cuenta.empresa.isEmpty
-                      ? t.perfilClienteRol
-                      : '${t.perfilClienteRol} · ${cuenta.empresa}',
+                  detalle: t.perfilClienteRol,
                   // Solo lectura: las calificaciones se abren desde su
                   // fila en «Actividad».
                   extra: EstrellasPerfilCampo(
@@ -200,11 +205,15 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                           cifras: [
                             (
                               valor: '${d.lotes.length}',
-                              etiqueta: t.perfilClienteEstadLotes,
+                              etiqueta: t.perfilClienteEstadLotes(
+                                d.lotes.length,
+                              ),
                             ),
                             (
                               valor: '${cuenta.serviciosTotales}',
-                              etiqueta: t.perfilClienteEstadServicios,
+                              etiqueta: t.perfilClienteEstadServicios(
+                                cuenta.serviciosTotales,
+                              ),
                             ),
                             (
                               valor: FormatoMarketplace.hectareasNumero(

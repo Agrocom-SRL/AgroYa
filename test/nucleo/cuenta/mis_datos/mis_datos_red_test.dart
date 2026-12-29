@@ -27,12 +27,12 @@ void main() {
         'datos': {
           'username': 'a',
           'nombre_completo': 'Ana Paz',
-          'cliente': {'tipo': 'persona'},
+          'cliente': {'nombre': 'Ana Paz'},
         },
       }),
     );
     final m = await MisDatosRed(httpCliente(api)).cargar();
-    expect(m.grupos.last.titulo, 'Cliente');
+    expect(m.grupos.map((g) => g.titulo), ['Identidad', 'Contacto']);
     verifyNever(() => api.get('/api/auth/sesion'));
   });
 

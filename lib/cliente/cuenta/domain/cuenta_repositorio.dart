@@ -26,7 +26,6 @@ enum EstadoCuentaCliente {
 class CuentaCliente {
   const CuentaCliente({
     required this.nombre,
-    required this.empresa,
     required this.telefono,
     required this.usuario,
     required this.serviciosTotales,
@@ -35,7 +34,6 @@ class CuentaCliente {
   });
 
   final String nombre;
-  final String empresa;
   final String telefono;
   final String usuario;
   final int serviciosTotales;

@@ -157,7 +157,7 @@ class ChatCubit extends Cubit<ChatEstado> {
     if (puente == null || resolver == null || solicitud == null) return;
     try {
       // El canal lleva el proveedor ADJUDICADO: el cliente lo lee de la
-      // solicitud y el proveedor, de su cuenta (el titular, o la empresa si
+      // solicitud y el proveedor, de su cuenta (el titular, o su proveedor si
       // es operador), el mismo que el servidor autoriza.
       final proveedor = await resolver();
       if (proveedor == null || isClosed || _enVivo != null) return;

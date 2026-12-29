@@ -35,7 +35,6 @@ class _Servidor implements EstadoCuentaRepositorio, CuentaRepositorio {
   @override
   Future<CuentaCliente> cuenta() async => CuentaCliente(
     nombre: 'Hugo Antelo',
-    empresa: '',
     telefono: '70000000',
     usuario: 'hugo',
     serviciosTotales: 0,

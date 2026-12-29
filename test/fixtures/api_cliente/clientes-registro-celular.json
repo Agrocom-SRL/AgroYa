@@ -41,8 +41,7 @@
             "legal_pendiente": null,
             "cliente": {
                 "id": 4,
-                "tipo": "persona",
-                "razon_social": "Rosa Ejemplo",
+                "nombre": "Rosa Ejemplo",
                 "telefono": "+591 70000000",
                 "estado": "pendiente"
             },

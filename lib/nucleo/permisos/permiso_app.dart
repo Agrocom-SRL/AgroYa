@@ -30,7 +30,7 @@ enum EstadoPermiso {
   /// ajustes del teléfono.
   denegadoParaSiempre,
 
-  /// El sistema lo bloquea (control parental, perfil de empresa).
+  /// El sistema lo bloquea (control parental, perfil de trabajo).
   restringido,
 
   /// En esta plataforma o versión no hace falta pedirlo.

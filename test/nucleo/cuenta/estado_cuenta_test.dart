@@ -383,7 +383,7 @@ void main() {
         faltan(dronDePrueba('1', fotos: const [rechazada, enviada])),
         isFalse,
       );
-      // El operador de una empresa no las puede leer ni subir.
+      // El operador con encargado no las puede leer ni subir.
       expect(faltan(dronDePrueba('1', fotosLeidas: false)), isFalse);
     });
 
