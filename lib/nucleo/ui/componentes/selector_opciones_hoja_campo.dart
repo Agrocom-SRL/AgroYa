@@ -51,6 +51,7 @@ Future<T?> mostrarSelectorOpcionesCampo<T>({
   required String titulo,
   required List<OpcionHojaCampo<T>> opciones,
   T? seleccionado,
+  String? ayuda,
 }) {
   return mostrarHojaInferiorCampo<T>(
     context: context,
@@ -65,6 +66,15 @@ Future<T?> mostrarSelectorOpcionesCampo<T>({
             titulo,
             style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
           ),
+          if (ayuda != null) ...[
+            const SizedBox(height: EspaciadoCampo.xs),
+            Text(
+              ayuda,
+              style: TipografiaCampo.cuerpoSecundario.copyWith(
+                color: paleta.textoSecundario,
+              ),
+            ),
+          ],
           const SizedBox(height: EspaciadoCampo.m),
           for (final (i, opcion) in opciones.indexed) ...[
             if (opcion.seccion != null &&

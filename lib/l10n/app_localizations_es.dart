@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -659,6 +660,44 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tratoNoDisponible =>
       'Este trato no está disponible por ahora. Elige otra opción.';
+
+  @override
+  String get operadorDronTrabajoTitulo => 'Dron para este trabajo';
+
+  @override
+  String get operadorDronTrabajoCambiar => 'Cambiar';
+
+  @override
+  String get operadorDronTrabajoAyuda =>
+      'El dron que elijas quedará como principal.';
+
+  @override
+  String get operadorTrabajoEnMarchaAviso =>
+      'Tienes un trabajo en marcha. Podrás tomar este cuando lo termines.';
+
+  @override
+  String operadorTrabajoEnMarchaHasta(String fecha) {
+    return 'Por ahora solo puedes ofertar en trabajos que terminen hasta el $fecha.';
+  }
+
+  @override
+  String get operadorTrabajoEnMarchaVer => 'Ver mi trabajo';
+
+  @override
+  String get operadorTrabajoEnMarchaNoAbre =>
+      'No pudimos abrir tu trabajo. Vuelve a intentarlo.';
+
+  @override
+  String get operadorOfertaRetiradaPorOtroTrato =>
+      'Se retiró porque cerraste otro trato';
+
+  @override
+  String get clienteOperadorNoDisponible =>
+      'Este operador ya no está disponible';
+
+  @override
+  String get clienteOperadorNoDisponibleElige =>
+      'Este operador ya no está disponible. Puedes elegir otra oferta.';
 
   @override
   String get trabajoOtrosNumeros => 'Otros números';

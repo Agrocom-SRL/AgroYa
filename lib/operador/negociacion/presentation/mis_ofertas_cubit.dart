@@ -334,6 +334,7 @@ class MisOfertasCubit extends Cubit<MisOfertasEstado> {
 
   String _explicar(OperacionRechazada e) => switch (e.motivo) {
     'otra_parte_no_disponible' => _l10n.tratoNoDisponible,
+    'operador_con_trabajo' => _l10n.operadorTrabajoEnMarchaAviso,
     'oferta_no_vigente' => _l10n.proveedorNegociacionEsaOfertaEstaVigente,
     'solicitud_ya_adjudicada' =>
       _l10n.proveedorNegociacionClienteEligioOtroOperador,

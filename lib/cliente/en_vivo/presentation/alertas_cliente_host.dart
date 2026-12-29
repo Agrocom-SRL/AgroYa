@@ -219,7 +219,9 @@ class BannerOfertaCliente extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final oferta = alerta.oferta;
-    final titulo = oferta == null
+    final titulo = alerta.aviso.esOperadorNoDisponible
+        ? l10n.clienteOperadorNoDisponible
+        : oferta == null
         ? alerta.aviso.titulo
         : oferta.numero > 1
         ? l10n.clienteAvisoContraoferta

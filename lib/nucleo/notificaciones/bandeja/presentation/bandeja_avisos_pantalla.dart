@@ -346,6 +346,8 @@ class _FilaAviso extends StatelessWidget {
     // La solicitud republicada tiene un texto propio de la app.
     final texto = aviso.esRepublicada
         ? l10n.avisoSolicitudRepublicadaTexto
+        : aviso.esOperadorNoDisponible
+        ? l10n.clienteOperadorNoDisponible
         : aviso.titulo;
     return Semantics(
       button: true,

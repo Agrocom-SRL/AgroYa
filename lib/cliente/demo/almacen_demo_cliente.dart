@@ -27,12 +27,16 @@ class AlmacenDemoCliente {
     DatosDemo? datos,
     this.respuestasAutomaticas = false,
     this.espera = const Duration(seconds: 3),
+    this.conOperadorNoDisponible = false,
   }) : datos = datos ?? DatosDemo() {
     _sembrar();
   }
 
   final DatosDemo datos;
   final bool respuestasAutomaticas;
+
+  /// Suma una oferta retirada porque su operador ya no está disponible.
+  final bool conOperadorNoDisponible;
 
   /// Cuánto tarda un operador simulado en responder.
   final Duration espera;
@@ -543,6 +547,19 @@ class AlmacenDemoCliente {
             'Incluye el traslado del dron y dos pasadas sobre el lote.',
       ),
       oferta('4101-c', 'prov-daniela', drones[2 % drones.length], '121'),
+      if (conOperadorNoDisponible)
+        OfertaRecibida(
+          id: 'of-4101-d',
+          solicitudId: abierta.id,
+          numero: 1,
+          autor: AutorOferta.proveedor,
+          precioHa: _d('112'),
+          montoEstimado: abierta.hectareas * _d('112'),
+          estado: EstadoOferta.retirada,
+          noDisponible: true,
+          proveedor: ofertante('prov-fernando', drones[0]),
+          creadaEn: hace(const Duration(hours: 20)),
+        ),
     ];
 
     // 2. En ejecución, con su chat.

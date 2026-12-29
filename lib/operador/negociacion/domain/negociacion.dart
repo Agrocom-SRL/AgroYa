@@ -134,9 +134,15 @@ class SolicitudAbierta {
     this.diasRestantes,
     this.fotoPortadaUrl,
     this.enOtroDepartamento = false,
+    this.permitidaPorTrabajo = true,
   });
 
   final int id;
+
+  /// `puede_ofertar` del detalle: `false` solo si el trabajo en marcha del
+  /// operador no le deja tomar este. Lo decide el servidor; sin el dato,
+  /// `true`.
+  final bool permitidaPorTrabajo;
   final GeoPunto? centro;
   final Decimal hectareas;
 
@@ -353,7 +359,11 @@ class OfertaNegociada {
     this.respondidaEn,
     this.lugar,
     this.lote,
+    this.noDisponible = false,
   });
+
+  /// Retirada sola porque el operador cerró otro trato (`no_disponible`).
+  final bool noDisponible;
 
   final int id;
   final String uuidCliente;
@@ -403,6 +413,22 @@ class OfertaNegociada {
     final r = venceEn.difference(ahora);
     return r.isNegative ? Duration.zero : r;
   }
+}
+
+/// El trabajo que hoy limita lo que el operador puede tomar
+/// (`trabajo_en_marcha`). Las fechas las calcula el servidor.
+class TrabajoEnMarcha {
+  const TrabajoEnMarcha({
+    required this.solicitudId,
+    this.inicio,
+    this.puedeOfertarHasta,
+  });
+
+  final int solicitudId;
+  final DateTime? inicio;
+
+  /// Última fecha de fin que admite otro trabajo; `null` si ninguna.
+  final DateTime? puedeOfertarHasta;
 }
 
 /// Una página del mapa de solicitudes abiertas y el cursor de la siguiente.

@@ -210,7 +210,10 @@ class DependenciasCliente {
     PreparadorFoto? preparadorFoto,
     PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket,
   }) {
-    almacen ??= AlmacenDemoCliente(respuestasAutomaticas: primerUso);
+    almacen ??= AlmacenDemoCliente(
+      respuestasAutomaticas: primerUso,
+      conOperadorNoDisponible: true,
+    );
     final solicitud = latencia == null
         ? SolicitudDemo(almacen)
         : SolicitudDemo(almacen, latencia: latencia);

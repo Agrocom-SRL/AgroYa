@@ -44,6 +44,7 @@ enum CanalAviso {
     'nueva_solicitud_abierta' => nuevasSolicitudes,
     'oferta_creada' ||
     'oferta_recibida' ||
+    'operador_no_disponible' ||
     'oferta_vencida' ||
     'oferta_retirada' ||
     'oferta_rechazada' ||

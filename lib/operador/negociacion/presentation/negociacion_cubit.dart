@@ -57,7 +57,17 @@ class NegociacionEstado {
     this.bloqueo,
     this.sinRed = false,
     this.trabajo,
+    this.retiradaPorOtroTrato = false,
   });
+
+  /// La última oferta mía se retiró sola al cerrar otro trato.
+  final bool retiradaPorOtroTrato;
+
+  /// Toca ofertar, pero el trabajo en marcha no deja tomar esta solicitud.
+  bool get bloqueadaPorTrabajo =>
+      esMiTurno &&
+      pendiente == null &&
+      !(solicitud?.permitidaPorTrabajo ?? true);
 
   final FaseNegociacion fase;
   final SolicitudAbierta? solicitud;
@@ -148,6 +158,7 @@ class NegociacionEstado {
     bool? sinRed,
     Contrato? trabajo,
     String? bloqueo,
+    bool? retiradaPorOtroTrato,
   }) => NegociacionEstado(
     bloqueo: bloqueo,
     fase: fase ?? this.fase,
@@ -162,6 +173,7 @@ class NegociacionEstado {
     mensaje: mensaje != null ? mensaje() : this.mensaje,
     sinRed: sinRed ?? this.sinRed,
     trabajo: trabajo ?? this.trabajo,
+    retiradaPorOtroTrato: retiradaPorOtroTrato ?? this.retiradaPorOtroTrato,
   );
 }
 
@@ -253,6 +265,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
           rondas: rondas,
           pendiente: () => pendiente,
           ofertaMia: () => mias.where((o) => o.esperaAlCliente).lastOrNull,
+          retiradaPorOtroTrato: mias.lastOrNull?.noDisponible ?? false,
           // El stepper arranca en el precio del cliente, redondeado al
           // boliviano: de ahí se sube o se baja de a uno.
           // Si el operador ya lo movió se respeta; si no, sigue el precio
@@ -325,7 +338,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
   }
 
   /// Acepta lo último que dijo el cliente.
-  Future<void> aceptar() => _enviar(() async {
+  Future<void> aceptar({String? dronId}) => _enviar(() async {
     final pendiente = state.pendiente;
     if (pendiente != null) {
       await _negociacion.aceptar(pendiente.id);
@@ -335,6 +348,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
         solicitudId: solicitudId,
         uuidCliente: _clave ??= _uuid.v4(),
         tipo: TipoOferta.aceptaPropuesta,
+        dronId: dronId,
       );
       return 'oferta';
     }
@@ -384,7 +398,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
   });
 
   /// Envía el precio del stepper como contraoferta.
-  Future<void> enviar({String? nota}) => _enviar(() async {
+  Future<void> enviar({String? nota, String? dronId}) => _enviar(() async {
     final precio = Decimal.fromInt(state.precio);
     // Solo viajan el precio por hectárea y la justificación: el total lo
     // calcula el servidor.
@@ -407,6 +421,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
         precioHa: precio,
         nota: nota,
         justificacionPrecio: justificacion,
+        dronId: dronId,
       );
     }
     return 'contraoferta';
@@ -452,6 +467,8 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
           emit(state.copiarCon(mensaje: () => _l10n.tratoNoDisponible));
         }
       }
+      // Se relee la solicitud: el servidor ya dice que no se puede tomar.
+      if (e.motivo == 'operador_con_trabajo') await cargar(enSilencio: true);
     }
   }
 
@@ -482,6 +499,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
 
   String _explicar(OperacionRechazada e) => switch (e.motivo) {
     'otra_parte_no_disponible' => _l10n.tratoNoDisponible,
+    'operador_con_trabajo' => _l10n.operadorTrabajoEnMarchaAviso,
     'oferta_no_vigente' => _l10n.proveedorNegociacionEsaOfertaEstaVigente2,
     'solicitud_ya_adjudicada' =>
       _l10n.proveedorNegociacionClienteEligioOtroOperador,

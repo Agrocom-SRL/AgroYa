@@ -49,6 +49,7 @@ class OfertarCubit extends Cubit<OfertarEstado> {
     Decimal? precioHa,
     String? nota,
     String? justificacionPrecio,
+    String? dronId,
   }) async {
     if (state.enviando) return;
     final clave = _clave ??= _uuid.v4();
@@ -61,6 +62,7 @@ class OfertarCubit extends Cubit<OfertarEstado> {
         precioHa: precioHa,
         nota: nota,
         justificacionPrecio: justificacionPrecio,
+        dronId: dronId,
       );
       _clave = null;
       emit(OfertarEstado(estado: FaseOferta.enviada, oferta: oferta));
@@ -94,6 +96,9 @@ class OfertarCubit extends Cubit<OfertarEstado> {
       return '${_l10n.cuentaEnRevisionTitulo}. ${_l10n.cuentaEnRevisionOfertar}';
     }
     if (e.motivo == 'otra_parte_no_disponible') return _l10n.tratoNoDisponible;
+    if (e.motivo == 'operador_con_trabajo') {
+      return _l10n.operadorTrabajoEnMarchaAviso;
+    }
     if (e.motivo != 'cuenta_en_espera') return e.mensaje;
     final motivo = e.detalle?['motivo'];
     final texto = motivo is String ? motivo.trim() : '';

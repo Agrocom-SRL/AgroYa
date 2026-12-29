@@ -1174,6 +1174,66 @@ abstract class AppLocalizations {
   /// **'Este trato no está disponible por ahora. Elige otra opción.'**
   String get tratoNoDisponible;
 
+  /// No description provided for @operadorDronTrabajoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron para este trabajo'**
+  String get operadorDronTrabajoTitulo;
+
+  /// No description provided for @operadorDronTrabajoCambiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get operadorDronTrabajoCambiar;
+
+  /// No description provided for @operadorDronTrabajoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'El dron que elijas quedará como principal.'**
+  String get operadorDronTrabajoAyuda;
+
+  /// No description provided for @operadorTrabajoEnMarchaAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un trabajo en marcha. Podrás tomar este cuando lo termines.'**
+  String get operadorTrabajoEnMarchaAviso;
+
+  /// No description provided for @operadorTrabajoEnMarchaHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora solo puedes ofertar en trabajos que terminen hasta el {fecha}.'**
+  String operadorTrabajoEnMarchaHasta(String fecha);
+
+  /// No description provided for @operadorTrabajoEnMarchaVer.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mi trabajo'**
+  String get operadorTrabajoEnMarchaVer;
+
+  /// No description provided for @operadorTrabajoEnMarchaNoAbre.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir tu trabajo. Vuelve a intentarlo.'**
+  String get operadorTrabajoEnMarchaNoAbre;
+
+  /// No description provided for @operadorOfertaRetiradaPorOtroTrato.
+  ///
+  /// In es, this message translates to:
+  /// **'Se retiró porque cerraste otro trato'**
+  String get operadorOfertaRetiradaPorOtroTrato;
+
+  /// No description provided for @clienteOperadorNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Este operador ya no está disponible'**
+  String get clienteOperadorNoDisponible;
+
+  /// No description provided for @clienteOperadorNoDisponibleElige.
+  ///
+  /// In es, this message translates to:
+  /// **'Este operador ya no está disponible. Puedes elegir otra oferta.'**
+  String get clienteOperadorNoDisponibleElige;
+
   /// No description provided for @trabajoOtrosNumeros.
   ///
   /// In es, this message translates to:
