@@ -200,6 +200,27 @@ class _OtraParte extends OfertasDemo {
   );
 }
 
+/// Ofertas que rechazan al aceptar con [fallo] y que pueden guardarse una
+/// ([oculta]) para que «llegue» después.
+class _Guionada extends OfertasDemo {
+  _Guionada(super.almacen) : super(latencia: Duration.zero);
+
+  Object? fallo;
+  String? oculta;
+
+  @override
+  Future<List<OfertaRecibida>> deLaSolicitud(
+    String solicitudId, {
+    FiltrosOfertas filtros = const FiltrosOfertas(),
+  }) async => [
+    for (final o in await super.deLaSolicitud(solicitudId, filtros: filtros))
+      if (o.id != oculta) o,
+  ];
+
+  @override
+  Future<void> aceptar(String ofertaId) async => throw fallo!;
+}
+
 const _mensaje = ValueKey('bloqueo-mensaje');
 
 Future<void> _tocar(WidgetTester tester, Finder boton) async {
@@ -1614,4 +1635,73 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final caso in ['409', 'contraoferta', 'cambio', 'nueva']) {
+    testWidgets('con la lista desplazada, el aviso «$caso» no la mueve', (
+      tester,
+    ) async {
+      final almacen = almacenDePrueba();
+      final ofertas = _Guionada(almacen);
+      if (caso == 'nueva') ofertas.oculta = 'of-4101-c';
+      ofertas.fallo = caso == 'cambio'
+          ? const OfertaCambio('La retiraron.')
+          : const OperacionRechazada(
+              'x',
+              codigo: 409,
+              motivo: 'otra_parte_no_disponible',
+            );
+      await montar(
+        tester,
+        pantalla: OfertasPantalla(
+          solicitudId: '4101',
+          reloj: () => ahoraDePrueba,
+        ),
+        dependencias: dependenciasDePrueba(almacen, ofertas: ofertas),
+        variante: const Variante(ModoVisualCampo.claro, Variante.amplio, 1),
+        flavor: Flavor.cliente,
+      );
+      await asentar(tester);
+      // La de la lista: el aviso fijo trae su propio desplazamiento.
+      final lista = find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      double posicion() => tester.state<ScrollableState>(lista).position.pixels;
+      tester.state<ScrollableState>(lista).position.jumpTo(350);
+      await asentar(tester);
+      final cubit = tester
+          .element(find.byType(RefreshIndicator))
+          .read<OfertasCubit>();
+      final tocada = cubit.state.ofertas.firstWhere((o) => o.id == 'of-4101-a');
+      final boton = find.byKey(ValueKey('aceptar-${tocada.id}'));
+      await tester.ensureVisible(boton);
+      await asentar(tester);
+      final antes = posicion();
+      expect(antes, greaterThan(0));
+
+      switch (caso) {
+        case 'contraoferta':
+          unawaited(cubit.contraofertar(tocada, Decimal.parse('100')));
+        case 'nueva':
+          ofertas.oculta = null;
+          unawaited(cubit.actualizar());
+        default:
+          unawaited(cubit.aceptar(tocada));
+      }
+      await asentar(tester, veces: 10);
+
+      expect(find.byKey(const ValueKey('aviso-respuesta')), findsOneWidget);
+      expect(posicion(), antes, reason: 'al aparecer');
+      if (caso == '409' || caso == 'cambio') {
+        expect(boton.hitTestable(), findsOneWidget);
+      }
+
+      cubit.descartarAviso();
+      await asentar(tester);
+      expect(find.byKey(const ValueKey('aviso-respuesta')), findsNothing);
+      expect(posicion(), antes, reason: 'al irse');
+    });
+  }
 }

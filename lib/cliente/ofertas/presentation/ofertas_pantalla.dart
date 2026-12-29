@@ -526,24 +526,30 @@ class _ListaState extends State<_Lista> {
         ),
       ),
     );
-    if (estado.aviso == null) return lista;
     // El resultado de responder queda fijo sobre la lista: desde una tarjeta
-    // de más abajo también se ve.
+    // de más abajo también se ve. La estructura es siempre la misma para que
+    // la lista no pierda su posición cuando el aviso aparece o se va.
     return Column(
       children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height / 3,
-          ),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(margen, EspaciadoCampo.m, margen, 0),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: _AvisoRespuesta(estado: estado),
+        if (estado.aviso != null)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height / 3,
+            ),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                margen,
+                EspaciadoCampo.m,
+                margen,
+                EspaciadoCampo.s,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: _AvisoRespuesta(estado: estado),
+              ),
             ),
           ),
-        ),
-        Expanded(child: lista),
+        Expanded(key: const ValueKey('ofertas-lista'), child: lista),
       ],
     );
   }
