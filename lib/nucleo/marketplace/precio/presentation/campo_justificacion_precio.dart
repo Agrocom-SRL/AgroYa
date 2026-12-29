@@ -55,7 +55,7 @@ class CampoJustificacionPrecio extends StatelessWidget {
             ),
             labelText: l10n.precioJustificacionEtiqueta,
             helperText: l10n.precioJustificacionAyuda,
-            helperMaxLines: 2,
+            helperMaxLines: 5,
             alignLabelWithHint: true,
             counter: Padding(
               padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
