@@ -549,7 +549,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilPublicoEstadCumplimiento => 'cancelaciones';
 
   @override
-  String get perfilPublicoEquipo => 'EQUIPO';
+  String get perfilPublicoEquipo => 'DRON';
 
   @override
   String perfilPublicoDron(String dron, String litros) {
@@ -2818,10 +2818,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todavía no registraste drones';
 
   @override
-  String get proveedorDronSinDronAprobadoLlegan =>
-      'Sin un dron aprobado no llegan ofertas. Cada dron lo aprueba un administrador.';
-
-  @override
   String get marketplaceAccesoFumigacionConDron => 'Fumigación con dron';
 
   @override
@@ -4480,25 +4476,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No te avisamos mientras estás trabajando.';
 
   @override
-  String disponibilidadTeMarcaron(String estado) {
-    String _temp0 = intl.Intl.selectLogic(estado, {
-      'ocupado': 'Te marcaron como ocupado',
-      'en_trabajo': 'Te marcaron en trabajo',
-      'other': 'Te marcaron como disponible',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String disponibilidadEncargadoOcupado(String estado) {
-    String _temp0 = intl.Intl.selectLogic(estado, {
-      'en_trabajo': 'Tu encargado está en un trabajo',
-      'other': 'Tu encargado está ocupado',
-    });
-    return '$_temp0: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.';
-  }
-
-  @override
   String get disponibilidadSinRed =>
       'Sin conexión. Tu disponibilidad no cambió: vuelve a intentarlo cuando tengas señal.';
 
@@ -4896,7 +4873,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'La otra parte tiene un reclamo abierto contigo';
 
   @override
-  String get cuentaPendienteOperadoresTitulo => 'Tienes operadores vinculados';
+  String get cuentaPendienteOperadoresTitulo =>
+      'Hay otras cuentas asociadas a la tuya';
 
   @override
   String get cuentaPendienteDarDeBaja =>
@@ -4916,7 +4894,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaPendienteCambioEncargado =>
-      'Pide a un administrador de AgroYa el cambio de encargado.';
+      'Pide a un administrador de AgroYa que las separe.';
 
   @override
   String get cuentaPendienteSinAccion => 'Resuélvelo y vuelve a esta pantalla.';
@@ -7033,7 +7011,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronFotosSoloTitular =>
-      'Solo el titular de la cuenta puede ver y subir las fotos de este dron. Pídele que las suba desde su app.';
+      'Con tu cuenta no puedes ver ni subir las fotos de este dron. Escribe a soporte.';
 
   @override
   String proveedorDronFotoNumero(int numero) {
@@ -8994,11 +8972,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaNoAptoSinEquipo =>
-      'Tu dron todavía no está asignado a un operador. Escribe a soporte.';
+      'Tu dron todavía no está habilitado para ofertar. Escribe a soporte.';
 
   @override
   String get cuentaNoAptoVigencia =>
-      'Tu equipo de operador y dron no está vigente. Escribe a soporte.';
+      'La habilitación de tu dron no está vigente. Escribe a soporte.';
 
   @override
   String get cuentaNoAptoOtro => 'Falta algo en tu cuenta. Escribe a soporte.';
@@ -9034,7 +9012,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronPrincipalEnOtroEquipo =>
-      'Este dron lo usa otro operador de tu equipo. Elige otro.';
+      'Este dron lo usa otro operador. Elige otro.';
 
   @override
   String get proveedorDronPrincipalCuentaNoDisponible =>
@@ -9046,7 +9024,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronPrincipalSoloTitular =>
-      'Solo el titular de la cuenta puede elegir el dron principal.';
+      'Con tu cuenta no puedes elegir el dron principal. Escribe a soporte.';
 
   @override
   String get proveedorDronPrincipalSinRed =>

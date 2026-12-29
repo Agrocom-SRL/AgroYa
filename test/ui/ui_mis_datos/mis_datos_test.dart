@@ -262,9 +262,9 @@ void main() {
         tamano: const Size(412, 2400),
       );
       expect(find.text('Rodrigo Sandoval Justiniano'), findsOneWidget);
-      expect(find.text('Tipo de proveedor'), findsOneWidget);
-      expect(find.text('Operador independiente'), findsOneWidget);
-      // Sin rol ni datos fiscales.
+      // Sin tipo de proveedor, rol ni datos fiscales.
+      expect(find.text('Tipo de proveedor'), findsNothing);
+      expect(find.text('Operador independiente'), findsNothing);
       expect(find.text('Rol'), findsNothing);
       expect(find.text('Documento fiscal'), findsNothing);
     });

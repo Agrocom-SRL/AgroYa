@@ -4,8 +4,8 @@ import 'lote.dart';
 import 'proveedor.dart';
 
 enum EstadoServicio {
-  buscandoProveedor('Buscando proveedor', activo: true),
-  asignado('Proveedor asignado', activo: true),
+  buscandoProveedor('Buscando operador', activo: true),
+  asignado('Operador asignado', activo: true),
   enEjecucion('En ejecución', activo: true),
   completado('Completado', activo: false),
   cancelado('Cancelado', activo: false);

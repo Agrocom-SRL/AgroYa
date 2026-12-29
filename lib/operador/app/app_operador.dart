@@ -33,8 +33,6 @@ import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.dart';
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
-import 'package:agroya/nucleo/auth/acceso/presentation/arranque_cubit.dart';
-import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
 import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
@@ -236,25 +234,9 @@ class _ShellOperadorState extends State<ShellOperador> {
 
   void _verDrones() {
     // «Mis drones» es una página del perfil: trae su propia cabecera.
-    // El operador de un proveedor ve los drones de su equipo en solo lectura:
-    // quien gestiona es el titular (`rol` `proveedor`).
-    final soloLectura = _esOperadorDeProveedor();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DronesPantalla(soloLectura: soloLectura),
-      ),
-    );
-  }
-
-  bool _esOperadorDeProveedor() {
-    try {
-      final arranque = context.read<ArranqueCubit<SesionProveedor>>().state;
-      return arranque.etapa == EtapaArranque.dentro &&
-          arranque.sesion?.rol == 'operador';
-    } on ProviderNotFoundException {
-      // Sin puerta de acceso (la demo), el titular de la demo gestiona.
-      return false;
-    }
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const DronesPantalla()));
   }
 
   /// Solicitudes, la página de inicio: el mapa es solo el medio; el avatar
