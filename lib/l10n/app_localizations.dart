@@ -14176,6 +14176,12 @@ abstract class AppLocalizations {
   /// **'No pudimos enviar el código por ahora; no es un problema de tu cuenta.'**
   String get codigoCelularCanalNoDisponible;
 
+  /// Botón principal tras un código rechazado o una falla al verificarlo
+  ///
+  /// In es, this message translates to:
+  /// **'Verificar código'**
+  String get codigoCelularVerificar;
+
   /// Bajo las casillas cuando pasó el vencimiento que dio el servidor
   ///
   /// In es, this message translates to:

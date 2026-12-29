@@ -46,9 +46,13 @@ const _hueco = ' ';
 /// Edición por posición del campo oculto: escribir sustituye el dígito de la
 /// casilla activa y borrar la deja vacía sin correr las demás.
 class _FormatoPorCasillas extends TextInputFormatter {
-  const _FormatoPorCasillas(this.largo);
+  const _FormatoPorCasillas(this.largo, this.alInsertar);
 
   final int largo;
+
+  /// Avisa si el cambio metió varios dígitos de una vez (pegado o
+  /// autocompletado) y no una tecla.
+  final ValueChanged<bool> alInsertar;
 
   @override
   TextEditingValue formatEditUpdate(
@@ -58,6 +62,7 @@ class _FormatoPorCasillas extends TextInputFormatter {
     final antes = oldValue.text;
     final despues = newValue.text;
     if (antes == despues) return newValue;
+    alInsertar(false);
     final sel = oldValue.selection;
     final inicio = sel.isValid ? sel.start : antes.length;
     final fin = sel.isValid ? sel.end : antes.length;
@@ -81,6 +86,7 @@ class _FormatoPorCasillas extends TextInputFormatter {
         despues.endsWith(cola)) {
       final nuevo = despues.substring(inicio, despues.length - cola.length);
       final digitos = FormatoCodigoPegado.extraer(nuevo);
+      alInsertar(digitos.length > 1);
       if (digitos.length < largo) {
         if (digitos.isEmpty && nuevo.isNotEmpty) return oldValue;
         final casillas = antes.padRight(largo, _hueco).split('');
@@ -94,6 +100,7 @@ class _FormatoPorCasillas extends TextInputFormatter {
     }
 
     // Pegado o autocompletado: reemplaza todo.
+    alInsertar(true);
     return _completo(FormatoCodigoPegado.extraer(despues));
   }
 
@@ -136,6 +143,8 @@ class CampoCodigoSeisCasillas extends StatefulWidget {
     this.errorTexto,
     this.onChanged,
     this.onCompleto,
+    this.onPegado,
+    this.onListo,
     this.autofocus = false,
     this.etiqueta,
     super.key,
@@ -153,6 +162,13 @@ class CampoCodigoSeisCasillas extends StatefulWidget {
 
   /// Se llama al llenar la última casilla, con el código completo.
   final ValueChanged<String>? onCompleto;
+
+  /// Se llama, después de [onChanged], cuando un pegado o el autocompletado
+  /// deja el código completo.
+  final ValueChanged<String>? onPegado;
+
+  /// La acción «Listo» del teclado.
+  final VoidCallback? onListo;
   final bool autofocus;
 
   /// Etiqueta semántica del grupo; por defecto «Código de 6 dígitos».
@@ -169,6 +185,7 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
   final _interno = TextEditingController();
   bool _completoAvisado = false;
   bool _sincronizando = false;
+  bool _enBloque = false;
 
   TextEditingController get _c => widget.controller;
 
@@ -267,6 +284,8 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
     final lleno = digitos.length >= widget.largo;
     if (lleno && !_completoAvisado) widget.onCompleto?.call(digitos);
     _completoAvisado = lleno;
+    if (lleno && _enBloque) widget.onPegado?.call(digitos);
+    _enBloque = false;
   }
 
   /// Casilla activa: la del cursor, o la primera de la selección.
@@ -306,6 +325,7 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
       text: recortado,
       selection: TextSelection.collapsed(offset: recortado.length),
     );
+    _enBloque = true;
     _alEscribir(recortado);
     _abrirTeclado();
   }
@@ -388,9 +408,13 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
                                     maxLength,
                                   }) => null,
                               inputFormatters: [
-                                _FormatoPorCasillas(widget.largo),
+                                _FormatoPorCasillas(
+                                  widget.largo,
+                                  (enBloque) => _enBloque = enBloque,
+                                ),
                               ],
                               onChanged: _alEscribir,
+                              onSubmitted: (_) => widget.onListo?.call(),
                               decoration: const InputDecoration.collapsed(
                                 hintText: null,
                               ),

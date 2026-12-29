@@ -261,10 +261,50 @@ void main() {
     c.escribir('00000');
     expect(c.state.fase, FaseCodigoCelular.esperandoCodigo);
     c.escribir('000000');
-    await _pausa();
-    await _pausa();
+    expect(c.puedeVerificar, isTrue);
+    await c.confirmar();
     expect(c.state.fase, FaseCodigoCelular.verificado);
     await c.close();
+  });
+
+  test('tras la falla de red el mismo código se reenvía a mano', () async {
+    final red = _RedIntermitente(ahora: () => reloj)..sinRedAhora = true;
+    final c = CodigoCelularCubit(repositorio: red, ahora: () => reloj);
+    await c.iniciar('70000000', AppCuenta.cliente);
+    c.escribir('000000');
+    await _pausa();
+    await _pausa();
+    red.sinRedAhora = false;
+    expect(c.puedeVerificar, isTrue);
+    await c.confirmar();
+    expect(c.state.fase, FaseCodigoCelular.verificado);
+    await c.close();
+  });
+
+  test('el rechazado no se puede volver a enviar, ni tras editarlo', () async {
+    await arrancar();
+    cubit.escribir('123456');
+    await _pausa();
+    await _pausa();
+    cubit.escribir('12345');
+    cubit.escribir('123456');
+    expect(cubit.puedeVerificar, isFalse);
+    await cubit.confirmar();
+    expect(repo.confirmaciones, 1);
+  });
+
+  test('con un código nuevo vuelve a confirmarse solo', () async {
+    await arrancar();
+    cubit.escribir('123456');
+    await _pausa();
+    await _pausa();
+    reloj = reloj.add(const Duration(seconds: 31));
+    await cubit.reenviar();
+    expect(cubit.state.confirmacionManual, isFalse);
+    cubit.escribir('000000');
+    await _pausa();
+    await _pausa();
+    expect(repo.confirmaciones, 2);
   });
 
   test('la espera por intentos bloquea hasta que termina', () async {
@@ -338,7 +378,9 @@ void main() {
     expect(repo.confirmaciones, 1);
     cubit.escribir('123457');
     await _pausa();
-    await _pausa();
+    expect(repo.confirmaciones, 1);
+    expect(cubit.puedeVerificar, isTrue);
+    await cubit.confirmar();
     expect(repo.confirmaciones, 2);
   });
 
