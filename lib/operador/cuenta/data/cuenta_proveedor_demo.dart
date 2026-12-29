@@ -8,19 +8,19 @@ class CuentaProveedorDemo implements CuentaProveedorRepositorio {
     EstadoCuentaProveedor? estado,
     this.conEncargado = false,
   }) : _estado =
-          estado ??
-          const EstadoCuentaProveedor(
-            proveedorId: 1,
-            aprobacion: EstadoAprobacion.aprobado,
-            documentosFaltantes: [],
-            aptoParaOfertas: true,
-            disponibilidad: EstadoDisponibilidad(
-              valor: Disponibilidad.disponible,
-            ),
-            disponibilidadProveedor: EstadoDisponibilidad(
-              valor: Disponibilidad.disponible,
-            ),
-          );
+           estado ??
+           const EstadoCuentaProveedor(
+             proveedorId: 1,
+             aprobacion: EstadoAprobacion.aprobado,
+             documentosFaltantes: [],
+             aptoParaOfertas: true,
+             disponibilidad: EstadoDisponibilidad(
+               valor: Disponibilidad.disponible,
+             ),
+             disponibilidadProveedor: EstadoDisponibilidad(
+               valor: Disponibilidad.disponible,
+             ),
+           );
 
   EstadoCuentaProveedor _estado;
 
