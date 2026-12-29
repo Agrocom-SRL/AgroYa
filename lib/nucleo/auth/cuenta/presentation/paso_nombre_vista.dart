@@ -193,7 +193,9 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
           Semantics(
             header: true,
             child: Text(
-              l10n.registroCelularNombreTitulo,
+              widget.otroContacto != null && widget.alOtroContacto != null
+                  ? l10n.registroDatosTitulo
+                  : l10n.registroCelularNombreTitulo,
               style: texto.headlineSmall,
             ),
           ),
@@ -203,6 +205,18 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
           const SizedBox(height: EspaciadoCampo.l),
+          // El celular va primero: se ve sin desplazar en un teléfono
+          // pequeño (la entrada sin cuenta llega aquí a pedirlo).
+          if (widget.otroContacto != null && widget.alOtroContacto != null) ...[
+            CampoOtroContacto(
+              tipo: widget.otroContacto!,
+              controller: _otro,
+              error: _intentado ? _errorOtro(l10n) : null,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: EspaciadoCampo.m),
+          ],
           CampoFormularioMarketplace(
             key: const Key('paso-nombre-nombre'),
             etiqueta: l10n.registroCelularNombreEtiqueta,
@@ -239,16 +253,6 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
                   )
                 : null,
           ),
-          if (widget.otroContacto != null && widget.alOtroContacto != null) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            CampoOtroContacto(
-              tipo: widget.otroContacto!,
-              controller: _otro,
-              error: _intentado ? _errorOtro(l10n) : null,
-              onChanged: (_) => setState(() {}),
-              onFieldSubmitted: (_) => _continuar(),
-            ),
-          ],
           if (_conCedula) ...[
             const SizedBox(height: EspaciadoCampo.m),
             CampoCedulaRegistro(

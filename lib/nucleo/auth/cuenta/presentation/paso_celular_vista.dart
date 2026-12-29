@@ -261,7 +261,13 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
     final error =
         (servidor == null || servidor.isEmpty ? null : servidor) ??
         (_intentado ? _errorLocal(l10n) : null);
-    final errorOtro = widget.alOtroContacto != null && _intentado
+    final conContacto = widget.alOtroContacto != null;
+    // El servidor no dice cuál dato chocó: el aviso los nombra todos.
+    final errorOtro = !conContacto
+        ? null
+        : widget.yaTieneCuenta
+        ? l10n.registroContactoYaRegistrado
+        : _intentado
         ? errorOtroContacto(l10n, DestinoAcceso.celular, _celular.text)
         : null;
     final errorCedula = widget.alCedula != null && _intentado
@@ -279,16 +285,35 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
           Semantics(
             header: true,
             child: Text(
-              widget.titulo ?? l10n.registroCelularTitulo,
+              widget.titulo ??
+                  (conContacto
+                      ? l10n.registroContactoTitulo
+                      : l10n.registroCelularTitulo),
               style: texto.headlineSmall,
             ),
           ),
           const SizedBox(height: EspaciadoCampo.s),
           Text(
-            widget.apoyo ?? l10n.registroCelularApoyo,
+            widget.apoyo ??
+                (conContacto
+                    ? l10n.registroContactoApoyo
+                    : l10n.registroCelularApoyo),
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
           const SizedBox(height: EspaciadoCampo.l),
+          // El celular va primero: se ve sin desplazar, también con el
+          // teclado abierto en un teléfono pequeño.
+          if (widget.alOtroContacto != null) ...[
+            CampoOtroContacto(
+              tipo: DestinoAcceso.celular,
+              controller: _celular,
+              error: errorOtro,
+              enabled: !widget.enviando,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: EspaciadoCampo.m),
+          ],
           CampoFormularioMarketplace(
             key: const Key('paso-celular-correo'),
             etiqueta: l10n.accesoCorreoEtiqueta,
@@ -296,26 +321,16 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             controller: _correo,
             ayuda: l10n.accesoCorreoAyuda,
             keyboardType: TextInputType.emailAddress,
-            textInputAction: widget.alOtroContacto != null
+            textInputAction: widget.alCedula != null
                 ? TextInputAction.next
                 : TextInputAction.done,
             autofillHints: const [AutofillHints.email],
             enabled: !widget.enviando,
             onChanged: (_) => setState(() {}),
-            onFieldSubmitted: (_) => _enviar(),
+            // Con la cédula debajo, «Siguiente» solo pasa a ella.
+            onFieldSubmitted: widget.alCedula != null ? null : (_) => _enviar(),
             errorServidor: error,
           ),
-          if (widget.alOtroContacto != null) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            CampoOtroContacto(
-              tipo: DestinoAcceso.celular,
-              controller: _celular,
-              error: errorOtro,
-              enabled: !widget.enviando,
-              onChanged: (_) => setState(() {}),
-              onFieldSubmitted: (_) => _enviar(),
-            ),
-          ],
           if (widget.alCedula != null) ...[
             const SizedBox(height: EspaciadoCampo.m),
             CampoCedulaRegistro(
