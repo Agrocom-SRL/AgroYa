@@ -372,6 +372,85 @@ void main() {
     expect(campoTexto.enabled, isFalse);
   });
 
+  TextField oculto(WidgetTester t) =>
+      t.widget<TextField>(find.byType(TextField));
+
+  prueba('sin red al confirmar, las casillas siguen editables', (tester) async {
+    await montar(
+      tester,
+      crear(_ConfirmaFalla(const VerificacionSinConexion())),
+    );
+    await escribir(tester, '111111');
+    expect(cubit.state.fase, FaseCodigoCelular.sinConexion);
+    expect(oculto(tester).enabled, isTrue);
+    expect(find.text('111111'), findsOneWidget);
+    await escribir(tester, '11111');
+    await tester.pumpAndSettle();
+    expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+    expect(find.byKey(const Key('reintentar-codigo')), findsNothing);
+  });
+
+  prueba('tras un código errado vuelven el foco y el teclado', (tester) async {
+    final repo = _Pendiente();
+    await montar(tester, crear(repo));
+    await escribir(tester, '123456');
+    tester.testTextInput.hide();
+    await tester.runAsync(() async {
+      repo.puerta.complete();
+      await Future<void>.delayed(Duration.zero);
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(cubit.state.fallaCampo, FallaCampoCodigo.codigoInvalido);
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(find.text('123456'), findsOneWidget);
+  });
+
+  prueba('al volver a la app lo escrito sigue y un toque abre el teclado', (
+    tester,
+  ) async {
+    await montar(tester, crear(VerificacionCodigoDemo(ahora: _ahora)));
+    await escribir(tester, '123');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.testTextInput.hide();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Dígito 2 de 6'));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(find.text('123'), findsOneWidget);
+  });
+
+  prueba('vencido: avisa, deja escribir y permite pedir otro', (tester) async {
+    await montar(tester, crear(_ExpiraAntes()));
+    final l10n = AppLocalizations.of(tester.element(campo));
+    expect(find.byKey(const Key('codigo-vencido')), findsNothing);
+    _tiempo = _tiempo.add(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(l10n.codigoCelularVencido), findsOneWidget);
+    expect(oculto(tester).enabled, isTrue);
+    final boton = tester.widget<OutlinedButton>(
+      find.byKey(const Key('enviar-otro-codigo')),
+    );
+    expect(boton.onPressed, isNotNull);
+  });
+
+  prueba('al reenviar quedan vacías, habilitadas y con foco', (tester) async {
+    await montar(tester, crear(VerificacionCodigoDemo(ahora: _ahora)));
+    await escribir(tester, '123');
+    _tiempo = _tiempo.add(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const Key('enviar-otro-codigo')));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(cubit.state.codigo, '');
+    expect(find.text('123'), findsNothing);
+    expect(oculto(tester).enabled, isTrue);
+    expect(oculto(tester).focusNode!.hasFocus, isTrue);
+  });
+
   prueba('texto al 200 % sin desbordes', (tester) async {
     await montar(
       tester,

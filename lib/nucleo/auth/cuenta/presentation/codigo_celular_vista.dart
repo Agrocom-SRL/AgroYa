@@ -8,6 +8,7 @@ import '../../../marketplace/ui/aviso_marketplace.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../ui/componentes/campo_codigo_seis_casillas.dart';
 import '../../../ui/componentes/pagina_perfil_campo.dart';
+import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/verificacion_codigo.dart';
 import 'codigo_celular_cubit.dart';
@@ -83,15 +84,28 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
   /// Hay una cuenta regresiva visible (reenvío o vencimiento pendiente).
   bool _hayCuenta(CodigoCelularEstado e) {
     final ahora = _ahora();
+    final enCurso =
+        e.hayVerificacion &&
+        ((e.expiraEn?.isAfter(ahora) ?? false) ||
+            (e.reenviarEn?.isAfter(ahora) ?? false));
     return switch (e.fase) {
-      FaseCodigoCelular.esperandoCodigo =>
-        (e.expiraEn?.isAfter(ahora) ?? false) ||
-            (e.reenviarEn?.isAfter(ahora) ?? false),
+      FaseCodigoCelular.esperandoCodigo ||
+      FaseCodigoCelular.sinConexion ||
+      FaseCodigoCelular.errorGenerico ||
+      FaseCodigoCelular.canalNoDisponible => enCurso,
       FaseCodigoCelular.esperaPorIntentos =>
-        e.esperaHasta?.isAfter(ahora) ?? false,
+        (e.esperaHasta?.isAfter(ahora) ?? false) || enCurso,
       _ => false,
     };
   }
+
+  bool _vencido(CodigoCelularEstado e) =>
+      e.hayVerificacion &&
+      e.fase != FaseCodigoCelular.enviando &&
+      e.fase != FaseCodigoCelular.verificando &&
+      e.fase != FaseCodigoCelular.verificado &&
+      e.expiraEn != null &&
+      !e.expiraEn!.isAfter(_ahora());
 
   void _sincronizar(String codigo) {
     if (_controlador.text == codigo) return;
@@ -123,7 +137,9 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
         if (estado.fase != FaseCodigoCelular.esperaPorIntentos) {
           _esperaAnunciada = false;
         }
-        final editable = estado.fase == FaseCodigoCelular.esperandoCodigo;
+        final editable = estado.editableEn(_ahora());
+        final esperando = estado.fase == FaseCodigoCelular.esperandoCodigo;
+        final vencido = _vencido(estado);
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,7 +164,19 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
                 onChanged: cubit.escribir,
               ),
             ),
-            if (editable && _vence(estado) != null) ...[
+            if (vencido) ...[
+              const SizedBox(height: EspaciadoCampo.s),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  l10n.codigoCelularVencido,
+                  key: const Key('codigo-vencido'),
+                  style: EscalaPaginaCampo.secundario(
+                    context,
+                  ).copyWith(color: context.paleta.error),
+                ),
+              ),
+            ] else if (esperando && _vence(estado) != null) ...[
               const SizedBox(height: EspaciadoCampo.s),
               Text(
                 l10n.codigoCelularVence(_vence(estado)!),
@@ -171,6 +199,12 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
                 ),
               ),
             ),
+            // Con el código vencido y una falla a la vista, la salida para
+            // pedir otro sigue a mano.
+            if (vencido && !esperando && editable) ...[
+              const SizedBox(height: EspaciadoCampo.s),
+              _reenvio(context, cubit, estado),
+            ],
             const SizedBox(height: EspaciadoCampo.s),
             TextButton(
               key: const Key('cambiar-numero'),
@@ -308,7 +342,9 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
     final l10n = AppLocalizations.of(context);
     final reenviarEn = estado.reenviarEn;
     final falta = reenviarEn?.difference(_ahora()) ?? Duration.zero;
-    final cuenta = !estado.puedeReenviar && falta > Duration.zero;
+    final puede =
+        estado.puedeReenviar || (reenviarEn != null && falta <= Duration.zero);
+    final cuenta = !puede && falta > Duration.zero;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -327,7 +363,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
           ),
-          onPressed: estado.puedeReenviar ? cubit.reenviar : null,
+          onPressed: puede ? cubit.reenviar : null,
           child: Text(l10n.codigoCelularEnviarOtro),
         ),
       ],
