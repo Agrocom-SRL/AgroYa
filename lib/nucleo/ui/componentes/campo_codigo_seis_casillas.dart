@@ -39,6 +39,87 @@ class FormatoCodigoPegado extends TextInputFormatter {
   }
 }
 
+/// Marca de una casilla vacía dentro del campo oculto. Nunca sale de él: el
+/// controlador de la pantalla solo recibe dígitos.
+const _hueco = ' ';
+
+/// Edición por posición del campo oculto: escribir sustituye el dígito de la
+/// casilla activa y borrar la deja vacía sin correr las demás.
+class _FormatoPorCasillas extends TextInputFormatter {
+  const _FormatoPorCasillas(this.largo, this.alInsertar);
+
+  final int largo;
+
+  /// Avisa si el cambio metió varios dígitos de una vez (pegado o
+  /// autocompletado) y no una tecla.
+  final ValueChanged<bool> alInsertar;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final antes = oldValue.text;
+    final despues = newValue.text;
+    if (antes == despues) return newValue;
+    alInsertar(false);
+    final sel = oldValue.selection;
+    final inicio = sel.isValid ? sel.start : antes.length;
+    final fin = sel.isValid ? sel.end : antes.length;
+
+    // Retroceso o Supr: desaparece exactamente un carácter.
+    if (despues.length == antes.length - 1) {
+      final candidatos = [newValue.selection.start, inicio, antes.length - 1];
+      for (final p in candidatos) {
+        if (p < 0 || p >= antes.length) continue;
+        if (antes.replaceRange(p, p + 1, '') != despues) continue;
+        // En una casilla vacía, pasa a la anterior y la vacía.
+        final i = antes[p] == _hueco && p > 0 ? p - 1 : p;
+        return _valor(antes.replaceRange(i, i + 1, _hueco), i);
+      }
+    }
+
+    // Texto escrito sobre la selección: sustituye desde la casilla activa.
+    final cola = antes.substring(fin);
+    if (despues.length >= inicio + cola.length &&
+        despues.startsWith(antes.substring(0, inicio)) &&
+        despues.endsWith(cola)) {
+      final nuevo = despues.substring(inicio, despues.length - cola.length);
+      final digitos = FormatoCodigoPegado.extraer(nuevo);
+      alInsertar(digitos.length > 1);
+      if (digitos.length < largo) {
+        if (digitos.isEmpty && nuevo.isNotEmpty) return oldValue;
+        final casillas = antes.padRight(largo, _hueco).split('');
+        var i = inicio;
+        for (final d in digitos.split('')) {
+          if (i < largo) casillas[i++] = d;
+        }
+        return _valor(casillas.join(), i);
+      }
+      return _completo(digitos);
+    }
+
+    // Pegado o autocompletado: reemplaza todo.
+    alInsertar(true);
+    return _completo(FormatoCodigoPegado.extraer(despues));
+  }
+
+  TextEditingValue _completo(String digitos) {
+    final texto = digitos.length > largo
+        ? digitos.substring(0, largo)
+        : digitos;
+    return _valor(texto, texto.length);
+  }
+
+  TextEditingValue _valor(String casillas, int cursor) {
+    final texto = casillas.trimRight();
+    return TextEditingValue(
+      text: texto,
+      selection: TextSelection.collapsed(offset: cursor.clamp(0, texto.length)),
+    );
+  }
+}
+
 /// Molécula «código en casillas»: una casilla por dígito para el código de
 /// verificación (ADR 0045). Las dos apps la usan en todas las pantallas que
 /// piden un código.
@@ -48,9 +129,12 @@ class FormatoCodigoPegado extends TextInputFormatter {
 /// tecla de retroceso y Supr; las casillas lo dibujan. El código vive solo en
 /// el [controller] de la pantalla: nada se guarda ni se registra.
 ///
-/// Tocar una casilla con dígito la selecciona para reemplazarlo; con la
-/// casilla vacía, retroceso borra el dígito anterior y el foco vuelve a esa
-/// casilla. [errorTexto] se muestra debajo (el mensaje del servidor).
+/// Cada casilla se edita por separado: tocar una con dígito la selecciona para
+/// reemplazarlo y retroceso la vacía sin mover las demás; con la casilla
+/// vacía, retroceso pasa a la anterior y la vacía. El [controller] solo lleva
+/// dígitos (con un hueco en el medio tiene menos de [largo]). Tocar cualquier
+/// casilla abre el teclado aunque el campo ya tuviera el foco, y al volver a
+/// habilitarse recupera foco y teclado. [errorTexto] se muestra debajo (el mensaje del servidor).
 class CampoCodigoSeisCasillas extends StatefulWidget {
   const CampoCodigoSeisCasillas({
     required this.controller,
@@ -59,6 +143,8 @@ class CampoCodigoSeisCasillas extends StatefulWidget {
     this.errorTexto,
     this.onChanged,
     this.onCompleto,
+    this.onPegado,
+    this.onListo,
     this.autofocus = false,
     this.etiqueta,
     super.key,
@@ -76,6 +162,13 @@ class CampoCodigoSeisCasillas extends StatefulWidget {
 
   /// Se llama al llenar la última casilla, con el código completo.
   final ValueChanged<String>? onCompleto;
+
+  /// Se llama, después de [onChanged], cuando un pegado o el autocompletado
+  /// deja el código completo.
+  final ValueChanged<String>? onPegado;
+
+  /// La acción «Listo» del teclado.
+  final VoidCallback? onListo;
   final bool autofocus;
 
   /// Etiqueta semántica del grupo; por defecto «Código de 6 dígitos».
@@ -88,14 +181,23 @@ class CampoCodigoSeisCasillas extends StatefulWidget {
 
 class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
   final _foco = FocusNode();
+  final _llaveCampo = GlobalKey();
+  final _interno = TextEditingController();
   bool _completoAvisado = false;
+  bool _sincronizando = false;
+  bool _enBloque = false;
 
   TextEditingController get _c => widget.controller;
+
+  /// Solo los dígitos de las casillas, sin huecos.
+  String get _digitos => _interno.text.replaceAll(_hueco, '');
 
   @override
   void initState() {
     super.initState();
-    _c.addListener(_alCambiarTexto);
+    _alCambiarExterno();
+    _c.addListener(_alCambiarExterno);
+    _interno.addListener(_alCambiarInterno);
     _foco.addListener(_redibujar);
     _completoAvisado = _c.text.length >= widget.largo;
   }
@@ -104,14 +206,24 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
   void didUpdateWidget(CampoCodigoSeisCasillas anterior) {
     super.didUpdateWidget(anterior);
     if (anterior.controller != widget.controller) {
-      anterior.controller.removeListener(_alCambiarTexto);
-      widget.controller.addListener(_alCambiarTexto);
+      anterior.controller.removeListener(_alCambiarExterno);
+      widget.controller.addListener(_alCambiarExterno);
+      _alCambiarExterno();
+    }
+    if (!anterior.enabled && widget.enabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !widget.enabled) return;
+        // Con el código completo queda activa la última casilla.
+        if (_interno.text.length == widget.largo) _activar(widget.largo - 1);
+        _abrirTeclado();
+      });
     }
   }
 
   @override
   void dispose() {
-    _c.removeListener(_alCambiarTexto);
+    _c.removeListener(_alCambiarExterno);
+    _interno.dispose();
     _foco
       ..removeListener(_redibujar)
       ..dispose();
@@ -122,31 +234,83 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
     if (mounted) setState(() {});
   }
 
-  void _alCambiarTexto() {
-    if (mounted) setState(() {});
+  /// La pantalla cambió el código (lo vació, por ejemplo).
+  void _alCambiarExterno() {
+    if (_sincronizando || _c.text == _digitos) return;
+    _sincronizando = true;
+    _interno.value = TextEditingValue(
+      text: _c.text,
+      selection: TextSelection.collapsed(offset: _c.text.length),
+    );
+    _sincronizando = false;
+    _redibujar();
   }
 
-  void _alEscribir(String texto) {
-    widget.onChanged?.call(texto);
-    final lleno = texto.length >= widget.largo;
-    if (lleno && !_completoAvisado) widget.onCompleto?.call(texto);
+  void _alCambiarInterno() {
+    if (_sincronizando) return;
+    final sel = _interno.selection;
+    // El cursor sobre una casilla ocupada la selecciona: lo que se escriba la
+    // sustituye.
+    if (sel.isValid && sel.isCollapsed && sel.start < _interno.text.length) {
+      _activar(sel.start);
+      return;
+    }
+    final digitos = _digitos;
+    final largo = digitos.length;
+    _sincronizando = true;
+    _c.value = TextEditingValue(
+      text: digitos,
+      selection: sel.isValid
+          ? TextSelection(
+              baseOffset: sel.start.clamp(0, largo),
+              extentOffset: sel.end.clamp(0, largo),
+            )
+          : sel,
+    );
+    _sincronizando = false;
+    _redibujar();
+  }
+
+  void _activar(int indice) {
+    final largo = _interno.text.length;
+    _interno.selection = indice < largo
+        ? TextSelection(baseOffset: indice, extentOffset: indice + 1)
+        : TextSelection.collapsed(offset: largo);
+  }
+
+  void _alEscribir(String _) {
+    final digitos = _digitos;
+    widget.onChanged?.call(digitos);
+    final lleno = digitos.length >= widget.largo;
+    if (lleno && !_completoAvisado) widget.onCompleto?.call(digitos);
     _completoAvisado = lleno;
+    if (lleno && _enBloque) widget.onPegado?.call(digitos);
+    _enBloque = false;
   }
 
   /// Casilla activa: la del cursor, o la primera de la selección.
   int _activa() {
-    final sel = _c.selection;
-    final base = sel.isValid ? sel.start : _c.text.length;
+    final sel = _interno.selection;
+    final base = sel.isValid ? sel.start : _interno.text.length;
     return base.clamp(0, widget.largo - 1);
+  }
+
+  /// Pide el foco y muestra el teclado, también si el campo ya tenía el foco y
+  /// el teclado se cerró («atrás», o al volver de otra app).
+  void _abrirTeclado() {
+    final campo = _llaveCampo.currentState;
+    if (campo is TextSelectionGestureDetectorBuilderDelegate) {
+      (campo as TextSelectionGestureDetectorBuilderDelegate)
+          .editableTextKey
+          .currentState
+          ?.requestKeyboard();
+    }
   }
 
   void _tocar(int indice) {
     if (!widget.enabled) return;
-    final largo = _c.text.length;
-    _c.selection = indice < largo
-        ? TextSelection(baseOffset: indice, extentOffset: indice + 1)
-        : TextSelection.collapsed(offset: largo);
-    _foco.requestFocus();
+    _activar(indice);
+    _abrirTeclado();
   }
 
   Future<void> _pegar() async {
@@ -157,12 +321,13 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
     final recortado = codigo.length > widget.largo
         ? codigo.substring(0, widget.largo)
         : codigo;
-    _c.value = TextEditingValue(
+    _interno.value = TextEditingValue(
       text: recortado,
       selection: TextSelection.collapsed(offset: recortado.length),
     );
+    _enBloque = true;
     _alEscribir(recortado);
-    _foco.requestFocus();
+    _abrirTeclado();
   }
 
   @override
@@ -172,7 +337,7 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
     final tema = context.temaCampo;
     final texto = Theme.of(context).textTheme;
     final escala = MediaQuery.textScalerOf(context);
-    final codigo = _c.text;
+    final codigo = _interno.text;
     final hayError = widget.errorTexto != null;
     final enfocado = _foco.hasFocus && widget.enabled;
     final activa = _activa();
@@ -194,7 +359,7 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
     return Semantics(
       container: true,
       label: etiqueta,
-      value: codigo.split('').join(' '),
+      value: _digitos.split('').join(' '),
       liveRegion: hayError,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -219,33 +384,40 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
                       child: IgnorePointer(
                         child: Opacity(
                           opacity: 0,
-                          child: TextField(
+                          child: KeyedSubtree(
                             key: const Key('campo-codigo-oculto'),
-                            controller: _c,
-                            focusNode: _foco,
-                            enabled: widget.enabled,
-                            autofocus: widget.autofocus,
-                            keyboardType: TextInputType.number,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.oneTimeCode],
-                            enableSuggestions: false,
-                            autocorrect: false,
-                            showCursor: false,
-                            enableInteractiveSelection: true,
-                            maxLength: widget.largo,
-                            buildCounter:
-                                (
-                                  _, {
-                                  required currentLength,
-                                  required isFocused,
-                                  maxLength,
-                                }) => null,
-                            inputFormatters: [
-                              FormatoCodigoPegado(largo: widget.largo),
-                            ],
-                            onChanged: _alEscribir,
-                            decoration: const InputDecoration.collapsed(
-                              hintText: null,
+                            child: TextField(
+                              key: _llaveCampo,
+                              controller: _interno,
+                              focusNode: _foco,
+                              enabled: widget.enabled,
+                              autofocus: widget.autofocus,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.oneTimeCode],
+                              enableSuggestions: false,
+                              autocorrect: false,
+                              showCursor: false,
+                              enableInteractiveSelection: true,
+                              maxLength: widget.largo,
+                              buildCounter:
+                                  (
+                                    _, {
+                                    required currentLength,
+                                    required isFocused,
+                                    maxLength,
+                                  }) => null,
+                              inputFormatters: [
+                                _FormatoPorCasillas(
+                                  widget.largo,
+                                  (enBloque) => _enBloque = enBloque,
+                                ),
+                              ],
+                              onChanged: _alEscribir,
+                              onSubmitted: (_) => widget.onListo?.call(),
+                              decoration: const InputDecoration.collapsed(
+                                hintText: null,
+                              ),
                             ),
                           ),
                         ),
@@ -261,7 +433,7 @@ class _CampoCodigoSeisCasillasState extends State<CampoCodigoSeisCasillas> {
                           child: _Casilla(
                             indice: i,
                             total: widget.largo,
-                            digito: i < codigo.length ? codigo[i] : '',
+                            digito: i < codigo.length ? codigo[i].trim() : '',
                             alto: alto,
                             hueco: hueco,
                             estilo: estilo,

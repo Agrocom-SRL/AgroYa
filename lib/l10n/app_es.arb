@@ -2818,6 +2818,14 @@
   "@codigoCelularCanalNoDisponible": {"description": "Error 503 canal_no_disponible. Va con «Reintentar» y, si el servidor ofrece otro canal, esa opción."},
 
 
+  "codigoCelularVerificar": "Verificar código",
+  "@codigoCelularVerificar": {
+    "description": "Botón principal tras un código rechazado o una falla al verificarlo"
+  },
+  "codigoCelularVencido": "El código venció. Pide uno nuevo.",
+  "@codigoCelularVencido": {
+    "description": "Bajo las casillas cuando pasó el vencimiento que dio el servidor"
+  },
   "codigoCelularVence": "El código vence en {tiempo}.",
   "@codigoCelularVence": {"description": "Aviso de vencimiento; el tiempo restante lo formatea la pantalla.", "placeholders": {"tiempo": {"type": "String"}}},
 

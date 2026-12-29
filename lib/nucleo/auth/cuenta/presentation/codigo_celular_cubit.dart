@@ -51,6 +51,8 @@ class CodigoCelularEstado {
     this.espera,
     this.esperaHasta,
     this.token,
+    this.confirmacionManual = false,
+    this.reenvioFallido = false,
   });
 
   final FaseCodigoCelular fase;
@@ -89,6 +91,8 @@ class CodigoCelularEstado {
     Duration? espera,
     DateTime? esperaHasta,
     TokenDeVerificacion? token,
+    bool? confirmacionManual,
+    bool? reenvioFallido,
   }) {
     return CodigoCelularEstado(
       fase: fase ?? this.fase,
@@ -101,8 +105,35 @@ class CodigoCelularEstado {
       espera: espera ?? this.espera,
       esperaHasta: esperaHasta ?? this.esperaHasta,
       token: token ?? this.token,
+      confirmacionManual: confirmacionManual ?? this.confirmacionManual,
+      reenvioFallido: reenvioFallido ?? this.reenvioFallido,
     );
   }
+
+  /// Tras un intento fallido de confirmar, teclear ya no confirma solo: cada
+  /// tecla gastaría un intento. Vuelve a `false` con un código nuevo.
+  final bool confirmacionManual;
+
+  /// La falla a la vista fue al pedir otro código.
+  final bool reenvioFallido;
+
+  /// Hay un código enviado que todavía se puede escribir o reemplazar.
+  bool get hayVerificacion => verificacionId != null && reenviarEn != null;
+
+  /// Las casillas se editan con una verificación en curso, también tras una
+  /// falla; no mientras se envía o verifica ni durante la espera por intentos.
+  bool editableEn(DateTime ahora) => switch (fase) {
+    FaseCodigoCelular.esperandoCodigo => true,
+    FaseCodigoCelular.sinConexion ||
+    FaseCodigoCelular.errorGenerico ||
+    FaseCodigoCelular.canalNoDisponible => hayVerificacion,
+    FaseCodigoCelular.esperaPorIntentos =>
+      hayVerificacion && !(esperaHasta?.isAfter(ahora) ?? false),
+    FaseCodigoCelular.inicial ||
+    FaseCodigoCelular.enviando ||
+    FaseCodigoCelular.verificando ||
+    FaseCodigoCelular.verificado => false,
+  };
 
   // Sin toString propio: el texto por defecto nunca incluye el código.
 }
@@ -163,7 +194,17 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     }
   }
 
-  /// Guarda solo dígitos (máximo 6) y confirma solo al completar el código.
+  /// El código escrito se puede enviar: completo, distinto del rechazado y sin
+  /// otra cosa en curso.
+  bool get puedeVerificar =>
+      state.hayVerificacion &&
+      (state.fase == FaseCodigoCelular.esperandoCodigo ||
+          state.fase == FaseCodigoCelular.sinConexion) &&
+      state.codigo.length == longitudCodigo &&
+      state.codigo != _ultimoRechazado;
+
+  /// Guarda solo dígitos (máximo 6). El primer código completo se confirma
+  /// solo; tras un intento fallido lo confirma la persona con [confirmar].
   void escribir(String texto) {
     if (isClosed) return;
     var digitos = texto.replaceAll(RegExp(r'\D'), '');
@@ -175,29 +216,40 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       if (digitos.isNotEmpty) _codigoPendiente = digitos;
       return;
     }
-    if (state.fase != FaseCodigoCelular.esperandoCodigo || _confirmando) {
-      return;
+    if (!state.editableEn(_ahora()) || _confirmando) return;
+    // Escribir tras una falla la limpia y vuelve al campo.
+    final conFalla = state.fase != FaseCodigoCelular.esperandoCodigo;
+    emit(
+      state.copiarCon(
+        fase: FaseCodigoCelular.esperandoCodigo,
+        codigo: digitos,
+        // El rechazado, escrito otra vez, sigue marcado como incorrecto.
+        quitarFallaCampo: digitos != _ultimoRechazado,
+        reenvioFallido: false,
+        puedeReenviar: _yaSePuedeReenviar(state.reenviarEn),
+      ),
+    );
+    if (conFalla) _programarReenvio(state.reenviarEn);
+    if (digitos.length == longitudCodigo && !state.confirmacionManual) {
+      unawaited(confirmar());
     }
-    if (digitos.isNotEmpty && digitos == _ultimoRechazado) return;
-    _ultimoRechazado = null;
-    emit(state.copiarCon(codigo: digitos, quitarFallaCampo: true));
-    if (digitos.length == longitudCodigo) unawaited(confirmar());
   }
 
-  /// Envía el código completo; una sola vez por código.
+  /// Envía el código completo; el que el servidor rechazó no se repite.
   Future<void> confirmar() async {
     final id = state.verificacionId;
-    if (isClosed ||
-        _confirmando ||
-        id == null ||
-        state.fase != FaseCodigoCelular.esperandoCodigo ||
-        state.codigo.length != longitudCodigo ||
-        state.codigo == _ultimoRechazado) {
+    if (isClosed || _confirmando || id == null || !puedeVerificar) {
       return;
     }
     _confirmando = true;
     final gen = _generacion;
-    emit(state.copiarCon(fase: FaseCodigoCelular.verificando));
+    emit(
+      state.copiarCon(
+        fase: FaseCodigoCelular.verificando,
+        quitarFallaCampo: true,
+        confirmacionManual: true,
+      ),
+    );
     try {
       final token = await _repositorio.confirmar(
         verificacionId: id,
@@ -227,15 +279,20 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     final telefono = _telefono;
     final app = _app;
     if (id == null || telefono == null || app == null) return;
-    if (state.fase != FaseCodigoCelular.esperandoCodigo ||
-        !_yaSePuedeReenviar(state.reenviarEn)) {
+    if (!state.editableEn(_ahora()) || !_yaSePuedeReenviar(state.reenviarEn)) {
       return;
     }
     final gen = _generacion;
     _codigoPendiente = null;
-    _ultimoRechazado = null;
+    // Si el envío falla, el código anterior se puede seguir escribiendo.
     emit(
-      CodigoCelularEstado(fase: FaseCodigoCelular.enviando, verificacionId: id),
+      CodigoCelularEstado(
+        fase: FaseCodigoCelular.enviando,
+        verificacionId: id,
+        expiraEn: state.expiraEn,
+        reenviarEn: state.reenviarEn,
+        confirmacionManual: state.confirmacionManual,
+      ),
     );
     try {
       final r = await _repositorio.reenviar(
@@ -249,10 +306,16 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       if (isClosed || gen != _generacion) return;
       _codigoPendiente = null;
       _falla(f);
+      emit(state.copiarCon(reenvioFallido: true));
     } catch (_) {
       if (isClosed || gen != _generacion) return;
       _codigoPendiente = null;
-      emit(state.copiarCon(fase: FaseCodigoCelular.errorGenerico));
+      emit(
+        state.copiarCon(
+          fase: FaseCodigoCelular.errorGenerico,
+          reenvioFallido: true,
+        ),
+      );
     }
   }
 
@@ -272,6 +335,11 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     // `reenviarEn` llega con todo envío hecho: la falla fue al confirmar,
     // no al pedir el código.
     if (id != null && state.reenviarEn != null) {
+      if (state.reenvioFallido) {
+        _volverAlCampo();
+        await reenviar();
+        return;
+      }
       // Falla al confirmar o reenviar: vuelve al campo con lo escrito.
       _volverAlCampo();
       if (state.codigo.length == longitudCodigo) await confirmar();
@@ -299,6 +367,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       state.copiarCon(
         fase: FaseCodigoCelular.esperandoCodigo,
         fallaCampo: falla,
+        reenvioFallido: false,
         puedeReenviar: _yaSePuedeReenviar(state.reenviarEn),
       ),
     );
@@ -311,6 +380,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
   }
 
   void _esperar(VerificacionIniciada r) {
+    _ultimoRechazado = null;
     final puede = _yaSePuedeReenviar(r.reenviarEn);
     emit(
       CodigoCelularEstado(
@@ -334,14 +404,13 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _temporizador?.cancel();
     if (reenviarEn == null || _yaSePuedeReenviar(reenviarEn)) return;
     _temporizador = Timer(reenviarEn.difference(_ahora()), () {
-      if (!isClosed && state.fase == FaseCodigoCelular.esperandoCodigo) {
+      if (!isClosed && state.hayVerificacion) {
         emit(state.copiarCon(puedeReenviar: true));
       }
     });
   }
 
   void _falla(VerificacionCodigoFalla f) {
-    _temporizador?.cancel();
     switch (f) {
       case VerificacionSinConexion():
         emit(state.copiarCon(fase: FaseCodigoCelular.sinConexion));

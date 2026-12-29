@@ -372,6 +372,188 @@ void main() {
     expect(campoTexto.enabled, isFalse);
   });
 
+  TextField oculto(WidgetTester t) =>
+      t.widget<TextField>(find.byType(TextField));
+
+  prueba('sin red al confirmar, las casillas siguen editables', (tester) async {
+    await montar(
+      tester,
+      crear(_ConfirmaFalla(const VerificacionSinConexion())),
+    );
+    await escribir(tester, '111111');
+    expect(cubit.state.fase, FaseCodigoCelular.sinConexion);
+    expect(oculto(tester).enabled, isTrue);
+    expect(find.text('111111'), findsOneWidget);
+    await escribir(tester, '11111');
+    await tester.pumpAndSettle();
+    expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+    expect(find.byKey(const Key('reintentar-codigo')), findsNothing);
+  });
+
+  prueba('tras un código errado vuelven el foco y el teclado', (tester) async {
+    final repo = _Pendiente();
+    await montar(tester, crear(repo));
+    await escribir(tester, '123456');
+    tester.testTextInput.hide();
+    await tester.runAsync(() async {
+      repo.puerta.complete();
+      await Future<void>.delayed(Duration.zero);
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(cubit.state.fallaCampo, FallaCampoCodigo.codigoInvalido);
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(find.text('123456'), findsOneWidget);
+  });
+
+  /// Una tecla sobre la casilla activa, como la manda el teclado.
+  Future<void> pulsar(WidgetTester t, String digito) async {
+    final v = t
+        .state<EditableTextState>(find.byType(EditableText))
+        .textEditingValue;
+    final s = v.selection;
+    t.testTextInput.updateEditingValue(
+      TextEditingValue(
+        text: v.text.replaceRange(s.start, s.end, digito),
+        selection: TextSelection.collapsed(offset: s.start + 1),
+      ),
+    );
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pump(const Duration(milliseconds: 300));
+  }
+
+  Future<void> tocarCasilla(WidgetTester t, int casilla) async {
+    await t.tap(find.bySemanticsLabel('Dígito $casilla de 6'));
+    await t.pump(const Duration(milliseconds: 300));
+  }
+
+  final verificar = find.byKey(const Key('verificar-codigo'));
+
+  VoidCallback? alVerificarCodigo(WidgetTester t) =>
+      t.widget<BotonPrincipalMarketplace>(verificar).onPressed;
+
+  Future<void> tocarVerificar(WidgetTester t) async {
+    await t.ensureVisible(verificar);
+    await t.tap(verificar);
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pump(const Duration(milliseconds: 300));
+  }
+
+  /// Un código rechazado por el servidor de demostración.
+  Future<_Contador> rechazado(WidgetTester t) async {
+    final repo = _Contador(VerificacionCodigoDemo(ahora: _ahora));
+    await montar(t, crear(repo));
+    await escribir(t, '123456');
+    await t.pumpAndSettle();
+    expect(repo.confirmaciones, 1);
+    return repo;
+  }
+
+  prueba('el primer envío no muestra el botón y sale solo', (tester) async {
+    final repo = _Contador(_Pendiente());
+    await montar(tester, crear(repo));
+    expect(verificar, findsNothing);
+    await escribir(tester, '12345');
+    await pulsar(tester, '6');
+    expect(repo.confirmaciones, 1);
+  });
+
+  prueba('tras un rechazo, reescribir las seis no gasta intentos', (
+    tester,
+  ) async {
+    final repo = await rechazado(tester);
+    expect(alVerificarCodigo(tester), isNull);
+    await tocarCasilla(tester, 1);
+    for (final d in '987654'.split('')) {
+      await pulsar(tester, d);
+    }
+    expect(find.text('987654'), findsOneWidget);
+    expect(repo.confirmaciones, 1);
+    await tocarVerificar(tester);
+    expect(repo.confirmaciones, 2);
+  });
+
+  prueba('tras un rechazo, cambiar un dígito y tocar el botón', (tester) async {
+    final repo = await rechazado(tester);
+    await tocarCasilla(tester, 3);
+    await pulsar(tester, '9');
+    expect(repo.confirmaciones, 1);
+    await tocarVerificar(tester);
+    expect(repo.confirmaciones, 2);
+  });
+
+  prueba('«Listo» del teclado hace lo mismo que el botón', (tester) async {
+    final repo = await rechazado(tester);
+    await tocarCasilla(tester, 3);
+    await pulsar(tester, '9');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(repo.confirmaciones, 2);
+  });
+
+  prueba('pegar un código distinto confirma solo', (tester) async {
+    final repo = await rechazado(tester);
+    await escribir(tester, '654321');
+    expect(repo.confirmaciones, 2);
+  });
+
+  prueba('falla de red: el mismo código se envía con el botón', (tester) async {
+    final repo = _Contador(_ConfirmaFalla(const VerificacionSinConexion()));
+    await montar(tester, crear(repo));
+    await escribir(tester, '111111');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reintentar-codigo')), findsNothing);
+    expect(find.byKey(const Key('enviar-otro-codigo')), findsOneWidget);
+    await tocarVerificar(tester);
+    expect(repo.confirmaciones, 2);
+  });
+
+  prueba('al volver a la app lo escrito sigue y un toque abre el teclado', (
+    tester,
+  ) async {
+    await montar(tester, crear(VerificacionCodigoDemo(ahora: _ahora)));
+    await escribir(tester, '123');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.testTextInput.hide();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Dígito 2 de 6'));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(find.text('123'), findsOneWidget);
+  });
+
+  prueba('vencido: avisa, deja escribir y permite pedir otro', (tester) async {
+    await montar(tester, crear(_ExpiraAntes()));
+    final l10n = AppLocalizations.of(tester.element(campo));
+    expect(find.byKey(const Key('codigo-vencido')), findsNothing);
+    _tiempo = _tiempo.add(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(l10n.codigoCelularVencido), findsOneWidget);
+    expect(oculto(tester).enabled, isTrue);
+    final boton = tester.widget<OutlinedButton>(
+      find.byKey(const Key('enviar-otro-codigo')),
+    );
+    expect(boton.onPressed, isNotNull);
+  });
+
+  prueba('al reenviar quedan vacías, habilitadas y con foco', (tester) async {
+    await montar(tester, crear(VerificacionCodigoDemo(ahora: _ahora)));
+    await escribir(tester, '123');
+    _tiempo = _tiempo.add(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const Key('enviar-otro-codigo')));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(cubit.state.codigo, '');
+    expect(find.text('123'), findsNothing);
+    expect(oculto(tester).enabled, isTrue);
+    expect(oculto(tester).focusNode!.hasFocus, isTrue);
+  });
+
   prueba('texto al 200 % sin desbordes', (tester) async {
     await montar(
       tester,
@@ -406,6 +588,11 @@ void main() {
       'error': (t) => escribir(t, '123456'),
       'demasiados': (t) => escribir(t, '111111'),
       'canal': (_) async {},
+      'vencido': (t) async {
+        _tiempo = _tiempo.add(const Duration(seconds: 31));
+        await t.pump(const Duration(seconds: 1));
+        await t.pumpAndSettle();
+      },
     };
     final repos = <String, VerificacionCodigoRepositorio Function()>{
       'esperando': () => VerificacionCodigoDemo(ahora: _ahora),
@@ -414,6 +601,7 @@ void main() {
         const VerificacionDemasiadosIntentos(Duration(minutes: 5)),
       ),
       'canal': () => VerificacionCodigoDemo(ahora: _ahora)..canalCaido = true,
+      'vencido': _ExpiraAntes.new,
     };
     const tamanos = {'360': Size(360, 640), '412': Size(412, 915)};
     for (final estado in estados.keys) {
