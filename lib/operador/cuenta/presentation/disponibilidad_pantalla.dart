@@ -68,9 +68,7 @@ class _Cuerpo extends StatelessWidget {
             if (propia.laCambioOtraCuenta) ...[
               AvisoMarketplace(
                 key: const Key('disponibilidad-proveedor-te-marco'),
-                mensaje: l10n.disponibilidadTeMarcaron(
-                  propia.valor.etiqueta(l10n).toLowerCase(),
-                ),
+                mensaje: l10n.disponibilidadTeMarcaron(propia.valor.codigo),
               ),
               const SizedBox(height: EspaciadoCampo.m),
             ],
@@ -78,8 +76,8 @@ class _Cuerpo extends StatelessWidget {
               AvisoMarketplace(
                 key: const Key('disponibilidad-proveedor-ocupada'),
                 tono: TonoAviso.alerta,
-                mensaje: l10n.disponibilidadEquipoOcupado(
-                  estado.proveedor!.valor.etiqueta(l10n).toLowerCase(),
+                mensaje: l10n.disponibilidadEncargadoOcupado(
+                  estado.proveedor!.valor.codigo,
                 ),
               ),
               const SizedBox(height: EspaciadoCampo.m),

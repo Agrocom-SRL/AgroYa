@@ -7204,14 +7204,14 @@ abstract class AppLocalizations {
   /// No description provided for @disponibilidadTeMarcaron.
   ///
   /// In es, this message translates to:
-  /// **'Te marcaron como {estado}'**
+  /// **'{estado, select, ocupado{Te marcaron como ocupado} en_trabajo{Te marcaron en trabajo} other{Te marcaron como disponible}}'**
   String disponibilidadTeMarcaron(String estado);
 
-  /// No description provided for @disponibilidadEquipoOcupado.
+  /// No description provided for @disponibilidadEncargadoOcupado.
   ///
   /// In es, this message translates to:
-  /// **'Tu equipo está {estado}: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.'**
-  String disponibilidadEquipoOcupado(String estado);
+  /// **'{estado, select, en_trabajo{Tu encargado está en un trabajo} other{Tu encargado está ocupado}}: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.'**
+  String disponibilidadEncargadoOcupado(String estado);
 
   /// No description provided for @disponibilidadSinRed.
   ///
@@ -12148,6 +12148,12 @@ abstract class AppLocalizations {
   /// **'Escribe al menos 10 caracteres.'**
   String get trabajoMotivoCorto;
 
+  /// No description provided for @trabajoConsecuenciaHistorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Los puntos se suman a tu historial y el equipo de AgroYa puede revisarlo.'**
+  String get trabajoConsecuenciaHistorial;
+
   /// No description provided for @trabajoNivelAviso.
   ///
   /// In es, this message translates to:
@@ -12159,12 +12165,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'sin sanciones'**
   String get trabajoNivelNinguno;
-
-  /// No description provided for @trabajoNivelPrioridadBaja.
-  ///
-  /// In es, this message translates to:
-  /// **'prioridad baja'**
-  String get trabajoNivelPrioridadBaja;
 
   /// No description provided for @trabajoNivelRevision.
   ///

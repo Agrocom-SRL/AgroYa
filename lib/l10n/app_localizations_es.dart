@@ -4465,12 +4465,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String disponibilidadTeMarcaron(String estado) {
-    return 'Te marcaron como $estado';
+    String _temp0 = intl.Intl.selectLogic(estado, {
+      'ocupado': 'Te marcaron como ocupado',
+      'en_trabajo': 'Te marcaron en trabajo',
+      'other': 'Te marcaron como disponible',
+    });
+    return '$_temp0';
   }
 
   @override
-  String disponibilidadEquipoOcupado(String estado) {
-    return 'Tu equipo está $estado: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.';
+  String disponibilidadEncargadoOcupado(String estado) {
+    String _temp0 = intl.Intl.selectLogic(estado, {
+      'en_trabajo': 'Tu encargado está en un trabajo',
+      'other': 'Tu encargado está ocupado',
+    });
+    return '$_temp0: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.';
   }
 
   @override
@@ -7532,13 +7541,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trabajoMotivoCorto => 'Escribe al menos 10 caracteres.';
 
   @override
+  String get trabajoConsecuenciaHistorial =>
+      'Los puntos se suman a tu historial y el equipo de AgroYa puede revisarlo.';
+
+  @override
   String get trabajoNivelAviso => 'advertencia';
 
   @override
   String get trabajoNivelNinguno => 'sin sanciones';
-
-  @override
-  String get trabajoNivelPrioridadBaja => 'prioridad baja';
 
   @override
   String get trabajoNivelRevision => 'revisión';

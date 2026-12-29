@@ -225,13 +225,13 @@ class DatosDemo {
             'Llegó puntual y la cobertura fue pareja. Sin deriva en el borde.',
       ),
       Resena(
-        autor: 'Hacienda San Rafael',
+        autor: 'Carmen Suárez Roca',
         puntaje: 5,
         fecha: hace(const Duration(days: 19)),
         comentario: 'Muy profesional con el equipo y con la mezcla.',
       ),
       Resena(
-        autor: 'Familia Roca Vaca',
+        autor: 'Ramiro Roca Vaca',
         puntaje: 4,
         fecha: hace(const Duration(days: 41)),
         comentario: 'Buen trabajo, se atrasó un día por la lluvia.',

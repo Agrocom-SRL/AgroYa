@@ -172,6 +172,30 @@ void main() {
       expect(c2.state.aviso, contains('Sin conexión'));
     });
   });
+
+  test('cada estado tiene su frase completa', () {
+    final l10n = AppLocalizationsEs();
+    expect(
+      l10n.disponibilidadTeMarcaron('ocupado'),
+      'Te marcaron como ocupado',
+    );
+    expect(
+      l10n.disponibilidadTeMarcaron('en_trabajo'),
+      'Te marcaron en trabajo',
+    );
+    expect(
+      l10n.disponibilidadTeMarcaron('disponible'),
+      'Te marcaron como disponible',
+    );
+    expect(
+      l10n.disponibilidadEncargadoOcupado('en_trabajo'),
+      startsWith('Tu encargado está en un trabajo:'),
+    );
+    expect(
+      l10n.disponibilidadEncargadoOcupado('ocupado'),
+      startsWith('Tu encargado está ocupado:'),
+    );
+  });
 }
 
 class _CuentaSinRed implements CuentaProveedorRepositorio {
