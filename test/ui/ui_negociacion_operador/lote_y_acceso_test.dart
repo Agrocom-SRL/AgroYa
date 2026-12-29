@@ -119,7 +119,7 @@ void main() {
           escala: escala,
         );
         await esperar(tester);
-        expect(find.text('Servicio'), findsOneWidget);
+        expect(find.text('Servicios'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await decodificarImagenes(tester);
         await golden(tester, 'servicios_${sufijo(tamano, escala)}');

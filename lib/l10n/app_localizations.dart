@@ -2390,6 +2390,12 @@ abstract class AppLocalizations {
   /// **'Abrir mi perfil'**
   String get inicioPerfil;
 
+  /// No description provided for @inicioPerfilSinFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir mi perfil y agregar tu foto'**
+  String get inicioPerfilSinFoto;
+
   /// No description provided for @inicioPublicarLote.
   ///
   /// In es, this message translates to:
