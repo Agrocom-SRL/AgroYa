@@ -25,6 +25,7 @@ class _EnEspera extends MercadoDemo {
     Decimal? precioHa,
     String? nota,
     String? justificacionPrecio,
+    String? dronId,
   }) => throw OperacionRechazada(
     'Tu cuenta está en espera: no puedes ofertar.',
     codigo: 403,
