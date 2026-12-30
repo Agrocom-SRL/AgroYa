@@ -28,7 +28,15 @@ abstract interface class MercadoRepositorio {
     Decimal? precioHa,
     String? nota,
     String? justificacionPrecio,
+
+    /// El dron con el que se oferta; sin él, el principal.
+    String? dronId,
   });
+}
+
+/// El trabajo en marcha de la cuenta; `null` si no tiene.
+abstract interface class TrabajoEnMarchaRepositorio {
+  Future<TrabajoEnMarcha?> leer();
 }
 
 /// Las ofertas del propio operador y su negociación con el cliente.

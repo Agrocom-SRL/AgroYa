@@ -71,6 +71,7 @@ class MercadoRed implements MercadoRepositorio {
     Decimal? precioHa,
     String? nota,
     String? justificacionPrecio,
+    String? dronId,
   }) async {
     final cuerpo = await _http.enviar(
       '/api/solicitudes/$solicitudId/ofertas',
@@ -82,6 +83,7 @@ class MercadoRed implements MercadoRepositorio {
         if (tipo == TipoOferta.contraoferta && precioHa != null)
           'precio_ha': precioHa.toString(),
         if (nota != null && nota.trim().isNotEmpty) 'nota': nota.trim(),
+        'dron_id': ?int.tryParse(dronId ?? ''),
         // El total (`monto_estimado`) nunca se envía: lo calcula el servidor.
         'justificacion_precio': ?JustificacionPrecio.normalizar(
           justificacionPrecio,
@@ -91,6 +93,19 @@ class MercadoRed implements MercadoRepositorio {
     return MapeoNegociacion.oferta(
       Map<String, dynamic>.from(cuerpo['oferta'] as Map),
     );
+  }
+}
+
+/// `trabajo_en_marcha` de `GET /api/proveedores/mi`.
+class TrabajoEnMarchaRed implements TrabajoEnMarchaRepositorio {
+  TrabajoEnMarchaRed(this._http);
+
+  final MarketplaceHttp _http;
+
+  @override
+  Future<TrabajoEnMarcha?> leer() async {
+    final cuerpo = await _http.obtener('/api/proveedores/mi');
+    return MapeoNegociacion.trabajoEnMarcha(cuerpo['trabajo_en_marcha']);
   }
 }
 

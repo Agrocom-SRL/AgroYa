@@ -432,6 +432,7 @@ abstract final class MapeoSolicitud {
       venceEn: fecha(j['vence_en']),
       creadaEn: fecha(j['creada_en']),
       ronda: historial,
+      noDisponible: j['no_disponible'] == true,
       proveedor: ProveedorOfertante(
         id: '${j['proveedor_id'] ?? p['id']}',
         nombre: '${p['nombre'] ?? 'Operador'}',

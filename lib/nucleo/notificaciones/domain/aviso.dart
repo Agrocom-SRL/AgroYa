@@ -10,6 +10,10 @@ import 'destino_aviso.dart';
 /// trabajo al eliminar su cuenta y su solicitud se vuelve a publicar sola.
 const tipoSolicitudRepublicada = 'solicitud_republicada';
 
+/// Tipo del aviso que recibe el cliente cuando un operador con el que negocia
+/// deja de estar disponible. La app pone su propio texto, sin motivos.
+const tipoOperadorNoDisponible = 'operador_no_disponible';
+
 /// Datos estructurados de un aviso (`datos` en `GET /api/notificaciones`).
 /// Todas las claves son opcionales; los avisos viejos no los traen.
 class DatosAviso {
@@ -113,6 +117,8 @@ class Aviso {
   /// La contraparte rescindió el trabajo al eliminar su cuenta y el servidor
   /// volvió a publicar la solicitud como una copia nueva.
   bool get esRepublicada => tipo == tipoSolicitudRepublicada;
+
+  bool get esOperadorNoDisponible => tipo == tipoOperadorNoDisponible;
 
   /// A dónde lleva el aviso. En `solicitud_republicada` es la solicitud
   /// nueva (sin el estado, que era el de la rescindida); si el servidor no

@@ -502,27 +502,30 @@ class TarjetaNegociacion extends StatelessWidget {
       dato: detalle,
       resaltada: n.esMiTurno,
       onTap: alToque,
-      etiquetaSemantica: l10n.proveedorNegociacionOfertaSemantica(
-        titulo,
-        detalle,
-        etiqueta,
-        cliente == null
-            ? ''
-            : l10n.proveedorNegociacionPrecioClienteSufijo(
-                CifrasNegociacion.bsHa(cliente.precioHa),
-              ),
-        mia == null
-            ? ''
-            : l10n.proveedorNegociacionPrecioMioSufijo(
-                CifrasNegociacion.bsHa(mia.precioHa),
-              ),
-      ),
+      etiquetaSemantica: [
+        l10n.proveedorNegociacionOfertaSemantica(
+          titulo,
+          detalle,
+          etiqueta,
+          cliente == null
+              ? ''
+              : l10n.proveedorNegociacionPrecioClienteSufijo(
+                  CifrasNegociacion.bsHa(cliente.precioHa),
+                ),
+          mia == null
+              ? ''
+              : l10n.proveedorNegociacionPrecioMioSufijo(
+                  CifrasNegociacion.bsHa(mia.precioHa),
+                ),
+        ),
+        if (o.noDisponible) l10n.operadorOfertaRetiradaPorOtroTrato,
+      ].join('. '),
       estado: ChipEstadoMarketplace(
         etiqueta: etiqueta,
         tono: tono,
         icono: icono,
       ),
-      pie: !hayCifras && !n.activa
+      pie: !hayCifras && !n.activa && !o.noDisponible
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,6 +547,15 @@ class TarjetaNegociacion extends StatelessWidget {
                         ),
                     ],
                   ),
+                if (o.noDisponible) ...[
+                  if (hayCifras) const SizedBox(height: EspaciadoCampo.s),
+                  Text(
+                    l10n.operadorOfertaRetiradaPorOtroTrato,
+                    style: TipografiaCampo.ayuda.copyWith(
+                      color: paleta.textoSecundario,
+                    ),
+                  ),
+                ],
                 if (n.activa) ...[
                   if (hayCifras) const SizedBox(height: EspaciadoCampo.s),
                   Row(

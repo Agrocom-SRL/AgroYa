@@ -138,6 +138,8 @@ class PresentadorAvisos {
             : a.categoria.nombre(textos),
         cuerpo: a.esRepublicada
             ? textos.avisoSolicitudRepublicadaTexto
+            : a.esOperadorNoDisponible
+            ? textos.clienteOperadorNoDisponible
             : a.titulo,
         canal: a.canal,
         categoria: a.categoria,

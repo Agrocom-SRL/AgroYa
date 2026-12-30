@@ -70,6 +70,17 @@ void main() {
       await abrir(tester, 1);
       final lista = find.byKey(const ValueKey('negociacion-desplazable'));
       final galeria = find.byKey(const ValueKey('negociacion-fotos-terreno'));
+      // La lista es perezosa: cada pieza se mide, con lo desplazado, cuando
+      // está construida.
+      double desplazado() => tester
+          .state<ScrollableState>(
+            find.descendant(of: lista, matching: find.byType(Scrollable)).first,
+          )
+          .position
+          .pixels;
+      final total = find.byKey(const ValueKey('negociacion-total'));
+      await tester.dragUntilVisible(total, lista, const Offset(0, -100));
+      final finDelTotal = tester.getBottomLeft(total).dy + desplazado();
       await tester.dragUntilVisible(galeria, lista, const Offset(0, -200));
       // Sube la galería sobre la acción anclada al pie.
       await tester.drag(lista, const Offset(0, -300));
@@ -78,12 +89,8 @@ void main() {
       expect(galeria, findsOneWidget);
       // Primero va el precio: la galería queda debajo de la acción de precio.
       expect(
-        tester.getTopLeft(galeria).dy,
-        greaterThan(
-          tester
-              .getBottomLeft(find.byKey(const ValueKey('negociacion-total')))
-              .dy,
-        ),
+        tester.getTopLeft(galeria).dy + desplazado(),
+        greaterThan(finDelTotal),
       );
       await tester.tap(find.byKey(const ValueKey('visor-foto-0')));
       await tester.pumpAndSettle();

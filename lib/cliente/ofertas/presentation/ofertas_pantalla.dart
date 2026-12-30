@@ -1133,7 +1133,9 @@ class _AvisoRespuesta extends StatelessWidget {
       AvisoOfertas.noDisponible => (
         TonoAviso.alerta,
         Icons.update_rounded,
-        l10n.tratoNoDisponible,
+        !estado.ofertas.any((o) => o.estado == EstadoOferta.vigente)
+            ? l10n.clienteOperadorNoDisponible
+            : l10n.clienteOperadorNoDisponibleElige,
       ),
       AvisoOfertas.bloqueada => (
         TonoAviso.error,
@@ -1209,7 +1211,10 @@ class _FilaCerrada extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final estado = oferta.estado == EstadoOferta.vigente
+    // Ocupa su propia línea: no cabe junto al precio.
+    final estado = oferta.noDisponible
+        ? null
+        : oferta.estado == EstadoOferta.vigente
         ? l10n.ofertasVencida
         : oferta.estado.etiqueta;
     return Padding(
@@ -1245,16 +1250,25 @@ class _FilaCerrada extends StatelessWidget {
                       color: paleta.textoSecundario,
                     ),
                   ),
+                  if (oferta.noDisponible)
+                    Text(
+                      l10n.clienteOperadorNoDisponible,
+                      style: TipografiaCampo.etiquetaCampo.copyWith(
+                        color: paleta.textoSecundario,
+                      ),
+                    ),
                 ],
               ),
             ),
-            const SizedBox(width: EspaciadoCampo.s),
-            Text(
-              estado,
-              style: TipografiaCampo.etiquetaCampo.copyWith(
-                color: paleta.textoSecundario,
+            if (estado != null) ...[
+              const SizedBox(width: EspaciadoCampo.s),
+              Text(
+                estado,
+                style: TipografiaCampo.etiquetaCampo.copyWith(
+                  color: paleta.textoSecundario,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

@@ -108,6 +108,7 @@ abstract final class MapeoNegociacion {
       aportaProducto: j['aporta_producto'] as String?,
       urgente: j['urgente'] == true,
       enOtroDepartamento: j['en_otro_departamento'] == true,
+      permitidaPorTrabajo: j['puede_ofertar'] != false,
       observaciones: _texto(j['observaciones']),
       detalleHectareas: _texto(j['detalle_hectareas']),
       terreno: lote,
@@ -178,7 +179,19 @@ abstract final class MapeoNegociacion {
     respondidaEn: fecha(j['respondida_en']),
     lugar: ubicaciones.nombreDepartamento(_texto(j['departamento_codigo'])),
     lote: j['lote'] as String?,
+    noDisponible: j['no_disponible'] == true,
   );
+
+  static TrabajoEnMarcha? trabajoEnMarcha(Object? j) {
+    if (j is! Map) return null;
+    final id = (j['solicitud_id'] as num?)?.toInt();
+    if (id == null) return null;
+    return TrabajoEnMarcha(
+      solicitudId: id,
+      inicio: fecha(j['inicio']),
+      puedeOfertarHasta: fecha(j['puede_ofertar_hasta']),
+    );
+  }
 
   static MensajeChat mensaje(Map<String, dynamic> j) => MensajeChat(
     id: '${j['id'] as int}',

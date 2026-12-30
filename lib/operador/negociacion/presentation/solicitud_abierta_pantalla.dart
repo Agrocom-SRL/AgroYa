@@ -22,10 +22,13 @@ import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/observaciones_cliente.dart';
+import 'package:agroya/operador/negociacion/presentation/aviso_trabajo_en_marcha.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/dron_de_trabajo.dart';
 import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
 import 'package:agroya/operador/negociacion/presentation/fotos_solicitud_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/hoja_aceptar_precio.dart';
@@ -63,9 +66,17 @@ class SolicitudAbiertaPantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocProvider(
-      create: (context) =>
-          OfertarCubit(context.read<MercadoRepositorio>(), l10n),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              OfertarCubit(context.read<MercadoRepositorio>(), l10n),
+        ),
+        BlocProvider(
+          create: (context) =>
+              DronDeTrabajoCubit(context.read<DronesRepositorio?>()),
+        ),
+      ],
       child: _Vista(solicitud: solicitud, reloj: reloj ?? DateTime.now),
     );
   }
@@ -384,7 +395,13 @@ class _Contenido extends StatelessWidget {
         if (esBloqueoDeCuenta(estado.motivo)) {
           unawaited(mostrarCuentaBloqueada(context, estado.mensaje!));
         }
-        if (estado.motivo == 'otra_parte_no_disponible') alNoDisponible?.call();
+        if (estado.motivo == 'otra_parte_no_disponible' ||
+            estado.motivo == 'operador_con_trabajo') {
+          alNoDisponible?.call();
+        }
+        if (estado.motivo == 'dron_no_aprobado') {
+          unawaited(context.read<DronDeTrabajoCubit>().cargar());
+        }
       },
       builder: (context, ofertar) {
         return DetalleSolicitudConMapa(
@@ -714,9 +731,15 @@ class _Pie extends StatelessWidget {
   Future<void> _aceptar(BuildContext context) async {
     if (!await _puedeOfertar(context) || !context.mounted) return;
     final cubit = context.read<OfertarCubit>();
-    final nota = await pedirNotaAlAceptar(context, solicitud: solicitud);
+    final drones = context.read<DronDeTrabajoCubit>();
+    final nota = await pedirNotaAlAceptar(
+      context,
+      solicitud: solicitud,
+      drones: drones,
+    );
     if (nota == null) return;
     await cubit.ofertar(
+      dronId: drones.state.elegidoId,
       solicitudId: solicitud.id,
       tipo: TipoOferta.aceptaPropuesta,
       justificacionPrecio: nota,
@@ -744,6 +767,8 @@ class _Pie extends StatelessWidget {
         mensaje: l10n.proveedorNegociacionNegociacionEstaSolicitudCerro,
         tono: TonoAviso.alerta,
       );
+    } else if (!solicitud.permitidaPorTrabajo) {
+      contenido = const AvisoTrabajoEnMarcha();
     } else {
       final aceptar = BotonSecundarioCampo(
         key: const ValueKey('detalle-aceptar'),

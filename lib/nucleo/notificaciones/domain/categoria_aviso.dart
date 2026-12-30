@@ -144,7 +144,9 @@ enum CategoriaAviso {
   /// conoce cae en [cuenta]: se muestra, nunca se pierde.
   static CategoriaAviso deTipo(String tipo) => switch (tipo) {
     'nueva_solicitud_abierta' => nuevasSolicitudes,
-    'oferta_recibida' || 'oferta_creada' => ofertasRecibidas,
+    'oferta_recibida' ||
+    'oferta_creada' ||
+    'operador_no_disponible' => ofertasRecibidas,
     'oferta_rechazada' ||
     'oferta_retirada_por_autor' ||
     'oferta_no_adjudicada' ||
