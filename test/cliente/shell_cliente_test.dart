@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dia_bolivia.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 import 'package:agroya/nucleo/ui/componentes/barra_inferior_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -77,12 +78,26 @@ void main() {
     expect(find.text('3 de 4'), findsOneWidget);
 
     // La fecha se elige en tres cuadros; el del día abre su hoja.
-    await tocar(find.byKey(const ValueKey('publicar-fecha-cuadro-dia')));
-    final dia = find.byKey(const ValueKey('fecha-2'));
-    await tester.ensureVisible(dia);
-    await tester.pumpAndSettle();
-    await tester.tap(dia);
-    await tester.pumpAndSettle();
+    // Pasado mañana: a fin de mes o de año cae fuera del mes abierto, y la
+    // hoja del día solo lista ese, así que antes se cambian año y mes.
+    final hoy = DiaBolivia.de(DateTime.now());
+    final fecha = DateTime(hoy.year, hoy.month, hoy.day + 2);
+    Future<void> elegir(String cuadro, String opcion) async {
+      await tocar(find.byKey(ValueKey('publicar-fecha-cuadro-$cuadro')));
+      final celda = find.byKey(ValueKey(opcion));
+      await tester.ensureVisible(celda);
+      await tester.pumpAndSettle();
+      await tester.tap(celda);
+      await tester.pumpAndSettle();
+    }
+
+    if (fecha.year != hoy.year) {
+      await elegir('anio', 'calendario-anio-${fecha.year}');
+    }
+    if (fecha.month != hoy.month) {
+      await elegir('mes', 'calendario-mes-${fecha.year}-${fecha.month}');
+    }
+    await elegir('dia', 'fecha-2');
     await tester.tap(find.byKey(continuar));
     await tester.pumpAndSettle();
     expect(find.text('4 de 4'), findsOneWidget);
