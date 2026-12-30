@@ -248,16 +248,6 @@ void main() {
       },
     );
 
-    testWidgets('en solo lectura no hay «+» ni edición', (tester) async {
-      await montar(tester, const DronesPantalla(soloLectura: true));
-      expect(find.byKey(const Key('drones-agregar')), findsNothing);
-      expect(find.byKey(const Key('dron-corregir-1')), findsNothing);
-      expect(find.byKey(const Key('dron-corregir-2')), findsNothing);
-      expect(find.byKey(const Key('dron-fotos-3')), findsNothing);
-      // Igual ve la revisión de los que no están aprobados.
-      expect(find.byKey(const Key('dron-estado-aprobacion')), findsNWidgets(2));
-    });
-
     testWidgets('sin drones invita a agregar el primero', (tester) async {
       repo = DronesFalso();
       await montar(tester, const DronesPantalla());
@@ -266,13 +256,6 @@ void main() {
       await tester.tap(find.text('Agregar mi dron'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('dron-enviar')), findsOneWidget);
-    });
-
-    testWidgets('sin drones y solo lectura no ofrece agregar', (tester) async {
-      repo = DronesFalso();
-      await montar(tester, const DronesPantalla(soloLectura: true));
-      expect(find.text('Agregar mi dron'), findsNothing);
-      expect(find.textContaining('Sin un dron aprobado'), findsOneWidget);
     });
 
     testWidgets('error: dice qué pasó y reintenta', (tester) async {
@@ -366,12 +349,6 @@ void main() {
         find.byKey(const Key('drones-principal-explicacion')),
         findsNothing,
       );
-    });
-
-    testWidgets('en solo lectura se ve la marca, sin acción', (tester) async {
-      await montar(tester, const DronesPantalla(soloLectura: true));
-      expect(find.byKey(const Key('dron-principal-1')), findsOneWidget);
-      expect(find.text('Usar como principal'), findsNothing);
     });
 
     for (final (tamano, escala) in [(_chico, 1.0), (_chico, 2.0)]) {

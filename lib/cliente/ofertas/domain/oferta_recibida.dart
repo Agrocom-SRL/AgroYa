@@ -106,7 +106,12 @@ class OfertaRecibida {
     this.venceEn,
     this.creadaEn,
     this.ronda = const [],
+    this.noDisponible = false,
   });
+
+  /// El servidor la retiró porque el operador ya no está disponible. No se
+  /// sabe ni se muestra el motivo.
+  final bool noDisponible;
 
   final String id;
   final String solicitudId;

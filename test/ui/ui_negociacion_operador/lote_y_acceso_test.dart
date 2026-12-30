@@ -119,7 +119,7 @@ void main() {
           escala: escala,
         );
         await esperar(tester);
-        expect(find.text('Servicio'), findsOneWidget);
+        expect(find.text('Servicios'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await decodificarImagenes(tester);
         await golden(tester, 'servicios_${sufijo(tamano, escala)}');
@@ -282,21 +282,19 @@ void main() {
       });
     }
 
-    testWidgets('muestra la persona de contacto con su cargo y su empresa', (
+    testWidgets('muestra el contacto, sus otros números y el detalle', (
       tester,
     ) async {
       await abrir(tester, 10);
       await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('trabajo-detalle-parte')),
+        find.byKey(const ValueKey('trabajo-otro-0')),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Cliente'), findsOneWidget);
       expect(find.text('Rosario Antelo Vaca'), findsOneWidget);
-      expect(
-        find.text('Gerente · Agropecuaria San Rafael SRL'),
-        findsOneWidget,
-      );
+      expect(find.text('Otros números'), findsOneWidget);
+      expect(find.text('Mario Suárez Rojas'), findsOneWidget);
       expect(find.text('+591 76543210'), findsOneWidget);
     });
 
@@ -570,7 +568,6 @@ void main() {
         tester,
       ) async {
         await abrirRegistro(tester, tamano: tamano, escala: escala);
-        expect(find.text('Empresa (opcional)'), findsOneWidget);
         expect(find.byKey(const Key('registro-acepta-legal')), findsOneWidget);
         expect(tester.takeException(), isNull);
         await golden(tester, 'registro_paso1_${sufijo(tamano, escala)}');

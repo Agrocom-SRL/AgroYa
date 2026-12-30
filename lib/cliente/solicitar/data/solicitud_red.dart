@@ -8,7 +8,9 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../cultivos/data/mapeo_cultivos.dart';
+
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_catalogo.dart';
 import '../../red/mapeo_solicitud.dart';
@@ -105,6 +107,8 @@ class SolicitudRed implements SolicitudRepositorio {
         if (e.motivo == 'cuenta_no_aprobada') {
           throw const SolicitudCuentaNoAprobada();
         }
+        // Cuenta restringida: el borrador queda y la pantalla da la salida.
+        if (e.motivo == 'cuenta_restringida') rethrow;
         // La cuenta está en espera (ADR 0066): el borrador queda y el aviso
         // explica el motivo con el texto de la app.
         if (e.motivo == 'cuenta_en_espera') {
@@ -128,7 +132,7 @@ class SolicitudRed implements SolicitudRepositorio {
     final huella =
         '${s.claveIdempotencia}|${s.lote.id}|${s.hectareas}|${s.producto}|'
         '${s.cultivo}|${MapeoSolicitud.diaApi(desde)}|${s.precioHa}|'
-        '${s.observaciones}|${s.contactoId}|${s.tipoTerreno.name}|'
+        '${s.observaciones}|${s.detalleHectareas}|${s.tipoTerreno.name}|'
         '${s.tipoProducto.name}|${s.aplicaciones}|'
         '${s.urgente}|${s.fechaLimite}|${s.motivoUrgencia?.name}|'
         '${s.disposicionLotes?.name}';
@@ -172,7 +176,8 @@ class SolicitudRed implements SolicitudRepositorio {
           'disposicion_lotes': MapeoCatalogo.disposicionLotes(d),
         if (observaciones != null && observaciones.isNotEmpty)
           'observaciones': observaciones,
-        'contacto_id': ?s.contactoId,
+        if (s.detalleHectareas?.trim() case final d? when d.isNotEmpty)
+          'detalle_hectareas': d,
         'precio_ha_propuesto': '${s.precioHa}',
         // El total (`monto_estimado`) no se envía: lo calcula el servidor.
         'justificacion_precio': ?JustificacionPrecio.normalizar(

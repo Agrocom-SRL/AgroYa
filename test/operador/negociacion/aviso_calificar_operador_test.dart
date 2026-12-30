@@ -87,9 +87,6 @@ void main() {
           aptoParaOfertas: true,
           // Ocupado: no mira solicitudes nuevas, que aquí no importan.
           disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.ocupado),
-          disponibilidadEmpresa: EstadoDisponibilidad(
-            valor: Disponibilidad.disponible,
-          ),
         ),
       ),
       preferencias: _Avisos(),

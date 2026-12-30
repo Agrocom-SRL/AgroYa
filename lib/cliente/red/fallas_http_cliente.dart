@@ -35,7 +35,11 @@ abstract final class FallasHttpCliente {
         }
       }
       throw OperacionRechazada(
-        mensajeDeServidor(e.codigo, e.cuerpo),
+        // La suspensión la explica el servidor; el resto de los `403`, no.
+        e.codigo == 403 && codigoDeError(e.cuerpo) == 'cuenta_restringida'
+            ? mensajeDeValidacion(e.cuerpo) ??
+                  mensajeDeServidor(e.codigo, e.cuerpo)
+            : mensajeDeServidor(e.codigo, e.cuerpo),
         codigo: e.codigo,
         motivo: codigoDeError(e.cuerpo),
         errores: e.codigo == 422 ? erroresPorCampo(e.cuerpo) : const {},

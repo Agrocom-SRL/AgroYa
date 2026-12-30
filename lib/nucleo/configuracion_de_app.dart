@@ -35,6 +35,6 @@ class ConfiguracionDeApp {
   final ContenidoEstadoCuenta? estadoCuenta;
 
   /// El registro y la entrada (ADR 0060, fase 1c): la foto, la etiqueta de
-  /// la empresa y los pasos propios tras crear la cuenta.
+  /// los pasos propios tras crear la cuenta.
   final ContenidoRegistro registro;
 }

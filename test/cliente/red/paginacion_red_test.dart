@@ -2,7 +2,6 @@
 // `limite`, devuelve la página con su `siguiente_cursor` y, si la API no lo
 // trae, la trata como página única.
 
-import 'package:agroya/cliente/contactos/data/contactos_red.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_red.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
 import 'package:agroya/cliente/chat/data/chat_red.dart';
@@ -95,48 +94,6 @@ void main() {
       );
       final p = await OfertasRed(red.http, red.fuente).pagina('5');
       expect(p.items, hasLength(1));
-      expect(p.hayMas, isFalse);
-    });
-  });
-
-  group('contactos', () {
-    Map<String, dynamic> contacto(int id) => {
-      'id': id,
-      'nombre': 'Contacto $id',
-      'telefono': '+591 7000000$id',
-      'cargo': null,
-      'es_principal': id == 1,
-    };
-
-    test('mapea la página con su cursor', () async {
-      final red = EntornoRed();
-      red.servidor.responder(
-        'GET',
-        '/api/clientes/mi/contactos',
-        cuerpo: {
-          'contactos': [contacto(1), contacto(2)],
-          'siguiente_cursor': 'k',
-        },
-      );
-      final p = await ContactosRed(red.http).pagina();
-      expect(p.items.map((c) => c.id), [1, 2]);
-      expect(p.siguiente, 'k');
-      expect(
-        red.servidor.de('GET', '/api/clientes/mi/contactos').single.query,
-        {'limite': 20},
-      );
-    });
-
-    test('sin siguiente_cursor es página única', () async {
-      final red = EntornoRed();
-      red.servidor.responder(
-        'GET',
-        '/api/clientes/mi/contactos',
-        cuerpo: {
-          'contactos': [contacto(1)],
-        },
-      );
-      final p = await ContactosRed(red.http).pagina();
       expect(p.hayMas, isFalse);
     });
   });

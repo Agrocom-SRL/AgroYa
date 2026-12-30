@@ -27,7 +27,6 @@ class AvisoInicio {
 class ResumenInicio {
   const ResumenInicio({
     required this.nombre,
-    this.empresa,
     this.fotoUrl,
     this.cuentaId,
     this.solicitudActiva,
@@ -46,7 +45,6 @@ class ResumenInicio {
 
   /// Primer nombre del cliente, para el saludo.
   final String nombre;
-  final String? empresa;
 
   /// Foto de perfil (URL o `assets/…`); sin ella, el avatar muestra las
   /// iniciales.
@@ -101,7 +99,6 @@ class ResumenInicio {
 
   ResumenInicio sinAviso(String id) => ResumenInicio(
     nombre: nombre,
-    empresa: empresa,
     fotoUrl: fotoUrl,
     cuentaId: cuentaId,
     solicitudActiva: solicitudActiva,

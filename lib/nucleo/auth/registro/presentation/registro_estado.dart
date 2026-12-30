@@ -53,7 +53,6 @@ class RegistroEstado<S extends SesionDeAcceso> {
     this.telefono = '',
     this.otroContacto = '',
     this.cedula = '',
-    this.empresa = '',
     this.mayorDeEdad = false,
     this.aceptaTerminos = false,
     this.aceptaPrivacidad = false,
@@ -80,9 +79,6 @@ class RegistroEstado<S extends SesionDeAcceso> {
 
   /// Cédula de identidad escrita en el registro (obligatoria, ADR 0056).
   final String cedula;
-
-  /// Empresa o razón social de referencia, opcional (`''` si no se escribió).
-  final String empresa;
 
   final bool mayorDeEdad;
   final bool aceptaTerminos;
@@ -118,7 +114,6 @@ class RegistroEstado<S extends SesionDeAcceso> {
     String? telefono,
     String? otroContacto,
     String? cedula,
-    String? empresa,
     bool? mayorDeEdad,
     bool? aceptaTerminos,
     bool? aceptaPrivacidad,
@@ -138,7 +133,6 @@ class RegistroEstado<S extends SesionDeAcceso> {
     telefono: telefono ?? this.telefono,
     otroContacto: otroContacto ?? this.otroContacto,
     cedula: cedula ?? this.cedula,
-    empresa: empresa ?? this.empresa,
     mayorDeEdad: mayorDeEdad ?? this.mayorDeEdad,
     aceptaTerminos: aceptaTerminos ?? this.aceptaTerminos,
     aceptaPrivacidad: aceptaPrivacidad ?? this.aceptaPrivacidad,

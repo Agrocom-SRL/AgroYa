@@ -47,7 +47,6 @@ class InicioClienteDemo implements InicioClienteRepositorio {
       yield ReglasInicioCliente.resumir(
         nombre:
             sesion?.primerNombre ?? DatosDemo.clienteNombre.split(' ').first,
-        empresa: sesion == null ? DatosDemo.clienteEmpresa : sesion.empresa,
         fotoUrl: fotoUrl,
         cuentaId: DatosDemo.clienteId,
         solicitudes: solicitudes,

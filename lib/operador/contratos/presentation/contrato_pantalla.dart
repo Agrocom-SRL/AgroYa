@@ -291,6 +291,10 @@ class _Contenido extends StatelessWidget {
             radio: RadioCampo.cuadro,
           ),
         ],
+        if (s.detalleHectareas case final texto?) ...[
+          const SizedBox(height: EspaciadoCampo.l),
+          DetalleHectareas(texto),
+        ],
         if (s.observaciones case final texto?) ...[
           const SizedBox(height: EspaciadoCampo.l),
           ObservacionesCliente(texto),
@@ -559,8 +563,8 @@ class _Contacto extends StatelessWidget {
     return TarjetaOtraParteTrabajo(
       rotulo: l10n.trabajoClienteTitulo,
       nombre: s.contactoNombre,
-      detalle: [?s.contactoCargo, ?s.contactoEmpresa].join(' · '),
       telefono: s.contactoTelefono,
+      otrosNumeros: s.contactosDeReferencia,
       textoChat: historial
           ? l10n.trabajoVerMensajes
           : l10n.trabajoEscribirAlCliente,

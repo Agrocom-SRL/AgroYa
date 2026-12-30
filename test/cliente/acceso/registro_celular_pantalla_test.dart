@@ -1,5 +1,5 @@
 // Registro común (ADR 0060, fase 1c) en el cliente (ADR 0045, T13): flujo
-// completo, casillas legales en el primer paso, empresa opcional, fallas con
+// completo, casillas legales en el primer paso, fallas con
 // su salida y goldens en claro y oscuro a 360x640 y 412x915 con la fuente
 // real. Regenerar solo estos:
 //   flutter test --update-goldens test/cliente/acceso/registro_celular_pantalla_test.dart
@@ -203,31 +203,21 @@ void main() {
     );
   }
 
-  /// Nombre, apellido y, si [empresa], la razón social; con [aceptar], las
+  /// Nombre y apellido; con [aceptar], las
   /// casillas legales del primer paso; y «Continuar».
-  Future<void> alNombre(
-    WidgetTester tester, {
-    bool aceptar = true,
-    String? empresa,
-  }) async {
+  Future<void> alNombre(WidgetTester tester, {bool aceptar = true}) async {
     await tester.enterText(find.byKey(const Key('paso-nombre-nombre')), 'Ana');
     await tester.enterText(
       find.byKey(const Key('paso-nombre-apellido')),
       'Pérez',
     );
-    if (empresa != null) {
-      await tester.enterText(
-        find.byKey(const Key('paso-nombre-empresa')),
-        empresa,
-      );
-    }
     await tester.pump();
     if (aceptar) await marcar(tester);
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
   }
 
-  Future<void> alCodigo(WidgetTester tester, {String? empresa}) async {
-    await alNombre(tester, empresa: empresa);
+  Future<void> alCodigo(WidgetTester tester) async {
+    await alNombre(tester);
     await tester.enterText(
       find.byKey(const Key('paso-celular-correo')),
       'ana@example.com',
@@ -261,20 +251,8 @@ void main() {
     expect(find.byKey(const Key('campo-codigo-celular')), findsOneWidget);
     await escribirCodigo(tester);
     expect(acceso.llamadas, 1);
-    expect(acceso.ultimos?.empresa, isNull);
     expect(entro?.nombre, 'Ana Pérez');
     expect(store.valor, isNull);
-    await cerrar(tester);
-  });
-
-  testWidgets('la razón social opcional viaja al crear la cuenta', (
-    tester,
-  ) async {
-    await montar(tester, tamano: const Size(412, 1200));
-    expect(find.text(l10n(tester).registroEmpresaCliente), findsOneWidget);
-    await alCodigo(tester, empresa: '  Agropecuaria Los Andes ');
-    await escribirCodigo(tester);
-    expect(acceso.ultimos?.empresa, 'Agropecuaria Los Andes');
     await cerrar(tester);
   });
 
@@ -303,6 +281,46 @@ void main() {
     await marcar(tester);
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     expect(find.byKey(const Key('paso-celular-enviar')), findsOneWidget);
+    await cerrar(tester);
+  });
+
+  testWidgets('el celular se ve sin desplazar en 360x640, también con el '
+      'teclado abierto', (tester) async {
+    await montar(tester);
+    await alNombre(tester);
+    final celular = find.byKey(const Key('registro-otro-celular'));
+    final correo = find.byKey(const Key('paso-celular-correo'));
+    expect(tester.getBottomLeft(celular).dy, lessThanOrEqualTo(640));
+    expect(
+      tester.getTopLeft(celular).dy,
+      lessThan(tester.getTopLeft(correo).dy),
+    );
+    expect(find.text(l10n(tester).registroCelularEtiqueta), findsOneWidget);
+    expect(
+      find.text(l10n(tester).registroCelularContactoAyuda),
+      findsOneWidget,
+    );
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 560);
+    await asentar(tester);
+    expect(tester.getBottomLeft(celular).dy, lessThanOrEqualTo(640 - 280));
+    await cerrar(tester);
+  });
+
+  testWidgets('ya tiene cuenta: el aviso queda bajo el celular', (
+    tester,
+  ) async {
+    acceso.falla = const RegistroCuentaYaRegistrada();
+    await montar(tester);
+    await alCodigo(tester);
+    await escribirCodigo(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('registro-otro-celular')),
+        matching: find.text(l10n(tester).registroContactoYaRegistrado),
+      ),
+      findsOneWidget,
+    );
     await cerrar(tester);
   });
 

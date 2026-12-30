@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -118,7 +120,10 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<MisOfertasCubit, MisOfertasEstado>(
+    return BlocConsumer<MisOfertasCubit, MisOfertasEstado>(
+      listenWhen: (a, b) => a.bloqueo == null && b.bloqueo != null,
+      listener: (context, estado) =>
+          unawaited(mostrarCuentaBloqueada(context, estado.bloqueo!)),
       builder: (context, estado) {
         final cubit = context.read<MisOfertasCubit>();
         final mercado = context.watch<MapaSolicitudesCubit>().state;
@@ -497,27 +502,30 @@ class TarjetaNegociacion extends StatelessWidget {
       dato: detalle,
       resaltada: n.esMiTurno,
       onTap: alToque,
-      etiquetaSemantica: l10n.proveedorNegociacionOfertaSemantica(
-        titulo,
-        detalle,
-        etiqueta,
-        cliente == null
-            ? ''
-            : l10n.proveedorNegociacionPrecioClienteSufijo(
-                CifrasNegociacion.bsHa(cliente.precioHa),
-              ),
-        mia == null
-            ? ''
-            : l10n.proveedorNegociacionPrecioMioSufijo(
-                CifrasNegociacion.bsHa(mia.precioHa),
-              ),
-      ),
+      etiquetaSemantica: [
+        l10n.proveedorNegociacionOfertaSemantica(
+          titulo,
+          detalle,
+          etiqueta,
+          cliente == null
+              ? ''
+              : l10n.proveedorNegociacionPrecioClienteSufijo(
+                  CifrasNegociacion.bsHa(cliente.precioHa),
+                ),
+          mia == null
+              ? ''
+              : l10n.proveedorNegociacionPrecioMioSufijo(
+                  CifrasNegociacion.bsHa(mia.precioHa),
+                ),
+        ),
+        if (o.noDisponible) l10n.operadorOfertaRetiradaPorOtroTrato,
+      ].join('. '),
       estado: ChipEstadoMarketplace(
         etiqueta: etiqueta,
         tono: tono,
         icono: icono,
       ),
-      pie: !hayCifras && !n.activa
+      pie: !hayCifras && !n.activa && !o.noDisponible
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,6 +547,15 @@ class TarjetaNegociacion extends StatelessWidget {
                         ),
                     ],
                   ),
+                if (o.noDisponible) ...[
+                  if (hayCifras) const SizedBox(height: EspaciadoCampo.s),
+                  Text(
+                    l10n.operadorOfertaRetiradaPorOtroTrato,
+                    style: TipografiaCampo.ayuda.copyWith(
+                      color: paleta.textoSecundario,
+                    ),
+                  ),
+                ],
                 if (n.activa) ...[
                   if (hayCifras) const SizedBox(height: EspaciadoCampo.s),
                   Row(

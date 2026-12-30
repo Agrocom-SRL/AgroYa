@@ -25,7 +25,6 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
     return EstadoDisponibilidad(
       valor: Disponibilidad.deCodigo(m['valor'] as String?),
       cambiadaEn: _fecha(m['cambiada_en']),
-      cambiadaPorPropia: m['cambiada_por_propia'] as bool?,
     );
   }
 
@@ -51,7 +50,6 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
       siguientePaso: SiguientePasoProveedor.deCodigo(mi['siguiente_paso']),
       aptoParaOfertas: mi['apto_para_ofertas'] == true,
       disponibilidad: disponibilidad(mi['disponibilidad']),
-      disponibilidadEmpresa: disponibilidad(mi['disponibilidad_empresa']),
     );
   }
 

@@ -289,7 +289,9 @@ class _FormularioState extends State<_Formulario> {
         // fijos hasta que la oficina responda. El celular se cambia igual.
         final identidadFija = pendiente && !widget.estado.puedeEditar;
         String? error(String campo) =>
-            estado.errores[campo] ??
+            (campo == 'telefono' && estado.motivo == 'telefono_en_uso'
+                ? t.editarDatosCelularEnUso
+                : estado.errores[campo]) ??
             (_intentado ? _errorLocal(t, campo) : null);
         final siguiente = _nombre && widget.estado.datosIncompletos;
         final rechazo = widget.estado.solicitud;

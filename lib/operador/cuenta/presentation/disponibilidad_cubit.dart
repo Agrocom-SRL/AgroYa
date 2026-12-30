@@ -12,7 +12,6 @@ class DisponibilidadEstado {
     this.error = false,
     this.sinRed = false,
     this.propia,
-    this.empresa,
     this.preferencias = const PreferenciasAviso(),
     this.cambiando = false,
     this.aviso,
@@ -22,7 +21,6 @@ class DisponibilidadEstado {
   final bool error;
   final bool sinRed;
   final EstadoDisponibilidad? propia;
-  final EstadoDisponibilidad? empresa;
 
   /// Parámetros de aviso del contrato vigente (solo lectura aquí; se editan
   /// en «Avisos»).
@@ -30,17 +28,11 @@ class DisponibilidadEstado {
   final bool cambiando;
   final String? aviso;
 
-  /// La empresa está ocupada: tampoco recibes avisos aunque tú estés
-  /// disponible.
-  bool get empresaOcupada =>
-      empresa != null && empresa!.valor != Disponibilidad.disponible;
-
   DisponibilidadEstado copiarCon({
     bool? cargando,
     bool? error,
     bool? sinRed,
     EstadoDisponibilidad? propia,
-    EstadoDisponibilidad? empresa,
     PreferenciasAviso? preferencias,
     bool? cambiando,
     String? Function()? aviso,
@@ -49,7 +41,6 @@ class DisponibilidadEstado {
     error: error ?? this.error,
     sinRed: sinRed ?? this.sinRed,
     propia: propia ?? this.propia,
-    empresa: empresa ?? this.empresa,
     preferencias: preferencias ?? this.preferencias,
     cambiando: cambiando ?? this.cambiando,
     aviso: aviso != null ? aviso() : this.aviso,
@@ -70,20 +61,15 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
 
   Future<void> cargar() async {
     emit(state.copiarCon(cargando: true, error: false, sinRed: false));
+    final avisos = _leerAvisos();
     try {
       final cuenta = await _repositorio.estado();
-      PreferenciasAviso? prefs;
-      try {
-        prefs = await _avisos?.leer();
-      } on FallaMarketplace {
-        // Los parámetros son un resumen: sin ellos la pantalla sigue útil.
-      }
+      final prefs = await avisos;
       if (isClosed) return;
       emit(
         state.copiarCon(
           cargando: false,
           propia: cuenta.disponibilidad,
-          empresa: cuenta.disponibilidadEmpresa,
           preferencias: prefs,
         ),
       );
@@ -93,6 +79,15 @@ class DisponibilidadCubit extends Cubit<DisponibilidadEstado> {
       }
     } on OperacionRechazada {
       if (!isClosed) emit(state.copiarCon(cargando: false, error: true));
+    }
+  }
+
+  /// Los parámetros son un resumen: sin ellos la pantalla sigue útil.
+  Future<PreferenciasAviso?> _leerAvisos() async {
+    try {
+      return await _avisos?.leer();
+    } on Object {
+      return null;
     }
   }
 

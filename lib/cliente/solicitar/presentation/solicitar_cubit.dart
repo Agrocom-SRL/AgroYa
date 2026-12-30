@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 
 import 'package:decimal/decimal.dart';
@@ -5,10 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
-import '../../contactos/domain/contacto.dart';
 import '../../../nucleo/marketplace/ui/formato_marketplace.dart';
 import '../../../nucleo/ui/componentes/fecha_en_cuadros.dart';
-import '../../contactos/domain/contactos_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
@@ -34,12 +33,10 @@ String _textoHectareas(Decimal valor) {
 class SolicitarCubit extends Cubit<SolicitarEstado> {
   SolicitarCubit(
     this._repositorio, {
-    ContactosRepositorio? contactos,
     DateTime Function()? reloj,
     String? claveIdempotencia,
     EstadoCuentaCliente estadoCuenta = EstadoCuentaCliente.aprobado,
-  }) : _contactos = contactos,
-       _reloj = reloj ?? DateTime.now,
+  }) : _reloj = reloj ?? DateTime.now,
        super(
          SolicitarEstado(
            claveIdempotencia: claveIdempotencia ?? const Uuid().v4(),
@@ -49,7 +46,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
        );
 
   final SolicitudRepositorio _repositorio;
-  final ContactosRepositorio? _contactos;
   final DateTime Function() _reloj;
 
   /// El día de hoy en Bolivia, no el de la zona del teléfono: es el que usa
@@ -62,20 +58,10 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       final lotes = await _repositorio.lotesDelCliente();
       final productos = await _repositorio.productosSugeridos();
       final cultivos = await _repositorio.cultivosSugeridos();
-      // Los contactos son un extra de la empresa: si no cargan, se publica
-      // con el principal que el servidor elige por defecto.
-      var contactos = state.contactos;
-      try {
-        contactos = await _contactos?.listar() ?? const [];
-      } on Object {
-        contactos = const [];
-      }
       if (isClosed) return;
       final hoy = _hoy();
       emit(
         state.copiarCon(
-          contactos: contactos,
-          contactoId: state.contactoId ?? _principal(contactos),
           carga: CargaSolicitud.lista,
           lotes: lotes,
           catalogoProductos: productos,
@@ -90,13 +76,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       if (isClosed) return;
       emit(state.copiarCon(carga: CargaSolicitud.error));
     }
-  }
-
-  static int? _principal(List<ContactoCliente> lista) {
-    for (final c in lista) {
-      if (c.esPrincipal) return c.id;
-    }
-    return lista.isEmpty ? null : lista.first.id;
   }
 
   /// Vuelve al formulario tras un envío fallido, con todo lo escrito.
@@ -114,8 +93,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       mensajeRechazo: null,
     ),
   );
-
-  void elegirContacto(int id) => emit(state.copiarCon(contactoId: id));
 
   // ── Paso 1: lote ─────────────────────────────────────────────────────
 
@@ -296,6 +273,9 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
 
   void cambiarAccesos(String texto) => emit(state.copiarCon(accesos: texto));
 
+  void cambiarDetalleHectareas(String texto) =>
+      emit(state.copiarCon(detalleHectareas: texto));
+
   void cambiarObservaciones(String texto) =>
       emit(state.copiarCon(observaciones: texto));
 
@@ -409,6 +389,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     try {
       final accesos = state.accesos.trim();
       final observaciones = state.observaciones.trim();
+      final detalle = state.detalleHectareas.trim();
       final solicitud = await _repositorio.publicar(
         NuevaSolicitud(
           lote: lote,
@@ -423,7 +404,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           tipoTerreno: tipoTerreno,
           tipoProducto: state.tipoProducto,
           aplicaciones: state.aplicaciones,
-          contactoId: state.contactos.isEmpty ? null : state.contactoId,
+          detalleHectareas: detalle.isEmpty ? null : detalle,
           justificacionPrecio: JustificacionPrecio.normalizar(
             state.justificacion,
           ),
@@ -461,6 +442,11 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       );
     } on OperacionRechazada catch (e) {
       if (isClosed) return;
+      if (esBloqueoDeCuenta(e.motivo)) {
+        // Reintentar no sirve: se queda en el formulario, con lo escrito.
+        emit(state.copiarCon(enviando: false, bloqueo: e.mensaje));
+        return;
+      }
       emit(
         state.copiarCon(
           enviando: false,

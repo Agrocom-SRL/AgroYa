@@ -573,7 +573,9 @@ void main() {
   });
 
   group('fecha deseada', () {
-    final hoy = DateTime.now();
+    // El día de Bolivia, el mismo que usa la pantalla: con la hora local la
+    // prueba fallaba según la zona y la hora del equipo.
+    final hoy = DiaBolivia.de(DateTime.now());
     final futura = DateTime(hoy.year, hoy.month, hoy.day + 10);
     const campos = ['ventana_desde', 'ventana_hasta'];
     // Otro día del mismo mes que la fecha de partida (la hoja muestra ese mes).

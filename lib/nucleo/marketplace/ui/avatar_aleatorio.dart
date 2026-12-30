@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../ui/componentes/insignia_camara_campo.dart';
 import 'avatar_foto.dart';
 
 /// Los parámetros de un avatar de avataaars (getavataaars.com), elegidos con
@@ -166,7 +167,8 @@ class FuenteAvatarAmbito extends InheritedWidget {
 /// El avatar de una cuenta: su [foto] de perfil si la hay o, si no, un dibujo
 /// de avataaars fijo por cuenta. Debajo (mientras carga, sin red o sin id) quedan
 /// las iniciales. Nunca usa la selfie ni el documento de la verificación. Con
-/// [alTocar] es un botón de al menos [ladoTocable].
+/// [alTocar] es un botón de al menos [ladoTocable]. Con [conInsigniaCamara]
+/// (solo el avatar propio sin foto) lleva la insignia de cámara.
 class AvatarCuenta extends StatelessWidget {
   const AvatarCuenta({
     required this.cuentaId,
@@ -176,8 +178,11 @@ class AvatarCuenta extends StatelessWidget {
     this.tamano = 48,
     this.alTocar,
     this.ladoTocable = 48,
+    this.conInsigniaCamara = false,
     super.key,
   });
+
+  final bool conInsigniaCamara;
 
   /// La foto de perfil que subió la persona; gana sobre el dibujo.
   final ImageProvider? foto;
@@ -230,17 +235,46 @@ class AvatarCuenta extends StatelessWidget {
         ),
       );
     }
+    if (conInsigniaCamara) {
+      // Sobresale del avatar sin cambiar su tamaño ni el área táctil.
+      avatar = SizedBox.square(
+        dimension: tamano,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            avatar,
+            const Positioned(
+              right: -InsigniaCamaraCampo.desborde,
+              bottom: -InsigniaCamaraCampo.desborde,
+              child: InsigniaCamaraCampo(compacta: true),
+            ),
+          ],
+        ),
+      );
+    }
     if (alTocar == null) return ExcludeSemantics(child: avatar);
     return Semantics(
       button: true,
       label: etiqueta,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: alTocar,
-        child: SizedBox.square(
-          dimension: ladoTocable < tamano ? tamano : ladoTocable,
-          child: Center(child: avatar),
+      onTap: alTocar,
+      child: SizedBox.square(
+        dimension: ladoTocable < tamano ? tamano : ladoTocable,
+        // La onda va encima de la foto: debajo quedaría tapada.
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            avatar,
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: alTocar,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -20,6 +20,7 @@ class AlmacenNegociacionDemo {
   AlmacenNegociacionDemo({
     DateTime Function()? reloj,
     this.latencia = const Duration(milliseconds: 250),
+    bool conTrabajoEnMarcha = false,
   }) : reloj = reloj ?? DateTime.now {
     final ahora = this.reloj();
     _solicitudes = _sembrar(ahora);
@@ -70,6 +71,7 @@ class AlmacenNegociacionDemo {
         creadaEn: ahora.subtract(const Duration(days: 2)),
       ),
     ];
+    if (conTrabajoEnMarcha) _ponerTrabajoEnMarcha(ahora);
     _mensajes = {
       10: [
         MensajeChat(
@@ -91,6 +93,55 @@ class AlmacenNegociacionDemo {
   }
 
   final DateTime Function() reloj;
+
+  /// El trabajo en marcha de la demo; `null` si no tiene.
+  TrabajoEnMarcha? trabajoEnMarcha;
+
+  /// El caso de la demo: el trabajo 10 en marcha, el lote 6 que no se puede
+  /// tomar y una oferta que se retiró sola.
+  void _ponerTrabajoEnMarcha(DateTime ahora) {
+    trabajoEnMarcha = TrabajoEnMarcha(
+      solicitudId: 10,
+      inicio: ahora.add(const Duration(days: 4)),
+      puedeOfertarHasta: ahora,
+    );
+    _solicitudes = [
+      for (final s in _solicitudes)
+        if (s.id == 6)
+          _solicitud(
+            6,
+            ubicacion: s.lugar!,
+            macro: s.macrorregion!,
+            cultivo: s.cultivo!,
+            ha: '180',
+            precio: '118',
+            centro: s.centro!,
+            ahora: ahora,
+            diasRestantes: 1,
+            permitida: false,
+          )
+        else
+          s,
+    ];
+    _ofertas = [
+      ..._ofertas,
+      OfertaNegociada(
+        id: 504,
+        uuidCliente: 'demo-oferta-504',
+        solicitudId: 1,
+        numero: 1,
+        autor: AutorOferta.proveedor,
+        tipo: TipoOferta.contraoferta,
+        precioHa: Decimal.parse('118'),
+        monto: Decimal.parse('4720'),
+        estado: EstadoOferta.retirada,
+        esDefinitiva: false,
+        venceEn: ahora.add(const Duration(hours: 10)),
+        noDisponible: true,
+        creadaEn: ahora.subtract(const Duration(hours: 3)),
+      ),
+    ];
+  }
 
   /// Espera simulada de la red; las pruebas la dejan en cero.
   final Duration latencia;
@@ -174,12 +225,15 @@ class AlmacenNegociacionDemo {
     int ofertas = 0,
     MiNegociacion mia = MiNegociacion.ninguna,
     String? observaciones,
+    String? detalleHectareas,
     String? limpieza,
     String? disposicionLotes,
     Duration vence = const Duration(days: 6),
     int? diasRestantes,
+    bool permitida = true,
   }) => SolicitudAbierta(
     id: id,
+    permitidaPorTrabajo: permitida,
     centro: centro,
     hectareas: Decimal.parse(ha),
     precioHaPropuesto: Decimal.parse(precio),
@@ -197,6 +251,7 @@ class AlmacenNegociacionDemo {
     productoIndicado: 'Glifosato 480 SL, 2 L/ha',
     aportaProducto: 'cliente',
     observaciones: observaciones,
+    detalleHectareas: detalleHectareas,
     terreno: _lote(id, ubicacion, cultivo, ha, centro),
     fotoPortadaUrl: id.isOdd ? fotosDemoDeTerreno.first.url : null,
     limpieza: limpieza,
@@ -221,6 +276,9 @@ class AlmacenNegociacionDemo {
       // Vence hoy: el lote sale en ámbar en el mapa.
       vence: const Duration(hours: 6),
       observaciones: 'Hay una línea de alta tensión en el borde sur.',
+      detalleHectareas:
+          'Son 3 lotes: dos juntos de 20 ha y uno aparte de 10 ha cruzando '
+          'el camino.',
       limpieza: 'limpio',
       disposicionLotes: 'continuos',
     ),
@@ -360,6 +418,7 @@ class MercadoDemo implements MercadoRepositorio {
     Decimal? precioHa,
     String? nota,
     String? justificacionPrecio,
+    String? dronId,
   }) => _conRed(_a, () async {
     for (final o in _a.ofertas) {
       if (o.uuidCliente == uuidCliente) return o;
@@ -387,6 +446,16 @@ class MercadoDemo implements MercadoRepositorio {
     _a.agregarOferta(oferta);
     return oferta;
   });
+}
+
+class TrabajoEnMarchaDemo implements TrabajoEnMarchaRepositorio {
+  TrabajoEnMarchaDemo(this._a);
+
+  final AlmacenNegociacionDemo _a;
+
+  @override
+  Future<TrabajoEnMarcha?> leer() =>
+      _conRed(_a, () async => _a.trabajoEnMarcha);
 }
 
 class NegociacionDemo implements NegociacionRepositorio {
@@ -421,6 +490,7 @@ class NegociacionDemo implements NegociacionRepositorio {
             respondidaEn: o.respondidaEn,
             lugar: ubicacion,
             lote: o.lote,
+            noDisponible: o.noDisponible,
           );
   }
 
@@ -445,6 +515,7 @@ class NegociacionDemo implements NegociacionRepositorio {
       respondidaEn: _a.reloj(),
       lugar: o.lugar,
       lote: o.lote,
+      noDisponible: o.noDisponible,
     );
     _a.reemplazarOferta(nueva);
     return nueva;

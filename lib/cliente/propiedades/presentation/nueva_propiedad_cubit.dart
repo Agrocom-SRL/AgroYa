@@ -25,7 +25,9 @@ final class SinRedNuevaPropiedad extends AvisoNuevaPropiedad {
 /// Rechazo del servidor con su mensaje, que se muestra tal cual; sin
 /// mensaje, la pantalla usa uno general.
 final class RechazoNuevaPropiedad extends AvisoNuevaPropiedad {
-  const RechazoNuevaPropiedad([this.mensaje]);
+  const RechazoNuevaPropiedad([this.mensaje, this.motivo]);
+
+  final String? motivo;
 
   final String? mensaje;
 }
@@ -536,7 +538,7 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
         emit(
           state.copiar(
             enviando: false,
-            aviso: () => RechazoNuevaPropiedad(e.mensaje),
+            aviso: () => RechazoNuevaPropiedad(e.mensaje, e.motivo),
           ),
         );
       }

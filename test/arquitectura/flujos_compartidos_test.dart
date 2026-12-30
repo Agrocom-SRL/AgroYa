@@ -87,7 +87,6 @@ const _deudaClasesGemelas = <String, List<String>>{
     'operador/negociacion/presentation/mapa_solicitudes_pantalla.dart',
   ],
   '_Vista': [
-    'cliente/contactos/presentation/contactos_pantalla.dart',
     'cliente/ofertas/presentation/ofertas_pantalla.dart',
     'cliente/problema/presentation/reportar_problema_pantalla.dart',
     'cliente/propiedades/presentation/propiedad_detalle_pantalla.dart',

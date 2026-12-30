@@ -15,9 +15,6 @@ class CuentaProveedorDemo implements CuentaProveedorRepositorio {
             disponibilidad: EstadoDisponibilidad(
               valor: Disponibilidad.disponible,
             ),
-            disponibilidadEmpresa: EstadoDisponibilidad(
-              valor: Disponibilidad.disponible,
-            ),
           );
 
   EstadoCuentaProveedor _estado;
@@ -33,7 +30,6 @@ class CuentaProveedorDemo implements CuentaProveedorRepositorio {
       documentosFaltantes: _estado.documentosFaltantes,
       aptoParaOfertas: false,
       disponibilidad: _estado.disponibilidad,
-      disponibilidadEmpresa: _estado.disponibilidadEmpresa,
     );
   }
 
@@ -44,7 +40,6 @@ class CuentaProveedorDemo implements CuentaProveedorRepositorio {
     final nueva = EstadoDisponibilidad(
       valor: valor,
       cambiadaEn: DateTime(2026, 11, 27, 9),
-      cambiadaPorPropia: true,
     );
     _estado = EstadoCuentaProveedor(
       proveedorId: _estado.proveedorId,
@@ -53,7 +48,6 @@ class CuentaProveedorDemo implements CuentaProveedorRepositorio {
       documentosFaltantes: _estado.documentosFaltantes,
       aptoParaOfertas: _estado.aptoParaOfertas,
       disponibilidad: nueva,
-      disponibilidadEmpresa: _estado.disponibilidadEmpresa,
     );
     return nueva;
   }

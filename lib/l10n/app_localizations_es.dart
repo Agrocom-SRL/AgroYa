@@ -222,10 +222,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilClienteRol => 'Cliente';
 
   @override
-  String get perfilClienteEstadLotes => 'lotes';
+  String perfilClienteEstadLotes(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: 'propiedades',
+      one: 'propiedad',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get perfilClienteEstadServicios => 'servicios';
+  String perfilClienteEstadServicios(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: 'servicios',
+      one: 'servicio',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get perfilClienteEstadCalificacion => 'como cliente';
@@ -533,7 +549,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilPublicoEstadCumplimiento => 'cancelaciones';
 
   @override
-  String get perfilPublicoEquipo => 'EQUIPO';
+  String get perfilPublicoEquipo => 'DRON';
 
   @override
   String perfilPublicoDron(String dron, String litros) {
@@ -567,10 +583,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contactosIntro =>
-      'El operador que elijas ve a la persona de contacto de cada solicitud, con su cargo, solo después de adjudicarla.';
+      'Números a los que también te pueden llamar. Solo los ve la otra parte cuando acuerdan un trabajo.';
 
   @override
-  String get contactosPrincipal => 'Principal';
+  String get contactosAvisar => 'Avisa a esa persona antes de registrarla.';
+
+  @override
+  String get contactosVacio =>
+      'Todavía no tienes contactos. Agrega a un ayudante o tu otro número, por si no contestas.';
+
+  @override
+  String contactosContador(int n, int maximo) {
+    return '$n de $maximo';
+  }
+
+  @override
+  String contactosLleno(int maximo) {
+    return 'Ya tienes $maximo contactos, el máximo. Para agregar otro, elimina uno.';
+  }
 
   @override
   String get contactosAgregar => 'Agregar contacto';
@@ -582,20 +612,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contactosNuevo => 'Nuevo contacto';
 
   @override
-  String get contactosNombre => 'Nombre completo';
+  String get contactosNombre => 'Nombre';
 
   @override
-  String get contactosCelular => 'Teléfono';
-
-  @override
-  String get contactosCargo => 'Cargo (opcional)';
-
-  @override
-  String get contactosHacerPrincipal => 'Es el contacto principal';
-
-  @override
-  String get contactosHacerPrincipalAyuda =>
-      'Se usa cuando una solicitud no elige a otra persona.';
+  String get contactosCelular => 'Número de celular';
 
   @override
   String get contactosGuardar => 'Guardar';
@@ -612,19 +632,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get contactosQuitarAviso =>
-      'Las solicitudes que ya publicaste conservan a esta persona.';
-
-  @override
-  String get contactosUnicoAviso =>
-      'Una empresa necesita al menos un contacto: agrega otro antes de eliminar a este.';
+  String get contactosQuitarAviso => 'La otra parte ya no verá este número.';
 
   @override
   String get contactosErrorNombre => 'Escribe el nombre.';
-
-  @override
-  String get contactosErrorCelular =>
-      'Escribe un teléfono de al menos 7 dígitos.';
 
   @override
   String get contactosSinConexion =>
@@ -635,30 +646,84 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos guardar el contacto. Vuelve a intentarlo.';
 
   @override
-  String contactosFilaSemantica(String nombre, String cargo, String celular) {
-    return '$nombre, $cargo, $celular';
+  String contactosFilaSemantica(String nombre, String celular) {
+    return '$nombre, $celular';
   }
 
   @override
   String get contactosPerfilFila => 'Contactos de referencia';
 
   @override
-  String contactosPerfilDetalle(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n personas',
-      one: '1 persona',
-    );
-    return '$_temp0';
+  String get contactosPerfilDetalle => 'Otros números para ubicarte';
+
+  @override
+  String get tratoNoDisponible =>
+      'Este trato no está disponible por ahora. Elige otra opción.';
+
+  @override
+  String get operadorDronTrabajoTitulo => 'Dron para este trabajo';
+
+  @override
+  String get operadorDronTrabajoCambiar => 'Cambiar';
+
+  @override
+  String get operadorDronTrabajoAyuda =>
+      'El dron que elijas quedará como principal.';
+
+  @override
+  String get operadorTrabajoEnMarchaAviso =>
+      'Tienes un trabajo en marcha. Podrás tomar este cuando lo termines.';
+
+  @override
+  String operadorTrabajoEnMarchaHasta(String fecha) {
+    return 'Por ahora solo puedes ofertar en trabajos que terminen hasta el $fecha.';
   }
 
   @override
-  String get contactosEmpresaPublicar => 'Persona de contacto';
+  String get operadorTrabajoEnMarchaVer => 'Ver mi trabajo';
 
   @override
-  String get contactosEmpresaPublicarAyuda =>
-      'El operador elegido verá a quién llamar.';
+  String get operadorTrabajoEnMarchaNoAbre =>
+      'No pudimos abrir tu trabajo. Vuelve a intentarlo.';
+
+  @override
+  String get operadorOfertaRetiradaPorOtroTrato =>
+      'Se retiró porque cerraste otro trato';
+
+  @override
+  String get clienteOperadorNoDisponible =>
+      'Este operador ya no está disponible';
+
+  @override
+  String get clienteOperadorNoDisponibleElige =>
+      'Este operador ya no está disponible. Puedes elegir otra oferta.';
+
+  @override
+  String get trabajoOtrosNumeros => 'Otros números';
+
+  @override
+  String get numeroCopiar => 'Copiar número';
+
+  @override
+  String get numeroCopiado => 'Número copiado';
+
+  @override
+  String get numeroWhatsApp => 'Escribir por WhatsApp';
+
+  @override
+  String numeroWhatsAppFallo(String telefono) {
+    return 'No pudimos abrir WhatsApp. Copia el número $telefono.';
+  }
+
+  @override
+  String get detalleHectareasCampo => 'Detalle de tus hectáreas';
+
+  @override
+  String get detalleHectareasEjemplo =>
+      'Ejemplo: son 3 lotes, dos juntos de 20 ha y uno aparte de 10 ha cruzando el camino.';
+
+  @override
+  String get detalleHectareasRotulo => 'Detalle de las hectáreas';
 
   @override
   String get registroClienteTitulo => 'Registro de cliente';
@@ -667,38 +732,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registroClientePasoDatos => 'Tus datos';
 
   @override
-  String get registroClientePasoEmpresa => 'Empresa';
-
-  @override
   String get registroClienteApoyoDatos =>
       'Cómo te llamas y con qué ingresarás. Toma menos de un minuto.';
 
   @override
-  String get registroClienteApoyoEmpresa =>
-      'Si publicas a nombre de una empresa, agrégala. Si no, déjalo así y crea tu cuenta.';
-
-  @override
   String get registroClienteContinuar => 'Continuar';
-
-  @override
-  String get registroEmpresaInterruptor => 'Asociar a una empresa';
-
-  @override
-  String get registroEmpresaAyuda =>
-      'Si publicas lotes a nombre de una empresa, agrégala. Tú quedas como su contacto principal.';
-
-  @override
-  String get registroEmpresaRazon => 'Razón social';
-
-  @override
-  String get registroEmpresaDocumento => 'NIT';
-
-  @override
-  String get registroEmpresaCargo => 'Tu cargo en la empresa (opcional)';
-
-  @override
-  String get registroEmpresaContactoNota =>
-      'Tu nombre y teléfono quedan como contacto principal. Después puedes agregar a otras personas desde tu perfil.';
 
   @override
   String get registroCorreoEtiqueta => 'Correo de respaldo';
@@ -1372,7 +1410,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get inicioPerfil => 'Tu perfil';
+  String get inicioPerfil => 'Abrir mi perfil';
+
+  @override
+  String get inicioPerfilSinFoto => 'Abrir mi perfil y agregar tu foto';
 
   @override
   String get inicioPublicarLote => 'Publicar lote';
@@ -2813,10 +2854,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorDronTodaviaRegistrasteDrones =>
       'Todavía no registraste drones';
-
-  @override
-  String get proveedorDronSinDronAprobadoLlegan =>
-      'Sin un dron aprobado no llegan ofertas. Cada dron lo aprueba un administrador.';
 
   @override
   String get marketplaceAccesoFumigacionConDron => 'Fumigación con dron';
@@ -4477,16 +4514,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No te avisamos mientras estás trabajando.';
 
   @override
-  String disponibilidadEmpresaTeMarco(String estado) {
-    return 'Tu empresa te marcó como $estado';
-  }
-
-  @override
-  String disponibilidadEmpresaOcupada(String estado) {
-    return 'Tu empresa está $estado: no recibes notificaciones de solicitudes nuevas aunque tú estés disponible.';
-  }
-
-  @override
   String get disponibilidadSinRed =>
       'Sin conexión. Tu disponibilidad no cambió: vuelve a intentarlo cuando tengas señal.';
 
@@ -4885,7 +4912,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaPendienteOperadoresTitulo =>
-      'Tu empresa tiene operadores vinculados';
+      'Hay otras cuentas asociadas a la tuya';
 
   @override
   String get cuentaPendienteDarDeBaja =>
@@ -4905,7 +4932,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaPendienteCambioEncargado =>
-      'Pide a un administrador de AgroYa el cambio de encargado.';
+      'Pide a un administrador de AgroYa que las separe.';
 
   @override
   String get cuentaPendienteSinAccion => 'Resuélvelo y vuelve a esta pantalla.';
@@ -4966,7 +4993,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaSeBorra3 =>
-      'Tus lotes, fotos de terreno y datos de empresa que no estén en un servicio vigente.';
+      'Tus lotes y fotos de terreno que no estén en un servicio vigente.';
 
   @override
   String get cuentaSeBorra4 => 'Tus sesiones en todos los dispositivos.';
@@ -7022,7 +7049,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronFotosSoloTitular =>
-      'Solo el titular de la cuenta puede ver y subir las fotos de este dron. Pídele que las suba desde su app.';
+      'Con tu cuenta no puedes ver ni subir las fotos de este dron. Escribe a soporte.';
 
   @override
   String proveedorDronFotoNumero(int numero) {
@@ -7546,13 +7573,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trabajoMotivoCorto => 'Escribe al menos 10 caracteres.';
 
   @override
+  String get trabajoConsecuenciaHistorial =>
+      'Los puntos se suman a tu historial y el equipo de AgroYa puede revisarlo.';
+
+  @override
   String get trabajoNivelAviso => 'advertencia';
 
   @override
   String get trabajoNivelNinguno => 'sin sanciones';
-
-  @override
-  String get trabajoNivelPrioridadBaja => 'prioridad baja';
 
   @override
   String get trabajoNivelRevision => 'revisión';
@@ -8079,17 +8107,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get misDatosFilaDetalle => 'Lo que tu cuenta tiene registrado';
-
-  @override
-  String get misDatosEmpresaGuardar => 'Guardar';
-
-  @override
-  String get misDatosEmpresaAyuda =>
-      'Es un dato de referencia. Déjalo vacío si no tienes una.';
-
-  @override
-  String get misDatosEmpresaErrorGuardar =>
-      'No pudimos guardar. Vuelve a intentarlo.';
 
   @override
   String get datoSinRegistrar => 'Sin registrar';
@@ -8641,7 +8658,28 @@ class AppLocalizationsEs extends AppLocalizations {
       'Te enviaremos un código a tu correo. Tu celular queda como dato de contacto.';
 
   @override
-  String get registroCelularEtiqueta => 'Número celular';
+  String get registroCelularEtiqueta => 'Tu número de celular';
+
+  @override
+  String get registroCelularContactoAyuda =>
+      'Lo verá la otra parte solo cuando acuerden un trabajo.';
+
+  @override
+  String get registroContactoTitulo => '¿Cómo te contactamos?';
+
+  @override
+  String get registroDatosTitulo => 'Tus datos';
+
+  @override
+  String get registroContactoApoyo => 'Te enviaremos un código a tu correo.';
+
+  @override
+  String get registroContactoYaRegistrado =>
+      'Este celular, correo o cédula ya tiene una cuenta en esta app. Ingresa con ella o usa otros datos.';
+
+  @override
+  String get editarDatosCelularEnUso =>
+      'Este celular ya tiene una cuenta en esta app. Ingresa con ella o usa otro número.';
 
   @override
   String get registroCelularPrefijo => '+591';
@@ -8727,6 +8765,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos enviar el código por ahora; no es un problema de tu cuenta.';
 
   @override
+  String get codigoCelularVerificar => 'Verificar código';
+
+  @override
+  String get codigoCelularVencido => 'El código venció. Pide uno nuevo.';
+
+  @override
   String codigoCelularVence(String tiempo) {
     return 'El código vence en $tiempo.';
   }
@@ -8760,12 +8804,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get entradaCelularCuentaAjena =>
       'Este correo no tiene una cuenta en esta app.';
-
-  @override
-  String get registroEmpresaCliente => 'Razón social (opcional)';
-
-  @override
-  String get registroEmpresaOperador => 'Empresa (opcional)';
 
   @override
   String registroRetomarTitulo(String nombre) {
@@ -8842,7 +8880,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaFallaCorreoEnUso =>
-      'Ese correo ya está en otra cuenta. Usa otro correo.';
+      'Este correo ya tiene una cuenta en esta app. Ingresa con ella o usa otro correo.';
 
   @override
   String get cuentaFallaCorreoYaVerificado =>
@@ -8972,11 +9010,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaNoAptoSinEquipo =>
-      'Tu dron todavía no está asignado a un operador. Escribe a soporte.';
+      'Tu dron todavía no está habilitado para ofertar. Escribe a soporte.';
 
   @override
   String get cuentaNoAptoVigencia =>
-      'Tu equipo de operador y dron no está vigente. Escribe a soporte.';
+      'La habilitación de tu dron no está vigente. Escribe a soporte.';
 
   @override
   String get cuentaNoAptoOtro => 'Falta algo en tu cuenta. Escribe a soporte.';
@@ -9012,7 +9050,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronPrincipalEnOtroEquipo =>
-      'Este dron lo usa otro operador de tu empresa. Elige otro.';
+      'Este dron lo usa otro operador. Elige otro.';
 
   @override
   String get proveedorDronPrincipalCuentaNoDisponible =>
@@ -9024,7 +9062,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorDronPrincipalSoloTitular =>
-      'Solo el titular de la cuenta puede elegir el dron principal.';
+      'Con tu cuenta no puedes elegir el dron principal. Escribe a soporte.';
 
   @override
   String get proveedorDronPrincipalSinRed =>

@@ -68,7 +68,9 @@ void main() {
     expect(find.textContaining('Hola'), findsNothing);
   });
 
-  testWidgets('con texto grande queda en una línea sin desbordar', (t) async {
+  testWidgets('con texto grande sigue el nombre, acotado y sin desbordar', (
+    t,
+  ) async {
     await montar(
       t,
       const SaludoSobreMapaCampo(franja: FranjaDelDia.noche, nombre: 'Hugo'),
@@ -76,7 +78,12 @@ void main() {
     );
     expect(t.takeException(), isNull);
     expect(find.text('Buenas noches'), findsOneWidget);
-    expect(find.text('Hola, Hugo'), findsNothing);
+    final hola = t.widget<Text>(find.text('Hola, Hugo'));
+    expect(
+      hola.textScaler!.scale(10),
+      moreOrLessEquals(10 * SaludoSobreMapaCampo.escalaMaxima),
+    );
+    expect(hola.maxLines, 2);
   });
 
   group('contraste contra el peor caso del mapa (tesela blanca)', () {

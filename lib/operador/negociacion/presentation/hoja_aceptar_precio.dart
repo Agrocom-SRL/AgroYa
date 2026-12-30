@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -9,6 +10,7 @@ import 'package:agroya/nucleo/marketplace/precio/presentation/campo_justificacio
 import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/dron_de_trabajo.dart';
 
 /// Abre la hoja para aceptar el precio del cliente tal cual: el precio y el
 /// total a la vista, la nota opcional «¿Por qué este precio?» (se envía como
@@ -17,9 +19,13 @@ import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart
 Future<String?> pedirNotaAlAceptar(
   BuildContext context, {
   required SolicitudAbierta solicitud,
+  required DronDeTrabajoCubit drones,
 }) => mostrarHojaInferiorCampo<String>(
   context: context,
-  builder: (_) => _HojaAceptar(solicitud: solicitud),
+  builder: (_) => BlocProvider.value(
+    value: drones,
+    child: _HojaAceptar(solicitud: solicitud),
+  ),
 );
 
 class _HojaAceptar extends StatefulWidget {
@@ -69,6 +75,7 @@ class _HojaAceptarState extends State<_HojaAceptar> {
             style: EscalaPaginaCampo.secundario(context),
           ),
           const SizedBox(height: EspaciadoCampo.l),
+          const FilaDronDeTrabajo(separacion: EspaciadoCampo.l),
           CampoJustificacionPrecio(controller: _nota),
           const SizedBox(height: EspaciadoCampo.l),
           BotonPrimarioCampo(

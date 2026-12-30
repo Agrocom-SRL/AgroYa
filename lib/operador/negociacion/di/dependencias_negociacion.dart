@@ -41,17 +41,21 @@ class DependenciasNegociacion {
     this.fuentePush,
     this.preferenciasAvisos,
     this.preferenciasApp,
+    this.trabajoEnMarcha,
   });
 
   /// Datos ficticios en memoria (`MODO_DEMO`, ADR 0010).
   factory DependenciasNegociacion.demo({AlmacenNegociacionDemo? almacen}) {
-    almacen ??= AlmacenNegociacionDemo();
+    // La demo de la app trae el caso del trabajo en marcha; las pruebas
+    // pasan su almacén.
+    almacen ??= AlmacenNegociacionDemo(conTrabajoEnMarcha: true);
     return DependenciasNegociacion(
       mercado: MercadoDemo(almacen),
       negociacion: NegociacionDemo(almacen),
       mensajes: MensajesDemo(almacen),
       avisos: AvisosDemo(almacen),
       bandeja: BandejaDemo(const []),
+      trabajoEnMarcha: TrabajoEnMarchaDemo(almacen),
     );
   }
 
@@ -70,6 +74,7 @@ class DependenciasNegociacion {
       negociacion: NegociacionRed(http, ubicaciones),
       mensajes: MensajesRed(http),
       avisos: avisos,
+      trabajoEnMarcha: TrabajoEnMarchaRed(http),
       bandeja: BandejaRed(
         obtener: (ruta, query) => http.obtener(ruta, query: query),
         enviar: (ruta, {datos}) => http.enviar(ruta, datos: datos),
@@ -107,6 +112,9 @@ class DependenciasNegociacion {
   final ChatRepositorio mensajes;
   final AvisosRepositorio avisos;
 
+  /// El trabajo en marcha que limita ofertar.
+  final TrabajoEnMarchaRepositorio? trabajoEnMarcha;
+
   /// «Mis notificaciones»: los avisos propios del servidor.
   final BandejaRepositorio bandeja;
 
@@ -141,6 +149,10 @@ class DependenciasNegociacion {
     RepositoryProvider<NegociacionRepositorio>.value(value: negociacion),
     RepositoryProvider<ChatRepositorio>.value(value: mensajes),
     RepositoryProvider<AvisosRepositorio>.value(value: avisos),
+    if (trabajoEnMarcha != null)
+      RepositoryProvider<TrabajoEnMarchaRepositorio>.value(
+        value: trabajoEnMarcha!,
+      ),
     RepositoryProvider<BandejaRepositorio>.value(value: bandeja),
     // Notificaciones lleva «Solicitudes que quieres recibir» (ADR 0060).
     RepositoryProvider<SeccionPreferenciasDelRol>.value(

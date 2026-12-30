@@ -10,7 +10,6 @@ class CuentaDemo implements CuentaRepositorio {
   @override
   Future<CuentaCliente> cuenta() async => CuentaCliente(
     nombre: DatosDemo.clienteNombre,
-    empresa: DatosDemo.clienteEmpresa,
     telefono: '+591 7712 3456',
     usuario: 'hugo.antelo',
     id: DatosDemo.clienteId,

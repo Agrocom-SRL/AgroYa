@@ -175,7 +175,7 @@ void main() {
           ],
           'apto_para_ofertas': false,
           'disponibilidad': {'valor': 'disponible'},
-          'disponibilidad_empresa': {'valor': 'disponible'},
+          'disponibilidad_proveedor': {'valor': 'disponible'},
           ...extra,
         },
       );

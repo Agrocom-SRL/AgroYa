@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -88,10 +89,17 @@ class SolicitudDetallePantalla extends StatelessWidget {
             alRecargar: (_) => context.read<SolicitudDetalleCubit>().recargar(),
             child: BlocConsumer<SolicitudDetalleCubit, SolicitudDetalleEstado>(
               listenWhen: (a, b) =>
-                  _faltaCalificar(b.solicitud) &&
-                  !_faltaCalificar(a.solicitud) &&
-                  (a.solicitud != null || ofrecerCalificar),
+                  (a.fallo != b.fallo && b.fallo == FalloAccion.bloqueada) ||
+                  (_faltaCalificar(b.solicitud) &&
+                      !_faltaCalificar(a.solicitud) &&
+                      (a.solicitud != null || ofrecerCalificar)),
               listener: (context, estado) {
+                if (estado.fallo == FalloAccion.bloqueada) {
+                  unawaited(
+                    mostrarCuentaBloqueada(context, estado.mensajeFallo!),
+                  );
+                  return;
+                }
                 if (ModalRoute.of(context)?.isCurrent != true) return;
                 // Reemplaza al trabajo: no quedan dos pantallas apiladas.
                 unawaited(
@@ -471,6 +479,7 @@ class _Contenido extends StatelessWidget {
           nombre: s.nombreProveedor,
           dron: s.dronProveedor,
           telefono: s.telefonoProveedor,
+          otrosNumeros: s.contactosDelOperador,
         ),
         const SizedBox(height: EspaciadoCampo.l),
         TarjetaAcordadoTrabajo(
@@ -667,6 +676,12 @@ class _Contenido extends StatelessWidget {
           if (etiquetaObstaculos(l10n, s.limpieza) case final obstaculos?)
             FilaDato(l10n.detalleSolicitudObstaculos, obstaculos),
           if (s.accesos != null) FilaDato(l10n.solicitudesAccesos, s.accesos!),
+          if (s.detalleHectareas != null)
+            FilaDato(
+              l10n.detalleHectareasRotulo,
+              s.detalleHectareas!,
+              apilado: true,
+            ),
           if (s.observaciones != null)
             FilaDato(l10n.solicitudesObservaciones, s.observaciones!),
         ]),

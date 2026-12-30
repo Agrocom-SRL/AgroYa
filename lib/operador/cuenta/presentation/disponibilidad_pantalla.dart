@@ -65,25 +65,6 @@ class _Cuerpo extends StatelessWidget {
               style: EscalaPaginaCampo.cuerpo(context),
             ),
             const SizedBox(height: PaginaPerfilCampo.separacion),
-            if (propia.laCambioLaEmpresa) ...[
-              AvisoMarketplace(
-                key: const Key('disponibilidad-empresa-te-marco'),
-                mensaje: l10n.disponibilidadEmpresaTeMarco(
-                  propia.valor.etiqueta(l10n).toLowerCase(),
-                ),
-              ),
-              const SizedBox(height: EspaciadoCampo.m),
-            ],
-            if (estado.empresaOcupada) ...[
-              AvisoMarketplace(
-                key: const Key('disponibilidad-empresa-ocupada'),
-                tono: TonoAviso.alerta,
-                mensaje: l10n.disponibilidadEmpresaOcupada(
-                  estado.empresa!.valor.etiqueta(l10n).toLowerCase(),
-                ),
-              ),
-              const SizedBox(height: EspaciadoCampo.m),
-            ],
             if (estado.aviso != null) ...[
               Semantics(
                 liveRegion: true,

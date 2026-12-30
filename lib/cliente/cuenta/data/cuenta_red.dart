@@ -1,5 +1,7 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+
 import '../domain/cuenta_repositorio.dart';
 
 /// Datos de la cuenta del cliente: el usuario (`GET /api/auth/sesion`) y su
@@ -24,7 +26,6 @@ class CuentaRed implements CuentaRepositorio {
     }
     return CuentaCliente(
       nombre: '${usuario['name']}',
-      empresa: cliente['tipo'] == 'empresa' ? '${cliente['razon_social']}' : '',
       telefono: '${cliente['telefono'] ?? ''}',
       usuario: '${usuario['username']}',
       serviciosTotales: (solicitudes['total'] as int?) ?? 0,

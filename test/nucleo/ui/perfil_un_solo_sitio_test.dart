@@ -11,7 +11,9 @@ import 'package:agroya/operador/di/dependencias_proveedor.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
+import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 import 'package:agroya/operador/app/app_operador.dart';
 import 'package:agroya/operador/di/dependencias_operador.dart';
@@ -80,6 +82,16 @@ Future<void> _asentar(WidgetTester tester) async {
   }
 }
 
+/// Cierra el menú ⋮ y toca la fila: abre «Mis datos», no otra pantalla.
+Future<void> _abreMisDatos(WidgetTester tester) async {
+  await tester.tapAt(const Offset(4, 2900));
+  await _asentar(tester);
+  await tester.tap(find.byKey(const Key('perfil-mis-datos')));
+  await _asentar(tester);
+  expect(find.byType(MisDatosPantalla), findsOneWidget);
+  expect(find.byType(VerificacionPantalla), findsNothing);
+}
+
 void _verificar(({List<String> perfil, List<String> menu}) r) {
   final todos = [...r.perfil, ...r.menu];
   final repetidos = {
@@ -114,8 +126,9 @@ void main() {
       ),
     );
     _verificar(r);
-    // La empresa demo tiene contactos de referencia.
+    // El cliente demo tiene contactos de referencia.
     expect(r.perfil, contains('Contactos de referencia'));
+    await _abreMisDatos(tester);
   });
 
   testWidgets('operador: cada destino aparece una sola vez', (tester) async {
@@ -148,5 +161,6 @@ void main() {
         'Notificaciones de solicitudes',
       ]),
     );
+    await _abreMisDatos(tester);
   });
 }

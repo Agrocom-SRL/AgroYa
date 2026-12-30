@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -149,6 +152,12 @@ class _Vista extends StatelessWidget {
               lote.fotos,
             );
           },
+        ),
+        BlocListener<FotosTerrenoCubit, FotosTerrenoEstado>(
+          listenWhen: (antes, ahora) =>
+              antes.bloqueo == null && ahora.bloqueo != null,
+          listener: (context, fotos) =>
+              unawaited(mostrarCuentaBloqueada(context, fotos.bloqueo!)),
         ),
         // …y una foto agregada o quitada, a quien muestra la propiedad.
         BlocListener<FotosTerrenoCubit, FotosTerrenoEstado>(

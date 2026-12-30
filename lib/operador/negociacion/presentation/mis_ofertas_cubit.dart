@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -44,6 +45,7 @@ class MisOfertasEstado {
     this.ofertas = const [],
     this.enCurso,
     this.aviso,
+    this.bloqueo,
     this.avisoEsError = false,
     this.hayMas = false,
     this.cargandoMas = false,
@@ -63,6 +65,9 @@ class MisOfertasEstado {
   /// La oferta sobre la que hay una acción en vuelo.
   final int? enCurso;
   final String? aviso;
+
+  /// `403` de cuenta recién recibido: la pantalla ofrece la salida.
+  final String? bloqueo;
   final bool avisoEsError;
 
   /// Las que piden una respuesta, luego las vigentes mías, luego el resto.
@@ -126,11 +131,13 @@ class MisOfertasEstado {
     List<OfertaNegociada>? ofertas,
     int? Function()? enCurso,
     String? Function()? aviso,
+    String? bloqueo,
     bool? avisoEsError,
     bool? hayMas,
     bool? cargandoMas,
     FalloPagina? Function()? errorPagina,
   }) => MisOfertasEstado(
+    bloqueo: bloqueo,
     estado: estado ?? this.estado,
     ofertas: ofertas ?? this.ofertas,
     enCurso: enCurso != null ? enCurso() : this.enCurso,
@@ -317,6 +324,7 @@ class MisOfertasCubit extends Cubit<MisOfertasEstado> {
           enCurso: () => null,
           aviso: () => _explicar(e),
           avisoEsError: true,
+          bloqueo: esBloqueoDeCuenta(e.motivo) ? e.mensaje : null,
         ),
       );
       // Lo que falló casi siempre cambió en el servidor: se recarga.
@@ -325,6 +333,8 @@ class MisOfertasCubit extends Cubit<MisOfertasEstado> {
   }
 
   String _explicar(OperacionRechazada e) => switch (e.motivo) {
+    'otra_parte_no_disponible' => _l10n.tratoNoDisponible,
+    'operador_con_trabajo' => _l10n.operadorTrabajoEnMarchaAviso,
     'oferta_no_vigente' => _l10n.proveedorNegociacionEsaOfertaEstaVigente,
     'solicitud_ya_adjudicada' =>
       _l10n.proveedorNegociacionClienteEligioOtroOperador,

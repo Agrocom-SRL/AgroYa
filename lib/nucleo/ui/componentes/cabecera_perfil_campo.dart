@@ -40,7 +40,7 @@ class CabeceraPerfilCampo extends StatelessWidget {
   final Widget avatar;
   final String nombre;
 
-  /// Rol, empresa o calificación; una sola línea de apoyo.
+  /// Rol o calificación; una sola línea de apoyo.
   final String? detalle;
 
   /// Línea opcional bajo el detalle (calificación).

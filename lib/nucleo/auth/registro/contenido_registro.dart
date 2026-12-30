@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 
 /// Los pasos que una app agrega después de crear la cuenta (en el operador,
@@ -17,7 +16,6 @@ class ContenidoRegistro {
   const ContenidoRegistro({
     required this.app,
     required this.foto,
-    required this.etiquetaEmpresa,
     this.pasosTrasCrearCuenta,
   });
 
@@ -26,10 +24,6 @@ class ContenidoRegistro {
 
   /// Foto de fondo del registro y la entrada.
   final String foto;
-
-  /// Etiqueta del campo opcional de la empresa («Razón social (opcional)»
-  /// en el cliente, «Empresa (opcional)» en el operador), ya traducida.
-  final String Function(AppLocalizations l10n) etiquetaEmpresa;
 
   /// Pasos propios de la app tras crear la cuenta. Sin ellos, crear la
   /// cuenta lleva directo a la app.

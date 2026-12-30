@@ -193,6 +193,146 @@ void main() {
     expect(controlador.text, '129456');
   });
 
+  testWidgets('con el teclado cerrado y el foco puesto, un toque lo reabre', (
+    tester,
+  ) async {
+    await montar(tester);
+    await teclear(tester, '12');
+    tester.testTextInput.hide();
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.tapAt(
+      tester.getCenter(find.bySemanticsLabel('Dígito 3 de 6')),
+    );
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('al volver a habilitarse recupera foco y teclado', (
+    tester,
+  ) async {
+    await montar(tester);
+    await teclear(tester, '123456');
+    await montar(tester, enabled: false);
+    // `montar` reemplaza el árbol: se monta habilitado y se deshabilita.
+    final habilitado = ValueNotifier(true);
+    addTearDown(habilitado.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
+        home: Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: habilitado,
+            builder: (_, si, _) =>
+                CampoCodigoSeisCasillas(controller: controlador, enabled: si),
+          ),
+        ),
+      ),
+    );
+    await teclear(tester, '123456');
+    habilitado.value = false;
+    await tester.pumpAndSettle();
+    tester.testTextInput.hide();
+    habilitado.value = true;
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(controlador.text, '123456');
+    expect(controlador.selection.start, 5);
+  });
+
+  Future<void> tocar(WidgetTester tester, int casilla) async {
+    await tester.tapAt(
+      tester.getCenter(find.bySemanticsLabel('Dígito $casilla de 6')),
+    );
+    await tester.pump();
+  }
+
+  /// El teclado sustituye la selección del campo oculto por [texto].
+  Future<void> pulsar(WidgetTester tester, String texto) async {
+    final v = tester
+        .state<EditableTextState>(find.byType(EditableText))
+        .textEditingValue;
+    final s = v.selection;
+    tester.testTextInput.updateEditingValue(
+      TextEditingValue(
+        text: v.text.replaceRange(s.start, s.end, texto),
+        selection: TextSelection.collapsed(offset: s.start + texto.length),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('escribir sobre una casilla cambia solo ese dígito y avanza', (
+    tester,
+  ) async {
+    await montar(tester);
+    await teclear(tester, '123456');
+    await tocar(tester, 3);
+    await pulsar(tester, '9');
+    expect(controlador.text, '129456');
+    expect(controlador.selection.start, 3);
+    // El mismo dígito también avanza.
+    await pulsar(tester, '4');
+    expect(controlador.text, '129456');
+    expect(controlador.selection.start, 4);
+  });
+
+  testWidgets('retroceso en el medio vacía solo esa casilla', (tester) async {
+    await montar(tester);
+    await teclear(tester, '123456');
+    completos.clear();
+    await tocar(tester, 3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(controlador.text, '12456');
+    expect(digito('3'), findsNothing);
+    // Los demás no se corren: el 4 sigue en la cuarta casilla.
+    expect(
+      tester.getCenter(digito('4')).dx,
+      tester.getCenter(find.bySemanticsLabel('Dígito 4 de 6')).dx,
+    );
+    expect(completos, isEmpty);
+    await pulsar(tester, '7');
+    expect(controlador.text, '127456');
+    expect(completos, ['127456']);
+  });
+
+  testWidgets('retroceso en un hueco pasa a la casilla anterior', (
+    tester,
+  ) async {
+    await montar(tester);
+    await teclear(tester, '123456');
+    await tocar(tester, 3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(controlador.text, '1456');
+    await pulsar(tester, '8');
+    expect(controlador.text, '18456');
+  });
+
+  testWidgets('pegar sobre una casilla llena las seis', (tester) async {
+    await montar(tester);
+    await teclear(tester, '123456');
+    await tocar(tester, 3);
+    await pulsar(tester, '987 654');
+    expect(controlador.text, '987654');
+  });
+
+  testWidgets('vaciar el código desde la pantalla limpia las casillas', (
+    tester,
+  ) async {
+    await montar(tester);
+    await teclear(tester, '123456');
+    controlador.clear();
+    await tester.pump();
+    expect(digito('1'), findsNothing);
+    await teclear(tester, '5');
+    expect(controlador.text, '5');
+  });
+
   testWidgets('deshabilitada no responde a toques', (tester) async {
     await montar(tester, enabled: false);
     await tester.tap(find.bySemanticsLabel('Dígito 1 de 6'));

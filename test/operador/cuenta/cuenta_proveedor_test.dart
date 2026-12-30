@@ -55,7 +55,7 @@ void main() {
             'siguiente_paso': 'subir_documentos',
             'apto_para_ofertas': false,
             'disponibilidad': _disp('disponible', propia: true),
-            'disponibilidad_empresa': _disp('disponible', propia: true),
+            'disponibilidad_proveedor': _disp('disponible', propia: true),
           },
         );
         final c = await repo.estado();
@@ -65,7 +65,7 @@ void main() {
     );
 
     test(
-      'lee el estado, lo que falta y la disponibilidad de la empresa',
+      'lee el estado, lo que falta y solo la disponibilidad propia',
       () async {
         e.servidor.responder(
           'GET',
@@ -83,7 +83,7 @@ void main() {
             ],
             'apto_para_ofertas': false,
             'disponibilidad': _disp('ocupado', propia: false),
-            'disponibilidad_empresa': _disp('disponible', propia: true),
+            'disponibilidad_proveedor': _disp('disponible', propia: true),
           },
         );
         final c = await repo.estado();
@@ -95,8 +95,8 @@ void main() {
         expect(c.documentosPorSubir, isNull);
         expect(c.pendientes, [TipoDocumentoProveedor.cedulaAnverso]);
         expect(c.puedeVerMapa, isFalse);
-        expect(c.disponibilidad.laCambioLaEmpresa, isTrue);
-        expect(c.disponibilidadEmpresa.laCambioLaEmpresa, isFalse);
+        // La de otra cuenta (`disponibilidad_proveedor`) no se lee.
+        expect(c.disponibilidad.valor, Disponibilidad.ocupado);
       },
     );
 
@@ -126,35 +126,25 @@ void main() {
   });
 
   group('DisponibilidadCubit', () {
-    test(
-      'carga la propia, la de la empresa y los parámetros de aviso',
-      () async {
-        final repo = CuentaProveedorDemo(
-          estado: const EstadoCuentaProveedor(
-            proveedorId: 1,
-            aprobacion: EstadoAprobacion.aprobado,
-            documentosFaltantes: [],
-            aptoParaOfertas: true,
-            disponibilidad: EstadoDisponibilidad(
-              valor: Disponibilidad.ocupado,
-              cambiadaPorPropia: false,
-            ),
-            disponibilidadEmpresa: EstadoDisponibilidad(
-              valor: Disponibilidad.enTrabajo,
-            ),
-          ),
-        );
-        final c = DisponibilidadCubit(
-          repo,
-          _AvisosFalsos(),
-          AppLocalizationsEs(),
-        );
-        await c.cargar();
-        expect(c.state.propia!.laCambioLaEmpresa, isTrue);
-        expect(c.state.empresaOcupada, isTrue);
-        expect(c.state.preferencias.tiposAplicacionExcluidos, hasLength(2));
-      },
-    );
+    test('carga la propia y los parámetros de aviso', () async {
+      final repo = CuentaProveedorDemo(
+        estado: const EstadoCuentaProveedor(
+          proveedorId: 1,
+          aprobacion: EstadoAprobacion.aprobado,
+          documentosFaltantes: [],
+          aptoParaOfertas: true,
+          disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.ocupado),
+        ),
+      );
+      final c = DisponibilidadCubit(
+        repo,
+        _AvisosFalsos(),
+        AppLocalizationsEs(),
+      );
+      await c.cargar();
+      expect(c.state.propia!.valor, Disponibilidad.ocupado);
+      expect(c.state.preferencias.tiposAplicacionExcluidos, hasLength(2));
+    });
 
     test('cambiar actualiza; sin red avisa y no cambia', () async {
       final repo = CuentaProveedorDemo();
@@ -162,7 +152,6 @@ void main() {
       await c.cargar();
       await c.cambiar(Disponibilidad.ocupado);
       expect(c.state.propia!.valor, Disponibilidad.ocupado);
-      expect(c.state.propia!.cambiadaPorPropia, isTrue);
 
       final sinRed = _CuentaSinRed(repo);
       final c2 = DisponibilidadCubit(sinRed, null, AppLocalizationsEs());

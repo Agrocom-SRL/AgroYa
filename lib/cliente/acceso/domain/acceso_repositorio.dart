@@ -7,7 +7,6 @@ class SesionCliente implements SesionDeAcceso {
   const SesionCliente({
     required this.nombre,
     required this.usuario,
-    this.empresa,
     this.telefono,
     this.enEliminacion = false,
   });
@@ -16,7 +15,6 @@ class SesionCliente implements SesionDeAcceso {
   final String nombre;
   @override
   final String usuario;
-  final String? empresa;
   final String? telefono;
 
   @override
@@ -30,13 +28,11 @@ class SesionCliente implements SesionDeAcceso {
       other is SesionCliente &&
       other.nombre == nombre &&
       other.usuario == usuario &&
-      other.empresa == empresa &&
       other.telefono == telefono &&
       other.enEliminacion == enEliminacion;
 
   @override
-  int get hashCode =>
-      Object.hash(nombre, usuario, empresa, telefono, enEliminacion);
+  int get hashCode => Object.hash(nombre, usuario, telefono, enEliminacion);
 }
 
 /// Lo que la persona completa con la sesión abierta (`falta` del servidor).

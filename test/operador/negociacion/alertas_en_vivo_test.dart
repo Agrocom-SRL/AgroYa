@@ -202,7 +202,6 @@ void main() {
 
   EstadoCuentaProveedor estado({
     Disponibilidad propia = Disponibilidad.disponible,
-    Disponibilidad empresa = Disponibilidad.disponible,
     EstadoAprobacion aprobacion = EstadoAprobacion.aprobado,
   }) => EstadoCuentaProveedor(
     proveedorId: 1,
@@ -210,7 +209,6 @@ void main() {
     documentosFaltantes: const [],
     aptoParaOfertas: true,
     disponibilidad: EstadoDisponibilidad(valor: propia),
-    disponibilidadEmpresa: EstadoDisponibilidad(valor: empresa),
   );
 
   setUp(() {
@@ -609,15 +607,9 @@ void main() {
       },
     );
 
-    test('ocupado, en trabajo o con la empresa ocupada no suena', () async {
-      for (final (propia, empresa) in [
-        (Disponibilidad.ocupado, Disponibilidad.disponible),
-        (Disponibilidad.enTrabajo, Disponibilidad.disponible),
-        (Disponibilidad.disponible, Disponibilidad.ocupado),
-      ]) {
-        cuenta = CuentaProveedorDemo(
-          estado: estado(propia: propia, empresa: empresa),
-        );
+    test('ocupado o en trabajo no suena', () async {
+      for (final propia in [Disponibilidad.ocupado, Disponibilidad.enTrabajo]) {
+        cuenta = CuentaProveedorDemo(estado: estado(propia: propia));
         final c = AlertasEnVivoCubit(
           cuenta: cuenta,
           preferencias: avisos,
@@ -631,7 +623,7 @@ void main() {
         await c.revisar();
         mercado.lista = [_solicitud(1), _solicitud(2)];
         await c.revisar();
-        expect(c.state.actual, isNull, reason: '$propia / $empresa');
+        expect(c.state.actual, isNull, reason: '$propia');
         expect(mercado.consultas, 0);
         await c.close();
       }

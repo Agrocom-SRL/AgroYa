@@ -363,7 +363,14 @@ class _TarjetaConsecuencia extends StatelessWidget {
           key: const ValueKey('consecuencia-puntos'),
           style: texto,
         ),
-        if (c.nivelActual != c.nivelResultante)
+        if (c.nivelResultante == NivelReincidencia.prioridadBaja)
+          Text(
+            t.trabajoConsecuenciaHistorial,
+            key: const ValueKey('consecuencia-historial'),
+            style: texto,
+          )
+        else if (TextosTrabajo.nivel(t, c.nivelActual) !=
+            TextosTrabajo.nivel(t, c.nivelResultante))
           Text(
             t.trabajoConsecuenciaNivel(
               TextosTrabajo.nivel(t, c.nivelActual),

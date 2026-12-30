@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/contactos/presentation/fila_contactos_perfil.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/presentation/mis_datos_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
@@ -205,12 +206,17 @@ class _Contenido extends StatelessWidget {
     final miCuenta = [
       if (context.read<MisDatosRepositorio?>() != null)
         FilaMisDatosPerfil(
-          alToque: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  MisDatosPantalla(alCerrarSesion: () => _salir(context)),
-            ),
-          ),
+          // Al volver se relee: el nombre pudo cambiar.
+          alToque: () async {
+            final perfil = context.read<PerfilCubit>();
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    MisDatosPantalla(alCerrarSesion: () => _salir(context)),
+              ),
+            );
+            if (!perfil.isClosed) await perfil.refrescar();
+          },
         ),
       // Con cuenta real, la página que sube lo que falta para la
       // aprobación (en la demo, con el repositorio de demostración).
@@ -220,6 +226,7 @@ class _Contenido extends StatelessWidget {
         alToque: () => abrirVerificacion(context),
       ),
       ...SeccionesCuentaPerfil.filasMiCuenta(context),
+      if (FilaContactosPerfil.disponible(context)) const FilaContactosPerfil(),
     ];
     return FotoPerfilProveedor(
       urlInicial: p.fotoUrl,
@@ -236,9 +243,7 @@ class _Contenido extends StatelessWidget {
               tamano: 88,
             ),
             nombre: p.nombre,
-            detalle: p.tipo == TipoProveedor.propioAgrocom
-                ? t.perfilProveedorRolOperador
-                : '${t.perfilProveedorRolOperador} · ${p.tipo.etiqueta}',
+            detalle: t.perfilProveedorRolOperador,
             // Sin calificaciones el operador empieza con 5 estrellas. Solo
             // lectura: las calificaciones se abren desde «Actividad».
             extra: EstrellasPerfilCampo(

@@ -14,8 +14,9 @@ import '../tipografia_campo.dart';
 /// La legibilidad no sale de un contenedor sino del texto: en el tema claro,
 /// texto oscuro con un halo blanco; en el modo campo, texto claro con sombra
 /// negra y, detrás del borde superior del mapa, un [VeloSuperiorMapaCampo]
-/// (degradado del mapa, no fondo del texto). Con texto muy grande baja a una
-/// línea y recorta con elipsis, para no romper la fila de controles.
+/// (degradado del mapa, no fondo del texto). Sobre un mapa su escalado se
+/// acota a [escalaMaxima] (como el título de una barra de Material), para que
+/// quede sitio al mapa, y el nombre baja a dos líneas en vez de ocultarse.
 class SaludoSobreMapaCampo extends StatelessWidget {
   const SaludoSobreMapaCampo({
     required this.franja,
@@ -24,9 +25,8 @@ class SaludoSobreMapaCampo extends StatelessWidget {
     super.key,
   });
 
-  /// Con texto muy grande deja solo la franja (el mapa no tiene sitio para
-  /// más); en una pantalla con espacio (el inicio del cliente) se apaga y el
-  /// nombre baja a dos líneas.
+  /// Acota el texto grande a [escalaMaxima] (el mapa no tiene sitio para
+  /// más); en una pantalla con espacio (el inicio del cliente) se apaga.
   final bool colapsaConTextoGrande;
 
   final FranjaDelDia franja;
@@ -34,8 +34,8 @@ class SaludoSobreMapaCampo extends StatelessWidget {
   /// Nombre de pila; sin él se muestra solo la franja.
   final String? nombre;
 
-  /// Desde esta escala de texto se deja una sola línea.
-  static const double escalaUnaLinea = 1.6;
+  /// Tope del escalado del saludo sobre un mapa.
+  static const double escalaMaxima = 1.34;
 
   static List<Shadow> sombras(PaletaCampo paleta) {
     final color = paleta.esCampo
@@ -52,9 +52,11 @@ class SaludoSobreMapaCampo extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final nombre = this.nombre?.trim() ?? '';
-    final grande =
-        colapsaConTextoGrande &&
-        MediaQuery.textScalerOf(context).scale(1) >= escalaUnaLinea;
+    final sistema = MediaQuery.textScalerOf(context);
+    final escala = colapsaConTextoGrande
+        ? sistema.clamp(maxScaleFactor: escalaMaxima)
+        : sistema;
+    final dosLineas = !colapsaConTextoGrande || sistema.scale(1) > 1;
     final sombras = SaludoSobreMapaCampo.sombras(paleta);
     final saludo = franja.saludo(l10n);
     final hola = nombre.isEmpty ? null : l10n.inicioHola(nombre);
@@ -68,6 +70,7 @@ class SaludoSobreMapaCampo extends StatelessWidget {
           Text(
             saludo,
             key: const ValueKey('saludo-franja'),
+            textScaler: escala,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TipografiaCampo.etiquetaCampo.copyWith(
@@ -76,7 +79,7 @@ class SaludoSobreMapaCampo extends StatelessWidget {
               shadows: sombras,
             ),
           ),
-          if (hola != null && !grande)
+          if (hola != null)
             Text.rich(
               TextSpan(
                 text: nombre.isEmpty
@@ -91,7 +94,8 @@ class SaludoSobreMapaCampo extends StatelessWidget {
                 ],
               ),
               key: const ValueKey('saludo-hola'),
-              maxLines: colapsaConTextoGrande ? 1 : 2,
+              textScaler: escala,
+              maxLines: dosLineas ? 2 : 1,
               overflow: TextOverflow.ellipsis,
               style: TipografiaCampo.tituloPagina.copyWith(
                 color: paleta.texto,

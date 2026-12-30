@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/contactos/domain/contacto.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
@@ -57,8 +58,10 @@ abstract final class MapeoContrato {
       montoFinal: MapeoNegociacion.decimalOpcional(j['monto_final']),
       contactoNombre: _texto(contacto['nombre']),
       contactoTelefono: _texto(contacto['telefono']),
-      contactoCargo: _texto(contacto['cargo']),
-      contactoEmpresa: _texto(contacto['empresa']),
+      contactosDeReferencia: PersonaContacto.lista(
+        j['contactos_de_referencia'],
+      ),
+      detalleHectareas: _texto(j['detalle_hectareas']),
       rescindidaPor: rescindidaPor,
       motivoRescision: _texto(j['motivo_rescision']),
       rescindidaEn: MapeoNegociacion.fecha(j['rescindida_en']),

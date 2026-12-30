@@ -14,6 +14,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `cuenta/`: estado de la cuenta, disponibilidad y documentos; «Mis datos» (`mis_datos_pantalla.dart`) muestra en solo lectura lo que el servidor entrega (`/api/auth/sesion` y `/api/proveedores/mi`), siempre abre aunque la cuenta no esté aprobada y ofrece «Editar perfil» solo si el servidor lo permite.
 - `dron/`: alta y gestión de los drones.
 - `perfil/`: perfil del proveedor, calificaciones y actividad.
+- Contactos de referencia (ADR 0067): viven en `lib/nucleo/contactos/`; el perfil los ofrece en «Mi cuenta».
 - Ayuda y soporte (tickets y canales de contacto): vive en `lib/nucleo/soporte/` porque lo usan las dos apps; el perfil muestra el grupo «Ayuda» y `di/dependencias_proveedor.dart` registra `SoporteRepositorio`. Sin la categoría «reclamo»: `enrutador_operador.dart` abre `reclamo_respondido` en el reclamo y `reporte_revisado` no abre nada (solo se ve en la campana).
 - Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_proveedor.dart` registra `ReclamosRepositorio`. No es el ticket de soporte.
 
@@ -29,3 +30,4 @@ No hay sondeo en las pantallas: se refrescan por `BusDeCambios`.
 
 - **Departamentos donde trabajo y silencio** (ADR 0099): el operador declara los departamentos del catálogo donde trabaja en Notificaciones (`nuevas_solicitudes.departamentos_trabajo`, al menos uno); la tarjeta marca «En otro departamento» lo que el cliente amplió (`en_otro_departamento`). El horario de silencio se guarda en el servidor (`silencio` de `/api/preferencias/avisos`); la app no lo aplica.
 - **Versión mínima** (`nucleo/version/`): cada petición lleva `X-App`, `X-App-Plataforma` y `X-App-Version`; al arrancar y al volver a primer plano la app lee `GET /api/apps/version` y, bajo la mínima o con un `426`, muestra «Actualiza AgroYa» sin salida salvo «Actualizar»; bajo la recomendada, un aviso «Ahora no» una vez por arranque. Sin red no bloquea y la demo nunca bloquea.
+- Las cuentas son solo de personas (ADR 0068): sin razón social, NIT ni tipo persona o empresa. Cada operador gestiona sus drones y su disponibilidad: no hay encargado, vínculos ni disponibilidad de otros (ADR 0069).

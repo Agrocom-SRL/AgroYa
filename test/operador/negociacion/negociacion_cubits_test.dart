@@ -39,6 +39,7 @@ class _MercadoQueFalla extends MercadoDemo {
     Decimal? precioHa,
     String? nota,
     String? justificacionPrecio,
+    String? dronId,
   }) {
     claves.add(uuidCliente);
     final f = falla;
@@ -53,6 +54,7 @@ class _MercadoQueFalla extends MercadoDemo {
       precioHa: precioHa,
       nota: nota,
       justificacionPrecio: justificacionPrecio,
+      dronId: dronId,
     );
   }
 }

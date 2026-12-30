@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/data/mapeo_mis_datos_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
@@ -7,28 +8,34 @@ import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 /// `/api/cuenta/mis-datos` que daría el servidor. Cada app registra la suya
 /// ([MisDatosDemo.cliente] o [MisDatosDemo.operador]).
 class MisDatosDemo implements MisDatosRepositorio {
-  MisDatosDemo.cliente() : _respuesta = _cliente, _empresa = null;
+  MisDatosDemo.cliente({this.personales}) : _respuesta = _cliente;
 
-  MisDatosDemo.operador()
-    : _respuesta = _operador,
-      _empresa = 'Agroservicios del Sur';
+  MisDatosDemo.operador({this.personales}) : _respuesta = _operador;
 
-  final Map<String, Object?> Function(String? empresa) _respuesta;
-  String? _empresa;
+  final Map<String, Object?> Function() _respuesta;
 
-  @override
-  Future<void> guardarEmpresa(String? empresa) async => _empresa = empresa;
+  /// Los datos editables de la demo: un cambio de nombre se ve aquí.
+  final DatosPersonales Function()? personales;
 
   @override
-  Future<MisDatos> cargar() async => mapearMisDatosCuenta(_respuesta(_empresa));
+  Future<MisDatos> cargar() async {
+    final editados = personales?.call();
+    return mapearMisDatosCuenta({
+      ..._respuesta(),
+      if (editados != null) ...{
+        'nombres': editados.nombres,
+        'apellidos': editados.apellidos,
+      },
+    });
+  }
 }
 
-Map<String, Object?> _cliente(String? empresa) => {
+Map<String, Object?> _cliente() => {
   'tipo_cuenta': 'cliente',
   'username': 'hugo.antelo',
   'nombre_completo': DatosDemo.clienteNombre,
-  'nombres': 'Hugo',
-  'apellidos': 'Antelo Vaca',
+  'nombres': DatosDemo.clienteNombres,
+  'apellidos': DatosDemo.clienteApellidos,
   'documento_identidad': {'tipo': 'ci', 'numero': '4561237 SC'},
   'telefono': '+591 7712 3456',
   'telefono_verificado': false,
@@ -43,24 +50,16 @@ Map<String, Object?> _cliente(String? empresa) => {
     'documentos_faltantes': <String>[],
     'verificada_por_oficina': false,
   },
-  'cliente': {
-    'tipo': 'empresa',
-    'razon_social': DatosDemo.clienteEmpresa,
-    'documento_fiscal': '1029384027',
-    'empresa': empresa,
-  },
+  'cliente': {'nombre': DatosDemo.clienteNombre},
   'proveedor': null,
-  'edicion': {
-    'empresa': {'editable': true, 'motivo': null},
-  },
 };
 
-Map<String, Object?> _operador(String? empresa) => {
+Map<String, Object?> _operador() => {
   'tipo_cuenta': 'proveedor',
   'username': 'mamani',
-  'nombre_completo': 'Mamani Agroservicios',
-  'nombres': 'Rodrigo',
-  'apellidos': 'Mamani Cruz',
+  'nombre_completo': DatosDemo.operadorNombre,
+  'nombres': DatosDemo.operadorNombres,
+  'apellidos': DatosDemo.operadorApellidos,
   'documento_identidad': {'tipo': 'ci', 'numero': '7894561 SC'},
   'telefono': '+591 7654 3210',
   'telefono_verificado': false,
@@ -76,14 +75,5 @@ Map<String, Object?> _operador(String? empresa) => {
     'verificada_por_oficina': false,
   },
   'cliente': null,
-  'proveedor': {
-    'rol': 'titular',
-    'tipo': 'independiente',
-    'razon_social': 'Mamani Agroservicios',
-    'documento_fiscal': '4587123 SC',
-    'empresa': empresa,
-  },
-  'edicion': {
-    'empresa': {'editable': true, 'motivo': null},
-  },
+  'proveedor': {'nombre': DatosDemo.operadorNombre},
 };

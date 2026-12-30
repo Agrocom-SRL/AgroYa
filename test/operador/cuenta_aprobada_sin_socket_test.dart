@@ -51,7 +51,6 @@ class _Cuenta extends CuentaProveedorDemo {
       documentosFaltantes: const [],
       aptoParaOfertas: true,
       disponibilidad: e.disponibilidad,
-      disponibilidadEmpresa: e.disponibilidadEmpresa,
     );
   }
 }

@@ -94,29 +94,24 @@ AltaDronCubit _alta(DronesFalso drones) =>
     AltaDronCubit(l10n: AppLocalizationsEs(), drones: drones);
 
 void main() {
-  test(
-    'el registro común crea la cuenta del operador con la empresa',
-    () async {
-      final acceso = _AccesoQueRechaza(null);
-      final cubit = RegistroCubit<SesionProveedor>(
-        acceso: acceso,
-        legal: _Legal(),
-        prerregistro: _SinPrerregistro(),
-      );
-      addTearDown(cubit.close);
-      await cubit.cargar();
-      cubit.aceptar(mayorDeEdad: true, terminos: true, privacidad: true);
-      cubit.empresa('Agroservicios del Sur');
-      await cubit.confirmarNombre('Carlos', 'Mamani');
-      cubit.confirmarCelular('carlos@example.com');
-      await cubit.codigoVerificado(const TokenDeVerificacion('tok'));
-      expect(cubit.state.paso, PasoRegistro.listo);
-      expect(cubit.state.cuentaCreada, isTrue);
-      expect(cubit.state.sesion?.nombre, 'Carlos Mamani');
-      expect(acceso.enviados.single.empresa, 'Agroservicios del Sur');
-      expect(acceso.enviados.single.aceptacion.terminosVersion, '2026-3');
-    },
-  );
+  test('el registro común crea la cuenta del operador', () async {
+    final acceso = _AccesoQueRechaza(null);
+    final cubit = RegistroCubit<SesionProveedor>(
+      acceso: acceso,
+      legal: _Legal(),
+      prerregistro: _SinPrerregistro(),
+    );
+    addTearDown(cubit.close);
+    await cubit.cargar();
+    cubit.aceptar(mayorDeEdad: true, terminos: true, privacidad: true);
+    await cubit.confirmarNombre('Carlos', 'Mamani');
+    cubit.confirmarCelular('carlos@example.com');
+    await cubit.codigoVerificado(const TokenDeVerificacion('tok'));
+    expect(cubit.state.paso, PasoRegistro.listo);
+    expect(cubit.state.cuentaCreada, isTrue);
+    expect(cubit.state.sesion?.nombre, 'Carlos Mamani');
+    expect(acceso.enviados.single.aceptacion.terminosVersion, '2026-3');
+  });
 
   group('AltaDronCubit', () {
     test('crea el dron una sola vez y termina sin pedir fotos', () async {

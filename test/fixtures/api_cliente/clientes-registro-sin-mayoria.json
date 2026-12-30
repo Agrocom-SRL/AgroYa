@@ -6,7 +6,6 @@
         "ruta": "/api/clientes/registro",
         "autenticada": false,
         "cuerpo": {
-            "tipo": "persona",
             "nombre": "Juana Rojas Paz",
             "username": "juana.rojas",
             "password": "abcd",

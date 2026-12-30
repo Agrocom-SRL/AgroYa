@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
@@ -26,6 +27,9 @@ enum FalloAccion {
 
   /// Volver a publicar: la cuenta no está aprobada o está en espera (`403`).
   cuentaNoAprobada,
+
+  /// `403 cuenta_restringida`: con lo que dijo el servidor y salida.
+  bloqueada,
 
   /// Volver a publicar: el servidor rechazó una regla (`422`); la copia quedó
   /// en borrador y repetir no crea otra.
@@ -258,7 +262,9 @@ class SolicitudDetalleCubit extends Cubit<SolicitudDetalleEstado> {
         emit(
           state.copiarCon(
             enCurso: false,
-            fallo: FalloAccion.rechazada,
+            fallo: esBloqueoDeCuenta(e.motivo)
+                ? FalloAccion.bloqueada
+                : FalloAccion.rechazada,
             mensajeFallo: e.mensaje,
           ),
         );

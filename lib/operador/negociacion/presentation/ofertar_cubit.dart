@@ -15,12 +15,16 @@ class OfertarEstado {
     this.oferta,
     this.mensaje,
     this.sinRed = false,
+    this.motivo,
   });
 
   final FaseOferta estado;
   final OfertaNegociada? oferta;
   final String? mensaje;
   final bool sinRed;
+
+  /// El `codigo` del rechazo, si vino.
+  final String? motivo;
 
   bool get enviando => estado == FaseOferta.enviando;
 }
@@ -45,6 +49,7 @@ class OfertarCubit extends Cubit<OfertarEstado> {
     Decimal? precioHa,
     String? nota,
     String? justificacionPrecio,
+    String? dronId,
   }) async {
     if (state.enviando) return;
     final clave = _clave ??= _uuid.v4();
@@ -57,6 +62,7 @@ class OfertarCubit extends Cubit<OfertarEstado> {
         precioHa: precioHa,
         nota: nota,
         justificacionPrecio: justificacionPrecio,
+        dronId: dronId,
       );
       _clave = null;
       emit(OfertarEstado(estado: FaseOferta.enviada, oferta: oferta));
@@ -72,7 +78,13 @@ class OfertarCubit extends Cubit<OfertarEstado> {
     } on OperacionRechazada catch (e) {
       // Una respuesta del servidor cierra el intento: el próximo es nuevo.
       _clave = null;
-      emit(OfertarEstado(estado: FaseOferta.fallo, mensaje: _mensajeDe(e)));
+      emit(
+        OfertarEstado(
+          estado: FaseOferta.fallo,
+          mensaje: _mensajeDe(e),
+          motivo: e.motivo,
+        ),
+      );
     }
   }
 
@@ -82,6 +94,10 @@ class OfertarCubit extends Cubit<OfertarEstado> {
     // La cuenta en revisión ve las solicitudes pero no oferta (ADR 0058).
     if (e.motivo == 'cuenta_no_aprobada') {
       return '${_l10n.cuentaEnRevisionTitulo}. ${_l10n.cuentaEnRevisionOfertar}';
+    }
+    if (e.motivo == 'otra_parte_no_disponible') return _l10n.tratoNoDisponible;
+    if (e.motivo == 'operador_con_trabajo') {
+      return _l10n.operadorTrabajoEnMarchaAviso;
     }
     if (e.motivo != 'cuenta_en_espera') return e.mensaje;
     final motivo = e.detalle?['motivo'];

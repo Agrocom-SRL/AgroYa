@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:decimal/decimal.dart';
 
 import 'dart:async';
@@ -12,6 +13,7 @@ import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -25,7 +27,9 @@ import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/presentation/aviso_trabajo_en_marcha.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/dron_de_trabajo.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_cubit.dart';
@@ -60,15 +64,23 @@ class NegociacionPantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocProvider(
-      create: (context) => NegociacionCubit(
-        context.read<MercadoRepositorio>(),
-        context.read<NegociacionRepositorio>(),
-        l10n,
-        solicitudId: solicitudId,
-        contratos: context.read<ContratosRepositorio?>(),
-        solicitud: solicitud,
-      )..cargar(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => NegociacionCubit(
+            context.read<MercadoRepositorio>(),
+            context.read<NegociacionRepositorio>(),
+            l10n,
+            solicitudId: solicitudId,
+            contratos: context.read<ContratosRepositorio?>(),
+            solicitud: solicitud,
+          )..cargar(),
+        ),
+        BlocProvider(
+          create: (context) =>
+              DronDeTrabajoCubit(context.read<DronesRepositorio?>()),
+        ),
+      ],
       child: MarcaPantallaAbierta(
         solicitudId: solicitudId,
         pantalla: PantallaDeSolicitud.negociacion,
@@ -106,9 +118,14 @@ class _VistaState extends State<_Vista> {
     final paleta = context.paleta;
     return BlocConsumer<NegociacionCubit, NegociacionEstado>(
       listenWhen: (a, b) =>
+          (a.bloqueo == null && b.bloqueo != null) ||
           (a.enviado != b.enviado && b.enviado != null) ||
           (a.fase != b.fase && b.fase == FaseNegociacion.trabajo),
       listener: (context, estado) {
+        if (estado.bloqueo case final mensaje?) {
+          unawaited(mostrarCuentaBloqueada(context, mensaje));
+          return;
+        }
         final trabajo = estado.trabajo;
         if (estado.fase == FaseNegociacion.trabajo && trabajo != null) {
           // Ya se adjudicó: la negociación no existe; se pasa al trabajo.
@@ -210,6 +227,10 @@ class _Cuerpo extends StatelessWidget {
       ?filaDisposicionLotes(l10n, s.disposicionLotes),
     ];
     return [
+      if (s.detalleHectareas case final texto?) ...[
+        const SizedBox(height: EspaciadoCampo.xl),
+        DetalleHectareas(texto),
+      ],
       if (s.observaciones case final texto?) ...[
         const SizedBox(height: EspaciadoCampo.xl),
         ObservacionesCliente(texto),
@@ -265,7 +286,10 @@ class _Cuerpo extends StatelessWidget {
           onReintentar: cubit.cargar,
         );
       case FaseNegociacion.lista:
-        final conPrecio = estado.esMiTurno && !estado.esDefinitiva;
+        final conPrecio =
+            estado.esMiTurno &&
+            !estado.esDefinitiva &&
+            !estado.bloqueadaPorTrabajo;
         // Lo último que dijo el cliente: la cifra que se responde.
         RondaVista? delCliente;
         for (final r in estado.rondas) {
@@ -337,6 +361,11 @@ class _Cuerpo extends StatelessWidget {
             if (conPrecio) ...[
               const SizedBox(height: EspaciadoCampo.xl),
               _Precio(estado: estado, justificacion: justificacion),
+              // Solo la oferta nueva admite elegir dron.
+              if (estado.pendiente == null) ...[
+                const SizedBox(height: EspaciadoCampo.l),
+                const FilaDronDeTrabajo(),
+              ],
             ],
             if (estado.solicitud case final s?) ..._delCliente(l10n, s),
             // Las fotos van al final: el precio y la acción van primero.
@@ -446,6 +475,10 @@ class _AvisoEstado extends StatelessWidget {
       ),
       _ when estado.enviado == 'retirada' => (
         l10n.proveedorNegociacionRetirasteOfertaNegociacionCerro,
+        Icons.undo_rounded,
+      ),
+      _ when estado.retiradaPorOtroTrato => (
+        l10n.operadorOfertaRetiradaPorOtroTrato,
         Icons.undo_rounded,
       ),
       _ when estado.esperaAlCliente => (
@@ -656,8 +689,12 @@ class _Pie extends StatelessWidget {
       onPressed: accion,
       child: Text(texto),
     );
+    // La oferta nueva sale con el dron elegido.
+    String? dron() => context.read<DronDeTrabajoCubit>().state.elegidoId;
     final Widget acciones;
-    if (!estado.esMiTurno) {
+    if (estado.bloqueadaPorTrabajo) {
+      acciones = const AvisoTrabajoEnMarcha();
+    } else if (!estado.esMiTurno) {
       acciones = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -687,7 +724,7 @@ class _Pie extends StatelessWidget {
             );
       final alAceptar = estado.enviando || aceptable == null
           ? null
-          : cubit.aceptar;
+          : () => cubit.aceptar(dronId: dron());
       if (estado.esDefinitiva) {
         // Ronda final: aceptar es la acción principal y rechazar la otra.
         final aceptar = BotonPrincipalMarketplace(
@@ -737,7 +774,7 @@ class _Pie extends StatelessWidget {
                 : l10n.proveedorNegociacionContraofertarPrecio(precio),
             alto: alto,
             enviando: estado.enviando,
-            onPressed: () => cubit.enviar(),
+            onPressed: () => cubit.enviar(dronId: dron()),
           ),
         );
       }
@@ -760,7 +797,8 @@ class _Pie extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (estado.mensaje != null) ...[
+              // El aviso del trabajo en marcha ya lo dice.
+              if (estado.mensaje != null && !estado.bloqueadaPorTrabajo) ...[
                 Semantics(
                   liveRegion: true,
                   child: AvisoMarketplace(

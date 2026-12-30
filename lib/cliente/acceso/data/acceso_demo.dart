@@ -31,7 +31,6 @@ class AccesoDemoCliente
   /// El cliente ficticio de los datos demo.
   static const sesionDemo = SesionCliente(
     nombre: DatosDemo.clienteNombre,
-    empresa: DatosDemo.clienteEmpresa,
     usuario: 'hugo.antelo',
     telefono: '+591 7712 3456',
   );

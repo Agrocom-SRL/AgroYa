@@ -25,7 +25,7 @@ const _paginas = [
   'lib/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart',
   'lib/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart',
   'lib/nucleo/marketplace/ui/calificaciones_pantalla.dart',
-  'lib/cliente/contactos/presentation/contactos_pantalla.dart',
+  'lib/nucleo/contactos/presentation/contactos_pantalla.dart',
   'lib/nucleo/ui/ajustes/apariencia_pantalla.dart',
   'lib/nucleo/cuenta/estado/presentation/estado_cuenta_pantalla.dart',
   'lib/nucleo/notificaciones/presentation/canales_pantalla.dart',
@@ -38,7 +38,7 @@ const _paginas = [
 /// Piezas que esas páginas usan por dentro (hojas y vistas compartidas).
 const _piezas = [
   'lib/nucleo/auth/cuenta/presentation/flujo_codigo_vista.dart',
-  'lib/cliente/contactos/presentation/hoja_contacto.dart',
+  'lib/nucleo/contactos/presentation/hoja_contacto.dart',
 ];
 
 Widget _app(Widget hijo, {Flavor flavor = Flavor.cliente}) => MaterialApp(

@@ -14,7 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/cliente/contactos/presentation/contactos_pantalla.dart';
+import 'package:agroya/nucleo/contactos/presentation/contactos_pantalla.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/cuenta/presentation/cuenta_pantalla.dart';
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';

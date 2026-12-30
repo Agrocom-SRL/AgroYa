@@ -57,6 +57,7 @@ class SolicitudDemo implements SolicitudRepositorio {
       ventanaDesde: s.fechaDeseada,
       ventanaHasta: s.fechaDeseada.add(const Duration(days: 3)),
       observaciones: s.observaciones,
+      detalleHectareas: s.detalleHectareas,
       accesos: s.accesos,
       precioHaPropuesto: s.precioHa,
       montoEstimado: s.total,

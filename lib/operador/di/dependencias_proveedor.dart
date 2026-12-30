@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/data/mis_datos_red.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos_repositorio.dart';
@@ -26,6 +27,9 @@ import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/contactos/data/contactos_demo.dart';
+import 'package:agroya/nucleo/contactos/data/contactos_red.dart';
+import 'package:agroya/nucleo/contactos/domain/contactos_repositorio.dart';
 import 'package:agroya/nucleo/moderacion/data/moderacion_demo.dart';
 import 'package:agroya/nucleo/moderacion/data/moderacion_red.dart';
 import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
@@ -90,6 +94,7 @@ class DependenciasProveedor {
     this.misDatos,
     this.estadoCuenta,
     this.soporte,
+    this.contactos,
     this.reclamos,
     this.moderacion,
     this.crearPuenteSocket,
@@ -112,22 +117,12 @@ class DependenciasProveedor {
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
     String? usuarioDemo,
-  }) => DependenciasProveedor(
-    negociacion: negociacion ?? DependenciasNegociacion.demo(),
-    contratos: contratos ?? DependenciasContratos.demo(),
-    drones: DronesDemo(almacen),
-    perfil: PerfilDemo(almacen),
-    fotoPerfil: FotoPerfilDemo(),
-    soporte: SoporteDemo(app: 'operador'),
-    reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
-    moderacion: ModeracionDemo(),
-    misDatos: MisDatosDemo.operador(),
-    estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
-    datosPersonales: DatosPersonalesDemo(
+  }) {
+    final personales = DatosPersonalesDemo(
       const DatosPersonales(
-        nombres: 'Rubén',
-        apellidos: 'Mamani Quispe',
-        nombreCompleto: 'Rubén Mamani Quispe',
+        nombres: DatosDemo.operadorNombres,
+        apellidos: DatosDemo.operadorApellidos,
+        nombreCompleto: DatosDemo.operadorNombre,
         documento: DocumentoIdentidad(
           tipo: TipoDocumentoIdentidad.ci,
           numero: '4587123',
@@ -137,15 +132,29 @@ class DependenciasProveedor {
         telefono: '+591 7654 3210',
         telefonoVerificado: true,
       ),
-    ),
-    preparadorFoto:
-        preparadorFoto ??
-        PreparadorFoto(
-          selectorImagen ?? SelectorImagenImagePicker(),
-          CompresorEvidenciaAdaptativo(),
-        ),
-    push: DispositivosPushDemo(TokenPushEnMemoria()),
-  );
+    );
+    return DependenciasProveedor(
+      negociacion: negociacion ?? DependenciasNegociacion.demo(),
+      contratos: contratos ?? DependenciasContratos.demo(),
+      drones: DronesDemo(almacen),
+      perfil: PerfilDemo(almacen),
+      fotoPerfil: FotoPerfilDemo(),
+      soporte: SoporteDemo(app: 'operador'),
+      contactos: ContactosDemo(),
+      reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
+      moderacion: ModeracionDemo(),
+      misDatos: MisDatosDemo.operador(personales: () => personales.actual),
+      estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
+      datosPersonales: personales,
+      preparadorFoto:
+          preparadorFoto ??
+          PreparadorFoto(
+            selectorImagen ?? SelectorImagenImagePicker(),
+            CompresorEvidenciaAdaptativo(),
+          ),
+      push: DispositivosPushDemo(TokenPushEnMemoria()),
+    );
+  }
 
   /// Contra la API: contratos, perfil y drones por red; la negociación la
   /// arma quien compone la app (necesita el notificador local).
@@ -179,6 +188,7 @@ class DependenciasProveedor {
     ),
     datosPersonales: DatosPersonalesRed(http),
     soporte: SoporteRed(http),
+    contactos: ContactosRed(http),
     reclamos: ReclamosRed(http),
     moderacion: ModeracionRed(http),
     preparadorFoto: PreparadorFoto(
@@ -212,6 +222,7 @@ class DependenciasProveedor {
   final SoporteRepositorio? soporte;
 
   /// El reclamo de un trabajo terminado (desde el contrato).
+  final ContactosRepositorio? contactos;
   final ReclamosRepositorio? reclamos;
   final ModeracionRepositorio? moderacion;
 
@@ -284,6 +295,8 @@ class DependenciasProveedor {
     RepositoryProvider<LegalRepositorio>.value(value: legal),
     if (soporte != null)
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
+    if (contactos != null)
+      RepositoryProvider<ContactosRepositorio>.value(value: contactos!),
     if (reclamos != null)
       RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
     if (moderacion != null)

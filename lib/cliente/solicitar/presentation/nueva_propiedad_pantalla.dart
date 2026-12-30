@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:agroya/nucleo/cuenta/presentation/salida_cuenta_bloqueada.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -456,9 +459,19 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
         if (!salio) _atras();
       },
       child: BlocConsumer<NuevaPropiedadCubit, NuevaPropiedadEstado>(
-        listenWhen: (a, b) => a.resultado == null && b.resultado != null,
-        listener: (context, estado) =>
-            Navigator.of(context).pop(estado.resultado),
+        listenWhen: (a, b) =>
+            (a.resultado == null && b.resultado != null) ||
+            (a.aviso != b.aviso && b.aviso is RechazoNuevaPropiedad),
+        listener: (context, estado) {
+          if (estado.resultado case final resultado?) {
+            Navigator.of(context).pop(resultado);
+          } else if (estado.aviso case RechazoNuevaPropiedad(
+            :final mensaje?,
+            :final motivo,
+          ) when esBloqueoDeCuenta(motivo)) {
+            unawaited(mostrarCuentaBloqueada(context, mensaje));
+          }
+        },
         builder: (context, estado) => Scaffold(
           backgroundColor: paleta.fondo,
           // El teclado lo maneja cada paso: el mapa no se encoge con él.

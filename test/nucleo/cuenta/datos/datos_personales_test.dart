@@ -6,6 +6,7 @@ import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_red.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
+import 'package:agroya/nucleo/marketplace/demo/mis_datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -73,6 +74,28 @@ Map<String, Object?> _solicitudJson({
 };
 
 void main() {
+  test(
+    'editar el nombre envía nombres y apellidos y Mis datos lo ve',
+    () async {
+      final red = EntornoRed();
+      red.servidor.responder('PUT', '/api/cuenta/datos', cuerpo: _estadoJson());
+      final estado = await DatosPersonalesRed(red.http).guardar(
+        const DatosEditables(nombres: 'Rosa', apellidos: 'Condori Vargas'),
+      );
+      expect(red.servidor.peticiones.single.cuerpo, {
+        'nombres': 'Rosa',
+        'apellidos': 'Condori Vargas',
+      });
+      expect(estado.datos.nombreCompleto, 'Rosa Condori Vargas');
+
+      final demo = _demo();
+      final misDatos = MisDatosDemo.cliente(personales: () => demo.actual);
+      await demo.guardar(const DatosEditables(nombres: 'Ana'));
+      final primero = (await misDatos.cargar()).grupos.first.datos.first;
+      expect(primero.valor, startsWith('Ana '));
+    },
+  );
+
   group('DatosPersonalesRed (contrato)', () {
     late EntornoRed e;
     late DatosPersonalesRed repo;
